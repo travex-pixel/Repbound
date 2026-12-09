@@ -274,7 +274,7 @@ export interface HeroLook {
   primaryFamily: FamilyId;
   /** Accent palette key derived from the archetype: 'iron' | 'gale' | 'flow' | hybrid ids. */
   palette: string;
-  layers: PartLayer[]; // from equipped items, plus the stage's base outfit layers
+  layers: PartLayer[]; // from equipped items only; the renderer adds the stage base outfit from stage + palette
   weaponKind: NonNullable<ItemDef['weaponKind']>;
   aura: number; // 0..1 presence effect strength (stage and mastery)
 }

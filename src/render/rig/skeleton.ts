@@ -148,18 +148,19 @@ const rng = (r: readonly [number, number], s: number): number => r[0] + (r[1] - 
  * per-group physique (muscleMorphOf: the aggregate Morphology still works); head and face never change, and
  * physique adds at most MAX_PHYSIQUE_HEIGHT px of height.
  */
-export function dimsFor(morph: Morphology, stage: Stage = 0, frame: BodyFrame = 'male', height = 0.5): Dims {
+export function dimsFor(morph: Morphology, stage: Stage = 0, frame: BodyFrame = 'male', height = 0.5, build = 0.5): Dims {
   const m = clampMorph(morph);
   const phys = muscleMorphOf(morph);
   const S = phys.size;
   const F = FRAME_SPECS[frame] ?? MALE;
   const g = (STAGE_LENGTH[stage] ?? 1) * (1 + (clamp01(height) - 0.5) * 0.06);
   const ga = 1 + (g - 1) * 0.5;
+  const breadth = 1 + (clamp01(build) - 0.5) * 0.2;
   const aw = F.aw * rng(F.wAw, S.arms);
   const tw = F.tw * rng(F.wTw, S.thighs);
   const fw = F.fw * rng(F.wFw, S.forearms);
   const cw = F.cw * rng(F.wCw, S.calves);
-  const sw = F.sw * rng(F.wSh, 0.55 * S.shoulders + 0.2 * S.back + 0.25 * S.chest);
+  const sw = F.sw * breadth * rng(F.wSh, 0.55 * S.shoulders + 0.2 * S.back + 0.25 * S.chest);
   return {
     frame, s: S,
     R: BASE_DIMS.R,
@@ -170,7 +171,7 @@ export function dimsFor(morph: Morphology, stage: Stage = 0, frame: BodyFrame = 
     foreL: F.foreL * ga,
     handR: F.handR + S.arms * 0.5,
     sw,
-    waist: F.waist * rng(F.wCore, S.core),
+    waist: F.waist * breadth * rng(F.wCore, S.core),
     aw,
     fw,
     delt: rng(F.delt, S.shoulders),
@@ -178,7 +179,7 @@ export function dimsFor(morph: Morphology, stage: Stage = 0, frame: BodyFrame = 
     pec: rng(F.pec, S.chest),
     bust: rng(F.bust, S.chest),
     lat: rng(F.lat, S.back),
-    hip: F.hip * rng(F.wHip, 0.6 * S.glutes + 0.4 * S.thighs),
+    hip: F.hip * breadth * rng(F.wHip, 0.6 * S.glutes + 0.4 * S.thighs),
     glute: rng(F.glute, S.glutes),
     tw,
     cw,

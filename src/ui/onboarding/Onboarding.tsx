@@ -6,6 +6,8 @@ import type { HeroAppearance } from '../../core/types';
 import { computeProgress } from '../../core/progression';
 import { buildHeroLook } from '../../core/character';
 import { starterItems } from '../../core/items/inventory';
+import { appearanceOf } from '../../core/character/appearance';
+import { WardrobeFields } from '../settings/Wardrobe';
 import { defaultAppearance } from '../../core/save/schema';
 import { useScene } from '../hooks';
 import { TopHud } from '../hud';
@@ -27,7 +29,7 @@ export function Onboarding() {
   if (step === 'log' && g.save && g.save.workouts.length > 0 && g.rewards.length === 0) setStep('stirs');
 
   const previewLook = useMemo(
-    () => buildHeroLook({ name: name || 'Hero', appearance: look, createdAt: '' }, computeProgress([]), starterItems()),
+    () => buildHeroLook({ name: name || 'Hero', appearance: look, createdAt: '' }, computeProgress([]), starterItems(), { dress: look.wear ? 'training' : 'minimal' }),
     [name, look],
   );
 
@@ -76,6 +78,10 @@ export function Onboarding() {
                 <button key={s} className={`chip ${look.hairStyle === i ? 'on' : ''}`} aria-pressed={look.hairStyle === i} data-testid={`style-${i}`} onClick={() => setLook({ ...look, hairStyle: i })}>{s}</button>
               ))}</div></div>
             <button className="btn primary block" data-sfx="confirm" data-testid="btn-look-next" disabled={name.trim() === ''} onClick={() => setStep('premise')}>Continue</button>
+            <details>
+              <summary className="btn ghost">Training wardrobe</summary>
+              <WardrobeFields value={appearanceOf(look)} change={clothes => setLook({ ...look, ...clothes })} />
+            </details>
           </div>
         </div>
       )}

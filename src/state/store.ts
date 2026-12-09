@@ -342,6 +342,13 @@ export class GameStore {
     this.commit({ ...save, hero: { ...save.hero, name: name.trim().slice(0, 24) || save.hero.name } });
   }
 
+  updateWardrobe(clothes: Pick<Hero['appearance'], 'wear' | 'build'>, outfit: NonNullable<Settings['sanctuaryOutfit']>) {
+    if (this.state.readOnly) return;
+    const save = this.requireSave();
+    this.commit({ ...save, hero: { ...save.hero, appearance: { ...save.hero.appearance, ...clothes } },
+      settings: { ...save.settings, sanctuaryOutfit: outfit } });
+  }
+
   exportSave(): string | null { return this.saves.exportJson(this.state.slot, this.clock()); }
   importSave(text: string) {
     const out = this.saves.importJson(text, this.clock(), PLAYER_SLOT);

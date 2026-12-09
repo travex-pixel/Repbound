@@ -25,6 +25,8 @@ export interface PaintEnv {
   skin: Skin;
   hair: Hair;
   eye: string;
+  /** shape of the equipped head-slot item, if any: hair compresses or hides under it */
+  headGear?: 'helm' | 'hood' | 'circlet' | null;
   weaponKind: NonNullable<ItemDef['weaponKind']>;
   blink: boolean;
   expr: Expression;

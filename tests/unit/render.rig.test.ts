@@ -258,8 +258,8 @@ describe('movement style', () => {
 });
 
 describe('palettes and items', () => {
-  it('six diverse skin tones, all distinct', () => {
-    expect(new Set(SKIN_TONES).size).toBe(6);
+  it('eight diverse skin tones, all distinct', () => {
+    expect(new Set(SKIN_TONES).size).toBe(8);
   });
   it('hybrid palette mixes primary outfit with secondary accent', () => {
     const p = resolvePalette('gale+iron', 'gale');

@@ -13,7 +13,7 @@ import { apply, dimsFor, newBones, solve, type Bones, type Dims } from './skelet
 import { paintAura } from './painters/aura';
 import { paintTorsoSkin, paintPelvis, paintArmSkin, paintHandSkin, paintLegSkin, paintFootSkin } from './painters/body';
 import { flutter } from './painters/util';
-import { paintHead, paintScarfTail, paintScarfWrap } from './painters/head';
+import { headGearOf, paintHead, paintScarfTail, paintScarfWrap } from './painters/head';
 import { garbFor, paintBack, paintFootOutfit, paintForearmOutfit, paintHandOutfit, paintShinOutfit, paintSkirt, paintThighOutfit, paintShoulder, paintTorsoOutfit, paintUpperArmOutfit } from './painters/outfit';
 import { paintProc } from './painters/index';
 import type { Expression, PaintEnv } from './painters/env';
@@ -291,7 +291,7 @@ export class HeroRig {
       ctx, t: this.time, gust: this.gust, stage: this.look.stage, appearance: this.look.appearance, morph: this.look.morphology,
       app: appearanceOf(this.look.appearance), phys: muscleMorphOf(this.look.morphology), dress: this.look.dress ?? 'gear',
       dims: this.dims, pal: this.pal, skin: skinFor(this.look.appearance), hair: hairFor(this.look.appearance), eye: eyeFor(this.look.appearance),
-      weaponKind: this.look.weaponKind, blink: false, expr: 'determined', phase: this.phase, detail: 1, fx: 0, fy: 0,
+      weaponKind: this.look.weaponKind, headGear: headGearOf(this.look.layers, this.pal), blink: false, expr: 'determined', phase: this.phase, detail: 1, fx: 0, fy: 0,
     };
   }
 

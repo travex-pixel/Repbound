@@ -161,3 +161,53 @@ describe('friends and challenges', () => {
     expect(battle?.simulated).toBe(false);
   });
 });
+
+describe('versioned workout changes', () => {
+  const before: Workout = { id: 'real-w', category: 'strength', loggedAt: NOW, performedAt: NOW, durationMin: 10, source: { kind: 'manual' } };
+  const after = { ...before, durationMin: 20 };
+  const payload = { uid: ME, before, after };
+
+  it('compares legacy row content, pins the base through lost responses and retries without selecting a newer base', async () => {
+    let tries = 0;
+    const f = fake({ tables: { workouts: { data: before, version: 4 } }, invoke: () => ++tries === 1
+      ? { error: new TypeError('lost response') } : { data: { accepted: ['edit-one'] } } });
+    const { b, outbox } = make(f);
+    outbox.enqueue('edit-one', 'edit-workout', payload, NOW);
+    expect((await outbox.drain(b.send, 0, NOW)).retried).toBe(1);
+    expect(outbox.list()[0]!.payload).toMatchObject({ baseVersion: 4 });
+    expect((await outbox.drain(b.send, 3_000, NOW)).sent).toBe(1);
+    expect(f.calls.filter(c => c.op === 'select' && c.table === 'workouts')).toHaveLength(1);
+    const sends = f.calls.filter(c => c.op === 'invoke:submit-workouts');
+    expect(sends[0]!.args).toEqual(sends[1]!.args);
+    expect(sends[0]!.args[0]).toMatchObject({ account: ME, mutation: { kind: 'edit', opId: 'edit-one', id: before.id, baseVersion: 4, workout: after } });
+  });
+
+  it('recovers the original base if a reload lost the pin after the edit committed', async () => {
+    const f = fake({ tables: { workouts: { data: after, version: 5, last_op_id: 'edit-one' } }, invoke: () => ({ data: { accepted: ['edit-one'] } }) });
+    const { b, outbox } = make(f);
+    outbox.enqueue('edit-one', 'edit-workout', payload, NOW);
+    expect((await outbox.drain(b.send, 0, NOW)).sent).toBe(1);
+    expect(f.calls.find(c => c.op === 'invoke:submit-workouts')?.args[0]).toMatchObject({ mutation: { baseVersion: 4 } });
+  });
+
+  it('keeps divergent local and remote copies and refuses to delete an unknown or different account workout', async () => {
+    const f = fake({ tables: { workouts: { data: after, version: 2 } } });
+    const { b, outbox } = make(f);
+    outbox.enqueue('del', 'delete-workout', { ...payload, after: null }, NOW);
+    expect((await outbox.drain(b.send, 0, NOW)).conflicts).toBe(1);
+    expect(outbox.conflicts()[0]!.op.payload).toMatchObject({ before, after: null });
+    outbox.enqueue('wrong-user', 'delete-workout', { uid: FRIEND, before, after: null }, NOW);
+    expect((await outbox.drain(b.send, 0, NOW)).retried).toBe(1);
+    expect(f.calls.filter(c => c.op.startsWith('invoke:'))).toHaveLength(0);
+  });
+
+  it('sends a versioned delete, isolates identical creation ids per account, and requires the exact op acknowledgement', async () => {
+    const f = fake({ tables: { workouts: { data: before, version: 1 } }, invoke: () => ({ data: { accepted: ['other-op'] } }) });
+    const { b, outbox } = make(f);
+    b.enqueueWorkout(before, 'player', ME); b.enqueueWorkout(before, 'player', FRIEND);
+    expect(outbox.size).toBe(2);
+    outbox.enqueue('del', 'delete-workout', { ...payload, after: null }, NOW);
+    expect((await outbox.drain(b.send, 0, NOW, op => op.id === 'del')).retried).toBe(1);
+    expect(f.calls.find(c => c.op.startsWith('invoke:'))?.args[0]).toEqual({ account: ME, mutation: { kind: 'delete', id: before.id, opId: 'del', baseVersion: 1, before } });
+  });
+});

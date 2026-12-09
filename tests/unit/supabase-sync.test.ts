@@ -113,3 +113,34 @@ describe('submit-workouts function (source text; the Deno runtime is not run her
     expect(src).not.toMatch(/source: \{ kind: 'manual' \}/);
   });
 });
+
+it('queues explicit offline Train edits and deletes, preserving account and original contents', async () => {
+  const { GameStore } = await import('../../src/state/store');
+  const { defaultAppearance } = await import('../../src/core/save/schema');
+  const storage = createMemoryStorage();
+  const outbox = new Outbox(storage);
+  const stamp = '2026-01-03T12:00:00Z';
+  const store = new GameStore(storage, () => stamp);
+  store.createHero({ name: 'Fixture', appearance: defaultAppearance() });
+  markLinked(storage, UID);
+  const stop = startSyncLoop({
+    outbox, storage, current: () => { const s = store.getState(); return s.save ? { slot: s.slot, workouts: s.save.workouts } : null; },
+    onWorkoutChange: fn => store.onWorkoutChange(fn), subscribe: store.subscribe, onAuthChange: () => () => {}, userId: async () => UID,
+    enqueue: (w, _slot, uid) => outbox.enqueue('submit:' + w.id, 'submit-workouts', { workout: w, uid }, stamp),
+    send: vi.fn(), online: () => false, now: () => Date.parse(stamp),
+  });
+  try {
+    await new Promise(resolve => setTimeout(resolve, 0));
+    store.logWorkout({ id: 'w1', performedAt: stamp, category: 'strength', durationMin: 10 });
+    store.editWorkout('w1', { durationMin: 30 });
+    store.deleteWorkout('w1');
+    expect(outbox.list().map(op => op.kind)).toEqual(['submit-workouts','edit-workout','delete-workout']);
+    expect(outbox.list()[1]!.payload).toMatchObject({ uid: UID, before: { durationMin: 10 }, after: { durationMin: 30 } });
+    expect(outbox.list()[2]!.payload).toMatchObject({ uid: UID, before: { durationMin: 30 }, after: null });
+    store.enterDemo('day1');
+    const demoId = store.getState().save!.workouts[0]!.id;
+    store.deleteWorkout(demoId);
+    store.exitDemo(); store.resetPlayer();
+    expect(outbox.size).toBe(3);
+  } finally { stop(); }
+});

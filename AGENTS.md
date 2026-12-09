@@ -446,6 +446,8 @@ authoring session deployed nothing.
 
 ## 9. Status: what is done, partial and planned
 
+T96 queues explicit edits/deletes of previously queued player workouts for the linked account. The sender compares legacy account content, pins the base version before transmission and retains conflicts for review. T97 tests the real client and write handler against local PGlite with `npx tsx tests/integration/workout-sync.mts` (an optional argument selects the T95 handler in another worktree).
+
 ### Completed and verified
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+D-017 client sync requires the T95 server contract and the T88 Settings issue list. Test with two real devices/accounts before enabling hosted services.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

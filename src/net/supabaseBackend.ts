@@ -6,7 +6,7 @@
 // kept as the SERVER card (what friends see) in its own storage key. It never overwrites the local save: the local save
 // is the player's own ledger.
 import type { Battle, Challenge, Friend, SocialBackend, SocialMe } from '../core/social/backend';
-import { isUploadableWorkout } from '../core/workouts/validate';
+import { isUploadableWorkout, validateWorkout } from '../core/workouts/validate';
 import { normaliseFriendCode } from '../core/social/backend';
 import type { ChallengeMode } from '../core/social/challenge';
 import type { BattleRecord, PublicHeroCard, Workout } from '../core/types';
@@ -38,6 +38,7 @@ export class PendingFriendError extends Error {
 }
 
 export interface SubmitResponse {
+  conflicts?: { opId: string; errors: string[] }[]; retry?: { opId: string; errors: string[] }[];
   accepted?: string[]; rejected?: { opId: string; errors: string[] }[]; snapshot?: PublicHeroCard; rulesVersion?: number; simVersion?: number;
 }
 
@@ -69,8 +70,8 @@ export class SupabaseSocialBackend implements SocialBackend {
       return raw ? (JSON.parse(raw) as PublicHeroCard) : null;
     } catch { return null; }
   }
-  private async storeServerCard(card: PublicHeroCard): Promise<void> {
-    this.o.storage.setItem(SERVER_CARD_KEY + (await this.userId()), JSON.stringify(card));
+  private async storeServerCard(card: PublicHeroCard, account?: string): Promise<void> {
+    this.o.storage.setItem(SERVER_CARD_KEY + (account ?? await this.userId()), JSON.stringify(card));
   }
 
   /** The client card is ignored: an empty submit asks the server to recompute and return the snapshot. */
@@ -97,8 +98,61 @@ export class SupabaseSocialBackend implements SocialBackend {
     return this.o.outbox.enqueue(submitOpId(workout.id), 'submit-workouts', { workout, uid }, this.o.now());
   }
 
-  private invokeSubmit(items: { opId: string; workout: Workout }[]) {
-    return this.o.client.functions.invoke('submit-workouts', { body: { workouts: items } });
+  private invokeSubmit(items: { opId: string; workout: Workout }[], account?: string) {
+    return this.o.client.functions.invoke('submit-workouts', { body: { workouts: items, ...(account && { account }) } });
+  }
+
+  private async acknowledgement(op: OutboxOp, reply: Res, uid?: string): Promise<SendResult> {
+    if (reply.error) return mapErrorToSendResult(reply.error);
+    const body = (reply.data ?? {}) as SubmitResponse;
+    const conflict = body.conflicts?.find(x => x.opId === op.id);
+    if (conflict) return { status: 'conflict', reason: conflict.errors.join('; ') };
+    const bad = body.rejected?.find(x => x.opId === op.id);
+    if (bad) return { status: 'rejected', reason: bad.errors.join('; ') || 'rejected by server' };
+    const retry = body.retry?.find(x => x.opId === op.id);
+    if (retry) return { status: 'retry', error: retry.errors.join('; ') };
+    if (!body.accepted?.includes(op.id)) return { status: 'retry', error: 'server did not acknowledge the op' };
+    if (body.snapshot) await this.storeServerCard(body.snapshot, uid);
+    return { status: 'ok' };
+  }
+
+  private async sendChange(op: OutboxOp): Promise<SendResult> {
+    const p = op.payload as { uid?: string; before?: Workout; after?: Workout | null; baseVersion?: number } | null;
+    const before = validateWorkout(p?.before);
+    if (!p?.uid || !before.ok || !isUploadableWorkout(before.workout)) return { status: 'rejected', reason: 'Invalid original workout.' };
+    if (op.kind === 'edit-workout') {
+      const next = validateWorkout(p.after);
+      if (!next.ok || !isUploadableWorkout(next.workout) || next.workout.id !== before.workout.id)
+        return { status: 'rejected', reason: 'Invalid edited workout.' };
+    }
+    const id = before.workout.id;
+    let baseVersion = p.baseVersion;
+    if (baseVersion === undefined) {
+      // Existing linked saves only recorded workout ids. Compare the exact version the player edited before pinning a server version.
+      const read = await this.o.client.from('workouts').select('data,version,last_op_id').eq('owner_id', p.uid).eq('id', id).maybeSingle();
+      if (read.error) return { status: 'retry', error: messageOf(read.error) };
+      if (await this.userId() !== p.uid) return { status: 'retry', error: 'Account changed while reading the workout.' };
+      const row = read.data as { data?: unknown; version?: number; last_op_id?: string } | null;
+      if (!row) return op.kind === 'delete-workout' ? { status: 'ok' } : { status: 'conflict', reason: 'The account workout was deleted.' };
+      const stored = validateWorkout(row.data);
+      if (row.last_op_id !== op.id && (!stored.ok || JSON.stringify(stored.workout) !== JSON.stringify(before.workout)))
+        return { status: 'conflict', reason: 'The account workout changed on another device.' };
+      // A reload can lose the local pin after the server commits. An edit increments exactly once.
+      baseVersion = row.last_op_id === op.id && op.kind === 'edit-workout' && row.version
+        ? row.version - 1 : row.version;
+      if (!Number.isSafeInteger(baseVersion) || !baseVersion || baseVersion < 1)
+        return { status: 'retry', error: 'Workout version unavailable.' };
+      this.o.outbox.pinWorkoutVersion(op, baseVersion);
+    }
+    const kind = op.kind === 'edit-workout' ? 'edit' : 'delete';
+    const mutation = { kind, opId: op.id, id, baseVersion, before: before.workout, ...(kind === 'edit' && { workout: p.after }) };
+    const reply = await this.o.client.functions.invoke('submit-workouts', { body: { account: p.uid, mutation } });
+    const context = (reply.error as { context?: Response } | null)?.context;
+    if (context?.status === 400 && typeof context.clone === 'function') {
+      const body = await context.clone().json().catch(() => null) as { error?: string } | null;
+      if (body?.error === 'bad batch') return { status: 'retry', error: 'Server does not support versioned edits yet.' };
+    }
+    return this.acknowledgement(op, reply, p.uid);
   }
 
   /** Outbox sender. Pass to outbox.drain(backend.send, ...) while online and signed in. */
@@ -107,15 +161,11 @@ export class SupabaseSocialBackend implements SocialBackend {
       if (op.kind === 'submit-workouts') {
         const workout = (op.payload as { workout?: Workout } | null)?.workout;
         if (!workout) return { status: 'rejected', reason: 'malformed op payload' };
-        const r = await this.invokeSubmit([{ opId: op.id, workout }]);
-        if (r.error) return mapErrorToSendResult(r.error);
-        const body = (r.data ?? {}) as SubmitResponse;
-        const bad = body.rejected?.find((x) => x.opId === op.id);
-        if (bad) return { status: 'rejected', reason: bad.errors.join('; ') || 'rejected by server' };
-        if (!body.accepted?.includes(op.id)) return { status: 'retry', error: 'server did not acknowledge the op' };
-        if (body.snapshot) await this.storeServerCard(body.snapshot);
-        return { status: 'ok' };
+        const uid = (op.payload as { uid?: string }).uid;
+        const reply = await this.invokeSubmit([{ opId: op.id, workout }], uid);
+        return await this.acknowledgement(op, reply, uid);
       }
+      if (op.kind === 'edit-workout' || op.kind === 'delete-workout') return await this.sendChange(op);
       if (op.kind === 'profile') {
         await this.publishProfile((op.payload ?? {}) as Parameters<SupabaseSocialBackend['publishProfile']>[0]);
         return { status: 'ok' };

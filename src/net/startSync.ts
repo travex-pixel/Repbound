@@ -12,6 +12,7 @@ export function startNetSync(rt: GameRuntime): () => void {
     outbox: rt.outbox,
     storage: rt.storage,
     current: () => { const s = rt.store.getState(); return s.save && !s.isDemo ? { slot: s.slot, workouts: s.save.workouts } : null; },
+    onWorkoutChange: fn => rt.store.onWorkoutChange(fn),
     subscribe: (fn) => rt.store.subscribe(fn),
     userId: async () => (await client.auth.getSession()).data.session?.user.id ?? null,
     onAuthChange: (fn) => { const { data } = client.auth.onAuthStateChange(() => fn()); return () => data.subscription.unsubscribe(); },

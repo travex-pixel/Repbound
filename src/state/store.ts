@@ -72,6 +72,7 @@ export interface GameState {
   storageError: string | null;
 }
 
+export interface WorkoutChange { before: Workout; after: Workout | null }
 type Listener = () => void;
 const LAST_SLOT_KEY = 'repbound:last-slot';
 
@@ -96,6 +97,7 @@ export class GameStore {
     rewards: [], storageError: null,
   };
   private listeners = new Set<Listener>();
+  private readonly workoutListeners = new Set<(change: WorkoutChange) => void>();
   private readonly saves: SaveStore;
 
   constructor(private readonly storage: StorageLike, readonly clock: Clock) {
@@ -108,6 +110,16 @@ export class GameStore {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
   };
+  onWorkoutChange(listener: (change: WorkoutChange) => void): () => void {
+    this.workoutListeners.add(listener);
+    return () => { this.workoutListeners.delete(listener); };
+  }
+
+  private notifyWorkoutChange(before: Workout, after: Workout | null): void {
+    if (this.state.readOnly || this.state.isDemo) return;
+    for (const fn of this.workoutListeners) fn({ before, after });
+  }
+
   private set(patch: Partial<GameState>) {
     this.state = { ...this.state, ...patch };
     for (const fn of this.listeners) fn();
@@ -213,13 +225,16 @@ export class GameStore {
     const next: Workout = { ...old, ...patch, id, source: old.source, loggedAt: this.clock() };
     const v = validateWorkout(next);
     if (!v.ok) return { ok: false, errors: v.errors };
+    this.notifyWorkoutChange(old, v.workout);
     const reward = this.applyLedger(save, save.workouts.map((w) => (w.id === id ? v.workout : w)), 'edited', v.workout);
     return { ok: true, reward };
   }
 
   deleteWorkout(id: string): RewardEvent | null {
     const save = this.requireSave();
-    if (!save.workouts.some((w) => w.id === id)) return null;
+    const old = save.workouts.find(w => w.id === id);
+    if (!old) return null;
+    this.notifyWorkoutChange(old, null);
     return this.applyLedger(save, save.workouts.filter((w) => w.id !== id), 'deleted', null);
   }
 

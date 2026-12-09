@@ -35,7 +35,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 
 | What | Why | Status |
 |---|---|---|
-| WebKit / Safari journey | The WebKit browser is not installed in this environment, and installing browsers is not allowed here | `playwright.config.ts` has a webkit project; it skips with the reason. NOT VERIFIED |
+| WebKit / Safari journey | The Cloud proxy returned HTTP 403 for the WebKit download | `playwright.config.ts` has a webkit project; the hosted first-workout journey passed after installing WebKit ([run](https://github.com/travex-pixel/Repbound/actions/runs/48416352388)). Local WebKit and physical Safari remain NOT VERIFIED |
 | Real phones, GPU frame times, battery | No devices available | NOT VERIFIED; SwiftShader numbers in `docs/QA_E2E.md` are relative only |
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |

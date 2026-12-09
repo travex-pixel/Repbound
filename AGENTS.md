@@ -546,7 +546,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 - **T29 second creative review** (independent reviewers score the build 1–10) and **T15 quality assault**
   (playtest, design, accessibility and security review; fixes).
 - **T16 final executive report.**
-- **Not verified anywhere:** Safari/WebKit (not installed in the authoring environment), real phones and
+- **Hosted WebKit:** the full workflow installed WebKit and passed its first-workout journey on the Linux runner ([run 48416352388](https://github.com/travex-pixel/Repbound/actions/runs/48416352388)).
+- **Not verified anywhere:** physical Safari, real phones and
   GPU frame rates, a live Supabase project, Deno edge runtime, GitHub Actions runs, Vercel's build
   machines beyond the one production deploy (which passed `npm run smoke:prod` on 2026-12-09).
 
@@ -566,7 +567,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 7. **T36 remaining hardening** before any Supabase project is turned on.
 8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.
-9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
+9. **Release readiness:** hosted WebKit journey passed. Remaining: real-device performance pass, security headers (D-020), final report
    (T16).
 
 `node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.

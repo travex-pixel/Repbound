@@ -6,7 +6,7 @@ import { BUILT_IN_TEMPLATES } from '../../core/workouts';
 import { CategoryIcon, IconRepeat, IconPlus, IconTrash } from '../icons';
 import { Dock, Sheet } from '../kit';
 import { useScene, play } from '../hooks';
-import { CATEGORY_LABEL, formatDuration, formatKm, groupHistoryByDay, timeOfDay } from '../format';
+import { CATEGORY_LABEL, formatDuration, formatKm, groupHistoryByDay, newestWorkoutFirst, timeOfDay } from '../format';
 import {
   CategoryPicker, SessionForm, blankDraft, draftFromTemplate, draftFromWorkout, draftToWorkout, type Draft,
 } from './SessionForm';
@@ -37,7 +37,8 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [save.workouts, g.derived],
   );
-  const last = useMemo(() => [...save.workouts].sort((a, b) => (a.performedAt < b.performedAt ? 1 : -1))[0], [save.workouts]);
+  const last = useMemo(() => save.workouts.reduce<Workout | undefined>((latest, workout) =>
+    !latest || newestWorkoutFirst(workout, latest) < 0 ? workout : latest, undefined), [save.workouts]);
 
   const close = () => { setMode(null); setErrors([]); setConfirmDelete(false); };
 

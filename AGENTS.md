@@ -448,6 +448,8 @@ authoring session deployed nothing.
 
 ### Completed and verified
 
+- In a repeated clock hour, the 1:30 am recovery walk at UTC−05 happened 35 minutes after the 1:55 am jog at UTC−04. The previous history and repeat form chose the jog. The updated history and repeat form chose the later walk.
+
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+Include the Train form edit in physical-phone acceptance. Local Chromium evidence is recorded in T117.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

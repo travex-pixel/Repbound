@@ -1,4 +1,5 @@
 // Pure UI helpers: formatting, effort mapping, time arithmetic, history grouping. No DOM, no React.
+import { epochMs } from '../core/time';
 import type { ActivityCategory, AttributeId, FamilyId, RewardLine, Stage, Workout, WorkoutReward } from '../core/types';
 import { MUSCLE_GROUPS, type MuscleGroup, type MuscleRecord } from '../core/types';
 
@@ -164,11 +165,15 @@ export function rewardLineWords(line: RewardLine): string | null {
   return LINE_WORDS[line.kind] ?? line.label;
 }
 
+export function newestWorkoutFirst(a: Workout, b: Workout): number {
+  return epochMs(b.performedAt) - epochMs(a.performedAt);
+}
+
 /** Group the ledger by local day (newest first), attaching what each session credited and why. */
 export function groupHistoryByDay(workouts: readonly Workout[], rewards: readonly WorkoutReward[], nowIso: string): HistoryDay[] {
   const byId = new Map(rewards.map((r) => [r.workoutId, r]));
   const days = new Map<string, HistoryDay>();
-  const sorted = [...workouts].sort((a, b) => (a.performedAt < b.performedAt ? 1 : a.performedAt > b.performedAt ? -1 : 0));
+  const sorted = [...workouts].sort(newestWorkoutFirst);
   for (const w of sorted) {
     const key = w.performedAt.slice(0, 10);
     let day = days.get(key);

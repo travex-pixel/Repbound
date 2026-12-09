@@ -40,3 +40,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
+
+### T117 · Repeat the most recent workout across clock changes
+
+In a repeated clock hour, the 1:30 am recovery walk at UTC−05 happened 35 minutes after the 1:55 am jog at UTC−04. The previous history and repeat form chose the jog. The updated history and repeat form chose the later walk. Physical phone input remains NOT VERIFIED.

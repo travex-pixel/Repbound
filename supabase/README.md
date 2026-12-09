@@ -49,5 +49,8 @@ Note: the app is a Next.js app, which inlines `NEXT_PUBLIC_*` variables at build
 
 `migrations/0002_hardening.sql` adds the atomic rate limiter, the quota/cap/backdating/versioned workout write
 functions, friend-request hardening and the `hero_config` shape check. NOT VERIFIED on Supabase (PGlite only:
-`tests/unit/hardening-sql.test.ts`). The edge functions do not use the new functions yet; until they do, the limits
-are not live. Self-reported workouts cannot be verified, so a determined user can still bank training within the limits.
+`tests/unit/hardening-sql.test.ts`). The submit endpoint uses the write RPCs. The configured per-account limits are 50 new rows per 24-hour window, 5,000 workouts total, up to five years of backdating (1,825 days), and one day of future clock skew. Replaying a stored row uses no quota. The date window applies to edits only when the performed date changes. Self-reported workouts cannot be verified, so a determined user can still bank training within the limits.
+
+A create request accepts the existing `workouts: [{opId, workout}]` batch (maximum 50). A versioned request accepts `mutation: {kind, opId, id, baseVersion, before?, workout?}`. Supply a workout only for an edit. Optional `account` binds a request to the expected signed-in user. Responses identify each accepted, rejected, retriable or conflicted operation and include stored versions for successful creates and edits. A single conflict returns HTTP 409. Daily quota exhaustion returns 429 for a fully deferred batch.
+
+Migration 0004 stores a service-only receipt for each successful edit or deletion. A replay cannot change a replacement workout with the same id. The optional original workout is compared inside the same transaction as the version check. Receipts disappear if their owning account is deleted.

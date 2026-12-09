@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T95 · Account workout writes.** Keep the existing submit endpoint for older clients. New clients can send a single explicit edit or delete with an operation id and base version. Workout creation acknowledges stored duplicates. The client can retry quota exhaustion, while a full account ledger is reported as a permanent refusal. Migration 0004 retains successful mutation receipts so a delayed replay cannot delete a newly created replacement with the same id and base version.

@@ -108,7 +108,7 @@ describe('startSyncLoop', () => {
 describe('submit-workouts function (source text; the Deno runtime is not run here)', () => {
   it('refuses any workout that is not self-logged instead of relabelling it', async () => {
     const { readFileSync } = await import('node:fs');
-    const src = readFileSync('supabase/functions/submit-workouts/index.ts', 'utf8');
+    const src = readFileSync('supabase/functions/submit-workouts/write.ts', 'utf8');
     expect(src).toMatch(/if \(w\.source\.kind !== 'manual'\) \{ rejected\.push/);
     expect(src).not.toMatch(/source: \{ kind: 'manual' \}/);
   });

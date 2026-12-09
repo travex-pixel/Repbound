@@ -20,10 +20,13 @@ export const IconHearth = (p: P) => (
     <path d="M12 18.2c-2 0-3-1.3-3-2.7 0-1.6 1.4-2.3 1.8-3.8 1.3.8 1.7 1.7 1.7 2.4.5-.3.8-.8.8-1.4 1 .8 1.7 1.6 1.7 2.8 0 1.4-1.1 2.7-3 2.7z" fill="currentColor" stroke="none" />
   </Svg>
 );
-/** Dumbbell. */
+/** Stepped iron plates and a short handle, on the same 24px grid as the other tab icons. */
 export const IconTrain = (p: P) => (
   <Svg {...p}>
-    <path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10" />
+    <g fill="currentColor" stroke="none">
+      <path d="M2 9h3v6H2zM6 6h4v12H6zM14 6h4v12h-4zM19 9h3v6h-3z" />
+      <path d="M4 11h16v2H4z" />
+    </g>
   </Svg>
 );
 /** Crossed swords. */

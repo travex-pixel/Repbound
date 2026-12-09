@@ -372,6 +372,7 @@ export class HeroRig {
       this.part(env, `upperArm${side}` as BoneId, () => {
         paintArmSkin(env, 'upper', f);
         if (g) paintUpperArmOutfit(env, g, f);
+        else kit?.top.sleeve?.(env, f);
       });
       this.part(env, `forearm${side}` as BoneId, () => {
         paintArmSkin(env, 'fore', f);

@@ -96,7 +96,7 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
   const next = () => {
     if (phase === 'gains' && sanctuary) {
       director.show({
-        kind: 'hearth', look: store.getState().derived!.look, tier: newTier, trophies: Object.keys(g.save?.bossesDefeated ?? {}),
+        kind: 'hearth', look: store.getState().derived!.sanctuaryLook, tier: newTier, trophies: Object.keys(g.save?.bossesDefeated ?? {}),
         vitality: g.derived?.vitality.state ?? 'rested', mood: 'cheer',
       });
       play('level_up');

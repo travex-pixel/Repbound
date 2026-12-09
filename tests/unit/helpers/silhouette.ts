@@ -14,7 +14,7 @@ export interface SilSpec {
   frames: number;
   seed?: number;
 }
-export interface Mask { w: number; h: number; ox: number; oy: number; bits: Uint8Array }
+export interface Mask { w: number; h: number; ox: number; oy: number; colourHash: number; bits: Uint8Array }
 
 let bundle: string | null = null;
 async function getBundle(): Promise<string> {
@@ -32,8 +32,10 @@ window.__sil = (specs) => specs.map((s) => {
   const w = c.canvas.width, h = c.canvas.height;
   const d = c.canvas.getContext('2d').getImageData(0, 0, w, h).data;
   let bits = '';
+  let colourHash = 2166136261;
+  for (const value of d) colourHash = Math.imul(colourHash ^ value, 16777619);
   for (let i = 0; i < w * h; i++) bits += d[i * 4 + 3] >= 128 ? '1' : '0';
-  return { w, h, ox: c.originX, oy: c.originY, bits };
+  return { w, h, ox: c.originX, oy: c.originY, bits, colourHash };
 });
 window.__portrait = (look) => {
   const r = new HeroRig(look, undefined, 1);
@@ -83,7 +85,7 @@ export async function silhouettes(specs: SilSpec[]): Promise<Mask[]> {
   try {
     await page.setContent('<html><body></body></html>');
     await page.addScriptTag({ content: await getBundle() });
-    const res = (await page.evaluate((s) => (window as unknown as { __sil: (x: unknown) => unknown }).__sil(s), specs as unknown)) as { w: number; h: number; ox: number; oy: number; bits: string }[];
+    const res = (await page.evaluate((s) => (window as unknown as { __sil: (x: unknown) => unknown }).__sil(s), specs as unknown)) as { w: number; h: number; ox: number; oy: number; bits: string; colourHash: number }[];
     return res.map((r) => ({ ...r, bits: Uint8Array.from(r.bits, (c) => (c === '1' ? 1 : 0)) }));
   } finally {
     await page.close();

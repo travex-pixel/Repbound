@@ -34,6 +34,7 @@ export interface Derived {
   vitality: VitalityInfo;
   equipped: ItemDef[];
   look: HeroLook;
+  sanctuaryLook: HeroLook;
   loadout: Loadout;
   abilities: AbilityDef[];
   combat: CombatStats;
@@ -84,6 +85,7 @@ export function derive(save: SaveData, nowIso: string): Derived {
     vitality: computeVitality(save.workouts, nowIso),
     equipped,
     look,
+    sanctuaryLook: save.settings.sanctuaryOutfit === 'gear' ? look : buildHeroLook(save.hero, progress, equipped, { dress: 'training' }),
     loadout: validateLoadout(save.loadout, progress),
     abilities: availableAbilities(progress),
     combat: heroCombatStats(progress, equipped),

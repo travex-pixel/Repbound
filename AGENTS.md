@@ -473,6 +473,9 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - add an item with no code (`public/assets/equipment/dusk-mantle` is the example);
   - body-part PNG overrides, including frame-specific ones;
   - `validate:assets`; the Studio with physique sliders.
+- **T33 training wear.** Both frames can wear a singlet, tee, sports top or no top with shorts, leggings
+  or trousers in six dyes. Hearth and inspection use the sanctuary outfit preference; the gear tab and
+  combat show equipped gear. T34 covers the player-facing wardrobe controls.
 - **PWA:** offline shell; updates wait for the player (an in-game toast).
 - **Save safety:** migrations, sanitiser, backups, read-only for newer saves, import with backup.
 - **Security fixes:**
@@ -518,11 +521,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - CSP and security headers, edge-function CORS, the build guard against `NEXT_PUBLIC_TEST_HOOKS` with a
     real Supabase URL, removing the unused `@supabase/ssr`, and pinning Actions to SHAs.
   - Details: `docs/DEFECTS.md` D-016..D-020.
-- **Training wear (T33).** The data model exists (`appearance.wear`: singlet, tee, sports top, none ×
-  shorts, leggings, trousers × colour), but `training` dress still paints the reference outfit. Painting
-  each garment on both frames is not done. Then the Hearth and the inspection views should use training
-  wear when `settings.sanctuaryOutfit === 'training'` (the default), with combat staying in gear. That
-  scene wiring is not done either.
+
 
 ### Planned (not started)
 
@@ -559,7 +558,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 3. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
    history must be unmistakable in the hero's body. Add a contact-sheet test or e2e screenshot of the six
    builds on both frames, and judge it at real phone scale.
-4. **T33 training wear** on both frames, and the Hearth and inspection views showing it.
+4. **T33 training wear** is implemented; T34 exposes wardrobe controls.
 5. **T34 customisation UI** (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
    frames, Studio face and hair pickers).
 6. **T35 physique QA**, including the in-game progressive-change e2e.

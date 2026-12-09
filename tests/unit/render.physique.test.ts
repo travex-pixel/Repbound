@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeSilhouetteBrowser, hasChromium, overridePixels, silArea, silDiff, silHeight, silhouettes, type SilSpec } from './helpers/silhouette';
-import type { BodyFrame, HeroDress, HeroLook, Morphology, Stage } from '../../src/core/types';
+import { TRAINING_BOTTOMS, TRAINING_TOPS } from '../../src/core/character/appearance';
+import type { TrainingBottom, TrainingTop, BodyFrame, HeroDress, HeroLook, Morphology, Stage } from '../../src/core/types';
 import { CLIP_IDS } from '../../src/render/rig/clips';
 import { HeroRig } from '../../src/render/rig/HeroRig';
 import { BASE_DIMS, dimsFor, MAX_PHYSIQUE_HEIGHT } from '../../src/render/rig/skeleton';
@@ -76,6 +77,25 @@ describe('footwork', () => {
 
 describe.skipIf(!hasChromium)('rendered physique (real canvas in headless Chromium)', () => {
   afterAll(() => closeSilhouetteBrowser());
+
+  it('renders each saved training garment and dye on each frame; minimal ignores the wardrobe', async () => {
+    for (const frame of ['male', 'female'] as const) {
+      const look = mk('balanced', frame);
+      const wearing = (top: TrainingTop, bottom: TrainingBottom, color: number, dress: HeroDress = 'training') =>
+        spec({ ...look, dress, appearance: { ...look.appearance, wear: { top, bottom, color } } });
+      const samples = await silhouettes([
+        ...TRAINING_TOPS.map(top => wearing(top, 'shorts', 0)),
+        ...TRAINING_BOTTOMS.map(bottom => wearing('tee', bottom, 0)),
+        wearing('tee', 'shorts', 2),
+        wearing('tee', 'leggings', 1, 'minimal'), wearing('none', 'shorts', 0, 'minimal'),
+      ]);
+      const hashes = samples.map(s => s.colourHash);
+      expect(new Set(hashes.slice(0, 4)).size).toBe(4);
+      expect(new Set(hashes.slice(4, 7)).size).toBe(3);
+      expect(hashes[7]).not.toBe(hashes[4]);
+      expect(hashes[8]).toBe(hashes[9]);
+    }
+  }, 60_000);
 
   it('arm and leg specialists differ in silhouette (same stage, palette, items)', async () => {
     for (const frame of ['male', 'female'] as const) {

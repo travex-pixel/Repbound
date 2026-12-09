@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Sanctuary wardrobe (T33).** Derive a sanctuary look alongside the combat look. The character sheet displays equipment while the Gear tab is active, then uses the sanctuary preference for inspection. The saved dye follows the hero across family changes. The Studio minimal outfit keeps fixed colours for comparable physique screenshots.

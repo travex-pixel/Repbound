@@ -17,7 +17,7 @@ export function CharacterSheet({ open, onClose }: { open: boolean; onClose(): vo
   const [tab, setTab] = useState<Tab>('gear');
   const g = useGame();
   const director = useDirector();
-  const look = g.derived?.look;
+  const look = tab === 'gear' ? g.derived?.look : g.derived?.sanctuaryLook;
   // The hero is the point of this sheet: borrow the canvas for a 2x close-up above the peek, hand it back on close.
   useEffect(() => {
     if (!open) return;

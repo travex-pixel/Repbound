@@ -93,13 +93,15 @@ Fitted cloth (tunic, vest, jacket, pants that are not wide) shows the same lines
 | Mode | Painted |
 |---|---|
 | `gear` | Stage outfit (`garbFor`) plus item layers, scarf and cape. Garments follow the frame's torso, pelvis, arm and leg outlines, so physique reads through the silhouette |
-| `training` | The wear kit; today equal to `minimal` |
+| `training` | Saved training top and bottom, in one of six dyes. Tee sleeves follow each upper arm; fitted leggings and loose cuffed trousers follow both leg bones. |
 | `minimal` | Reference outfit: male fitted shorts, bare torso; female sports top and fitted shorts; the same simple training shoes. No stage garb, scarf, item layers, weapon or aura. Colours are fixed, so the outfit is identical on every build |
 
 `wearKit(env)` in `painters/outfit.ts` returns `{ top, bottom, foot }` from the tables `TOPS` and `BOTTOMS` keyed
-by `TrainingTop` and `TrainingBottom`; a missing entry falls back to the reference piece. To add a garment:
-add one entry (`paint` in the chest bone for a top; `pelvis`, `thigh`, `shin` and `hem` for a bottom) and change
-`wearKit` to read `env.app.wear` for `training`.
+by `TrainingTop` and `TrainingBottom`. Training reads `env.app.wear`. The top paints the chest and may
+paint each upper-arm sleeve. Bottoms paint pelvis, thigh and shin, with their own hem and fabric allowance.
+The Hearth, Train dock, sanctuary reveal and character inspection use the sanctuary outfit preference.
+The gear inventory, Forge equip preview and combat show equipped items.
+
 
 ## Parts and overrides
 

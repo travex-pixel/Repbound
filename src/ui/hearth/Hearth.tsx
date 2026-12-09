@@ -12,9 +12,9 @@ export function HearthScreen() {
   const director = useDirector();
   const d = g.derived!;
   useScene(() => ({
-    kind: 'hearth', look: d.look, tier: d.progress.sanctuaryTier,
+    kind: 'hearth', look: d.sanctuaryLook, tier: d.progress.sanctuaryTier,
     trophies: Object.keys(g.save!.bossesDefeated), vitality: d.vitality.state,
-  }), [d.look, d.vitality.state, d.progress.sanctuaryTier, g.save!.bossesDefeated]);
+  }), [d.sanctuaryLook, d.vitality.state, d.progress.sanctuaryTier, g.save!.bossesDefeated]);
   useEffect(() => {
     director.onHeroTap(() => ui.openCharacter());
     return () => director.onHeroTap(null);

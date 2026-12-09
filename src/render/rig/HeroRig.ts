@@ -277,7 +277,7 @@ export class HeroRig {
   private solveNow(): void {
     const spin = this.reducedMotion ? 0 : flourishSpin(this.clip.id, this.style, this.time, this.phase, this.look.weaponKind);
     let pose = this.pose;
-    if (this.clip.id === 'idle' && this.look.dress === 'minimal') {
+    if (this.clip.id === 'idle' && (this.look.dress === 'minimal' || this.look.dress === 'training')) {
       pose = this.inspectionPose;
       pose.set(this.pose);
       // Open the guard so both the chest and the arms can be inspected, even on a paused frame.
@@ -286,10 +286,12 @@ export class HeroRig {
       pose[CH.armF1] = pose[CH.armF1] * 0.15 + this.runnerStance * 0.62 + armLead * 0.65;
       pose[CH.armB0] -= 0.85;
       pose[CH.armB1] *= 0.15;
+      // Give thicker thighs room between the knees in the inspection stance.
+      const legSpread = Math.min(0.27, this.dims.s.thighs * 0.46);
       // Lean, defined calves give a runner a staggered stance at rest.
       pose[CH.chest] += this.runnerStance * 0.16;
-      pose[CH.legF0] += this.runnerStance * 0.21;
-      pose[CH.legB0] -= this.runnerStance * 0.23;
+      pose[CH.legF0] += legSpread + this.runnerStance * 0.21;
+      pose[CH.legB0] -= legSpread + this.runnerStance * 0.23;
       pose[CH.legB1] -= this.runnerStance * 0.12;
     }
     pose[CH.weapon] += spin;

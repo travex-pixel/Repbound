@@ -96,6 +96,15 @@ describe.skipIf(!hasChromium)('rendered physique (real canvas in headless Chromi
           expect(silDiff(m[i], m[j]), `${frame}: ${ids[i]} vs ${ids[j]}`).toBeGreaterThan(0.045);
         }
       }
+      const chestVsBalanced = silDiff(m[ids.indexOf('chest')], m[ids.indexOf('balanced')]);
+      console.log(`chest vs balanced (${frame}): ${chestVsBalanced.toFixed(3)}`);
+      expect.soft(chestVsBalanced, `${frame} chest vs balanced`).toBeGreaterThan(0.12);
+      const [trainingChest, trainingBalanced] = await silhouettes(
+        ['chest', 'balanced'].map(id => spec(mk(id, frame, { dress: 'training' }))),
+      );
+      const trainingDifference = silDiff(trainingChest, trainingBalanced);
+      console.log(`training chest vs balanced (${frame}): ${trainingDifference.toFixed(3)}`);
+      expect(trainingDifference).toBeGreaterThan(0.12);
       const novice = m[ids.indexOf('novice')];
       const out: string[] = [];
       for (const [i, id] of ids.entries()) {

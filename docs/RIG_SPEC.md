@@ -125,3 +125,5 @@ Artist checklist for a frame-specific part:
 
 Painters build outlines in a shared scratch polygon (`Poly`) and read colours from a per-skin memo
 (`bodyCols`); the stage outfit is built once per look. No painter allocates per frame beyond canvas calls.
+
+In minimal dress and training wear, idle inspection spreads the hips by up to 0.27 radians per leg as thigh size increases. This makes the leg silhouette visible between the two feet. Chest and balanced fixture outlines are compared in both outfits using differently occupied pixels divided by the larger silhouette area.

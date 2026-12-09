@@ -494,10 +494,10 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ### Implemented but not good enough yet
 
-- **Physique readability (T37).** In minimal dress the idle hero opens the elbows. The upper arm
+- **Physique readability (T37).** The idle hero opens the elbows in minimal dress and training wear. The upper arm
   clears the torso as it grows and the chest and lats extend beyond the waist. At stage 1 the
-  arm/leg silhouette differences measure 0.264 (male) and 0.215 (female). Defined calves and
-  low calf mass produce a staggered endurance stance. Female chest and balanced still look similar.
+  arm/leg silhouette differences measure 0.369 (male) and 0.339 (female). Defined calves and
+  low calf mass produce a staggered endurance stance. Thigh growth widens the planted stance. Chest versus balanced differs by 18.1% on the male frame and 17.9% on the female frame.
   Compare the 390×844 Studio crops in `docs/qa/physique-atlas-before.png` and
   `docs/qa/physique-atlas-after.png`. Real-device recognition and the history-based T35 check remain open.
 - **Face options** (nose, mouth, brow) differ by only 1–3 px and are hard to tell apart at 1×. The bob and
@@ -552,7 +552,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.
 3. **T37 physique readability.** The first visual pass and twelve-build comparison are recorded in
-   section 9. Use the same scale in the independent T35 history-based check.
+   section 9. Use the same scale in the independent T35 history-based check and confirm identification on a phone.
 4. **T33 training wear** on both frames, and the Hearth and inspection views showing it.
 5. **T34 customisation UI** (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
    frames, Studio face and hair pickers).

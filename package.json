@@ -16,6 +16,9 @@
     "verify": "npm run typecheck && npm test && npm run validate:assets && npm run build"
   },
   "dependencies": {
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/pixelify-sans": "^5.3.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

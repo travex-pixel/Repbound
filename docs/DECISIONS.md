@@ -41,3 +41,13 @@ workers. See `docs/HARNESS_ADOPTION.md`.
 Dropping `assets/equipment/<id>/item.json` + PNGs adds an item with no index file and no code change;
 Vite fingerprints the PNGs for caching. (Acceptance A5 said `public/assets`; the intent — data and PNGs
 only, no `src/` change — is unchanged.) Reverse if assets must be swapped without a rebuild.
+
+**D10 — Typography: Cinzel (titles), Alegreya Sans (body), Pixelify Sans (numbers and stats),**
+bundled from `@fontsource/*` (SIL OFL 1.1, served from our own build; no font CDN at runtime). Three
+faces: a carved fantasy display face, a warm humanist body face readable at 14 px, and a pixel face that
+ties numbers to the pixel-art world. Reverse if the bundle weight matters more than identity.
+
+**D11 — React talks to the canvas only through `Director` (`src/render/director.ts`).** The UI asks for
+scenes (`hearth`, `forge`, `arena`, `battle`, `rivals`, `preview`, `title`); the director draws them and
+reports battle HUD values back. This let the UI and the renderer be built in parallel, and keeps React
+out of the frame loop.

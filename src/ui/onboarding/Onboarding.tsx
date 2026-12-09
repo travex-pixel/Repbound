@@ -77,11 +77,11 @@ export function Onboarding() {
               <div className="seg">{HAIR_STYLES.map((s, i) => (
                 <button key={s} className={`chip ${look.hairStyle === i ? 'on' : ''}`} aria-pressed={look.hairStyle === i} data-testid={`style-${i}`} onClick={() => setLook({ ...look, hairStyle: i })}>{s}</button>
               ))}</div></div>
+            <button className="btn primary block" data-sfx="confirm" data-testid="btn-look-next" disabled={name.trim() === ''} onClick={() => setStep('premise')}>Continue</button>
             <details>
               <summary className="btn ghost">Training wardrobe</summary>
               <WardrobeFields value={appearanceOf(look)} change={clothes => setLook({ ...look, ...clothes })} />
             </details>
-            <button className="btn primary block" data-sfx="confirm" data-testid="btn-look-next" disabled={name.trim() === ''} onClick={() => setStep('premise')}>Continue</button>
           </div>
         </div>
       )}

@@ -64,6 +64,24 @@ describe('GameStore — first-two-minutes journey (headless)', () => {
     expect(replay.result).toEqual(fight.result);
   });
 
+  it('saves clothing, build and sanctuary preference without changing workout progress', () => {
+    const storage = createMemoryStorage();
+    const store = new GameStore(storage, fixedClock(T0));
+    store.boot();
+    store.createHero({ name: 'Ada', appearance: { skinTone: 3, hairColor: 0, hairStyle: 1, build: 0.5, eyeColor: 2 } });
+    store.logWorkout({ performedAt: T0, category: 'run', durationMin: 30, distanceKm: 5 });
+    const before = store.getState();
+    const wear = { top: 'tee', bottom: 'trousers', color: 2 } as const;
+    store.updateWardrobe({ wear, build: 0.75 }, 'gear');
+    const reloaded = new GameStore(storage, fixedClock(T0));
+    reloaded.boot();
+    const after = reloaded.getState();
+    expect(after.save!.hero.appearance).toEqual({ ...before.save!.hero.appearance, wear, build: 0.75 });
+    expect(after.save!.settings.sanctuaryOutfit).toBe('gear');
+    expect(after.save!.workouts).toEqual(before.save!.workouts);
+    expect(after.derived!.progress).toEqual(before.derived!.progress);
+  });
+
   it('logging the same id twice is refused; deleting a workout removes its rewards and items', () => {
     const store = new GameStore(createMemoryStorage(), fixedClock(T0));
     store.boot();
@@ -95,24 +113,6 @@ describe('GameStore — first-two-minutes journey (headless)', () => {
     expect(back.isDemo).toBe(false);
     expect(back.save!.hero.name).toBe('Player');
     expect(back.save!.workouts).toHaveLength(0);
-  });
-
-  it('saves clothing, build and sanctuary preference without changing workout progress', () => {
-    const storage = createMemoryStorage();
-    const store = new GameStore(storage, fixedClock(T0));
-    store.boot();
-    store.createHero({ name: 'Ada', appearance: { skinTone: 3, hairColor: 0, hairStyle: 1, build: 0.5, eyeColor: 2 } });
-    store.logWorkout({ performedAt: T0, category: 'run', durationMin: 30, distanceKm: 5 });
-    const before = store.getState();
-    const wear = { top: 'tee', bottom: 'trousers', color: 2 } as const;
-    store.updateWardrobe({ wear, build: 0.75 }, 'gear');
-    const reloaded = new GameStore(storage, fixedClock(T0));
-    reloaded.boot();
-    const after = reloaded.getState();
-    expect(after.save!.hero.appearance).toEqual({ ...before.save!.hero.appearance, wear, build: 0.75 });
-    expect(after.save!.settings.sanctuaryOutfit).toBe('gear');
-    expect(after.save!.workouts).toEqual(before.save!.workouts);
-    expect(after.derived!.progress).toEqual(before.derived!.progress);
   });
 
   it('invalid workouts are rejected with readable errors', () => {

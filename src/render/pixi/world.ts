@@ -106,6 +106,9 @@ export class HeroActor {
   facing: 1 | -1 = 1;
   /** Seconds this actor is held still by local hit-stop. */
   hold = 0;
+  /** A 1 px light separation halo (CSS colour), for dark-on-dark moments such as boss fights. */
+  halo: string | null = null;
+  private haloCanvas: HTMLCanvasElement | null = null;
   /** Tween target for movement (battle); null when idle. */
   private tween: { x0: number; x1: number; t: number; dur: number } | null = null;
 
@@ -142,10 +145,28 @@ export class HeroActor {
 
   render(): void {
     const c = this.live.ctx;
-    c.clearRect(0, 0, this.live.canvas.width, this.live.canvas.height);
+    const { width: w, height: h } = this.live.canvas;
+    c.clearRect(0, 0, w, h);
     this.rig.draw(c, this.ox, this.oy, this.facing);
+    if (this.halo) this.paintHalo(c, w, h, this.halo);
     this.live.refresh();
     this.sprite.position.set(Math.round(this.x) - this.ox, Math.round(this.y) - this.oy);
+  }
+
+  private paintHalo(c: CanvasRenderingContext2D, w: number, h: number, colour: string): void {
+    // silhouette of the drawn hero in the halo colour, stamped 1 px around it, behind the hero
+    const hc = (this.haloCanvas ??= Object.assign(document.createElement('canvas'), { width: w, height: h }));
+    const x = hc.getContext('2d');
+    if (!x) return;
+    x.globalCompositeOperation = 'copy';
+    x.drawImage(this.live.canvas, 0, 0);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = colour;
+    x.fillRect(0, 0, w, h);
+    c.save();
+    c.globalCompositeOperation = 'destination-over';
+    c.drawImage(hc, 1, 0); c.drawImage(hc, -1, 0); c.drawImage(hc, 0, 1); c.drawImage(hc, 0, -1);
+    c.restore();
   }
 
   /** Rough hit box in world pixels for taps. */
@@ -167,6 +188,11 @@ export class BossActor {
   y = 0;
   facing: 1 | -1 = -1;
   hold = 0;
+  /**
+   * The boss's body is drawn this far behind its simulated position, so at melee range the hero
+   * stands clear of the torso and only the fists reach across (the hero must never be lost).
+   */
+  standoff = 18;
   private tween: { x0: number; x1: number; t: number; dur: number } | null = null;
 
   constructor(ctx: SceneContext) {
@@ -199,8 +225,11 @@ export class BossActor {
     c.clearRect(0, 0, BOSS_W, BOSS_H);
     this.rig.draw(c, BOSS_OX, BOSS_OY, this.facing);
     this.live.refresh();
-    this.sprite.position.set(Math.round(this.x) - BOSS_OX, Math.round(this.y) - BOSS_OY);
+    this.sprite.position.set(Math.round(this.visX) - BOSS_OX, Math.round(this.y) - BOSS_OY);
   }
+
+  /** Where the body is drawn (simulated x pushed back by the standoff). */
+  get visX(): number { return this.x - this.facing * this.standoff; }
 }
 
 // ── FX canvas: particles, telegraphs, floating words ─────────────────────────────────────────

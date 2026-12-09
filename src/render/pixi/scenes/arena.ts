@@ -94,7 +94,16 @@ export class ArenaScene implements PixiScene {
   // ── modes ────────────────────────────────────────────────────────────────────────────────
 
   private apply(mode: ArenaMode, first: boolean): void {
-    if (this.battle && !this.battle.doneCalled) this.finishBattle(true);
+    const bt = this.battle;
+    if (mode.kind === 'battle' && bt && !bt.doneCalled && bt.setup === mode.setup && bt.result === mode.result) {
+      // The same battle asked for again (React re-running an effect): keep playing, take the new callbacks.
+      bt.onHud = mode.onHud;
+      bt.onDone = mode.onDone;
+      bt.speed = mode.speed;
+      this.mode = mode;
+      return;
+    }
+    if (bt && !bt.doneCalled) this.finishBattle(true);
     this.mode = mode;
     const variant = mode.kind === 'arena' && mode.bossTier === 3 ? 'wilds'
       : mode.kind === 'battle' && mode.setup.b.kind === 'boss' && mode.setup.b.id.endsWith(':3') ? 'wilds' : 'ring';
@@ -104,6 +113,7 @@ export class ArenaScene implements PixiScene {
     if (mode.kind === 'arena') {
       this.dropHeroB();
       const a = this.ensureHeroA(mode.look);
+      a.halo = null;
       a.x = Math.round(env.w * 0.2); a.y = env.floorY; a.facing = 1;
       a.rig.setExpression('determined');
       a.rig.play('idle', { loop: true });
@@ -159,7 +169,8 @@ export class ArenaScene implements PixiScene {
   }
 
   private ensureBoss(): BossActor {
-    if (!this.boss) { this.boss = new BossActor(this.ctx); this.actorsLayer.addChild(this.boss.sprite); }
+    // the boss is always drawn first: the hero stays in front of it
+    if (!this.boss) { this.boss = new BossActor(this.ctx); this.actorsLayer.addChildAt(this.boss.sprite, 0); }
     this.boss.sprite.visible = true;
     return this.boss;
   }
@@ -191,13 +202,15 @@ export class ArenaScene implements PixiScene {
       boss.rig.reset();
       boss.rig.setPhase(1);
       void tier;
+      a.halo = 'rgba(255,236,200,0.55)';
       b = boss;
     } else {
+      a.halo = null;
       this.dropBoss();
       this.dropHeroB();
       const hb = new HeroActor(this.ctx, m.setup.b.look ?? lookA, 9);
       hb.rig.rim = -1;
-      this.actorsLayer.addChild(hb.sprite);
+      this.actorsLayer.addChildAt(hb.sprite, 0);
       this.heroB = hb;
       b = hb;
     }
@@ -300,8 +313,9 @@ export class ArenaScene implements PixiScene {
         this.cam.kick(dir * (e.crit ? 5 : e.heavy ? 4 : 2), e.heavy ? 2 : 0);
         if (e.crit || e.heavy) this.cam.addTrauma(e.crit ? 0.25 : 0.18);
         const top = target instanceof BossActor ? target.y - 70 : target.y - 52;
-        this.fx.emit({ count: e.crit ? 18 : 10, x: target.x - dir * 6, y: top + 22, speed: [30, 90], angle: dir > 0 ? [-0.9, 0.9] : [Math.PI - 0.9, Math.PI + 0.9], life: [0.15, 0.4], size: [1, 2], gravity: 120, drag: 0.2, colors: e.crit ? ['#ffffff', '#ffe08a', '#e8b75a'] : ['#ffffff', '#ffd08a'], additive: true });
-        if (e.amount) this.fx.word(String(Math.round(e.amount)), target.x, top, e.crit ? '#ffe08a' : '#ffffff', !!e.crit);
+        const tx = target instanceof BossActor ? target.visX : target.x;
+        this.fx.emit({ count: e.crit ? 18 : 10, x: tx - dir * 6, y: top + 22, speed: [30, 90], angle: dir > 0 ? [-0.9, 0.9] : [Math.PI - 0.9, Math.PI + 0.9], life: [0.15, 0.4], size: [1, 2], gravity: 120, drag: 0.2, colors: e.crit ? ['#ffffff', '#ffe08a', '#e8b75a'] : ['#ffffff', '#ffd08a'], additive: true });
+        if (e.amount) this.fx.word(String(Math.round(e.amount)), tx, top, e.crit ? '#ffe08a' : '#ffffff', !!e.crit);
         sfx.play(e.crit ? 'crit' : e.heavy ? 'hit_heavy' : 'hit_light');
         break;
       }

@@ -108,6 +108,12 @@ export class HearthScene implements PixiScene {
   }
 
   private apply(mode: HearthMode, first: boolean): void {
+    if (mode.kind === 'forge' && this.forge && !this.forge.doneCalled && this.forge.reward === mode.reward) {
+      // The same reward asked for again (React re-running an effect): keep playing.
+      this.forge.onDone = mode.onDone;
+      this.mode = mode;
+      return;
+    }
     if (this.forge && mode.kind !== 'forge' && !this.forge.doneCalled) {
       // A new request while a forge plays: finish it silently so its onDone still fires once.
       this.finishForge();

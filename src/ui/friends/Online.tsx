@@ -11,7 +11,7 @@ export function OnlinePanel() {
   const a = useAccount();
   const [me, setMe] = useState<SocialMe | null>(null);
   const [friends, setFriends] = useState<Friend[]>([]);
-  const [incoming, setIncoming] = useState<{ friendshipId: string }[]>([]);
+  const [incoming, setIncoming] = useState<{ friendshipId: string; displayName: string }[]>([]);
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState('');
   const signedIn = a.mode === 'signed-in';
@@ -45,7 +45,7 @@ export function OnlinePanel() {
       </div>
       {incoming.map((r) => (
         <div key={r.friendshipId} className="row between" data-testid="friend-request">
-          <span className="fine">A friend request is waiting</span>
+          <span className="fine" style={{ overflowWrap: 'anywhere' }}><b>{r.displayName}</b> wants to be friends.</span>
           <span className="row"><button className="btn small" onClick={() => void respond(r.friendshipId, true)}>Accept</button><button className="btn small ghost" onClick={() => void respond(r.friendshipId, false)}>Decline</button></span>
         </div>
       ))}

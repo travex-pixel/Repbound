@@ -126,6 +126,13 @@ describe('friends and challenges', () => {
     const { b } = make(fake({ rpc: { error: { message: 'No friend found with that code.' } } }));
     await expect(b.requestFriendByCode('ZZZZZZ')).rejects.toThrow('No friend found');
   });
+  it('shows the requester name and preserves the friendship id used to respond', async () => {
+    const f = fake({ rpc: { data: [{ friendship_id: 'request-1', display_name: 'Ember', created_at: NOW }] } });
+    expect(await make(f).b.listIncomingRequests()).toEqual([
+      { friendshipId: 'request-1', displayName: 'Ember', createdAt: NOW },
+    ]);
+    expect(f.calls).toContainEqual({ op: 'rpc:incoming_friend_requests', args: [{}] });
+  });
   it('listFriends joins accepted friendships to their server cards and marks them not simulated', async () => {
     const { b } = make(fake({ tables: {
       friendships: [{ requester_id: ME, addressee_id: FRIEND, created_at: '2026-12-01T00:00:00Z' }],

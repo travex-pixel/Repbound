@@ -448,6 +448,8 @@ authoring session deployed nothing.
 
 ### Completed and verified
 
+- **T80.** Workout tiles, Settings chips and bottom navigation buttons show a gold inset edge while pressed.
+
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+Nine reduced-motion Chromium samples under shared VM load showed the held style 120.9–271.5 ms after pointerdown, above the 100 ms target. Physical device tap-to-display latency is NOT VERIFIED for T80.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

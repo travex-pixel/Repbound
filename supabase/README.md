@@ -49,5 +49,4 @@ Note: the app is a Next.js app, which inlines `NEXT_PUBLIC_*` variables at build
 
 `migrations/0002_hardening.sql` adds the atomic rate limiter, the quota/cap/backdating/versioned workout write
 functions, friend-request hardening and the `hero_config` shape check. NOT VERIFIED on Supabase (PGlite only:
-`tests/unit/hardening-sql.test.ts`). The edge functions do not use the new functions yet; until they do, the limits
-are not live. Self-reported workouts cannot be verified, so a determined user can still bank training within the limits.
+`tests/unit/hardening-sql.test.ts`). The challenge handler reserves up to 20 accepted-friend challenge attempts per challenger per hour. It returns 429 when the allowance is exhausted and 503 if the rate check is unavailable. The workout handler still needs to adopt its write RPC. Self-reported workouts cannot be verified, so a determined user can still bank training within the limits.

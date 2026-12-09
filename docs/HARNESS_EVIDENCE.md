@@ -12,6 +12,24 @@ What the harness and its agents actually did on REPBOUND. Facts only; each line 
 | 4 | Art prototype B (dark pixel fantasy) | hx-engineer (Sonnet) | prototypes/b only | Done: best combat feel and boss silhouette (self-scored 6–7) | prototypes/b/shot-390.png |
 | 5 | Art prototype C (anime adventure) | hx-engineer (Sonnet) | prototypes/c only | Done: most readable hero (self-scored 5–6.5) | prototypes/c/shot-390.png |
 | 6 | T5 save store, item/ability catalogue, demo histories | hx-engineer (Sonnet) | worktree wt/savecat | Done: 24 items, 10 abilities, 5 demo profiles, migrations 0→1; 32 tests; merged 1815e67 | orchestrator re-ran vitest (32/32) and tsc (exit 0) after merge |
+| 7 | T3 workouts catalogue, progression engine, vitality, archetypes | hx-engineer (Sonnet) | worktree wt/progression | Done: 60 tests; pacing found faster than design (→ D-004, T12) | merged 2158ed2 |
+| 8 | T4 deterministic combat sim, abilities, Anvilheart | hx-engineer (Sonnet) | worktree wt/combat | Done: 22 tests; 0.3 ms per battle | merged 2f960f1 |
+| 9 | T6 stage, loop, feel layer, hero rig and clips | hx-engineer (Sonnet) | worktree wt/render-rig | Done: 42 rig/engine tests; riglab renders under Next | merged 512980f; `docs/qa/riglab-next-390.png` |
+| 10 | T7 sanctuary tiers, arenas, Anvilheart rig | hx-engineer (Sonnet) | worktree wt/render-env | Done: 4 tiers, ring/wilds, 17 boss clips | merged 262c740; `docs/qa/env-*.png` |
+| 11 | T8 audio: synth to Web Audio buffers, mixer | hx-engineer (Haiku) | worktree wt/audio | Done: 37 tests; 28 sounds render in ~424 ms | merged 7de3971 |
+| 12 | T9 asset schema, registry, validate:assets | hx-engineer (Sonnet) | worktree wt/assets | Done: 16 tests; validator PASS | merged 3f29c6c |
+| 13 | T17 mobile UI shell, onboarding, tabs, logger | hx-engineer (Sonnet) | worktree wt/ui | Done: 7 screens, 32 QA shots | merged c6f9ef5; `docs/qa/ui-*.png` |
+| 14 | T18 social core: rivals, challenges, Supabase contracts | hx-engineer (Sonnet) | worktree wt/social | Done: rivals always labelled simulated | merged 00e4912 |
+| 15 | T11 Artist Studio and zero-code item | hx-engineer (Sonnet) | worktree wt/studio | Done: zero-code item commit touches only `public/assets` (A5) | merged 0dd77b1; 0c7357f |
+| 16 | T24 character art wave 2 | hx-engineer (Sonnet) | worktree wt/charart | Done: family silhouette tests in Chromium | merged 40995fa; `docs/qa/rig-*-after.png` |
+| 17 | T21+T22 PWA (Serwist), CI workflows, deployment notes | hx-engineer (Sonnet) | worktree wt/platform | Done: pwa.spec passed on webpack and Turbopack builds; workflows NOT run on GitHub | merged 9e72eb1 |
+| 18 | T23 Supabase backend, RLS in PGlite, account linking | hx-engineer (Sonnet) | worktree wt/supa | Done: 22 RLS tests against the unchanged migration; live Supabase NOT VERIFIED | merged 158e63b |
+| 19 | T14 e2e journey, viewports, stress, visual, reduced motion | hx-qa (Sonnet) | worktree wt/e2e | Done: 19 passed, WebKit skipped (not installed); found D-009 | merged ed99cc3; `docs/QA_E2E.md`, `docs/qa/e2e-*.png` |
+| 20 | T12 balance lab | hx-engineer (Sonnet) | worktree wt/balance | In progress | — |
+| 21 | T25 creative review cycle 1 (plays the build) | hx-design-reviewer (Opus) | read-only worktree wt/review1 | In progress | — |
+
+Model per agent is the `requestedModel` recorded in each agent's transcript. The orchestrator re-ran
+typecheck, lint and the unit suite after every merge before pushing.
 
 ## Independent findings that changed the plan
 
@@ -19,6 +37,12 @@ What the harness and its agents actually did on REPBOUND. Facts only; each line 
   PCM offline and plays through Howler. D6 (play via AudioBuffer, drop Howler) follows from that.
 - The sim audit established ASCEND has no replay log or sim version, so replay had to be designed in (D4).
 - ASCEND has no LICENSE file: reuse is recorded as owner-directed (D7) with source headers.
+- The T3 engineer's pacing measurement showed heroes ascending much faster than designed (D-004), which
+  made the balance lab (T12) a tuning task, not only a report.
+- T14 QA found visual baselines unstable between runs (700–2400 px) until scenes were seeded and frozen,
+  and two controls under 44 px (D-009).
+- T23 found that the migration runs unchanged in PGlite (Postgres in WASM) once pgcrypto is loaded, so RLS
+  is tested against the real SQL rather than a mock.
 
 ## Checkpoints
 

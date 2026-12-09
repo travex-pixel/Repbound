@@ -298,11 +298,4 @@ export function makeCamera(reduced: boolean): Camera {
   return cam;
 }
 
-/**
- * Where the world sits vertically. 'full': as painted. 'docked': the floor line is raised to sit
- * just above the UI dock that covers the lower ~46% of the screen (Train, Arena, Friends tabs).
- */
-export function frameOffset(mode: 'full' | 'docked', floorY: number, height: number): number {
-  if (mode === 'full') return 0;
-  return Math.round(Math.min(0, height * 0.47 - floorY));
-}
+export { frameOffset } from './framing';

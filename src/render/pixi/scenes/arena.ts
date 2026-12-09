@@ -122,7 +122,7 @@ export class ArenaScene implements PixiScene {
       boss.rig.reset();
       boss.rig.setPhase(mode.bossTier);
       boss.rig.play('idle');
-      this.frameTarget = frameOffset('docked', env.floorY, this.ctx.height);
+      this.frameTarget = frameOffset('docked', env.floorY, this.ctx.height, this.ctx.scale);
     } else if (mode.kind === 'rivals') {
       this.dropHeroB();
       this.dropBoss();
@@ -141,7 +141,7 @@ export class ArenaScene implements PixiScene {
       });
       // back row first so the front row overlaps it
       for (const r of [...this.rivals].sort((p, q) => p.actor.y - q.actor.y)) this.actorsLayer.addChild(r.actor.sprite);
-      this.frameTarget = frameOffset('docked', env.floorY, this.ctx.height);
+      this.frameTarget = frameOffset('docked', env.floorY, this.ctx.height, this.ctx.scale);
     } else {
       this.startBattle(mode);
       this.frameTarget = 0;

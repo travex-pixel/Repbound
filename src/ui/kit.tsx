@@ -137,7 +137,8 @@ export function Dock(props: { children: ReactNode; title: ReactNode; right?: Rea
   return (
     <section className={`dock ${tall ? 'tall' : ''}`} data-testid={props.testid}>
       <div className="dock-head" {...grab.bind}>
-        <div className="grab" aria-label={tall ? 'Shrink panel' : 'Expand panel'} role="button" />
+        <div className="grab" aria-label={tall ? 'Shrink panel' : 'Expand panel'} aria-expanded={tall} role="button" tabIndex={0}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTall((t) => !t); } }} />
         <div className="row between" onPointerDown={(e) => e.stopPropagation()}>
           <h2 className="screen-title">{props.title}</h2>
           {props.right}

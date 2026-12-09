@@ -115,7 +115,7 @@ h1, h2, h3, p { margin: 0; }
 .demo-banner { position: absolute; z-index: 5; left: 10px; right: 10px; top: calc(var(--safe-top) + 70px); display: flex; align-items: center; gap: 8px;
   padding: 4px 4px 4px 12px; min-height: 44px; border-radius: var(--radius); background: rgba(232,183,90,.16); border: 1px solid rgba(232,183,90,.55); font-size: 14px; }
 .demo-banner .grow { line-height: 1.15; }
-.demo-banner .btn { min-height: 36px; padding: 0 12px; font-size: 14px; }
+.demo-banner .btn { min-height: 44px; padding: 0 14px; font-size: 14px; }
 
 /* ───────── bottom nav ───────── */
 .nav {
@@ -137,8 +137,8 @@ h1, h2, h3, p { margin: 0; }
   transition: height .25s ease;
 }
 .dock.tall { height: min(78dvh, calc(100dvh - var(--safe-top) - 130px)); }
-.dock-head { flex: none; padding: 4px 16px 6px; touch-action: none; }
-.grab { display: grid; place-items: center; height: 24px; width: 100%; cursor: grab; }
+.dock-head { flex: none; padding: 0 16px 6px; touch-action: none; }
+.grab { display: grid; place-items: center; height: 44px; width: 100%; cursor: grab; } /* 44px touch target; the pill stays small */
 .grab::before { content: ''; width: 44px; height: 5px; border-radius: 3px; background: #4a3a2d; }
 .dock-body, .sheet-body { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; padding: 4px 16px 24px; -webkit-overflow-scrolling: touch; }
 .screen-title { font-family: var(--font-title); letter-spacing: .12em; text-transform: uppercase; font-size: 17px; font-weight: 600; }

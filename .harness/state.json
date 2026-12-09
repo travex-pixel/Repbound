@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T15:10Z",
+  "updated": "2026-12-09T15:20Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -210,12 +210,12 @@
     {
       "id": "T14",
       "title": "E2E journeys, viewport matrix, stress tests, screenshots",
-      "status": "doing",
+      "status": "done",
       "deps": [
         "T10"
       ],
       "owner": "hx-qa",
-      "notes": ""
+      "notes": "merged ed99cc3. Orchestrator re-ran the full suite on a fresh production build after merging: 17 passed, 1 skipped (webkit: not installed), 3 visual failures fully explained by intentional changes after T14's base (taller Exit and dock handle for D-009, battle separation fix 4d0a2b5); baselines regenerated. Journey @critical passed (12.3s); stress 30 trips + 20 battles passed (50.6s); context loss passed."
     },
     {
       "id": "T15",
@@ -322,6 +322,13 @@
       "value": "419 passed, 35 files (the T23 done note said 421 by mistake)",
       "how": "npx vitest run",
       "commit": "9f21d5b"
+    },
+    {
+      "date": "2026-12-09",
+      "metric": "e2e stress (Chromium/SwiftShader)",
+      "value": "canvas creations 1; textures 10→10→10; heap 10.44→11.60→12.14 MB (single run); p50 frame 6.5–7.6 ms",
+      "how": "npx playwright test stress (T14 agent run; relative numbers, not device truth)",
+      "commit": "ed99cc3"
     }
   ],
   "git": {

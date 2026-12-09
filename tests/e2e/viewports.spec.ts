@@ -56,19 +56,15 @@ for (const vp of VIEWPORTS) {
     }
     info.annotations.push({ type: 'undersized', description: JSON.stringify(small) });
     console.log(`UNDERSIZED ${vp.w}x${vp.h} ${JSON.stringify(small)}`);
-    // Known exceptions, tracked by the test.fail below: demo Exit button (36px high) and the dock
-    // drag handle (24px high). Anything else under 44px fails here.
-    const KNOWN = /btn-exit-demo|Expand panel/;
-    const unknown = Object.entries(small).flatMap(([t, l]) => l.filter((x) => !KNOWN.test(x)).map((x) => `${t}: ${x}`));
+    const unknown = Object.entries(small).flatMap(([t, l]) => l.map((x) => `${t}: ${x}`));
     expect(unknown, 'controls under 44x44 CSS px (beyond the known exceptions)').toEqual([]);
     expectClean(errors);
   });
 }
 
 
-// DEFECT (P3): two controls are under 44x44 CSS px at 390x844: the demo banner Exit button (49x36) and
-// the dock drag handle "Expand panel" (358x24) on Train/Arena/Friends. Remove test.fail when fixed.
-test.fail('every control is at least 44x44 at 390x844 (known: demo Exit 36px high, dock handle 24px high)', async ({ page }) => {
+// Was P3 D-T14-1 (demo Exit 36px high, dock handle 24px high): fixed, so this now passes.
+test('every control is at least 44x44 at 390x844', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await bootDemo(page, { fixedClock: true });
   const all: string[] = [];

@@ -196,7 +196,7 @@ export class HearthScene implements PixiScene {
     const m = this.mode;
     if (m.kind === 'forge') { this.zoomTarget = 2; this.focusYTarget = Math.round(h * 0.35); }
     else if (m.kind === 'preview') { this.zoomTarget = 2; this.focusYTarget = Math.round(h * 0.43); }
-    else if (m.kind === 'hearth' && m.mood === 'prepare') { this.zoomTarget = 1; this.focusYTarget = this.env.floorY + frameOffset('docked', this.env.floorY, h); }
+    else if (m.kind === 'hearth' && m.mood === 'prepare') { this.zoomTarget = 1; this.focusYTarget = this.env.floorY + frameOffset('docked', this.env.floorY, h, this.ctx.scale); }
     else { this.zoomTarget = 1; this.focusYTarget = this.env.floorY; }
     if (!this.framed || this.ctx.reducedMotion) { this.zoom = this.zoomTarget; this.focusY = this.focusYTarget; this.framed = true; }
   }

@@ -464,6 +464,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - family stance and gait, stage proportions, expressions, secondary motion.
 - **Combat:** seeded simulation, replays, Anvilheart with 3 phases and 3 tiers, KO collapse, pair framing,
   tactics, abilities, signature moves.
+- **T108 Friends:** a simulated rival’s comparison sheet shows wins, losses and draws across retained duels and can replay the most recently saved duel against that rival.
 - **Sanctuary:** 4 tiers, day and night, light pools, hero lit by the fire, tap targets matched to the art.
 - **Social:** 6 labelled simulated rivals, friendly and balanced challenges, rival ordering with
   level-gap advice.
@@ -553,6 +554,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+T108 adds local rivalry history and replay to Friends. Live challenges remain part of the multiplayer work.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

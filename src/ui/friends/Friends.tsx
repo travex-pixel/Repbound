@@ -13,7 +13,7 @@ import { balancedAdvice, gapWords, levelGap, orderByCloseness } from './order';
 
 export const MULTIPLAYER_NOTE = "Live multiplayer isn't switched on in this build. Rivals marked SIMULATED are local practice heroes.";
 
-export function FriendsScreen({ rivals, onChallenge }: FriendsProps) {
+export function FriendsScreen({ rivals, onChallenge, onReplay }: FriendsProps) {
   const g = useGame();
   const director = useDirector();
   const [sel, setSel] = useState<string | null>(null);
@@ -32,6 +32,10 @@ export function FriendsScreen({ rivals, onChallenge }: FriendsProps) {
   const challenge = (r: RivalSummary, mode: 'friendly' | 'balanced') => {
     const out = onChallenge(r, mode);
     if (out) { setSel(null); setView({ kind: 'battle', setup: out.record.setup, result: out.result, outcome: out, record: out.record }); }
+  };
+  const replay = (id: string) => {
+    const saved = onReplay(id);
+    if (saved) setView({ kind: 'battle', setup: saved.record.setup, result: saved.result, outcome: null, record: saved.record });
   };
   if (view.kind === 'battle') {
     return <BattleView setup={view.setup} result={view.result}
@@ -66,16 +70,17 @@ export function FriendsScreen({ rivals, onChallenge }: FriendsProps) {
       </Dock>
       <Sheet open={!!picked} onClose={() => setSel(null)} title={picked?.name ?? ''} initial="full" testid="compare-sheet">
         {picked && g.derived && (
-          <Compare rival={picked} onChallenge={challenge} />
+          <Compare rival={picked} onChallenge={challenge} onReplay={replay} />
         )}
       </Sheet>
     </>
   );
 }
 
-function Compare({ rival, onChallenge }: { rival: RivalSummary; onChallenge(r: RivalSummary, m: 'friendly' | 'balanced'): void }) {
+function Compare({ rival, onChallenge, onReplay }: { rival: RivalSummary; onChallenge(r: RivalSummary, m: 'friendly' | 'balanced'): void; onReplay(id: string): void }) {
   const g = useGame();
   const me = g.derived!.progress;
+  const latest = rival.latestDuelId;
   const advice = balancedAdvice(levelGap(me.level, rival.level), rival.name);
   return (
     <div className="stack">
@@ -95,7 +100,10 @@ function Compare({ rival, onChallenge }: { rival: RivalSummary; onChallenge(r: R
           </div>
         ))}
       </div>
-      <p className="fine muted">Record: {rival.record.wins} wins, {rival.record.losses} losses</p>
+      <div className="row between">
+        <p className="fine muted" data-testid="rival-record">Recent duels<br />Wins {rival.record.wins} · Losses {rival.record.losses} · Draws {rival.record.draws}</p>
+        {latest && <button className="btn small" data-testid="btn-replay-rival" onClick={() => onReplay(latest)}>Replay last duel</button>}
+      </div>
       {advice && <p className="card fine" data-testid="balanced-advice">{advice}</p>}
       <div className="row">
         <button className={`btn grow ${advice ? '' : 'primary'}`} data-testid="btn-challenge-friendly" onClick={() => onChallenge(rival, 'friendly')}>Friendly</button>

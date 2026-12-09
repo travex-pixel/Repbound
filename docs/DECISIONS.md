@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T108 — Replay the latest retained practice duel.** Friends uses the same saved setup and deterministic replay as Arena history. Insertion order identifies the latest saved duel even when two records have the same timestamp. The recent record covers only the player’s retained duels against the selected simulated combatant. Closing replay results returns to that rival’s sheet.

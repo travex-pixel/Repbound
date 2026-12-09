@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T14:13Z",
+  "updated": "2026-12-09T14:17Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -230,13 +230,29 @@
       ],
       "owner": "orchestrator",
       "notes": ""
+    },
+    {
+      "id": "T17",
+      "title": "UI shell: app, onboarding, HUD, tabs (Hearth, Train logger, Arena, Friends), character sheet, settings, demo banner (src/ui)",
+      "status": "doing",
+      "deps": [],
+      "owner": "hx-engineer",
+      "notes": ""
+    },
+    {
+      "id": "T18",
+      "title": "Social core: simulated rivals, challenges, SocialBackend local impl; Supabase schema/RLS/edge function contracts; MULTIPLAYER.md",
+      "status": "doing",
+      "deps": [],
+      "owner": "hx-engineer",
+      "notes": ""
     }
   ],
   "failed": [],
   "measurements": [],
   "git": {
     "branch": "ccr-0cb96369-b0s4g2",
-    "commit": "7de3971",
+    "commit": "4a25ed8",
     "base": "8defd7f375ca3366e9234b82b7f1cbf72bad447d"
   },
   "risks": [
@@ -251,11 +267,11 @@
   "attempts": {},
   "seq": {
     "A": 6,
-    "T": 16,
+    "T": 18,
     "D": 2,
     "R": 0
   },
-  "next": "",
-  "next_manual": false,
+  "next": "Integrate T6 rig + T7 env into the scene director when they land; then Artist Studio (T11) and e2e",
+  "next_manual": true,
   "reviewed": []
 }

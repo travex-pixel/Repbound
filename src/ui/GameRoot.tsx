@@ -17,6 +17,8 @@ import { readQualityPreset } from './quality';
 import { BootScreen } from './BootScreen';
 import { GameApp } from './GameApp';
 import { isDebug } from './env';
+import { setNetRuntime } from '../net/runtime';
+import { getSupabaseConfig } from '../net/config';
 
 interface Booted { runtime: GameRuntime; director: PixiDirector; assetProblems: string[] }
 
@@ -24,6 +26,9 @@ let booting: Promise<Booted> | null = null;
 
 async function boot(): Promise<Booted> {
   const runtime = await bootRuntime();
+  setNetRuntime({ outbox: runtime.outbox, storage: runtime.storage });
+  // Multiplayer sync loads only in a configured build; Local Demo Mode never pulls in the network client.
+  if (getSupabaseConfig()) void import('../net/startSync').then((m) => m.startNetSync(runtime)).catch(() => { /* stays local */ });
   const assetProblems: string[] = [];
   try {
     const reg = await loadRegistry();

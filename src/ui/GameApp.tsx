@@ -22,6 +22,7 @@ import { useLocalFriends } from './friends/local';
 import { SettingsSheet } from './settings/Settings';
 import { ForgeOverlay } from './forge/ForgeOverlay';
 import { Onboarding } from './onboarding/Onboarding';
+import { useAppUpdate } from './useAppUpdate';
 
 export interface GameAppProps {
   store?: GameStore;
@@ -68,6 +69,8 @@ function Shell({ host, friends: friendsProp }: { host: React.RefObject<HTMLDivEl
   const [character, setCharacter] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [toast, setToast] = useState('');
+  const update = useAppUpdate();
+  const [updateLater, setUpdateLater] = useState(false);
 
   useEffect(() => {
     sfx.setEnabled(settings.sound);
@@ -114,6 +117,15 @@ function Shell({ host, friends: friendsProp }: { host: React.RefObject<HTMLDivEl
         {ready && !onboarding && <CharacterSheet open={character} onClose={closeChar} />}
         {ready && <SettingsSheet open={settingsOpen} onClose={closeSettings} />}
         {g.readOnly && <div className="toast" role="status">This save is from a newer version, so it is read-only.</div>}
+        {update && !updateLater && ready && !onboarding && tab !== 'arena' && g.rewards.length === 0 && (
+          <div className="toast update-toast" role="status" data-testid="update-toast">
+            <span>A new version of REPBOUND is ready.</span>
+            <span className="row">
+              <button className="btn ghost" data-testid="update-later" onClick={() => setUpdateLater(true)}>Later</button>
+              <button className="btn primary" data-testid="update-apply" onClick={() => update()}>Update</button>
+            </span>
+          </div>
+        )}
         {(toast || g.storageError) && <div className="toast" role="status" data-testid="toast">{toast || `Could not save: ${g.storageError}`}</div>}
       </div>
     </UiCtx.Provider>

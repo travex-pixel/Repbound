@@ -3,8 +3,10 @@
 import { useEffect } from 'react';
 import { SerwistProvider, useSerwist } from '@serwist/turbopack/react';
 
+import { SW_UPDATE_EVENT } from '../src/ui/useAppUpdate';
+
 /** Window event fired when a new version has installed and is waiting. detail: { apply(): void }. */
-export const SW_UPDATE_EVENT = 'repbound:sw-update';
+export { SW_UPDATE_EVENT };
 
 function UpdateSignal() {
   const { serwist } = useSerwist();

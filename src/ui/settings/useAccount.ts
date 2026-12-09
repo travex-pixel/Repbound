@@ -8,6 +8,7 @@ import { asSbClient, getSupabaseClient, signInWithEmail } from '../../net/client
 import { planLink, canUploadSlot, type LinkPlan, type ProgressSummary } from '../../net/link';
 import { getNetRuntime } from '../../net/runtime';
 import { SupabaseSocialBackend } from '../../net/supabaseBackend';
+import { markLinked, queueNewWorkouts } from '../../net/sync';
 
 export type AccountMode = 'local' | 'signed-out' | 'signed-in';
 export interface AccountState {
@@ -88,8 +89,12 @@ export function useAccount(): AccountState {
       const b = backend();
       if (!b || !g.save) { setMessage('Upload is not available yet in this build.'); return; }
       if (!canUploadSlot(g.slot)) { setMessage('Demo heroes are never uploaded.'); return; }
-      for (const w of g.save.workouts) b.enqueueWorkout(w, g.slot);
-      setMessage(`${g.save.workouts.length} workouts queued. They send when you are online.`);
+      const rt = getNetRuntime();
+      if (!rt || !userId) { setMessage('Upload is not available yet in this build.'); return; }
+      // Linking this device: from now on new workouts on the player's own save queue automatically (src/net/sync.ts).
+      markLinked(rt.storage, userId);
+      const n = queueNewWorkouts({ storage: rt.storage, uid: userId, slot: g.slot, workouts: g.save.workouts, enqueue: (w, slot) => b.enqueueWorkout(w, slot) });
+      setMessage(`${n} workouts queued. They send when you are online, and new workouts will follow.`);
     },
   };
 }

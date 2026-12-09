@@ -282,3 +282,8 @@ input[type=range] { width: 100%; accent-color: var(--ember); height: 32px; }
 svg.cat { width: 26px; height: 26px; flex: none; color: var(--gold); }
 .tile svg.cat { width: 28px; height: 28px; }
 .app:has(.battle-hud) .hud, .app:has(.battle-hud) .nav, .app:has(.battle-hud) .demo-banner, .app:has(.battle-hud) .pop { visibility: hidden; }
+
+/* New version ready: sits above the transient toast, never shown in the Arena or during a forge. */
+.update-toast { display: flex; flex-direction: column; gap: 10px; align-items: stretch; bottom: calc(var(--nav-h) + var(--safe-bottom) + 76px); }
+.update-toast .row { display: flex; gap: 8px; justify-content: center; }
+.update-toast .btn { min-height: 44px; flex: 1; }

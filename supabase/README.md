@@ -1,0 +1,47 @@
+# REPBOUND backend (Supabase): setup
+
+STATUS: contract only. Nothing here has been run against a Supabase project; the authoring environment had no
+credentials and no network. Treat every step as NOT VERIFIED until you have done it. See `docs/MULTIPLAYER.md`.
+
+Without these variables the app runs in Local Demo Mode (simulated rivals, clearly labelled). With them it uses
+Supabase for accounts, friends, snapshots and challenges. Never commit values.
+
+## Environment variable names (names only)
+
+| Name | Where | Public? |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | app build / hosting | yes |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | app build / hosting | yes (safe only because RLS is on) |
+| `SUPABASE_SERVICE_ROLE_KEY` | edge function secret (Supabase injects it) | NO, server only, never in the app bundle |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | edge functions (injected by Supabase) | n/a |
+
+Note: the app is built with Vite, which only exposes variables with its `envPrefix` (default `VITE_`). To use the
+`NEXT_PUBLIC_` names the app config must set `envPrefix: ['VITE_', 'NEXT_PUBLIC_']` (not done here).
+
+## Steps
+
+1. Create a project at supabase.com (free tier is enough for 5-10 friends). Note the project ref.
+2. Install the CLI and link: `supabase login`, then `supabase link --project-ref <ref>`.
+3. Auth: in the dashboard enable Email (magic link) sign-in. Turn off open sign-ups if the alpha is invite-only.
+4. Run the migration: `supabase db push` (applies `supabase/migrations/0001_init.sql`).
+5. Check RLS: in the SQL editor, `select tablename, rowsecurity from pg_tables where schemaname = 'public';` must show
+   `true` for profiles, friendships, workouts, hero_snapshots, challenges, battles.
+6. Bundle the shared game core for the edge functions (the rules are extensionless TypeScript that Deno cannot import
+   directly). From the repository root:
+   `npx esbuild src/core/social/server.ts --bundle --format=esm --platform=neutral --outfile=supabase/functions/_shared/core.js`
+   Re-run it whenever `src/core/` changes, then redeploy: the server must run the same rules version as the client.
+7. Deploy: `supabase functions deploy resolve-challenge` and `supabase functions deploy submit-workouts`.
+   (JWT verification stays on, the default.)
+8. Secrets: the service role key and URL are injected into functions by Supabase. Nothing to set for the two
+   functions as written. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the app's hosting
+   environment from Project Settings, API.
+9. Smoke test with two accounts: sign both in, `select public.add_friend_by_code('<code>')` as one, accept as the other
+   (`update friendships set status = 'accepted'`), submit a workout through `submit-workouts`, then call
+   `resolve-challenge`. Confirm from the first account that selecting the other's `workouts` returns zero rows.
+
+## Layout
+
+- `migrations/0001_init.sql`: tables, constraints, indexes, privileges, RLS policies, `add_friend_by_code`.
+- `functions/submit-workouts/`: validate and store workout inputs idempotently, recompute, return the snapshot.
+- `functions/resolve-challenge/`: recompute both sides from ledgers, run the sim with a server seed, store the battle.
+- Realtime is optional and for notifications only (e.g. "a challenge finished"); game state never depends on it.

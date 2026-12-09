@@ -1,4 +1,4 @@
-// Validate everything under assets/.  Usage: vite-node scripts/validate-assets.ts [assetsDir]
+// Validate everything under public/assets/.  Usage: tsx scripts/validate-assets.ts [assetsDir]
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -37,7 +37,7 @@ async function builtinIds(repoRoot: string, notes: string[]): Promise<Set<string
   } catch (e) { notes.push(`could not load the built-in catalog (${(e as Error).message}); duplicate check against built-ins skipped`); return null; }
 }
 
-export async function validateAssets(assetsDir: string, repoRoot = resolve(assetsDir, '..')): Promise<AssetReport> {
+export async function validateAssets(assetsDir: string, repoRoot = resolve(assetsDir, '../..')): Promise<AssetReport> {
   const errors: string[] = [], notes: string[] = [];
   let items = 0, pngs = 0;
   const builtins = await builtinIds(repoRoot, notes);
@@ -77,7 +77,7 @@ export async function validateAssets(assetsDir: string, repoRoot = resolve(asset
 }
 
 if (!process.env.VITEST) {
-  const dir = resolve(process.argv[2] ?? 'assets');
+  const dir = resolve(process.argv[2] ?? 'public/assets');
   const report = await validateAssets(dir);
   for (const n of report.notes) console.log(`note: ${n}`);
   for (const e of report.errors) console.log(`ERROR ${e}`);

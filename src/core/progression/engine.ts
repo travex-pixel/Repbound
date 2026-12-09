@@ -43,7 +43,8 @@ export function tierForPoints(points: number): number {
   return RULES.familyTiers.filter((t) => points >= t).length;
 }
 
-const rating = (x: number, k: number) => Math.min(RULES.rating.max, Math.max(RULES.rating.floor, Math.round(((RULES.rating.max * x) / (x + k)) * 10) / 10));
+// The floor is a base the curve rises from (not a clamp), so the first sessions show visible gains.
+const rating = (x: number, k: number) => Math.min(RULES.rating.max, Math.round((RULES.rating.floor + ((RULES.rating.max - RULES.rating.floor) * x) / (x + k)) * 10) / 10);
 
 // ───────────── caps ─────────────
 

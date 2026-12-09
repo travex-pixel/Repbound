@@ -51,3 +51,35 @@ ties numbers to the pixel-art world. Reverse if the bundle weight matters more t
 scenes (`hearth`, `forge`, `arena`, `battle`, `rivals`, `preview`, `title`); the director draws them and
 reports battle HUD values back. This let the UI and the renderer be built in parallel, and keeps React
 out of the frame loop.
+
+## Directive 2 (2026-12-09) — stack decisions superseded by the operator
+
+**D12 — Next.js 16 (App Router) replaces Vite (supersedes D1).** Mandated. Routes `/` (game) and
+`/artist-preview` (Studio). Pixi and every browser-only module load through `next/dynamic` with
+`ssr: false` inside small client components; pages stay server components, so there is nothing to
+hydrate in the canvas tree. Vite remains only as Vitest's internal engine.
+
+**D13 — PixiJS v8 composes every scene (supersedes D2), with the pixel look preserved.** One persistent
+Pixi `Application` (GameCanvasProvider) renders at a low internal resolution (CSS size ÷ pixel scale,
+`antialias: false`, `resolution: 1`, nearest scaling, CSS `image-rendering: pixelated`). The procedural
+Canvas2D painters and the hero rig built in wave B are kept: static scene layers are baked once into
+textures; each animated character renders into its own small canvas (threshold + ink outline) that is
+uploaded to a texture per frame. Pixi provides the single WebGL context, batching, parallax containers,
+particles, blend-mode lighting, context-loss handling and texture ownership. On DPR: the internal canvas is
+deliberately DPR-independent because the art is pixel art. Quality presets change the pixel scale cap,
+particle budgets and post effects, not the DPR.
+
+**D14 — IndexedDB saves (supersedes D5)** through `idb`, behind the existing `StorageLike` seam: an
+in-memory mirror loaded at boot and written behind to IndexedDB (flushed on `pagehide` and
+`visibilitychange`), so SaveStore's tested rules (backup rotation, read-only newer schema, corruption
+fallback) are unchanged. One-time import from localStorage. An IndexedDB outbox queues server operations.
+
+**D15 — Artist assets move to `public/assets/`** (Next serves only `public/`); `scripts/build-asset-index.ts`
+generates `public/assets/index.json` before `dev` and `build`, and a dev-only route rescans on request,
+so dropping a folder still adds an item with no code change (supersedes D9's mechanism, not its intent).
+
+**D16 — PWA via Serwist** (`@serwist/next` 9.x, the maintained successor of next-pwa): versioned precache
+of the app shell and game assets, runtime cache for same-origin static assets only, never for Supabase or
+authenticated API calls; updates wait for the next launch, so no save is ever touched.
+
+**D17 — Tailwind CSS v4** for the DOM UI with theme tokens in `@theme`; the canvas is unaffected.

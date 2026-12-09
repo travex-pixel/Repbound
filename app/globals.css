@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+/* "Ink & Ember" tokens (docs/ART_DIRECTION.md). Pixel type is used selectively, never for body copy. */
+@theme {
+  --color-ink: #16110e;
+  --color-ink-2: #221a15;
+  --color-ink-3: #2e241d;
+  --color-line: #4a3b30;
+  --color-parchment: #f1e6d2;
+  --color-parchment-dim: #c9bba3;
+  --color-ember: #e2703a;
+  --color-ember-deep: #b5512a;
+  --color-gold: #e8b75a;
+  --color-iron: #b8743a;
+  --color-steel: #4a5160;
+  --color-gale: #3fb8b0;
+  --color-silver: #c9d3d8;
+  --color-flow: #8e6fc4;
+  --color-flow-gold: #d9a945;
+  --color-danger: #d9534f;
+  --color-ok: #7fbf6a;
+
+  --font-display: 'Cinzel', 'Georgia', serif;
+  --font-body: 'Alegreya Sans', system-ui, sans-serif;
+  --font-pixel: 'Pixelify Sans', ui-monospace, monospace;
+
+  --spacing-tap: 44px;
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-parchment);
+    font-family: var(--font-body);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    overscroll-behavior: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+  canvas.pixel {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

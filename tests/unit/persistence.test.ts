@@ -67,6 +67,39 @@ describe('IndexedDB storage (D14)', () => {
     b.close();
   });
 
+  it('a temporary session can read existing device data without changing it or migrating legacy data', async () => {
+    const indexedDB = new IDBFactory();
+    const legacy = fakeLocalStorage({ 'repbound:last-slot': 'legacy' });
+    const session = await openPersistentStorage({ indexedDB, legacy, sessionOnly: true });
+    expect(session.backend).toBe('memory');
+    expect(session.getItem('repbound:last-slot')).toBe('legacy');
+    session.setItem('repbound:last-slot', 'temporary');
+    await session.flush();
+    session.close();
+    expect(legacy.getItem('repbound:last-slot')).toBe('legacy');
+
+    // A legacy update made after the temporary session opened remains eligible for normal migration.
+    legacy.setItem('repbound:last-slot', 'current');
+    const owner = await openPersistentStorage({ indexedDB, legacy });
+    expect(owner.getItem('repbound:last-slot')).toBe('current');
+    owner.setItem('repbound:last-slot', 'indexeddb');
+    await owner.flush();
+    owner.close();
+    const copy = await openPersistentStorage({ indexedDB, legacy, sessionOnly: true });
+    expect(copy.getItem('repbound:last-slot')).toBe('indexeddb');
+    copy.removeItem('repbound:last-slot');
+    await copy.flush();
+    copy.close();
+    const resumed = await openPersistentStorage({ indexedDB, legacy });
+    expect(resumed.getItem('repbound:last-slot')).toBe('indexeddb');
+    resumed.close();
+    const legacyCopy = await openPersistentStorage({ indexedDB: null, legacy, sessionOnly: true });
+    legacyCopy.removeItem('repbound:last-slot');
+    await legacyCopy.flush();
+    expect(legacy.getItem('repbound:last-slot')).toBe('current');
+    legacyCopy.close();
+  });
+
   it('falls back to localStorage, then memory, when IndexedDB is unavailable', async () => {
     const ls = fakeLocalStorage({ 'repbound:last-slot': 'player' });
     const a = await openPersistentStorage({ indexedDB: null, legacy: ls });

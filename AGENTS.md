@@ -510,11 +510,12 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ### Partial
 
+- **T98 / D-018.** One tab owns the shared save and outbox. A queued tab reads the latest state when it takes over. Chromium passed the immediate reload/close handoff when tested together with the D-023 persistence fix (PR #18). Without that fix, uncommitted writes can be lost during handoff.
+
 - **T36 server hardening.** The SQL side is done (migration 0002). Not done:
   - the edge functions do not yet call the new SQL functions or `sanitizeHeroConfig`, and
     `_shared/core.js` is not regenerated;
   - the client does not queue edit and delete ops, and Settings does not list rejected or conflicted ops;
-  - two-tab single-writer locking (`navigator.locks`);
   - CSP and security headers, edge-function CORS, the build guard against `NEXT_PUBLIC_TEST_HOOKS` with a
     real Supabase URL, removing the unused `@supabase/ssr`, and pinning Actions to SHAs.
   - Details: `docs/DEFECTS.md` D-016..D-020.
@@ -563,7 +564,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 5. **T34 customisation UI** (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
    frames, Studio face and hair pickers).
 6. **T35 physique QA**, including the in-game progressive-change e2e.
-7. **T36 remaining hardening** before any Supabase project is turned on.
+7. **T36 remaining hardening** before any Supabase project is turned on. Merge D-023 (PR #18) before T98 and recheck the two-tab scenarios on the combined default. Physical PWA/browser handoff is NOT VERIFIED.
 8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.
 9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report

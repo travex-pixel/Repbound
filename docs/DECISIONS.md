@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T98 — Device save ownership.** Acquire one origin-wide Web Lock before starting the game, opening the storage mirror or registering account sync. Holding the lock while hidden lets pending writes and the outbox finish normally. A waiting tab loads the latest persisted state when the owning document ends. If locks are missing or denied, the player can explicitly open an exportable, temporary copy. That copy reads IndexedDB or legacy localStorage into memory and keeps account sync disabled.

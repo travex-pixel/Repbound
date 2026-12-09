@@ -17,7 +17,7 @@ function Toggle({ on, id, label, set }: { on: boolean; id: string; label: string
   );
 }
 
-export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): void }) {
+export function SettingsSheet({ open, onClose, temporary }: { open: boolean; onClose(): void; temporary?: boolean }) {
   const store = useStore();
   const g = useGame();
   const s = useSettings();
@@ -90,6 +90,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
 
         <div className="divider" />
         <span className="label">Save</span>
+        {temporary && <p className="fine gold">Temporary copy. Export your progress before closing this tab.</p>}
         <div className="row wrap">
           <button className="btn grow" data-testid="btn-export" onClick={doExport}>Export save</button>
           <button className="btn grow" data-testid="btn-import" onClick={() => file.current?.click()}>Import save</button>

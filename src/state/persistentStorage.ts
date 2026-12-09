@@ -21,6 +21,8 @@ export interface PersistentStorage extends StorageLike {
 
 export interface OpenOptions {
   dbName?: string;
+  /** Use a private in-memory copy when exclusive access to shared saves is unavailable. */
+  sessionOnly?: boolean;
   /** Injected for tests (fake-indexeddb). Defaults to globalThis.indexedDB. */
   indexedDB?: IDBFactory | null;
   /** Legacy store to migrate from (and fall back to). Defaults to globalThis.localStorage. */
@@ -186,6 +188,10 @@ export async function openPersistentStorage(opts: OpenOptions = {}): Promise<Per
         if (typeof cursor.value === 'string') initial.set(String(cursor.key), cursor.value);
         cursor = await cursor.continue();
       }
+      if (opts.sessionOnly) {
+        db.close();
+        return new MirrorStorage('memory', initial.size ? initial : legacyEntries(legacy, prefix), null, 0);
+      }
       // First run on IndexedDB: copy legacy localStorage data in. The legacy copy is left untouched.
       if (initial.size === 0) {
         const old = legacyEntries(legacy, prefix);
@@ -209,6 +215,7 @@ export async function openPersistentStorage(opts: OpenOptions = {}): Promise<Per
       opts.onError?.(`IndexedDB is unavailable (${(e as Error)?.message ?? String(e)}); using ${legacy ? 'localStorage' : 'memory only'}.`);
     }
   }
+  if (opts.sessionOnly) return new MirrorStorage('memory', legacyEntries(legacy, prefix), null, 0);
   if (legacy) return fromLocalStorage(legacy, prefix);
   return new MirrorStorage('memory', new Map(), null, 0);
 }

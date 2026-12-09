@@ -291,14 +291,14 @@ export class GameCanvas {
   }
 
   private context(a: Active): SceneContext {
-    const self = this;
+    const read = { size: () => this.size, quality: () => this.quality.current, reduced: () => this.reduced };
     return {
       app: this.app, root: a.root, textures: a.textures,
-      get width() { return self.size.w; },
-      get height() { return self.size.h; },
-      get scale() { return self.size.s; },
-      get quality() { return self.quality.current; },
-      get reducedMotion() { return self.reduced; },
+      get width() { return read.size().w; },
+      get height() { return read.size().h; },
+      get scale() { return read.size().s; },
+      get quality() { return read.quality(); },
+      get reducedMotion() { return read.reduced(); },
     };
   }
 

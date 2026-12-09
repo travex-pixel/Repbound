@@ -5,7 +5,10 @@ export type Pt = readonly [number, number];
 
 export function path(ctx: CanvasRenderingContext2D, p: readonly Pt[]): void {
   ctx.beginPath();
-  for (let i = 0; i < p.length; i++) (i ? ctx.lineTo(p[i][0], p[i][1]) : ctx.moveTo(p[i][0], p[i][1]));
+  for (let i = 0; i < p.length; i++) {
+    if (i) ctx.lineTo(p[i][0], p[i][1]);
+    else ctx.moveTo(p[i][0], p[i][1]);
+  }
   ctx.closePath();
 }
 

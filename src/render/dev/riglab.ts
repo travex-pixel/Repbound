@@ -212,4 +212,5 @@ function main(): void {
   (window as unknown as { __RIGLAB__: unknown }).__RIGLAB__ = { w, h, s, cells: cells.length, textWidth: textWidth('X'), ink: INK, times };
 }
 
-main();
+/** Entry point; the lab route calls this after its host element exists. */
+export function startRiglab(): void { main(); }

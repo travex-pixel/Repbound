@@ -1,0 +1,15 @@
+{
+  "id": "ember-scarf",
+  "name": "Ember Scarf",
+  "slot": "body",
+  "rarity": "uncommon",
+  "family": "flow",
+  "stats": { "def": 2, "hp": 8 },
+  "description": "Still warm from the last forge.",
+  "unlock": { "kind": "level", "level": 3 },
+  "sprites": { "scarf.png": { "pivot": [4, 0], "size": [8, 4] } },
+  "layers": [
+    { "bone": "chest", "sprite": "png:equipment/ember-scarf/scarf.png", "z": 1, "morph": true },
+    { "bone": "neck", "sprite": "proc:scarfTail", "z": -1 }
+  ]
+}

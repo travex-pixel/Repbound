@@ -82,6 +82,8 @@ export class GameCanvas {
   private ringLen = 0;
   private ringHead = 0;
   private destroyed = false;
+  /** Pixi's app.canvas / renderer / ticker getters throw until init() resolves. */
+  private inited = false;
   private ready: Promise<void>;
 
   constructor() {
@@ -95,6 +97,7 @@ export class GameCanvas {
       backgroundColor: 0x16110e, preference: 'webgl', powerPreference: 'low-power',
       autoStart: false, sharedTicker: false, preserveDrawingBuffer: false,
     });
+    this.inited = true;
     if (this.destroyed) return;
     const c = this.app.canvas;
     c.className = 'pixel';
@@ -130,7 +133,7 @@ export class GameCanvas {
   detach(): void {
     this.ro?.disconnect();
     this.ro = null;
-    if (this.host && this.app.canvas?.parentElement === this.host) this.host.removeChild(this.app.canvas);
+    if (this.inited && this.host && this.app.canvas.parentElement === this.host) this.host.removeChild(this.app.canvas);
     this.host = null;
   }
 
@@ -161,19 +164,21 @@ export class GameCanvas {
   /** Test hook: stop the clock (dt = 0) so screenshots are stable. */
   setFrozen(on: boolean): void {
     this.frozen = on;
+    if (!this.inited) return;
     if (on) this.app.ticker.stop();
     else if (!this.hidden && !this.lost) this.app.ticker.start();
   }
 
   /** Test hook: advance exactly `frames` frames of `dt` seconds and render. Works while frozen. */
   step(frames = 1, dt = 1 / 60): void {
-    if (this.destroyed || this.lost) return;
+    if (this.destroyed || this.lost || !this.inited) return;
     for (let i = 0; i < frames; i++) this.advance(dt);
     this.app.render();
   }
 
   /** Internal-pixel coordinates for a client point. */
   toInternal(clientX: number, clientY: number): { x: number; y: number } {
+    if (!this.inited) return { x: 0, y: 0 };
     const r = this.app.canvas.getBoundingClientRect();
     return { x: ((clientX - r.left) / Math.max(1, r.width)) * this.size.w, y: ((clientY - r.top) / Math.max(1, r.height)) * this.size.h };
   }
@@ -185,7 +190,7 @@ export class GameCanvas {
     const count = (c: Container) => { objects++; for (const ch of c.children) count(ch); };
     if (this.active) count(this.active.root);
     return {
-      scene: this.active?.scene.id ?? null, frames: this.frames, fps: this.app.ticker?.FPS ?? 0,
+      scene: this.active?.scene.id ?? null, frames: this.frames, fps: this.inited ? this.app.ticker.FPS : 0,
       p50: pct(0.5), p95: pct(0.95), quality: this.quality.current.id, preset: this.quality.preset,
       width: this.size.w, height: this.size.h, scale: this.size.s, textures: liveTextureCount(), sceneObjects: objects,
       contextLost: this.lost, contextLosses: this.losses, paused: this.hidden || this.lost, frozen: this.frozen,
@@ -194,6 +199,7 @@ export class GameCanvas {
 
   /** Test hook: lose and restore the WebGL context through the real browser extension. */
   simulateContextLoss(restoreAfterMs = 200): boolean {
+    if (!this.inited) return false;
     const gl = (this.app.renderer as unknown as { gl?: WebGL2RenderingContext }).gl;
     const ext = gl?.getExtension('WEBGL_lose_context');
     if (!ext) return false;
@@ -314,7 +320,7 @@ export class GameCanvas {
   }
 
   private applyFpsCap(): void {
-    if (!this.app.ticker) return;
+    if (!this.inited) return;
     this.app.ticker.maxFPS = this.quality.current.maxFps === 30 ? 30 : 0;
   }
 

@@ -17,6 +17,7 @@ export interface PixiDirectorOptions {
 }
 
 export interface PixiDirector extends Director {
+  /** The shared canvas (re-acquired if a Strict Mode remount released it). */
   readonly canvas: GameCanvas;
   setQuality(p: QualityPreset): void;
   setReducedMotion(on: boolean): void;
@@ -42,8 +43,10 @@ function arenaMode(req: SceneRequest): ArenaMode | null {
 }
 
 export function createPixiDirector(opts: PixiDirectorOptions = {}): PixiDirector {
-  const canvas = acquireGameCanvas();
-  let released = false;
+  // The canvas is held between mount() and destroy(). React Strict Mode runs mount → destroy → mount;
+  // the deferred release in GameCanvas keeps the same WebGL context across that.
+  let canvas = acquireGameCanvas();
+  let held = true;
   let heroTap: (() => void) | null = null;
   let rivalTap: ((id: string) => void) | null = null;
   let current: HearthScene | ArenaScene | null = null;
@@ -69,8 +72,11 @@ export function createPixiDirector(opts: PixiDirectorOptions = {}): PixiDirector
   };
 
   return {
-    canvas,
-    mount(host) { canvas.attach(host); },
+    get canvas() { return canvas; },
+    mount(host) {
+      if (!held) { canvas = acquireGameCanvas(); held = true; current = null; }
+      canvas.attach(host);
+    },
     show(req) {
       const hm = hearthMode(req);
       if (hm) {
@@ -91,8 +97,8 @@ export function createPixiDirector(opts: PixiDirectorOptions = {}): PixiDirector
     setQuality(p) { canvas.setQualityPreset(p); },
     setReducedMotion(on) { canvas.setReducedMotion(on); },
     destroy() {
-      if (released) return;
-      released = true;
+      if (!held) return;
+      held = false;
       canvas.detach();
       current = null;
       releaseGameCanvas();

@@ -87,6 +87,10 @@ export class EnvView {
 
 // ── actors ───────────────────────────────────────────────────────────────────────────────────
 
+let gameSprites: SpriteSource | undefined;
+/** Artist PNG sprites for every hero drawn by the game (set once the asset registry has loaded). */
+export function setGameSprites(s: SpriteSource | undefined): void { gameSprites = s; }
+
 const HERO_PAD_X = 28;
 const HERO_PAD_TOP = 14;
 
@@ -106,7 +110,7 @@ export class HeroActor {
   private tween: { x0: number; x1: number; t: number; dur: number } | null = null;
 
   constructor(ctx: SceneContext, look: HeroLook, seed = 1, sprites?: SpriteSource) {
-    this.rig = new HeroRig(look, sprites, seed);
+    this.rig = new HeroRig(look, sprites ?? gameSprites, seed);
     this.rig.reducedMotion = ctx.reducedMotion;
     const w = BUF_W + HERO_PAD_X * 2;
     const h = BUF_H + HERO_PAD_TOP + 6;

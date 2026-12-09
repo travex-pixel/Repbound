@@ -4,7 +4,7 @@
 import dynamic from 'next/dynamic';
 import { BootScreen } from '../src/ui/BootScreen';
 
-const GameApp = dynamic(() => import('../src/ui/GameApp').then((m) => m.GameApp), {
+const GameApp = dynamic(() => import('../src/ui/GameRoot').then((m) => m.GameRoot), {
   ssr: false,
   loading: () => <BootScreen />,
 });

@@ -44,7 +44,10 @@ export function GameApp(props: GameAppProps) {
 
   useEffect(() => {
     if (store.getState().phase === 'boot') store.boot();
-    if (isDebug()) (window as unknown as Record<string, unknown>).__REPBOUND_TEST__ = { store, director, clock: store.clock };
+    if (isDebug()) {
+      const w = window as unknown as Record<string, unknown>;
+      w.__REPBOUND_TEST__ = { ...(w.__REPBOUND_TEST__ as object | undefined), store, director, clock: store.clock };
+    }
     return installTapSounds();
   }, [store, director]);
 

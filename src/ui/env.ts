@@ -1,9 +1,15 @@
-declare const process: { env: { NODE_ENV?: string } };
+declare const process: { env: { NODE_ENV?: string; NEXT_PUBLIC_TEST_HOOKS?: string } };
 
-/** Debug mode: non-production builds or ?debug=1. No bundler-specific APIs (works under Vite and Next). */
+/**
+ * Test hooks (window.__REPBOUND_TEST__): development builds, or a build made with
+ * NEXT_PUBLIC_TEST_HOOKS=1 for end-to-end runs. Never switchable from a URL in production. The hook
+ * only drives this device's local game (fixtures, clock, canvas freeze/step); it cannot reach any
+ * server rule, because outcomes that matter to other players are computed server-side.
+ */
 export function isDebug(): boolean {
-  let dev = false;
-  try { dev = process.env.NODE_ENV !== 'production'; } catch { /* no process global */ }
-  const q = typeof location !== 'undefined' && /[?&]debug=1\b/.test(location.search);
-  return dev || q;
+  try {
+    return process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_TEST_HOOKS === '1';
+  } catch {
+    return false;
+  }
 }

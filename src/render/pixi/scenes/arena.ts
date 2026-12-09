@@ -104,11 +104,11 @@ export class ArenaScene implements PixiScene {
     if (mode.kind === 'arena') {
       this.dropHeroB();
       const a = this.ensureHeroA(mode.look);
-      a.x = env.spots.left.x; a.y = env.floorY; a.facing = 1;
+      a.x = Math.round(env.w * 0.2); a.y = env.floorY; a.facing = 1;
       a.rig.setExpression('determined');
       a.rig.play('idle', { loop: true });
       const boss = this.ensureBoss();
-      boss.x = env.spots.right.x; boss.y = env.floorY; boss.facing = -1;
+      boss.x = Math.round(env.w * 0.74); boss.y = env.floorY; boss.facing = -1;
       boss.rig.reset();
       boss.rig.setPhase(mode.bossTier);
       boss.rig.play('idle');

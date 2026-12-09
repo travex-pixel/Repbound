@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T15:54Z",
+  "updated": "2026-12-09T15:57Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -335,10 +335,10 @@
     {
       "id": "T26",
       "title": "Review fixes R1: combat framing on the pair, boss contact at fist, KO collapse; hero readable under Hearth light; tap hitboxes; sit spot; rivals line-up; title moon; Hut ghost beam",
-      "status": "doing",
+      "status": "done",
       "deps": [],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "merged wt/rfx 4fbae1a: pair framing 34/34 frames in view at 390/430/desktop (scratch script), KO hold 3.3 s, hero above Hearth light, tap zones, sanctuary reveal at look swap, preview real tier, close-up headroom, idle resume; 544 unit tests; RESULTS_DELAY_MS 250 after onDone"
     },
     {
       "id": "T27",
@@ -425,6 +425,14 @@
       ],
       "owner": "hx-qa",
       "notes": ""
+    },
+    {
+      "id": "T36",
+      "title": "Server and sync hardening: D-016..D-020 (quotas and backdating, edit/delete ops and 409, rejected ops in Settings, single-writer tabs, block and are_friends RPCs, hero_config validation, CSP and headers, CORS, test-hook build guard)",
+      "status": "doing",
+      "deps": [],
+      "owner": "hx-engineer",
+      "notes": ""
     }
   ],
   "failed": [],
@@ -461,7 +469,7 @@
   "attempts": {},
   "seq": {
     "A": 8,
-    "T": 35,
+    "T": 36,
     "D": 3,
     "R": 0
   },

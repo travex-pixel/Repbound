@@ -448,6 +448,8 @@ authoring session deployed nothing.
 
 ### Completed and verified
 
+- The same browser edit previously kept 0.5 km after clearing distance and changed RPE 7 to 6. The corrected edit kept RPE 7 and cleared the distance. Focused units cover every built-in template and removing the final exercise from an unrated workout.
+
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+Include the Train form edit in physical-phone acceptance. Local Chromium evidence is recorded in T116.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

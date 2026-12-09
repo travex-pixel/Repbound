@@ -543,7 +543,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - a sheet of six builds × two frames in the minimal outfit at 390×844;
   - a test that the same level and gear with different histories look different;
   - an e2e that logs workouts in the running game and screenshots the body changing.
-- **T29 second creative review** (independent reviewers score the build 1–10) and **T15 quality assault**
+- **T29 second creative review** ([T100 scorecard](docs/CREATIVE_REVIEW_2.md) compares nine default-build dimensions with cycle one; combined-build recheck pending) and **T15 quality assault**
   (playtest, design, accessibility and security review; fixes).
 - **T16 final executive report.**
 - **Not verified anywhere:** Safari/WebKit (not installed in the authoring environment), real phones and
@@ -564,7 +564,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
    frames, Studio face and hair pickers).
 6. **T35 physique QA**, including the in-game progressive-change e2e.
 7. **T36 remaining hardening** before any Supabase project is turned on.
-8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
+8. **T29 and T15:** recheck the combined game against [the second creative scorecard](docs/CREATIVE_REVIEW_2.md); fix what they find; keep `docs/DEFECTS.md`
    current.
 9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
    (T16).

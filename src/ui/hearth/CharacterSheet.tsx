@@ -9,6 +9,7 @@ import { allItems, getItem } from '../../core/items/inventory';
 import { Bar, Item, Sheet } from '../kit';
 import { ATTRIBUTE_INFO, FAMILY_BLURB, FAMILY_LABEL, FAMILY_TIER_NAMES, STAGE_LEVELS, statText, formatXp } from '../format';
 import { LoadoutEditor } from './Loadout';
+import { gearGoal } from './gearGoal';
 
 type Tab = 'gear' | 'attributes' | 'path' | 'abilities';
 const TAB_LABEL: Record<Tab, string> = { gear: 'Gear', attributes: 'Attributes', path: 'Path', abilities: 'Abilities' };
@@ -53,9 +54,11 @@ function GearTab() {
   const [slot, setSlot] = useState<EquipSlot>('weapon');
   const save = g.save!;
   const owned = save.inventory.filter((o) => getItem(o.itemId)?.slot === slot);
+  const goal = gearGoal(slot, allItems(), save.inventory, g.derived!.progress);
   const wornUid = save.equipped[slot];
   return (
     <div className="stack">
+      {goal && <p className="fine" data-testid="gear-goal">Next unlock · <b>{goal}</b></p>}
       <div className="slots" data-testid="slots">
         {EQUIP_SLOTS.map((s) => {
           const uid = save.equipped[s];
@@ -68,8 +71,8 @@ function GearTab() {
           );
         })}
       </div>
-      <span className="label">{SLOT_LABEL[slot]}: owned</span>
-      {owned.length === 0 && <p className="muted">Nothing here yet. Gear comes from levels, focus tiers and bosses.</p>}
+      {owned.length > 0 && <span className="label">{SLOT_LABEL[slot]}: owned</span>}
+      {owned.length === 0 && !goal && <p className="muted">Nothing here yet. Gear comes from levels, focus tiers and bosses.</p>}
       <div className="list">
         {owned.map((o) => {
           const it = getItem(o.itemId)!;

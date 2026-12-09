@@ -1,6 +1,8 @@
 'use client';
 import { useRef, useState } from 'react';
-import { useGame, useStore } from '../../state/react';
+import { useDirector, useGame, useStore } from '../../state/react';
+import { readQualityPreset, writeQualityPreset } from '../quality';
+import type { QualityPreset } from '../../render/pixi/quality';
 import { Sheet } from '../kit';
 import { useSettings } from '../hooks';
 import { DEMO_PROFILE_IDS, demoInfo } from './demo';
@@ -22,7 +24,10 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
   const [reset, setReset] = useState(false);
   const [typed, setTyped] = useState('');
   const file = useRef<HTMLInputElement>(null);
+  const director = useDirector();
+  const [quality, setQuality] = useState<QualityPreset>(() => readQualityPreset());
   if (!g.save) return null;
+  const pickQuality = (q: QualityPreset) => { setQuality(q); writeQualityPreset(q); director.setQuality?.(q); };
   const up = store.updateSettings.bind(store);
 
   const doExport = () => {
@@ -57,6 +62,11 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
           <div className="seg">{([1, 2, 4] as const).map((v) => (
             <button key={v} className={`chip ${s.battleSpeed === v ? 'on' : ''}`} data-testid={`set-speed-${v}`} aria-pressed={s.battleSpeed === v} onClick={() => up({ battleSpeed: v })}>{v}×</button>
           ))}</div></div>
+        <div className="stack tight"><span>Graphics</span>
+          <div className="seg">{(['auto', 'high', 'balanced', 'performance'] as const).map((q) => (
+            <button key={q} className={`chip ${quality === q ? 'on' : ''}`} data-testid={`set-quality-${q}`} aria-pressed={quality === q} onClick={() => pickQuality(q)}>{q === 'auto' ? 'Auto' : q === 'high' ? 'High' : q === 'balanced' ? 'Balanced' : 'Saver'}</button>
+          ))}</div>
+          <span className="fine muted">Auto lowers effects and caps at 30 fps only if this device is struggling. Saver keeps the battery cool.</span></div>
         <p className="fine muted">Units: metric (km, kg).</p>
 
         <div className="divider" />

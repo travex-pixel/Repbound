@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../styles/tokens.css';
 import '../styles/app.css';
-import { GameProvider, useGame } from '../state/react';
+import { GameProvider, useDirector, useGame } from '../state/react';
 import { GameStore } from '../state/store';
 import { createClock } from '../state/clock';
 import { createStubDirector, type Director } from '../render/director';
@@ -74,6 +74,8 @@ function Shell({ host, friends: friendsProp }: { host: React.RefObject<HTMLDivEl
     sfx.setMasterVolume(settings.soundVolume);
     sfx.setReduced(reduced);
   }, [settings.sound, settings.soundVolume, reduced]);
+  const director = useDirector();
+  useEffect(() => { director.setReducedMotion?.(reduced); }, [director, reduced]);
 
   useEffect(() => {
     if (!toast) return;

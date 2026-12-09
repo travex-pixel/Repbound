@@ -49,6 +49,10 @@ export interface Director {
   onHeroTap(cb: (() => void) | null): void;
   /** Called when the player taps a rival in the rivals scene. */
   onRivalTap(cb: ((id: string) => void) | null): void;
+  /** Graphics quality preset (device setting). Optional: the stub ignores it. */
+  setQuality?(preset: 'auto' | 'high' | 'balanced' | 'performance'): void;
+  /** Player's reduced-motion choice (settings or system). */
+  setReducedMotion?(on: boolean): void;
   destroy(): void;
 }
 

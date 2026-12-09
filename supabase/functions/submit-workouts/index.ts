@@ -5,7 +5,7 @@
 // accepted: they are recomputed here from the stored ledger and returned as a server-derived snapshot.
 // Idempotent: a retried op (same opId, or same workout id) is a no-op and returns the same snapshot.
 // @ts-ignore generated bundle (see resolve-challenge/index.ts and supabase/README.md)
-import { cardFromLedger, validateWorkout, RULES_VERSION, SIM_VERSION } from '../_shared/core.js';
+import { cardFromLedger, sanitizeHeroConfig, validateWorkout, RULES_VERSION, SIM_VERSION } from '../_shared/core.js';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const MAX_BATCH = 50;
@@ -68,13 +68,13 @@ Deno.serve(async (req) => {
     db.from('workouts').select('data').eq('owner_id', me).order('performed_at', { ascending: true }).limit(MAX_LEDGER),
   ]);
   if (!p) return json({ error: 'profile missing' }, 404);
-  const cfg = (p.hero_config ?? {}) as { appearance?: unknown; loadout?: unknown };
+  const { appearance, loadout } = sanitizeHeroConfig(p.hero_config);
   const nowIso = new Date(nowMs).toISOString();
   const card = cardFromLedger({
     playerId: me,
-    hero: { name: p.display_name, appearance: cfg.appearance ?? { skinTone: 0, hairColor: 0, hairStyle: 0, build: 0.5, eyeColor: 0 }, createdAt: nowIso },
+    hero: { name: p.display_name, appearance, createdAt: nowIso },
     workouts: (w ?? []).map((r: { data: unknown }) => r.data),
-    loadout: cfg.loadout ?? { abilities: [], signature: 'forge-strike', tactic: 'measured' },
+    loadout,
     simulated: false, nowIso,
   });
   // The public card is stored for friends; it contains no workouts.

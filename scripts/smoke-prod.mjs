@@ -19,7 +19,7 @@ const problems = [];
 const watch = (page, tag) => {
   page.on('pageerror', (e) => problems.push(`${tag} pageerror: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`${tag} console: ${m.text()}`); });
-  page.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) problems.push(`${tag} http ${r.status()} ${r.url()}`); });
+  page.on('response', (r) => { if (r.status() >= 400) problems.push(`${tag} http ${r.status()} ${r.url()}`); });
 };
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
 const page = await ctx.newPage();
@@ -93,7 +93,7 @@ try {
   await step('static files', async () => {
     // Loaded through the browser (its network stack and proxy settings) in a fresh context with no
     // service worker, so each response comes from the server.
-    const files = [['/assets/index.json', 'json'], ['/manifest.webmanifest', 'manifest'], ['/serwist/sw.js', 'javascript'], ['/~offline', 'html']];
+    const files = [['/favicon.ico', 'image/'], ['/assets/index.json', 'json'], ['/manifest.webmanifest', 'manifest'], ['/serwist/sw.js', 'javascript'], ['/~offline', 'html']];
     const fresh = await (await browser.newContext()).newPage();
     for (const [path, type] of files) {
       const r = await fresh.goto(root + path);

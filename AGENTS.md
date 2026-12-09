@@ -473,7 +473,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - add an item with no code (`public/assets/equipment/dusk-mantle` is the example);
   - body-part PNG overrides, including frame-specific ones;
   - `validate:assets`; the Studio with physique sliders.
-- **PWA:** offline shell; updates wait for the player (an in-game toast).
+- **PWA:** browser favicon at `/favicon.ico`, offline shell; updates wait for the player (an in-game toast).
 - **Save safety:** migrations, sanitiser, backups, read-only for newer saves, import with backup.
 - **Security fixes:**
   - demo data cannot become account progress;
@@ -566,7 +566,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 7. **T36 remaining hardening** before any Supabase project is turned on.
 8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.
-9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
+9. **Release readiness:** the production smoke now checks the browser icon. WebKit run, real-device performance pass, security headers (D-020), final report
    (T16).
 
 `node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.

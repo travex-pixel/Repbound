@@ -7,13 +7,14 @@
 // @ts-ignore generated bundle (see resolve-challenge/index.ts and supabase/README.md)
 import { cardFromLedger, validateWorkout, RULES_VERSION, SIM_VERSION } from '../_shared/core.js';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { withGameCors } from '../_shared/cors.ts';
 
 const MAX_BATCH = 50;
 const MAX_LEDGER = 5000;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-Deno.serve(async (req) => {
+Deno.serve(withGameCors(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
   const url = Deno.env.get('SUPABASE_URL')!;
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!; // server only
@@ -81,4 +82,4 @@ Deno.serve(async (req) => {
   await db.from('hero_snapshots').upsert({ owner_id: me, card, rules_version: RULES_VERSION, sim_version: SIM_VERSION, snapshot_at: nowIso });
 
   return json({ accepted, rejected, snapshot: card, rulesVersion: RULES_VERSION, simVersion: SIM_VERSION });
-});
+}, Deno.env.get('REPBOUND_ALLOWED_ORIGINS')));

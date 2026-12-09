@@ -10,11 +10,12 @@
 // @ts-ignore generated bundle, no type declarations
 import { resolveChallenge } from '../_shared/core.js';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { withGameCors } from '../_shared/cors.ts';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-Deno.serve(async (req) => {
+Deno.serve(withGameCors(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
   const url = Deno.env.get('SUPABASE_URL')!;
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!; // server only; never sent to a client
@@ -91,4 +92,4 @@ Deno.serve(async (req) => {
 
   // 9. Return the summary only. The event log is reproduced on the client by running the stored setup (replay).
   return json({ challengeId, battleId, mode, summary: r.summary, setup: r.record.setup, simulated: false });
-});
+}, Deno.env.get('REPBOUND_ALLOWED_ORIGINS')));

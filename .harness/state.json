@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "project": "Repbound",
+  "updated": "2026-12-09T13:54Z",
+  "objective": {
+    "summary": "",
+    "request": "",
+    "workflow": "",
+    "status": "none",
+    "started": ""
+  },
+  "constraints": [],
+  "acceptance": [],
+  "architecture": {
+    "overview": "",
+    "key_paths": {}
+  },
+  "decisions": [],
+  "tasks": [],
+  "failed": [],
+  "measurements": [],
+  "git": {
+    "branch": "",
+    "commit": "",
+    "base": ""
+  },
+  "risks": [],
+  "approvals": [],
+  "review": {
+    "round": 0,
+    "findings": [],
+    "by": []
+  },
+  "attempts": {},
+  "seq": {
+    "A": 0,
+    "T": 0,
+    "D": 0,
+    "R": 0
+  },
+  "next": "",
+  "next_manual": false,
+  "reviewed": []
+}

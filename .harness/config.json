@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "profile": "browser-game",
+  "default_branch": "main",
+  "commands": {
+    "install": "npm ci",
+    "test": "npm test",
+    "typecheck": "npm run typecheck",
+    "build": "npm run build",
+    "e2e": "npm run test:e2e",
+    "verify": "npm run verify"
+  },
+  "limits": {
+    "fix_attempts": 3,
+    "review_rounds": 2,
+    "research_queries": 8,
+    "parallel_agents": 5,
+    "state_bytes": 24000
+  },
+  "quality_bars": [
+    "Game rules live apart from rendering so they can be unit-tested headless, with a seeded random source",
+    "Changes to the update or render loop are measured: frame time median and p95 over a fixed scenario, before and after",
+    "Playable by touch at 390x844: no hover-only controls, no horizontal scroll, controls reachable by thumb",
+    "Existing save data keeps loading: save-format changes ship with a migration and a test",
+    "The game still starts and reaches first interaction after every change (smoke test or scripted playthrough)",
+    "This container has no GPU: software-rendered frame numbers are relative, not device truth",
+    "Progression and combat rules are pure, deterministic and versioned; reward processing is idempotent",
+    "Every claim of a working feature is backed by a test, a screenshot or a command run this session",
+    "Reference repositories (Harness, Stickman) are never written to; their HEADs are checked at each milestone"
+  ],
+  "guard": {
+    "ask": [],
+    "deny": [],
+    "allow": []
+  }
+}

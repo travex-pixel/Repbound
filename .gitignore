@@ -1,0 +1,16 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.vite/
+*.log
+.DS_Store
+/qa/tmp/
+
+# harness:start
+.claude/worktrees/
+.harness/*.tmp
+.harness/.lock
+.harness/inbox.json
+.harness/.hooks-seen
+# harness:end

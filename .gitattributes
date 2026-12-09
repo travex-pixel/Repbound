@@ -1,0 +1,3 @@
+# harness:start
+.harness/journal.md merge=union
+# harness:end

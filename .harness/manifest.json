@@ -1,0 +1,32 @@
+{
+  "harness": "0.6.0",
+  "installed": "2026-12-09",
+  "profile": "browser-game",
+  "models": {
+    "strong": "inherit",
+    "worker": "sonnet"
+  },
+  "set_worktree_base_ref": true,
+  "claude_md": "created",
+  "files": {
+    ".claude/agents/hx-architect.md": "a3a934365c760eba12bde5e22e6afb3afce6f9c850e49010e0dabf04b35421e9",
+    ".claude/agents/hx-design-reviewer.md": "bf9c2ccfc18e42064defc285d3bc6b9478153500762dd04a36b52a1355534ac7",
+    ".claude/agents/hx-engineer.md": "f7ed016b099fdb0e420123f1674e5e6d78de1ca90ad68d2509d0acd0c2621b2a",
+    ".claude/agents/hx-qa.md": "800cda555422c69432907460afa4bbe8e93efef4515f167c15521c22d72ed73f",
+    ".claude/agents/hx-release-manager.md": "61249c7deb71ced0d66eb8ea94deabaafe7f443dd838ee8105ed3926a33e3a72",
+    ".claude/agents/hx-researcher.md": "b99893f826e8ef9905028d2b6af6f3fdba546ee1a380d652224696039cc0228d",
+    ".claude/agents/hx-reviewer.md": "991fe38c0b10e85f5c9c2d63d1951fa13b1b0399c1897d74810ee3bd0a00028a",
+    ".claude/agents/hx-security-reviewer.md": "76078c285eb218d4cbb35d59fcbdc12e31e7f3dabaa96a4e9c8383d45dc5cd88",
+    ".claude/skills/go/SKILL.md": "41982def95f0e13c71611ec204daa5f080bca045b93307465d44cf00d19d6e33",
+    ".claude/skills/go/hx.mjs": "bd1541e350c2d944782d2a2896f80eca13ecc60c9d5bdf39ab9966f84d29f551",
+    ".claude/skills/go/workflows/audit.md": "77d14b7fb15f68a4f61b7c5a4ad6b983fb356059ac0899d2cbf5c08b0890e565",
+    ".claude/skills/go/workflows/build.md": "5c9f8845e55dffa3c4ee7558cd73867fbd6ffd5307443035909cab513cf1c697",
+    ".claude/skills/go/workflows/optimise.md": "e44d3539b83582696ddeb4765c9a831435910a694eb6c17e36a3504ea359ae8b",
+    ".claude/skills/go/workflows/polish.md": "1abd871b5a260a96f104f8bf6cd975047263f8425561b6eb606f4bcd9b1ba340",
+    ".claude/skills/go/workflows/produce.md": "e19035a7fe23fd88910259d2dc1ace0b9cb4dbaa4412f9c4ce8f6a59c7ed8cc1",
+    ".claude/skills/go/workflows/release.md": "a52b20ce68e7ffb9838e5ce01fe192c6a73852fb756f71ffa5eb4fc6db9e9ad2",
+    ".claude/skills/go/workflows/resume.md": "bc9e01a82c6ee337571457fdda6ddc1c921c0b33051e9cb4dfbced32666c945f",
+    ".claude/skills/go/workflows/review.md": "31557bef4dd9970983aa8b15119b3224c2ce28caa1bd5a411066a14b97b8898e",
+    ".claude/skills/go/workflows/validate.md": "06c656a1fda273459a7ccfc83922e10686a841968f622590e0c0ec76d9cccc1b"
+  }
+}

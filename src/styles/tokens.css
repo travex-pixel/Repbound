@@ -1,0 +1,28 @@
+/* REPBOUND theme tokens (Ink & Ember). One file so they convert to Tailwind @theme tokens. */
+:root {
+  --ink: #16110e;
+  --ink-deep: #0f0b09;
+  --panel: #221a15;
+  --panel-2: #2a2019;
+  --border: #3a2c22;
+  --text: #f1e6d2;
+  --muted: #b5a48d;
+  --ember: #e2703a;
+  --ember-dim: #b9561f;
+  --gold: #e8b75a;
+  --crimson: #c0392b;
+  --jade: #5fae8a;
+  --iron: #b8743a;
+  --gale: #3fb8b0;
+  --flow: #8e6fc4;
+  --radius: 10px;
+  --nav-h: 64px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --sheet-peek: 44dvh;
+  --sheet-full: 88dvh;
+  --font-title: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --font-body: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-num: 'Pixelify Sans', ui-monospace, monospace;
+  color-scheme: dark;
+}

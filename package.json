@@ -11,7 +11,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
-    "validate:assets": "node scripts/validate-assets.mjs",
+    "validate:assets": "vite-node scripts/validate-assets.ts",
     "simulate:balance": "vite-node scripts/simulate-balance.ts",
     "verify": "npm run typecheck && npm test && npm run validate:assets && npm run build"
   },

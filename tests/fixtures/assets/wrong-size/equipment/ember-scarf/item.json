@@ -1,0 +1,3 @@
+{ "id": "ember-scarf", "name": "Ember Scarf", "slot": "body", "rarity": "common", "stats": {}, "description": "x",
+  "unlock": { "kind": "starter" }, "sprites": { "scarf.png": { "pivot": [1, 1], "size": [16, 16] } },
+  "layers": [ { "bone": "chest", "sprite": "png:equipment/ember-scarf/scarf.png", "z": 0 } ] }

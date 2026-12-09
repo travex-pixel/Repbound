@@ -1,0 +1,2 @@
+{ "id": "iron-helm", "name": "Iron Helm", "slot": "hed", "rarity": "mythic", "stats": { "atk": 99, "luck": 1 }, "description": "x",
+  "weaponKind": "sword", "unlock": { "kind": "level" }, "sprites": {}, "layers": [] }

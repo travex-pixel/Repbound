@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
   }, fingerprints);
 
   await openApp(page, { fixedClock: true });
-  for (const id of ['btn-begin', 'btn-look-next', 'btn-premise-next', 'btn-sample-session']) {
+  for (const id of ['btn-begin', 'btn-look-next', 'btn-premise-next', 'tpl-full-body']) {
     if (id === 'btn-look-next') await page.getByTestId('input-name').fill('Rowan');
     await page.getByTestId(id).click();
   }

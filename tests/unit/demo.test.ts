@@ -77,3 +77,16 @@ describe('demo profiles', () => {
     expect(Object.keys(p['hybrid-advanced'].bossesDefeated ?? {})).toHaveLength(3);
   });
 });
+
+// Integration guard (orchestrator, 2026-12-09): demo histories must only use catalogue exercises,
+// otherwise the engine cannot derive body regions for them.
+import { EXERCISES } from '../../src/core/workouts/catalog';
+import { generateAllDemoProfiles as genAllForCatalog } from '../../src/core/demo/profiles';
+describe('demo profiles use catalogue exercises', () => {
+  it('every exerciseId exists in EXERCISES', () => {
+    const ids = new Set(EXERCISES.map((e) => e.id));
+    for (const p of genAllForCatalog('2026-12-09T09:00:00+10:00')) {
+      for (const w of p.workouts) for (const e of w.exercises ?? []) expect(ids.has(e.exerciseId), `${p.id}: ${e.exerciseId}`).toBe(true);
+    }
+  });
+});

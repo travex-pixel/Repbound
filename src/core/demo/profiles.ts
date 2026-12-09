@@ -109,13 +109,13 @@ function ironWeek2(clock: Clock, rng: () => number): DemoProfile {
     if (upper) {
       b.add(d, hour, 15, {
         category: 'strength', title: 'Upper', region: 'upper', durationMin: 50 + step * 5, rpe: 7,
-        exercises: [ex('bench-press', 4, 6, round25(50 + step * 5)), ex('barbell-row', 4, 8, round25(45 + step * 5)),
+        exercises: [ex('bench-press', 4, 6, round25(50 + step * 5)), ex('row', 4, 8, round25(45 + step * 5)),
           ex('overhead-press', 3, 8, round25(30 + step * 2.5)), ex('lat-pulldown', 3, 10, round25(40 + step * 2.5))],
       });
     } else {
       b.add(d, hour, 15, {
         category: 'strength', title: 'Lower', region: 'lower', durationMin: 55 + step * 5, rpe: 7.5,
-        exercises: [ex('back-squat', 4, 6, round25(60 + step * 5)), ex('romanian-deadlift', 3, 8, round25(60 + step * 5)),
+        exercises: [ex('squat', 4, 6, round25(60 + step * 5)), ex('romanian-deadlift', 3, 8, round25(60 + step * 5)),
           ex('leg-press', 3, 10, round25(100 + step * 10)), ex('calf-raise', 3, 12, round25(40))],
       });
     }
@@ -206,10 +206,10 @@ function hybridAdvanced(clock: Clock, rng: () => number): DemoProfile {
       const load = (kg: number) => round25(kg * (1 + 0.35 * progress) * (deload ? 0.85 : 1));
       const day = wd === 1 ? 'Squat day' : wd === 3 ? 'Press day' : 'Pull day';
       const exercises = wd === 1
-        ? [ex('back-squat', 5, 5, load(90)), ex('romanian-deadlift', 3, 8, load(80)), ex('leg-press', 3, 10, load(140))]
+        ? [ex('squat', 5, 5, load(90)), ex('romanian-deadlift', 3, 8, load(80)), ex('leg-press', 3, 10, load(140))]
         : wd === 3
           ? [ex('bench-press', 5, 5, load(70)), ex('overhead-press', 4, 6, load(45)), ex('dip', 3, 10)]
-          : [ex('deadlift', 4, 5, load(110)), ex('barbell-row', 4, 8, load(65)), ex('pull-up', 4, 8)];
+          : [ex('deadlift', 4, 5, load(110)), ex('row', 4, 8, load(65)), ex('pull-up', 4, 8)];
       b.add(d, 6, 30, {
         category: 'strength', title: day, region: wd === 1 ? 'lower' : 'upper',
         durationMin: deload ? 45 : 60 + Math.floor(rng() * 3) * 5, rpe: deload ? 6 : 7.5, exercises,

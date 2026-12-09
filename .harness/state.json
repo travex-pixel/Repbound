@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T14:38Z",
+  "updated": "2026-12-09T14:51Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -48,8 +48,9 @@
       "id": "A5",
       "criterion": "Artist pipeline: a placeholder equipment item added only through public/assets (PNG + manifest, no src/ change in that commit) validates and renders on the animated hero in /artist-preview",
       "verify": "git show --stat <pipeline commit> touches no src/; npm run validate:assets → exit 0; Playwright screenshot of /artist-preview with the item equipped",
-      "status": "unverified",
-      "evidence": ""
+      "status": "pass",
+      "evidence": "commit 0c7357f touches only public/assets/equipment/dusk-mantle (git show --stat); npm run validate:assets → PASS 1 item 1 PNG; docs/qa/studio-390.png shows Dusk Mantle on the animated hero; studio e2e 4 passed (agent run) [2026-12-09 @40995fa]",
+      "at": "2026-12-09T14:51Z"
     },
     {
       "id": "A6",
@@ -177,13 +178,13 @@
     {
       "id": "T11",
       "title": "Artist Studio /artist-preview + zero-code item pipeline proof",
-      "status": "doing",
+      "status": "done",
       "deps": [
         "T6",
         "T9"
       ],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "merged c4f238f + zero-code 0c7357f (public/assets only); Studio e2e 4 passed at 390/1280 by agent"
     },
     {
       "id": "T12",
@@ -297,19 +298,19 @@
     {
       "id": "T24",
       "title": "Character art wave 2: face appeal, family silhouettes and movement, morphology range, secondary motion, inspection detail render",
-      "status": "doing",
+      "status": "done",
       "deps": [
         "T6"
       ],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "merged 95e9116; silhouette tests in Chromium (idle pairs ≥0.63, run ≥0.21, Flow stage steps ≥7%); self-scores face 7, family 8, stage 6.5, identity 8; 3/4 view skipped"
     }
   ],
   "failed": [],
   "measurements": [],
   "git": {
     "branch": "ccr-0cb96369-b0s4g2",
-    "commit": "c6f9ef5",
+    "commit": "40995fa",
     "base": "8defd7f375ca3366e9234b82b7f1cbf72bad447d"
   },
   "risks": [

@@ -61,20 +61,35 @@ add light pools (hearth, lanterns, torches, rune glow) with additive blending, t
 
 ## 5. The hero
 
-- **Identity is fixed**: messy spiky hair, off-white headband, red scarf, determined eyes with a white
-  highlight, cheek plaster. These never change with stage, family or equipment, so the player always
-  recognises their hero.
+- **The player designs the hero; the house markers stay.** Frame (male or female), face shape, eyes, brows,
+  nose, mouth, facial hair (male frame), marks, hairstyle, hair colour, skin tone, eye colour, build,
+  height and training wear are player choices (`HeroAppearance`, `src/core/character/appearance.ts`).
+  Every hero keeps the house markers: the off-white headband, the red scarf and determined eyes with a
+  white highlight; the cheek plaster is the default mark. Stage, family, equipment and physique never
+  change the face, so the player always recognises their hero.
+- **Two frames, built separately.** The male and female frames have their own torso, pelvis, limb and head
+  construction and the same craftsmanship, animation set, equipment fit and progression. Neither is a
+  recolour or a scaled copy of the other. Both are adult, athletic and stylised; the female frame has a
+  defined waist, wider hips and a natural bust shape, drawn tastefully. Specification: `docs/RIG_SPEC.md`.
 - **Construction**: clean 1 px ink outline, one cel-shadow tone, bright highlights; chibi proportions
   (head ≈ 1/3). Rotated limbs go through an alpha-threshold and outline pass so they stay crisp.
-- **Evolution shows in body and movement, not only in clothes** (`src/render/rig/style.ts`, morphology in
-  `HeroRig.ts`): stage changes shoulder line, physique, posture and a signature silhouette piece; morphology
-  changes widths and offsets within 0.82×–1.6× of the base frame, never the face.
+- **Training history shows in the physique.** Nine muscle groups (arms, forearms, shoulders, chest, back,
+  core, glutes, thighs, calves) each carry a size and a definition value from the hero's exercise history
+  (`src/core/character/physique.ts`). Size changes the silhouette (limb widths, shoulder breadth, V-taper,
+  calf and thigh shape); definition adds crisp cel lines and highlights. Two heroes at the same level, class
+  and equipment with different histories must read differently at phone scale with no armour, weapon or
+  aura. The reference for judging this is the 'minimal' dress (`HeroLook.dress`).
+- **Evolution also shows in movement** (`src/render/rig/style.ts`): stage changes shoulder line, posture
+  and bearing; endurance training lightens the footwork.
 - **Families are distinguishable without effects or armour colour**:
   - Iron: low, wide, sinking stance, two-handed carry, heavy step.
   - Gale: on the toes, forward lean, bounce, long stride.
   - Flow: tall, centred, calm sway, fluid guard.
   The silhouette tests (`tests/unit/render.rig.test.ts`, in Chromium) hold this: same outfit and no aura,
   idle pairs differ by ≥ 40% of the silhouette and run pairs by ≥ 15%.
+- **Dress by place**: the sanctuary and inspection show training wear (singlet, tee, sports top, shorts,
+  leggings, training trousers) unless the player picks gear in Settings; combat always shows armour and
+  weapon. The physique stays readable in every outfit.
 - **No body type is presented as better.** Bigger is not the reward: a lean Gale and a broad Iron at the
   same stage carry the same craftsmanship, aura strength and bearing. Copy never says "fat", "skinny"
   or "weak".
@@ -94,7 +109,8 @@ add light pools (hearth, lanterns, torches, rune glow) with additive blending, t
   shape (a pauldron, a hood, a mantle edge), not as a texture.
 - Artists show rarity with trim and a small glint, not by saturating the whole piece (a guideline for new
   art; the renderer does not add rarity effects itself).
-- Equipment never hides the identity markers in §5 (the face, headband and scarf stay visible).
+- Equipment never hides the house markers in §5 (the face, headband and scarf stay visible) and fits both
+  frames at every physique.
 
 ## 7. Environments
 

@@ -89,7 +89,7 @@ export function SessionForm(props: { draft: Draft; onChange(d: Draft): void; hid
       )}
       <div className="row between">
         <span className="label">Duration</span>
-        <Stepper value={d.durationMin} min={1} max={600} step={5} unit="min" testid="duration" onChange={(v) => set({ durationMin: v })} />
+        <Stepper value={d.durationMin} min={1} max={600} step={5} unit="min" integerInputLabel="Duration in minutes" testid="duration" onChange={(v) => set({ durationMin: v })} />
       </div>
       <div className="stack tight">
         <span className="label">Effort</span>

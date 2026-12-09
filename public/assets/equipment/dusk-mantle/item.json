@@ -1,0 +1,14 @@
+{
+  "id": "dusk-mantle",
+  "name": "Dusk Mantle",
+  "slot": "back",
+  "rarity": "uncommon",
+  "family": "flow",
+  "stats": { "hp": 6, "stamina": 3 },
+  "description": "Dyed the colour of the hour after the forge goes quiet.",
+  "unlock": { "kind": "level", "level": 5 },
+  "sprites": { "mantle.png": { "pivot": [13, 1], "size": [14, 22] } },
+  "layers": [
+    { "bone": "cape", "sprite": "png:equipment/dusk-mantle/mantle.png", "z": -1, "morph": false }
+  ]
+}

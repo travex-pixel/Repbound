@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T14:10Z",
+  "updated": "2026-12-09T14:13Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -104,10 +104,10 @@
     {
       "id": "T4",
       "title": "Core: deterministic combat sim, abilities, boss Anvilheart, balanced normalisation, forecast (src/core/combat, rng)",
-      "status": "doing",
+      "status": "done",
       "deps": [],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "merged; 22 tests; 0.3ms/battle; tier1 L2 81%"
     },
     {
       "id": "T5",
@@ -140,18 +140,18 @@
     {
       "id": "T8",
       "title": "Audio: port ASCEND synth to Web Audio buffers + mixer budgets (src/audio)",
-      "status": "doing",
+      "status": "done",
       "deps": [],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "merged; 37 tests; 28 sounds render in ~424ms total"
     },
     {
       "id": "T9",
       "title": "Assets: manifest schema, registry, validate:assets, PNG tooling, templates",
-      "status": "todo",
+      "status": "done",
       "deps": [],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "merged; 16 tests; validator PASS"
     },
     {
       "id": "T10",
@@ -181,7 +181,7 @@
     {
       "id": "T12",
       "title": "Balance lab: simulate:balance, tune, BALANCE_REPORT",
-      "status": "todo",
+      "status": "doing",
       "deps": [
         "T3",
         "T4"
@@ -236,7 +236,7 @@
   "measurements": [],
   "git": {
     "branch": "ccr-0cb96369-b0s4g2",
-    "commit": "429c936",
+    "commit": "7de3971",
     "base": "8defd7f375ca3366e9234b82b7f1cbf72bad447d"
   },
   "risks": [

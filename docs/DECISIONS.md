@@ -110,3 +110,5 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
 `framing.ts` names the CSS rule, so a change to one must change both.
 
 **Release quality and defect triage (T104).** Audited default 336edb6 against its actual baseline, inspected production-mode and CI evidence, and ranked save, phone, browser and pre-Supabase gates in docs/RELEASE_QUALITY.md. T15 remains open for integrated and device checks.
+
+Prioritise D-023 as P1 on the shipping branch. Losing a confirmed workout affects the core training ledger. The integration audit distinguishes the same-click browser regression from abrupt device termination.

@@ -548,6 +548,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 - **T29 second creative review** (independent reviewers score the build 1–10) and **T15 quality assault**
   (playtest, design, accessibility and security review; fixes).
 - **T16 final executive report.**
+- **D-023 on default:** three immediate reloads during the first Forge confirmation lost the workout. The save fix preserved both the workout and equipped reward in three branch trials and three combined trials.
 - **Remaining verification:** physical phones and GPU performance, live Supabase and Deno edge runtime.
   Hosted PR jobs and Vercel builds have run. A full hosted e2e job failed; Safari and per-browser outcomes
   on the combined release candidate remain unverified. See [scope and results](docs/RELEASE_QUALITY.md).
@@ -568,7 +569,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 7. **T36 remaining hardening** before any Supabase project is turned on.
 8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.
-9. **Release readiness:** use the [T104 quality audit](docs/RELEASE_QUALITY.md) to recheck the merged candidate, physical devices and hosted gates before the T16 report.
+9. **Release readiness:** use the [T104 quality audit](docs/RELEASE_QUALITY.md) to prioritise the confirmed D-023 workout loss and recheck the merged candidate, physical devices and hosted gates before the T16 report.
 
 `node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.
 

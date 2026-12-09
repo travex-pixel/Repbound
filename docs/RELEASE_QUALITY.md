@@ -21,6 +21,32 @@ Reviewed `336edb6`, Node 24.22.3 and Debian Chromium 156.0.8078.79. The producti
 
 The control at `336edb6` returned HTTP 404 for `/favicon.ico`. A copy of that production-mode build with only the icon from `0e69f52` returned HTTP 200 with type `image/x-icon`. Both servers had the same Next build ID and served byte-identical service workers. The one-worker Chromium suite on the copy passed 21/22 in 6.7 minutes. All twelve previous console failures passed, as did all four existing image comparisons. No snapshot was updated. The offline case timed out waiting 15 seconds for the service worker to control the reloaded page. An isolated repeat on the same server passed in 4.9 seconds. The timeout's cause remains unverified. [Favicon PR](https://github.com/travex-pixel/Repbound/pull/38)
 
+## Local rehearsal with changes from PRs 1–53
+
+A temporary checkout started at `336edb6`. It applied source, assets, tests, package and configuration changes from the frozen PR heads in number order. Overlapping source changes were reconciled locally. It excluded documentation, workflow changes and proposed visual baseline updates. The browser-suite checkout matched the rehearsal byte for byte across 317 files in the app, source, tests, public assets, scripts, Supabase files, package files and Next configuration. The four reference PNGs matched the originals on default. Later PRs and revisions fall outside this result. [Exact PR revisions](qa/release-rehearsal/pr-heads.tsv)
+
+| Check on the rehearsed source | Observed result |
+| --- | --- |
+| Typecheck, lint and unit tests | `npm run typecheck`, `npm run lint` and `npm test -- --maxWorkers=1 --testTimeout=120000` passed. Vitest reported 625/625. |
+| Registered art and production build | `npm run validate:assets` passed for one registered item and one PNG. `npm run build -- --webpack` built the production app with existing bundler warnings. |
+| Smoke without test hooks | `npm run smoke:prod -- http://localhost:3474` passed all ten steps. It checked sharing metadata, first workout, Forge, fight, save/reload, four tabs, offline reload, static files, demo and Studio. The browser reported zero page errors, console errors or failed requests. |
+
+The separate production-mode test build ran `npm run test:e2e -- --project=chromium --workers=1 --grep-invert "visual baseline"` and passed **41/44 in 10.5 minutes**. All 40 non-snapshot cases passed, including practice isolation, multi-tab ownership, fresh and returning journeys, Forge, sound diagnostics, offline reload, Studio, reduced motion, stress and five viewport sizes. The existing frozen-battle image matched within tolerance. Three image assertions failed against the default baselines. Inspection of each expected, actual and difference image showed:
+
+| Snapshot | Differing pixels | Visible changes at 390×844 |
+| --- | ---: | --- |
+| [Title comparison](qa/release-rehearsal/title-comparison.jpg) | 2,511 | The workout premise appears above “Create my hero”. The previous action read “Begin your legend”. The bedroll and text edges also differ. |
+| [Demo Hearth comparison](qa/release-rehearsal/hearth-comparison.jpg) | 6,417 | Brann wears training clothes. “Repeat last workout” takes the primary position while Hero becomes secondary. The Train glyph changes. |
+| [Arena comparison](qa/release-rehearsal/arena-comparison.jpg) | 1,172 | The Dormant boss has furnace vents. The cloak, Train glyph and some text edges also differ. |
+
+This sweep remains red. Review the combined changes against the intended visual baselines on the actual merge candidate before accepting any new golden images. The three local differences came from this rehearsal. T106 separately tracks four hosted differences on the WebKit workflow branch.
+
+At 390×844 the title explained how to grow the hero, the defeat panel named Anvilheart’s finishing move and suggested strength work, and the Hearth offered a direct repeat action. These captures come from the local production smoke. The owner still needs the actual merged release candidate for S23 audio, link previews in messaging apps and physical-phone acceptance. [Title](qa/release-rehearsal/01-title.png) · [Defeat](qa/release-rehearsal/03-results.png) · [Hearth](qa/release-rehearsal/04-hearth.png)
+
+### Targeted follow-up after PR 53
+
+Adding PRs 54–55 to the rehearsal passed the full balance lab (60,264 simulated battles, 76/76 checks) and the focused equipment, progression and sync suites (79/79). Adding PR 56 then passed the store/save suites (21/21). The workout-sync harness from PR 51 exercised the T95 write helper against local PGlite through create, offline edit and delete, replay after a lost response, and a divergent account conflict. Live Supabase remains NOT VERIFIED. The 625-test unit run, browser run and production smoke above cover the earlier PRs 1–53 source only.
+
 ## Release order for unresolved issues
 
 | Priority for review | Default behaviour and impact | Separate PR evidence or remaining gate |

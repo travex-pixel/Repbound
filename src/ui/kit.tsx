@@ -31,6 +31,10 @@ export function useGrab(o: DragOpts) {
     if (start.current === null) return;
     setDy(clamp(e.clientY - start.current, -60, 600));
   }, []);
+  const cancel = useCallback(() => {
+    start.current = null;
+    setDy(0);
+  }, []);
   const up = useCallback((e: RPointerEvent) => {
     if (start.current === null) return;
     const d = e.clientY - start.current;
@@ -41,7 +45,7 @@ export function useGrab(o: DragOpts) {
     else if (d > t) optsRef.current.onSwipeDown();
     else if (d < -t) optsRef.current.onSwipeUp();
   }, []);
-  return { dy, dragging: dy !== 0, bind: { onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up } };
+  return { dy, dragging: dy !== 0, bind: { onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: cancel } };
 }
 
 // ───────── sheet ─────────

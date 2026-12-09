@@ -134,7 +134,7 @@ export class HeroRig {
     this.look = look;
     this.pal = resolvePalette(look.palette, look.primaryFamily);
     const app = appearanceOf(look.appearance);
-    this.dims = dimsFor(look.morphology, look.stage, app.frame, app.height);
+    this.dims = dimsFor(look.morphology, look.stage, app.frame, app.height, app.build);
     this.garb = null;
     this.style = moveStyleFor(look);
     this.layers.clear();

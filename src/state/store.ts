@@ -337,6 +337,13 @@ export class GameStore {
     keys.forEach((k) => seen.add(k));
     this.commit({ ...save, seenUnlocks: [...seen] });
   }
+  updateWardrobe(clothes: Pick<Hero['appearance'], 'wear' | 'build'>, outfit: NonNullable<Settings['sanctuaryOutfit']>) {
+    if (this.state.readOnly) return;
+    const save = this.requireSave();
+    this.commit({ ...save, hero: { ...save.hero, appearance: { ...save.hero.appearance, ...clothes } },
+      settings: { ...save.settings, sanctuaryOutfit: outfit } });
+  }
+
   renameHero(name: string) {
     const save = this.requireSave();
     this.commit({ ...save, hero: { ...save.hero, name: name.trim().slice(0, 24) || save.hero.name } });

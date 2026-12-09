@@ -6,6 +6,7 @@ import type { QualityPreset } from '../../render/pixi/quality';
 import { Sheet } from '../kit';
 import { useSettings } from '../hooks';
 import { DEMO_PROFILE_IDS, demoInfo } from './demo';
+import { Wardrobe } from './Wardrobe';
 import { AccountSection } from './Account';
 
 function Toggle({ on, id, label, set }: { on: boolean; id: string; label: string; set(v: boolean): void }) {
@@ -71,6 +72,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
         <p className="fine muted">Units: metric (km, kg).</p>
 
         <div className="divider" />
+        <Wardrobe key={g.slot} />
         <AccountSection />
 
         <div className="divider" />

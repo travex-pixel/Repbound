@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T20:33Z",
+  "updated": "2026-12-09T21:45Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -163,14 +163,14 @@
     {
       "id": "T34",
       "title": "Customisation UI: creation and appearance editor (frame, face, hair, skin, physique, wear), sanctuary outfit setting, demo and rival frames",
-      "status": "todo",
+      "status": "done",
       "deps": [
         "T27",
         "T32",
         "T33"
       ],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "Implemented across independent review branches: #16 character creation and saved portrait editor; #20 Studio portrait pickers; #21 demo/rival frames; T91 wardrobe/build/sanctuary controls. Individual browser, UI persistence and unit evidence is in each PR. Integration across those branches and owner phone review NOT VERIFIED."
     },
     {
       "id": "T35",
@@ -217,6 +217,14 @@
       "deps": [],
       "owner": "hx-engineer",
       "notes": ""
+    },
+    {
+      "id": "T91",
+      "title": "Choose training wear and sanctuary dress",
+      "status": "done",
+      "deps": [],
+      "owner": "",
+      "notes": "Creation and Settings offer the saved garment and dye choices with a cosmetic build adjustment. Settings persists the wardrobe and sanctuary outfit together. Verified save/reload in Chromium at 390×844 (docs/qa/t91-wardrobe-after-390.png). Actual garment painting and Hearth wiring are delivered in PR #15."
     }
   ],
   "failed": [],
@@ -267,7 +275,7 @@
   "attempts": {},
   "seq": {
     "A": 8,
-    "T": 39,
+    "T": 91,
     "D": 5,
     "R": 0
   },

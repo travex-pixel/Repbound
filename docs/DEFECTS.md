@@ -40,3 +40,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
+
+T91 — Creation and Settings offer the saved garment and dye choices with a cosmetic build adjustment. Settings persists the wardrobe and sanctuary outfit together. Verified save/reload in Chromium at 390×844 (docs/qa/t91-wardrobe-after-390.png). Actual garment painting and Hearth wiring are delivered in PR #15. Physical-device check NOT VERIFIED.

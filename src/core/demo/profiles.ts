@@ -93,7 +93,7 @@ function day1(clock: Clock): DemoProfile {
   const workouts = b.done();
   return {
     id: 'day1', label: 'Day One', blurb: 'A brand-new hero after a single 30-minute strength session.',
-    hero: { name: 'Wren', appearance: { skinTone: 2, hairColor: 3, hairStyle: 1, build: 0.45, eyeColor: 2 }, createdAt: workouts[0].performedAt },
+    hero: { name: 'Wren', appearance: { frame: 'male', skinTone: 2, hairColor: 3, hairStyle: 1, build: 0.45, eyeColor: 2 }, createdAt: workouts[0].performedAt },
     workouts, loadout: { abilities: [], signature: 'forge-strike', tactic: 'measured' },
   };
 }
@@ -123,7 +123,7 @@ function ironWeek2(clock: Clock, rng: () => number): DemoProfile {
   const workouts = b.done();
   return {
     id: 'iron-week2', label: 'Iron, Week Two', blurb: 'Six lifting sessions in a fortnight, split upper and lower, loads creeping up.',
-    hero: { name: 'Brann', appearance: { skinTone: 4, hairColor: 1, hairStyle: 3, build: 0.7, eyeColor: 1 }, createdAt: workouts[0].performedAt },
+    hero: { name: 'Brann', appearance: { frame: 'male', skinTone: 4, hairColor: 1, hairStyle: 3, build: 0.7, eyeColor: 1 }, createdAt: workouts[0].performedAt },
     workouts, loadout: { abilities: ['ember-cleave'], signature: 'forge-strike', tactic: 'aggressive' },
     bossesDefeated: { 'anvilheart:1': workouts[workouts.length - 1].performedAt },
   };
@@ -156,7 +156,7 @@ function galeDeveloped(clock: Clock, rng: () => number): DemoProfile {
   return {
     id: 'gale-developed', label: 'Gale, Four Months In',
     blurb: 'Four months of running, riding and a weekly swim: lean, quick and fond of the horizon.',
-    hero: { name: 'Sorrel', appearance: { skinTone: 1, hairColor: 5, hairStyle: 4, build: 0.3, eyeColor: 4 }, createdAt: workouts[0].performedAt },
+    hero: { name: 'Sorrel', appearance: { frame: 'female', skinTone: 1, hairColor: 5, hairStyle: 4, build: 0.3, eyeColor: 4 }, createdAt: workouts[0].performedAt },
     workouts, loadout: { abilities: ['gale-step', 'second-wind'], signature: 'tempest-rush', tactic: 'aggressive' },
     bossesDefeated: { 'anvilheart:1': workouts[Math.min(12, workouts.length - 1)].performedAt },
   };
@@ -186,7 +186,7 @@ function flowDeveloped(clock: Clock, rng: () => number): DemoProfile {
   return {
     id: 'flow-developed', label: 'Flow, Four Months In',
     blurb: 'Calisthenics, yoga and climbing: balanced, strong in the wrists and unhurried.',
-    hero: { name: 'Isha', appearance: { skinTone: 3, hairColor: 0, hairStyle: 2, build: 0.4, eyeColor: 0 }, createdAt: workouts[0].performedAt },
+    hero: { name: 'Isha', appearance: { frame: 'female', skinTone: 3, hairColor: 0, hairStyle: 2, build: 0.4, eyeColor: 0 }, createdAt: workouts[0].performedAt },
     workouts, loadout: { abilities: ['riposte', 'centred-mind'], signature: 'lotus-cascade', tactic: 'defensive' },
     bossesDefeated: { 'anvilheart:1': workouts[Math.min(14, workouts.length - 1)].performedAt },
   };
@@ -227,7 +227,7 @@ function hybridAdvanced(clock: Clock, rng: () => number): DemoProfile {
   return {
     id: 'hybrid-advanced', label: 'Hybrid, Ten Months In',
     blurb: 'Ten months of lifting, running and martial arts: a seasoned all-rounder with three tiers of Anvilheart behind them.',
-    hero: { name: 'Kestrel', appearance: { skinTone: 5, hairColor: 2, hairStyle: 5, build: 0.6, eyeColor: 3 }, createdAt: workouts[0].performedAt },
+    hero: { name: 'Kestrel', appearance: { frame: 'male', skinTone: 5, hairColor: 2, hairStyle: 5, build: 0.6, eyeColor: 3 }, createdAt: workouts[0].performedAt },
     workouts, loadout: { abilities: ['bulwark', 'gale-step'], signature: 'forgefall', tactic: 'measured' },
     bossesDefeated: {
       'anvilheart:1': workouts[Math.min(10, workouts.length - 1)].performedAt,

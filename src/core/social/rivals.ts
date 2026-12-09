@@ -69,7 +69,7 @@ const DEFS: RivalDef[] = [
   {
     key: 'mara', name: 'Mara Quill', span: 300,
     tagline: 'Marathon season never really ends. Slow to start, impossible to shake.',
-    appearance: { skinTone: 4, hairColor: 0, hairStyle: 4, build: 0.3, eyeColor: 0 },
+    appearance: { frame: 'female', skinTone: 4, hairColor: 0, hairStyle: 4, build: 0.3, eyeColor: 0 },
     loadout: { abilities: ['gale-step', 'second-wind'], signature: 'tempest-rush', tactic: 'aggressive' },
     generate(l, clock, rng) {
       for (let d = 300; d >= 0; d--) {
@@ -94,7 +94,7 @@ const DEFS: RivalDef[] = [
   {
     key: 'hale', name: 'Tobias Hale', span: 210,
     tagline: 'Chalk, a barbell and a very long rest between sets.',
-    appearance: { skinTone: 1, hairColor: 2, hairStyle: 1, build: 0.85, eyeColor: 3 },
+    appearance: { frame: 'male', skinTone: 1, hairColor: 2, hairStyle: 1, build: 0.85, eyeColor: 3 },
     loadout: { abilities: ['ember-cleave', 'bulwark'], signature: 'forgefall', tactic: 'aggressive' },
     generate(l, clock, rng) {
       for (let d = 210; d >= 0; d--) {
@@ -121,7 +121,7 @@ const DEFS: RivalDef[] = [
   {
     key: 'linh', name: 'Linh Arrowood', span: 150,
     tagline: 'Boulders by day, yoga by candlelight. Wrists of steel.',
-    appearance: { skinTone: 2, hairColor: 1, hairStyle: 2, build: 0.4, eyeColor: 1 },
+    appearance: { frame: 'female', skinTone: 2, hairColor: 1, hairStyle: 2, build: 0.4, eyeColor: 1 },
     loadout: { abilities: ['riposte', 'centred-mind'], signature: 'lotus-cascade', tactic: 'defensive' },
     generate(l, clock, rng) {
       for (let d = 150; d >= 0; d--) {
@@ -143,7 +143,7 @@ const DEFS: RivalDef[] = [
   {
     key: 'jory', name: 'Jory Vance', span: 240,
     tagline: 'Baseline rallies, serve volleys and a stubborn backhand.',
-    appearance: { skinTone: 0, hairColor: 4, hairStyle: 0, build: 0.5, eyeColor: 2 },
+    appearance: { frame: 'male', skinTone: 0, hairColor: 4, hairStyle: 0, build: 0.5, eyeColor: 2 },
     loadout: { abilities: ['gale-step', 'riposte'], signature: 'forge-strike', tactic: 'measured' },
     generate(l, clock, rng) {
       for (let d = 240; d >= 0; d--) {
@@ -165,7 +165,7 @@ const DEFS: RivalDef[] = [
   {
     key: 'rook', name: 'Rook Delacroix', span: 180,
     tagline: 'Mixed-modal madness: a barbell, a rope and a very loud timer.',
-    appearance: { skinTone: 5, hairColor: 3, hairStyle: 5, build: 0.65, eyeColor: 4 },
+    appearance: { frame: 'female', skinTone: 5, hairColor: 3, hairStyle: 5, build: 0.65, eyeColor: 4 },
     loadout: { abilities: ['bulwark', 'gale-step'], signature: 'forgefall', tactic: 'aggressive' },
     generate(l, clock, rng) {
       for (let d = 180; d >= 0; d--) {
@@ -192,7 +192,7 @@ const DEFS: RivalDef[] = [
   {
     key: 'pip', name: 'Pip Ashdown', span: 14,
     tagline: 'Back after a long break. Two weeks in, still smiling, mostly.',
-    appearance: { skinTone: 3, hairColor: 5, hairStyle: 3, build: 0.55, eyeColor: 5 },
+    appearance: { frame: 'male', skinTone: 3, hairColor: 5, hairStyle: 3, build: 0.55, eyeColor: 5 },
     loadout: { abilities: [], signature: 'forge-strike', tactic: 'defensive' },
     generate(l, _clock, rng) {
       const days = [13, 11, 8, 6, 3, 1];

@@ -11,7 +11,9 @@ const days = (iso: string) => Math.round((Date.parse(NOW) - Date.parse(iso)) / D
 describe('demo profiles', () => {
   it('are deterministic for a fixed nowIso and differ across profiles', () => {
     expect(generateAllDemoProfiles(NOW)).toEqual(generateAllDemoProfiles(NOW));
-    expect(new Set(generateAllDemoProfiles(NOW).map((p) => p.hero.name)).size).toBe(5);
+    const profiles = generateAllDemoProfiles(NOW);
+    expect(new Set(profiles.map((p) => p.hero.name)).size).toBe(5);
+    expect(new Set(profiles.map((p) => p.hero.appearance.frame))).toEqual(new Set(['female', 'male']));
   });
 
   it('shift with nowIso but keep the same session count shape', () => {

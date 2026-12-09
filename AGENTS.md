@@ -532,6 +532,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   description only: no `og:image`, no Open Graph or Twitter tags, no `metadataBase` and no apple-touch-icon,
   so a shared link shows no picture. Spec in section 11.
 - **T34 customisation UI:**
+  - T92 The five demo heroes and six simulated rivals each have an explicit frame. Both frames appear in each roster. Checked Sorrel in the running character sheet at 390×844; see docs/qa/t92-roster-after-390.png.
   - character creation and an appearance editor for frame, face features, hairstyle, skin, hair and eye
     colour, build, height and training wear;
   - a Settings choice for the sanctuary outfit;
@@ -560,7 +561,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
    history must be unmistakable in the hero's body. Add a contact-sheet test or e2e screenshot of the six
    builds on both frames, and judge it at real phone scale.
 4. **T33 training wear** on both frames, and the Hearth and inspection views showing it.
-5. **T34 customisation UI** (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
+5. **T34 customisation UI** (T92 Frames for simulated rivals and demo heroes implemented) (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
    frames, Studio face and hair pickers).
 6. **T35 physique QA**, including the in-game progressive-change e2e.
 7. **T36 remaining hardening** before any Supabase project is turned on.

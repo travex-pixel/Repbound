@@ -27,7 +27,7 @@ npm run verify               # the release gate: typecheck, lint, unit tests, as
   are decisions for the repository owner. Do not do them unprompted.
 - **The repository is public.** Everything you commit is world-readable, including history. Never commit
   keys, tokens, personal data or private notes.
-- **Status ledger:** `.harness/state.json` holds the objective, tasks (T1–T38) and acceptance criteria
+- **Status ledger:** `.harness/state.json` holds the objective, tasks (T1–T39) and acceptance criteria
   (A1–A8). Read it with `node .claude/skills/go/hx.mjs status`. It is a zero-dependency Node script, so it
   works outside Claude Code. Section 10 of this file summarises it.
 - **Defects:** `docs/DEFECTS.md`. **Decisions:** `docs/DECISIONS.md`. Add to both when you change behaviour.
@@ -523,6 +523,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ### Planned (not started)
 
+- **T39 sound on Android.** The owner reports no sound on Android on the live site. Not yet reproduced or
+  diagnosed. Spec and leads in section 12.
 - **T38 link preview for Messenger, Messages (iMessage) and WhatsApp.** Today the live page has a title and
   description only: no `og:image`, no Open Graph or Twitter tags, no `metadataBase` and no apple-touch-icon,
   so a shared link shows no picture. Spec in section 11.
@@ -550,17 +552,18 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ## 10. Outstanding priorities (in order)
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
-2. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
+2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.
+3. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
    history must be unmistakable in the hero's body. Add a contact-sheet test or e2e screenshot of the six
    builds on both frames, and judge it at real phone scale.
-3. **T33 training wear** on both frames, and the Hearth and inspection views showing it.
-4. **T34 customisation UI** (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
+4. **T33 training wear** on both frames, and the Hearth and inspection views showing it.
+5. **T34 customisation UI** (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
    frames, Studio face and hair pickers).
-5. **T35 physique QA**, including the in-game progressive-change e2e.
-6. **T36 remaining hardening** before any Supabase project is turned on.
-7. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
+6. **T35 physique QA**, including the in-game progressive-change e2e.
+7. **T36 remaining hardening** before any Supabase project is turned on.
+8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.
-8. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
+9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
    (T16).
 
 `node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.
@@ -610,4 +613,50 @@ crisp preview image of the real game, the title and a one-line description.
     `https://repbound.vercel.app/?v=2`.
   - The checks in the three apps need the owner's phone and a Facebook login. Ask the owner to send the
     link in all three and report back; until then, mark them NOT VERIFIED.
+
+---
+
+## 12. Sound on Android (T39)
+
+**Report (owner, 2026-12-09):** sound does not work on Android on https://repbound.vercel.app. Not yet known:
+which browser (Chrome, Samsung Internet, or the in-app browser of WhatsApp or Messenger), whether it is
+silent from the start or goes silent after switching apps or locking the screen, and whether the phone's
+media volume (not the ringer) was up. Ask the owner these first.
+
+**How sound works:** `src/audio/synth.ts` synthesises every sound in memory (22,050 Hz mono, no audio files);
+`src/audio/sfx.ts` (`SfxPlayer`) plays them through Web Audio; `src/ui/hooks.ts` `installTapSounds()` unlocks
+audio and plays a tick on button clicks; `src/ui/GameApp.tsx` applies the Sound and Volume settings (on and
+70% by default).
+
+**Leads from reading the code (unproven):**
+1. `installTapSounds()` calls `sfx.unlock()` only once, on the first `pointerdown` (`{ once: true }`). In
+   Chrome on Android, a touch `pointerdown` does not count as a user gesture (touch gestures count from
+   `pointerup`, `touchend` and `click`), so the AudioContext can be created suspended. Nothing retries, and
+   `SfxPlayer.play()` silently drops every sound while the context is not `running`.
+2. `SfxPlayer.suspend()` and `resume()` have no callers. If Android suspends or interrupts the context when
+   the app goes to the background or the screen locks, nothing resumes it, and sound stays off until a
+   reload.
+
+An emulated Pixel 7 in headless Chromium (with `--autoplay-policy=user-gesture-required`, touch taps on the
+live site) did reach `running`, so emulation neither confirms nor rules these out. Verify on a real phone.
+
+**Fix direction:**
+- Unlock on every gesture until the context is `running`: listen to `pointerup`, `touchend`, `click` and
+  `keydown`, and do not use `once`.
+- Call `ctx.resume()` from those handlers whenever the state is `suspended` or `interrupted`.
+- Resume on `visibilitychange` (visible) and `pageshow`, retrying on the next gesture if the browser refuses.
+- Optionally start a one-sample silent buffer inside the unlocking gesture.
+- Keep "sound is never essential": no errors, no blocked UI.
+
+**Diagnosis aid:** add a small line under Settings → Sound showing the audio state (running, suspended,
+interrupted, unavailable) and a "Test sound" button, so the owner can report from the phone. Chrome remote
+debugging (`chrome://inspect` with the phone on USB) shows the real console and `AudioContext.state`.
+
+**Tests:** unit-test `SfxPlayer` and the unlock wiring with a fake AudioContext that starts suspended and only
+resumes inside a gesture handler, and that drops back to suspended on a visibility change. Keep
+`npm run smoke:prod` green.
+
+**Done when:** the owner confirms sound on their Android phone, both from a fresh start and after switching
+apps and back, and records the phone, browser and version in `docs/DEFECTS.md` (D-025). Until then, mark it
+NOT VERIFIED.
 

@@ -469,6 +469,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   level-gap advice.
 - **Balance:** the lab passes 76 of 76 tolerances. Demo profiles match their intended stage and
   archetype.
+- **Mobile Artist Studio (T75):** the live hero and zoom controls stay visible while editing at portrait phone heights.
 - **Artist pipeline:**
   - add an item with no code (`public/assets/equipment/dusk-mantle` is the example);
   - body-part PNG overrides, including frame-specific ones;
@@ -556,7 +557,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.
-3. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
+3. **T37 physique readability.** Use the pinned Studio preview to compare builds while adjusting the physique controls. See section 9. This is the game's signature mechanic: a player's training
    history must be unmistakable in the hero's body. Add a contact-sheet test or e2e screenshot of the six
    builds on both frames, and judge it at real phone scale.
 4. **T33 training wear** on both frames, and the Hearth and inspection views showing it.

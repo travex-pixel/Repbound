@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Mobile Studio editing (T75).** Keep the original live canvas and its zoom controls in a sticky row at portrait phone heights. Short viewports scroll the entire panel so the canvas cannot obscure the editor.

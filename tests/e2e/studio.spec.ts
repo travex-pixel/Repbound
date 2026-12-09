@@ -48,6 +48,19 @@ test('touch targets are at least 44px and the layout fits 390 wide', async ({ pa
   expect(errors).toEqual([]);
 });
 
+test('mobile editing keeps the live preview and zoom above the focused control', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const preset = page.getByRole('group', { name: 'Physique preset' }).getByRole('button', { name: 'Endurance' });
+  await preset.click();
+  await expect(preset).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('preview')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('group', { name: 'Zoom' })).toBeInViewport({ ratio: 1 });
+  await page.getByTestId('equip-back').selectOption('dusk-mantle');
+  await expect(page.getByTestId('studio')).toHaveAttribute('data-equipped', /dusk-mantle/);
+  await expect(page.getByTestId('preview')).toBeInViewport({ ratio: 1 });
+});
+
 test('controls change the preview: zoom, background, clip, family, stage, side by side, rescan', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const errors = await open(page);

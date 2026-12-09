@@ -27,7 +27,7 @@ export function Onboarding() {
   if (step === 'log' && g.save && g.save.workouts.length > 0 && g.rewards.length === 0) setStep('stirs');
 
   const previewLook = useMemo(
-    () => buildHeroLook({ name: name || 'Hero', appearance: look, createdAt: '' }, computeProgress([]), starterItems(), { dress: 'minimal' }),
+    () => buildHeroLook({ name: name || 'Hero', appearance: look, createdAt: '' }, computeProgress([]), starterItems(), { dress: look.wear ? 'training' : 'minimal' }),
     [name, look],
   );
 

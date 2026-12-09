@@ -97,6 +97,26 @@ describe('GameStore — first-two-minutes journey (headless)', () => {
     expect(back.save!.workouts).toHaveLength(0);
   });
 
+  it('editing a portrait persists the appearance while preserving training history and progress', () => {
+    const storage = createMemoryStorage();
+    const store = new GameStore(storage, fixedClock(T0));
+    store.boot();
+    const appearance = { skinTone: 2, hairColor: 1, hairStyle: 0, build: 0.5, eyeColor: 0 };
+    store.createHero({ name: 'Ada', appearance });
+    store.logWorkout({ performedAt: T0, category: 'run', durationMin: 30, distanceKm: 5 });
+    const before = store.getState();
+    const portrait = { ...appearance, frame: 'female' as const, hairStyle: 4, eyeColor: 2 };
+    store.updateAppearance(portrait);
+    const reloaded = new GameStore(storage, fixedClock(T0));
+    reloaded.boot();
+    const after = reloaded.getState();
+    expect(after.save!.hero.appearance).toMatchObject(portrait);
+    expect(after.save!.hero.name).toBe('Ada');
+    expect(after.save!.workouts).toEqual(before.save!.workouts);
+    expect(after.derived!.progress).toEqual(before.derived!.progress);
+    expect(after.save!.inventory).toEqual(before.save!.inventory);
+  });
+
   it('invalid workouts are rejected with readable errors', () => {
     const store = new GameStore(createMemoryStorage(), fixedClock(T0));
     store.boot();

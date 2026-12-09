@@ -1,9 +1,12 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDirector, useGame, useStore } from '../../state/react';
 import { readQualityPreset, writeQualityPreset } from '../quality';
 import type { QualityPreset } from '../../render/pixi/quality';
 import { Sheet } from '../kit';
+import { PortraitFields } from './PortraitFields';
+import type { HeroAppearance, HeroLook } from '../../core/types';
+import { HeroRig } from '../../render/rig/HeroRig';
 import { useSettings } from '../hooks';
 import { DEMO_PROFILE_IDS, demoInfo } from './demo';
 import { AccountSection } from './Account';
@@ -71,6 +74,8 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
         <p className="fine muted">Units: metric (km, kg).</p>
 
         <div className="divider" />
+        {open && g.derived && <PortraitSetting key={g.slot} look={g.derived.look} appearance={g.save.hero.appearance} readOnly={g.readOnly}
+          save={appearance => store.updateAppearance(appearance)} />}
         <AccountSection />
 
         <div className="divider" />
@@ -113,4 +118,30 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
       </div>
     </Sheet>
   );
+}
+
+
+function PortraitSetting({ look, appearance, readOnly, save }: {
+  look: HeroLook; appearance: HeroAppearance; readOnly: boolean; save(a: HeroAppearance): void;
+}) {
+  const [draft, setDraft] = useState<HeroAppearance | null>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = canvas.current?.getContext('2d');
+    if (!ctx || !draft) return;
+    const hero = new HeroRig({ ...look, appearance: draft, dress: 'minimal', layers: [], aura: 0 });
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    hero.draw(ctx, 40, 75);
+  }, [look, draft]);
+  if (!draft) return <button className="btn" disabled={readOnly} onClick={() => setDraft(appearance)}>Edit hero appearance</button>;
+  return <div className="stack">
+    <h3 className="screen-title">Hero appearance</h3>
+    <canvas ref={canvas} width={80} height={80} role="img" aria-label="Your edited hero"
+      style={{ width: 160, height: 160, alignSelf: 'center', imageRendering: 'pixelated' }} />
+    <PortraitFields draft={draft} change={setDraft} />
+    <div className="row">
+      <button className="btn ghost" onClick={() => setDraft(null)}>Cancel</button>
+      <button className="btn primary grow" disabled={readOnly} onClick={() => { save(draft); setDraft(null); }}>Save appearance</button>
+    </div>
+  </div>;
 }

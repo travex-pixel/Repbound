@@ -337,6 +337,12 @@ export class GameStore {
     keys.forEach((k) => seen.add(k));
     this.commit({ ...save, seenUnlocks: [...seen] });
   }
+  updateAppearance(appearance: Hero['appearance']) {
+    if (this.state.readOnly) return;
+    const save = this.requireSave();
+    this.commit({ ...save, hero: { ...save.hero, appearance } });
+  }
+
   renameHero(name: string) {
     const save = this.requireSave();
     this.commit({ ...save, hero: { ...save.hero, name: name.trim().slice(0, 24) || save.hero.name } });

@@ -11,7 +11,7 @@ import { useScene } from '../hooks';
 import { TopHud } from '../hud';
 import { TrainScreen } from '../train/Train';
 import { ArenaScreen } from '../arena/Arena';
-import { HAIR_COLORS, HAIR_STYLES, SKIN_TONES } from '../format';
+import { PortraitFields } from '../settings/PortraitFields';
 
 type Step = 'title' | 'look' | 'premise' | 'log' | 'stirs' | 'arena';
 const INTRO: Step[] = ['look', 'premise'];
@@ -27,7 +27,7 @@ export function Onboarding() {
   if (step === 'log' && g.save && g.save.workouts.length > 0 && g.rewards.length === 0) setStep('stirs');
 
   const previewLook = useMemo(
-    () => buildHeroLook({ name: name || 'Hero', appearance: look, createdAt: '' }, computeProgress([]), starterItems()),
+    () => buildHeroLook({ name: name || 'Hero', appearance: look, createdAt: '' }, computeProgress([]), starterItems(), { dress: 'minimal' }),
     [name, look],
   );
 
@@ -63,18 +63,10 @@ export function Onboarding() {
           <div className="ob-panel" data-testid="look-panel">
             <h2 className="screen-title">Who are you?</h2>
             <input className="field" data-testid="input-name" aria-label="Hero name" placeholder="Name your hero" maxLength={24} value={name} onChange={(e) => setName(e.target.value)} />
-            <div className="stack tight"><span className="label">Skin</span>
-              <div className="swatches">{SKIN_TONES.map((c, i) => (
-                <button key={c} className={`swatch ${look.skinTone === i ? 'on' : ''}`} style={{ background: c }} aria-label={`Skin tone ${i + 1}`} aria-pressed={look.skinTone === i} data-testid={`skin-${i}`} onClick={() => setLook({ ...look, skinTone: i })} />
-              ))}</div></div>
-            <div className="stack tight"><span className="label">Hair colour</span>
-              <div className="swatches">{HAIR_COLORS.map((c, i) => (
-                <button key={c} className={`swatch ${look.hairColor === i ? 'on' : ''}`} style={{ background: c }} aria-label={`Hair colour ${i + 1}`} aria-pressed={look.hairColor === i} data-testid={`hair-${i}`} onClick={() => setLook({ ...look, hairColor: i })} />
-              ))}</div></div>
-            <div className="stack tight"><span className="label">Hair style</span>
-              <div className="seg">{HAIR_STYLES.map((s, i) => (
-                <button key={s} className={`chip ${look.hairStyle === i ? 'on' : ''}`} aria-pressed={look.hairStyle === i} data-testid={`style-${i}`} onClick={() => setLook({ ...look, hairStyle: i })}>{s}</button>
-              ))}</div></div>
+            <details className="portrait-options">
+              <summary className="btn ghost">Customise appearance</summary>
+              <PortraitFields draft={look} change={setLook} />
+            </details>
             <button className="btn primary block" data-sfx="confirm" data-testid="btn-look-next" disabled={name.trim() === ''} onClick={() => setStep('premise')}>Continue</button>
           </div>
         </div>

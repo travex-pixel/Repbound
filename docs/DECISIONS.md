@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Demo save recovery (T110).** A player may recover explicitly manual sessions from a mixed legacy demo export. Match sessions by ID and keep the existing player entry on a collision. If no player exists, use a fresh starter hero. Demo-specific battle records, inventory, boss flags, loadouts and unlocks stay in their original slot. Pure demo files leave the player and backup untouched. Existing player saves do not record a reliable origin for old battle records, so recovery applies to incoming demo-slot files.

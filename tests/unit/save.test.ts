@@ -184,10 +184,23 @@ describe('SaveStore', () => {
     expect(imp.ok).toBe(true);
     const saved = other.load('player', NOW)?.save;
     expect(saved?.workouts.map((w) => w.id)).toEqual(['own']);
+    expect(saved?.hero.name).toBe('Wanderer');
+    expect(saved?.onboarded).toBe(true);
+    expect(saved?.inventory.every((item) => item.source === 'starter')).toBe(true);
     expect(imp.ok && imp.repaired.join(' ')).toMatch(/1 demonstration workout was not imported/);
     // into a demo slot they stay as they are
     const back = mk().store;
     expect(back.importJson(json, at(6), 'demo:iron-week2').ok).toBe(true);
     expect(back.load('demo:iron-week2', NOW)?.save.workouts).toHaveLength(2);
   });
+  it('keeps unlabelled demo sessions out of recovery in current and prototype files', () => {
+    const { store } = mk();
+    const modern = { ...newSave('demo:day1', hero, NOW), workouts: [{ ...workout('old'), source: undefined }] };
+    const prototype = { version: 0, slot: 'demo:day1', log: [{ id: 'old', date: NOW, type: 'run', minutes: 30 }] };
+    for (const file of [modern, prototype]) {
+      expect(store.importJson(JSON.stringify(file), NOW, 'player')).toMatchObject({ ok: false });
+    }
+    expect(store.listSlots()).toEqual([]);
+  });
+
 });

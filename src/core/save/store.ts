@@ -5,6 +5,7 @@
 import type { SaveData } from '../types';
 import { SAVE_SCHEMA } from '../types';
 import { migrate, rawSchemaOf } from './migrations';
+import { defaultAppearance, newSave } from './schema';
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -146,14 +147,25 @@ export class SaveStore {
     if (res.readOnly) return { ok: false, error: 'This save is from a newer version of the game and cannot be imported.' };
     let target: SaveData = slot ? { ...res.save, slot } : res.save;
     const repaired = [...res.repaired];
-    // Demonstration workouts stay demonstrations: a demo save imported into a real slot keeps none of them, so
-    // demo progress can never be uploaded or shown to friends as the player's own.
     if (!target.slot.startsWith('demo:')) {
-      const kept = target.workouts.filter((w) => w.source.kind !== 'demo');
-      const dropped = target.workouts.length - kept.length;
-      if (dropped) {
-        target = { ...target, workouts: kept };
-        repaired.push(`${dropped} demonstration workout${dropped === 1 ? ' was' : 's were'} not imported into your own hero.`);
+      const demoExport = res.save.slot.startsWith('demo:');
+      const demoCount = target.workouts.filter((w) => w.source.kind === 'demo').length;
+      if (demoCount) repaired.push(`${demoCount} demonstration workout${demoCount === 1 ? ' was' : 's were'} not imported into your own hero.`);
+      if (demoExport) {
+        const manual = target.workouts.filter((w) => w.source.kind === 'manual');
+        if (!manual.length) return { ok: false, error: 'This is a demo hero. Choose a player save to import.' };
+        // Older mixed files can contain real sessions. Recover just those sessions into the player's own save.
+        const player = this.load(target.slot, nowIso)?.save ?? {
+          ...newSave(target.slot, { name: 'Wanderer', appearance: defaultAppearance(), createdAt: nowIso }, nowIso),
+          onboarded: true,
+        };
+        const existing = new Set(player.workouts.map((w) => w.id));
+        const added = manual.filter((w) => !existing.has(w.id));
+        repaired.push(`Recovered ${added.length} new manually logged workout${added.length === 1 ? '' : 's'} from the demo file. Demo battles, gear and unlocks were left out.`);
+        if (!added.length && player.schema === SAVE_SCHEMA) return { ok: true, save: player, repaired };
+        target = { ...player, workouts: [...player.workouts, ...added] };
+      } else if (demoCount) {
+        target = { ...target, workouts: target.workouts.filter((w) => w.source.kind !== 'demo') };
       }
     }
     const out = this.save(target, nowIso, { forceBackup: true });

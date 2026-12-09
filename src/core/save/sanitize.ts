@@ -75,7 +75,7 @@ export function sanitizeSave(raw: unknown, nowIso: string): SanitizeResult {
   const seen = new Set<string>();
   if (Array.isArray(raw.workouts)) {
     raw.workouts.forEach((w, i) => {
-      const res = sanitizeWorkout(w, i);
+      const res = sanitizeWorkout(w, i, slot.startsWith('demo:') ? 'demo' : 'manual');
       if ('drop' in res) return void fix(res.drop);
       if (seen.has(res.workout.id)) return void fix(`workout ${res.workout.id} dropped: duplicate id`);
       seen.add(res.workout.id);
@@ -179,7 +179,7 @@ export function sanitizeSave(raw: unknown, nowIso: string): SanitizeResult {
 type WorkoutResult = { workout: Workout; notes: string[] } | { drop: string };
 
 /** Validate one workout. Unusable entries are dropped with a note; recoverable fields are repaired. */
-export function sanitizeWorkout(w: unknown, index = 0): WorkoutResult {
+export function sanitizeWorkout(w: unknown, index = 0, fallbackSource: 'manual' | 'demo' = 'manual'): WorkoutResult {
   if (!isRec(w)) return { drop: `workout #${index} dropped: not an object` };
   if (!isStr(w.id) || !w.id) return { drop: `workout #${index} dropped: no id` };
   const id = w.id;
@@ -194,7 +194,7 @@ export function sanitizeWorkout(w: unknown, index = 0): WorkoutResult {
     loggedAt: isIso(w.loggedAt) ? w.loggedAt : w.performedAt,
     category: w.category as ActivityCategory,
     durationMin: w.durationMin,
-    source: { kind: 'manual' },
+    source: { kind: fallbackSource },
   };
   if (!isIso(w.loggedAt)) notes.push(`workout ${id}: loggedAt reset`);
 
@@ -224,11 +224,11 @@ export function sanitizeWorkout(w: unknown, index = 0): WorkoutResult {
       out.exercises = ex;
     } else notes.push(`workout ${id}: exercises invalid, removed`);
   }
-  out.source = sanitizeSource(w.source, id, notes);
+  out.source = sanitizeSource(w.source, id, notes, fallbackSource);
   return { workout: out, notes };
 }
 
-function sanitizeSource(s: unknown, id: string, notes: string[]): WorkoutSource {
+function sanitizeSource(s: unknown, id: string, notes: string[], fallback: 'manual' | 'demo'): WorkoutSource {
   if (isRec(s)) {
     if (s.kind === 'manual') return { kind: 'manual' };
     if (s.kind === 'demo') return { kind: 'demo' };
@@ -236,6 +236,6 @@ function sanitizeSource(s: unknown, id: string, notes: string[]): WorkoutSource 
       return { kind: 'external', provider: s.provider, externalId: s.externalId, verified: s.verified === true };
     }
   }
-  notes.push(`workout ${id}: source invalid, set to manual`);
-  return { kind: 'manual' };
+  notes.push(`workout ${id}: source invalid, set to ${fallback}`);
+  return { kind: fallback };
 }

@@ -97,6 +97,61 @@ describe('GameStore — first-two-minutes journey (headless)', () => {
     expect(back.save!.workouts).toHaveLength(0);
   });
 
+  it('rejects a played demo export without changing the player or its backup', () => {
+    const storage = createMemoryStorage();
+    const store = new GameStore(storage, fixedClock(T0));
+    store.boot();
+    store.createHero({ name: 'Player', appearance: { skinTone: 0, hairColor: 0, hairStyle: 0, build: 0.5, eyeColor: 0 } });
+    store.enterDemo('flow-developed');
+    const fight = store.fightBoss(2);
+    expect(fight.rewardItemId).toBe('anvilbreaker');
+    const bossReward = store.getState().save!.inventory.find((item) => item.itemId === fight.rewardItemId)!;
+    store.equip(bossReward.uid);
+    const demo = store.getState().save!;
+    expect(demo.battles.map((battle) => battle.id)).toContain(fight.record.id);
+    expect(Object.keys(demo.bossesDefeated)).toHaveLength(2);
+    expect(demo.inventory.some((item) => item.source === 'progression')).toBe(true);
+    const exported = store.exportSave()!;
+    store.exitDemo();
+    const before = storage.dump();
+    expect(store.importSave(exported)).toMatchObject({ ok: false, error: expect.stringContaining('demo') });
+    expect(storage.dump()).toEqual(before);
+    expect(store.getState().save?.hero.name).toBe('Player');
+  });
+
+  it('recovers only new manual sessions from a mixed legacy demo without replacing player history or gear', () => {
+    const storage = createMemoryStorage();
+    const store = new GameStore(storage, fixedClock(T0));
+    store.boot();
+    store.createHero({ name: 'River', appearance: { skinTone: 0, hairColor: 1, hairStyle: 2, build: 0.5, eyeColor: 0 } });
+    store.logWorkout({ id: 'player-run', performedAt: T0, category: 'run', durationMin: 45, distanceKm: 7 });
+    store.fightBoss(1);
+    const player = store.getState().save!;
+    store.enterDemo('hybrid-advanced');
+    store.fightBoss(2);
+    const legacy = JSON.parse(store.exportSave()!);
+    legacy.save.workouts.push(
+      { ...player.workouts[0], durationMin: 400 },
+      { ...player.workouts[0], id: 'recover-run' },
+    );
+    store.exitDemo();
+    const imported = store.importSave(JSON.stringify(legacy));
+    expect(imported.ok && imported.repaired.join(' ')).toContain('Recovered 1 new manually logged workout');
+    const saved = store.getState().save!;
+    expect(saved.workouts).toEqual([...player.workouts, { ...player.workouts[0], id: 'recover-run' }]);
+    expect(saved.hero).toEqual(player.hero);
+    expect(saved.battles).toEqual(player.battles);
+    expect(saved.bossesDefeated).toEqual(player.bossesDefeated);
+    expect(saved.equipped).toEqual(player.equipped);
+    expect(saved.loadout).toEqual(player.loadout);
+    expect(saved.settings).toEqual(player.settings);
+    expect(saved.seenUnlocks).toEqual(player.seenUnlocks);
+    const afterRecovery = storage.dump();
+    expect(store.importSave(JSON.stringify(legacy)).ok).toBe(true);
+    expect(storage.dump()).toEqual(afterRecovery);
+    expect(store.getState().save!.workouts).toEqual(saved.workouts);
+  });
+
   it('invalid workouts are rejected with readable errors', () => {
     const store = new GameStore(createMemoryStorage(), fixedClock(T0));
     store.boot();

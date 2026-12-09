@@ -476,7 +476,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 - **PWA:** offline shell; updates wait for the player (an in-game toast).
 - **Save safety:** migrations, sanitiser, backups, read-only for newer saves, import with backup.
 - **Security fixes:**
-  - demo data cannot become account progress;
+  - demo exports keep battles, gear and unlocks in demo slots. Recovery from a mixed legacy file merges explicitly manual sessions into the player ledger;
   - the outbox is stored per account;
   - a failed account lookup never reads as an empty account;
   - SQL hardening migration `0002` (rate limiter, quotas, versioned edit and delete, block and friendship
@@ -563,7 +563,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 5. **T34 customisation UI** (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
    frames, Studio face and hair pickers).
 6. **T35 physique QA**, including the in-game progressive-change e2e.
-7. **T36 remaining hardening** before any Supabase project is turned on.
+7. **T36 remaining hardening** before any Supabase project is turned on. Keep the T110 demo export/import regression in the release checks.
 8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.
 9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report

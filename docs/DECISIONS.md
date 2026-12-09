@@ -93,3 +93,18 @@ the room the player was looking at and a fight begins with a camera move rather 
 zoom for close-ups. *Why:* reuses the tested painters and post pass (D13) while giving one WebGL context,
 GPU compositing, texture ownership and cross-fades. *Cost:* per-frame texture uploads (one per actor,
 one per dynamic run, one FX canvas); measured in e2e stress runs, and Saver drops the dynamic runs.
+
+**D19 — Canvas glows are encoded as colour plus coverage, not as black-backed additive bitmaps.**
+Light pools (`PoolPainter`) store the light colour at full value with its strength in alpha and nothing
+outside the circle. *Why:* under D18 a dynamic run is a transparent canvas composited normally by Pixi;
+the old black-backed bitmap drawn with `lighter` left a translucent black rectangle per pool and replaced
+the scene inside it (review cycle 1, P1-3). The new encoding gives the same additive result on an opaque
+Canvas2D target, so the labs and the Studio are unchanged. *Rule:* any future glow painter follows the
+same encoding.
+
+**D20 — Docked framing follows the DOM dock's geometry.** Tabs with a dock frame the world so the floor
+line sits 14 CSS px above the dock's top edge, computed from the dock's CSS (46dvh, 50dvh at ≤ 700 px,
+the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/framing.ts`. *Why:* a fixed
+fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
+duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
+`framing.ts` names the CSS rule, so a change to one must change both.

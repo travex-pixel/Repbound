@@ -469,6 +469,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   level-gap advice.
 - **Balance:** the lab passes 76 of 76 tolerances. Demo profiles match their intended stage and
   archetype.
+- **Camp (T63):** The starter shelter has a rolled sleeping mat, a folded red blanket and a cream pillow in perspective.
 - **Artist pipeline:**
   - add an item with no code (`public/assets/equipment/dusk-mantle` is the example);
   - body-part PNG overrides, including frame-specific ones;
@@ -564,7 +565,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
    frames, Studio face and hair pickers).
 6. **T35 physique QA**, including the in-game progressive-change e2e.
 7. **T36 remaining hardening** before any Supabase project is turned on.
-8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
+8. **T29 creative review cycle 2 and T15 quality assault;** T63 addresses the lower sanctuary bedding finding; fix what they find; keep `docs/DEFECTS.md`
    current.
 9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
    (T16).

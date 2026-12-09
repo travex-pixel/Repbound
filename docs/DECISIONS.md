@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Camp bedding (T63).** Reviewed the Day One Camp and the Iron, Week Two Hut at 390×844. The Hut’s writing table, practice target, fireplace and rug read individually. In the Camp, giving the blanket a trapezoidal top and an irregular free edge separates the bedding from the flat ground and the dark tent.

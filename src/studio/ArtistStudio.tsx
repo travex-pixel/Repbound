@@ -5,12 +5,12 @@ import { loadRegistry, resetRegistry, type AssetRegistry } from '../assets/regis
 import { bodySpriteId } from '../assets/schema';
 import { ITEMS } from '../core/items/catalog';
 import { allItems, clearRegisteredItems, getItem, registerItems } from '../core/items/inventory';
-import { EQUIP_SLOTS, type EquipSlot, type ItemDef, type Stage } from '../core/types';
+import { EQUIP_SLOTS, type BodyFrame, type EquipSlot, type HeroDress, type ItemDef, type MuscleGroup, type Stage } from '../core/types';
 import { CLIP_IDS, type ClipId } from '../render/rig/clips';
 import { HeroCanvas } from './HeroCanvas';
 import {
-  BACKGROUNDS, EXPRESSIONS, MORPH_PRESETS, PALETTES, SKIN_COUNT, ZOOMS,
-  buildStudioLook, cacheBustingLoader, explainProblem, pngSpriteIds, spriteSourceFromRegistry, withSlot,
+  BACKGROUNDS, DRESSES, EXPRESSIONS, FRAMES, GROUP_LABELS, PHYSIQUE_PRESETS, PALETTES, REGIONS, SKIN_COUNT, ZOOMS,
+  buildStudioLook, clonePhysique, physiquePreset, withGroup, cacheBustingLoader, explainProblem, pngSpriteIds, spriteSourceFromRegistry, withSlot,
   type Background, type ExpressionChoice, type PreloadedSprites, type StudioSettings, type Zoom,
 } from './studioLogic';
 
@@ -87,7 +87,8 @@ export function ArtistStudio() {
   const [facing, setFacing] = useState<1 | -1>(1);
   const [expression, setExpression] = useState<ExpressionChoice>('auto');
   const [paused, setPaused] = useState(false);
-  const [settings, setSettings] = useState<StudioSettings>({ palette: 'flow', stage: 1, morph: 'neutral', skinTone: 1, equipment: {} });
+  const [settings, setSettings] = useState<StudioSettings>({ palette: 'flow', stage: 1, morph: 'neutral', skinTone: 1, equipment: {}, frame: 'male', dress: 'gear', physique: clonePhysique(physiquePreset('balanced')) });
+  const [preset, setPreset] = useState('balanced');
   const [pendingEquip, setPendingEquip] = useState<string[]>(params.equip);
   const [cmpArtist, setCmpArtist] = useState<string | null>(null);
   const [cmpBuiltin, setCmpBuiltin] = useState<string | null>(null);
@@ -238,10 +239,6 @@ export function ArtistStudio() {
               <FieldGroup label="Stage">
                 <Segmented label="Stage" value={settings.stage} options={[0, 1, 2, 3] as const} onChange={(v) => setSettings({ ...settings, stage: v as Stage })} />
               </FieldGroup>
-              <FieldGroup label="Body">
-                <Segmented label="Morphology preset" value={settings.morph} options={MORPH_PRESETS.map((p) => p.id)} onChange={(v) => setSettings({ ...settings, morph: v })}
-                  fmt={(id) => MORPH_PRESETS.find((p) => p.id === id)?.label ?? id} />
-              </FieldGroup>
               <FieldGroup label="Skin tone">
                 <Segmented label="Skin tone" value={settings.skinTone} options={Array.from({ length: SKIN_COUNT }, (_, i) => i)} onChange={(v) => setSettings({ ...settings, skinTone: v })} fmt={(i) => String(i + 1)} />
               </FieldGroup>
@@ -254,6 +251,45 @@ export function ArtistStudio() {
               <FieldGroup label="Background">
                 <Segmented label="Background" value={bg} options={BACKGROUNDS} onChange={setBg} />
               </FieldGroup>
+            </div>
+          </Section>
+
+          <Section title="Body" testId="body">
+            <div className="grid gap-3">
+              <FieldGroup label="Frame">
+                <Segmented label="Frame" value={settings.frame ?? 'male'} options={FRAMES} onChange={(v: BodyFrame) => setSettings({ ...settings, frame: v })} fmt={(f) => (f === 'male' ? 'Male' : 'Female')} />
+              </FieldGroup>
+              <FieldGroup label="Dress">
+                <Segmented label="Dress" value={settings.dress ?? 'gear'} options={DRESSES} onChange={(v: HeroDress) => setSettings({ ...settings, dress: v })} />
+              </FieldGroup>
+              <FieldGroup label="Physique preset">
+                <Segmented label="Physique preset" value={preset} options={PHYSIQUE_PRESETS.map((p) => p.id)}
+                  onChange={(id) => { setPreset(id); setSettings((s) => ({ ...s, physique: clonePhysique(physiquePreset(id)) })); }}
+                  fmt={(id) => PHYSIQUE_PRESETS.find((p) => p.id === id)?.label ?? id} />
+              </FieldGroup>
+              {REGIONS.map((r) => (
+                <fieldset key={r.id} className="grid gap-2 border-t border-line pt-2" data-testid={`region-${r.id}`}>
+                  <legend className="text-xs text-parchment-dim uppercase tracking-wider pr-2">{r.label}</legend>
+                  {r.groups.map((g) => (
+                    <div key={g} className="grid grid-cols-1 sm:grid-cols-2 gap-x-3">
+                      {(['size', 'definition'] as const).map((kind) => {
+                        const v = settings.physique?.[kind][g] ?? 0;
+                        const label = `${GROUP_LABELS[g]} ${kind}`;
+                        return (
+                          <label key={kind} className="block">
+                            <span className="flex justify-between text-sm"><span>{label}</span><output className="font-pixel text-parchment-dim">{Math.round(v * 100)}</output></span>
+                            <input type="range" min={0} max={100} step={1} value={Math.round(v * 100)} aria-label={label} aria-valuetext={`${Math.round(v * 100)} percent`}
+                              className="block w-full h-11 accent-gold" data-testid={`phys-${kind}-${g}`}
+                              onChange={(e) => setSettings((s) => ({ ...s, physique: withGroup(s.physique ?? physiquePreset(preset), kind, g as MuscleGroup, Number(e.target.value) / 100) }))} />
+                          </label>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </fieldset>
+              ))}
+              <button type="button" className={`${BTN} ${BTN_OFF}`} data-testid="body-reset"
+                onClick={() => { setPreset('novice'); setSettings((s) => ({ ...s, frame: 'male', dress: 'gear', physique: clonePhysique(physiquePreset('novice')) })); }}>Reset body</button>
             </div>
           </Section>
 

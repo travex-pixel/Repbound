@@ -13,7 +13,14 @@ export const BODY_PART_IDS: readonly BoneId[] = [
   'upperArmF', 'forearmF', 'handF', 'upperArmB', 'forearmB', 'handB',
   'thighF', 'shinF', 'footF', 'thighB', 'shinB', 'footB',
 ];
-/** Sprite id of a body-part override: `body:<part>`. */
+/** Frames a body part may be drawn for separately: `<bone>@<frame>` in parts.json. */
+export const PART_FRAMES = ['male', 'female'] as const;
+/** Splits `chest@female` into its bone and frame (frame is null for a generic part). */
+export function splitPartId(id: string): { bone: string; frame: string | null } {
+  const i = id.indexOf('@');
+  return i < 0 ? { bone: id, frame: null } : { bone: id.slice(0, i), frame: id.slice(i + 1) };
+}
+/** Sprite id of a body-part override: `body:<part>` (generic) or `body:<bone>@<frame>`. */
 export const bodySpriteId = (part: string): string => `body:${part}`;
 export const SLOTS: readonly EquipSlot[] = ['weapon', 'head', 'body', 'arms', 'legs', 'feet', 'back'];
 export const RARITIES: readonly ItemRarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
@@ -226,7 +233,9 @@ export function validatePartsManifest(raw: unknown): ValidationResult<PartsManif
   if (!isObj(map)) return { ok: false, errors: [`${P}: "parts" must be an object`] };
   const out: PartsManifest = {};
   for (const [id, e] of Object.entries(map)) {
-    if (!(BODY_PART_IDS as readonly string[]).includes(id)) { errs.push(`${P}: "${id}" is not a body part${suggest(id, BODY_PART_IDS)} (allowed: ${BODY_PART_IDS.join(', ')})`); continue; }
+    const { bone, frame } = splitPartId(id);
+    if (frame !== null && !(PART_FRAMES as readonly string[]).includes(frame)) { errs.push(`${P}: "${id}" names the frame "${frame}"${suggest(frame, PART_FRAMES)} (allowed: ${PART_FRAMES.map((f) => `${bone}@${f}`).join(', ')})`); continue; }
+    if (!(BODY_PART_IDS as readonly string[]).includes(bone)) { errs.push(`${P}: "${id}" is not a body part${suggest(bone, BODY_PART_IDS)} (allowed: ${BODY_PART_IDS.join(', ')}, each also as <part>@male or <part>@female)`); continue; }
     if (!isObj(e)) { errs.push(`${P}: part "${id}" must be an object { "file", "pivot", "size" }`); continue; }
     if (typeof e.file !== 'string' || !/^[^/\\]+\.png$/.test(e.file)) { errs.push(`${P}: part "${id}" needs "file" (a plain .png file name)`); continue; }
     const local: string[] = [];

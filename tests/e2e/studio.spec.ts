@@ -77,3 +77,41 @@ test('controls change the preview: zoom, background, clip, family, stage, side b
   await expect(page.getByTestId('studio')).toHaveAttribute('data-artist-items', /^[1-9]/);
   expect(errors).toEqual([]);
 });
+
+for (const s of SIZES) {
+  test(`morphology editor: sliders, frame and dress change the hero pixels at ${s.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: s.width, height: s.height });
+    const errors = await open(page, '?zoom=2');
+    const frame = () => page.getByTestId('preview').locator('canvas').evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+    await page.getByRole('button', { name: 'Pause' }).first().click();
+    await page.getByRole('group', { name: 'Dress' }).getByRole('button', { name: 'minimal' }).click();
+    await page.getByRole('group', { name: 'Physique preset' }).getByRole('button', { name: 'Novice' }).click();
+    await page.waitForTimeout(250);
+    const base = await frame();
+
+    const arms = page.getByRole('slider', { name: 'Arms size', exact: true });
+    await arms.scrollIntoViewIfNeeded();
+    await arms.fill('100');
+    await page.waitForTimeout(250);
+    const big = await frame();
+    expect(big).not.toBe(base);
+
+    // keyboard access: arrow keys move a slider
+    await arms.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(arms).toHaveValue('99');
+
+    await page.getByRole('group', { name: 'Frame' }).getByRole('button', { name: 'Female' }).click();
+    await page.waitForTimeout(250);
+    expect(await frame()).not.toBe(big);
+
+    // all 9 + 9 sliders are labelled and at least 44 px tall; reset returns the novice
+    expect(await page.getByRole('slider').count()).toBe(18);
+    const tooSmall = await page.getByTestId('body').getByRole('slider').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 43.5).length);
+    expect(tooSmall).toBe(0);
+    await page.getByTestId('body-reset').click();
+    await expect(arms).toHaveValue('10');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}

@@ -106,7 +106,7 @@ describe('morphology', () => {
     const c = clampMorph({ armMass: 5, chestMass: -3, legMass: NaN, shoulderWidth: 0.4, leanness: 2, posture: -1 });
     expect(c).toEqual({ armMass: 1, chestMass: 0, legMass: 0, shoulderWidth: 0.4, leanness: 1, posture: 0 });
   });
-  it('widths span 0.82x to 1.6x of the base frame and never change the head', () => {
+  it('widths span 0.82x to 2x of the base frame (per-group ranges) and never change the head', () => {
     const a = dimsFor(M0), b = dimsFor({ ...M1, leanness: 0 });
     expect(a.aw / BASE_AW).toBeCloseTo(MIN_WIDTH, 6);
     expect(b.aw / BASE_AW).toBeLessThanOrEqual(1 + MAX_WIDTH_GROWTH + 1e-9);
@@ -115,7 +115,7 @@ describe('morphology', () => {
     expect(b.sw).toBeGreaterThan(a.sw * 1.7);
     expect(b.R).toBe(a.R);
     const wild = dimsFor({ armMass: 9, chestMass: 9, legMass: 9, shoulderWidth: 9, leanness: 0, posture: 9 });
-    expect(wild.aw / BASE_AW).toBeLessThanOrEqual(1.6 + 1e-9);
+    expect(wild.aw / BASE_AW).toBeLessThanOrEqual(1 + MAX_WIDTH_GROWTH + 1e-9);
   });
   it('Novice is about 60 px tall with a 22 px head', () => {
     const r = new HeroRig(look({ stage: 0, morphology: M0 }));

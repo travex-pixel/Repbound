@@ -9,12 +9,12 @@ import { INK_RGB, eyeFor, hairFor, resolvePalette, skinFor, type Pal } from './p
 import { blendPose, newPose } from './pose';
 import { CH } from './pose';
 import { applyStyle, flourishSpin, moveStyleFor, type MoveStyle } from './style';
-import { apply, dimsFor, newBones, solve, type Bones, type Dims } from './skeleton';
+import { apply, BONE_IDS, dimsFor, newBones, solve, type Bones, type Dims } from './skeleton';
 import { paintAura } from './painters/aura';
 import { paintTorsoSkin, paintPelvis, paintArmSkin, paintHandSkin, paintLegSkin, paintFootSkin } from './painters/body';
 import { flutter } from './painters/util';
 import { paintHead, paintScarfTail, paintScarfWrap } from './painters/head';
-import { garbFor, paintBack, paintFootOutfit, paintForearmOutfit, paintHandOutfit, paintShinOutfit, paintSkirt, paintThighOutfit, paintShoulder, paintTorsoOutfit, paintUpperArmOutfit } from './painters/outfit';
+import { garbFor, wearKit, type Garb, paintBack, paintFootOutfit, paintForearmOutfit, paintHandOutfit, paintShinOutfit, paintSkirt, paintThighOutfit, paintShoulder, paintTorsoOutfit, paintUpperArmOutfit } from './painters/outfit';
 import { paintProc } from './painters/index';
 import type { Expression, PaintEnv } from './painters/env';
 
@@ -58,6 +58,11 @@ function autoExpression(c: ClipId): Expression {
   }
 }
 
+
+/** Sprite ids of a body-part override: `body:<bone>@<frame>` (that frame only) is tried before `body:<bone>` (both frames). */
+const ART_ID = {} as Record<BoneId, string>;
+const ART_ID_FRAME = { male: {} as Record<BoneId, string>, female: {} as Record<BoneId, string> };
+for (const b of BONE_IDS) { ART_ID[b] = `body:${b}`; ART_ID_FRAME.male[b] = `body:${b}@male`; ART_ID_FRAME.female[b] = `body:${b}@female`; }
 
 interface Layers {
   behind: PartLayer[];
@@ -108,6 +113,8 @@ export class HeroRig {
   private fyv = 0;
   private prevRootY = 0;
   private layers = new Map<BoneId, Layers>();
+  /** the stage outfit, built once per look (gear dress) */
+  private garb: Garb | null = null;
   private covers = { torso: false, legs: false, boots: false, arms: false, back: false };
   private lastX = 0;
   private lastY = 0;
@@ -126,11 +133,14 @@ export class HeroRig {
   setLook(look: HeroLook): void {
     this.look = look;
     this.pal = resolvePalette(look.palette, look.primaryFamily);
-    this.dims = dimsFor(look.morphology, look.stage);
+    const app = appearanceOf(look.appearance);
+    this.dims = dimsFor(look.morphology, look.stage, app.frame, app.height);
+    this.garb = null;
     this.style = moveStyleFor(look);
     this.layers.clear();
     this.covers = { torso: false, legs: false, boots: false, arms: false, back: false };
-    const sorted = [...look.layers].sort((a, b) => a.z - b.z);
+    // item layers belong to the gear dress; 'training' and 'minimal' paint the body alone
+    const sorted = (look.dress ?? 'gear') === 'gear' ? [...look.layers].sort((a, b) => a.z - b.z) : [];
     for (const l of sorted) {
       let e = this.layers.get(l.bone);
       if (!e) this.layers.set(l.bone, (e = { behind: [], front: [] }));
@@ -326,9 +336,11 @@ export class HeroRig {
   /** Thickness scale morphology applies to a bone (PNG layers with `morph`, and body-part overrides). */
   private morphScale(bone: BoneId): number {
     const d = this.dims;
-    return bone.startsWith('upperArm') || bone.startsWith('forearm') || bone.startsWith('hand') ? d.fArm
+    return bone.startsWith('upperArm') || bone.startsWith('hand') ? d.fArm
+      : bone.startsWith('forearm') ? d.fFore
       : bone === 'chest' ? d.fChest
-      : bone.startsWith('thigh') || bone.startsWith('shin') || bone.startsWith('foot') ? d.fLeg : 1;
+      : bone.startsWith('thigh') || bone.startsWith('foot') ? d.fLeg
+      : bone.startsWith('shin') ? d.fCalf : 1;
   }
 
   /**
@@ -339,7 +351,7 @@ export class HeroRig {
     this.layersAt(env, bone, 'behind');
     env.ctx.save();
     this.setBone(env.ctx, bone);
-    const art = this.sprites?.get(`body:${bone}`);
+    const art = this.sprites?.get(ART_ID_FRAME[this.dims.frame][bone]) ?? this.sprites?.get(ART_ID[bone]);
     if (art) {
       env.ctx.scale(this.morphScale(bone), 1);
       env.ctx.drawImage(art.img, -art.pivot[0], -art.pivot[1], art.size[0], art.size[1]);
@@ -349,7 +361,9 @@ export class HeroRig {
   }
 
   private paintAll(env: PaintEnv): void {
-    const g = garbFor(env);
+    // 'gear': the stage outfit and item layers over the body. 'training' / 'minimal': the base outfit (wear kit), no stage garb.
+    const g = env.dress === 'gear' ? (this.garb ??= garbFor(env)) : null;
+    const kit = g ? null : wearKit(env);
     const c = this.covers;
     env.expr = this.expression;
     env.blink = this.blinkT > 0;
@@ -357,48 +371,57 @@ export class HeroRig {
       const f = side === 'F';
       this.part(env, `upperArm${side}` as BoneId, () => {
         paintArmSkin(env, 'upper', f);
-        paintUpperArmOutfit(env, g, f);
+        if (g) paintUpperArmOutfit(env, g, f);
       });
       this.part(env, `forearm${side}` as BoneId, () => {
         paintArmSkin(env, 'fore', f);
-        if (!c.arms) paintForearmOutfit(env, g, f);
+        if (g && !c.arms) paintForearmOutfit(env, g, f);
       });
       this.part(env, `hand${side}` as BoneId, () => {
         paintHandSkin(env, f);
-        if (!c.arms) paintHandOutfit(env, g, f);
+        if (g && !c.arms) paintHandOutfit(env, g, f);
       });
     };
     const leg = (side: 'F' | 'B'): void => {
       const f = side === 'F';
       this.part(env, `thigh${side}` as BoneId, () => {
-        if (c.legs) paintLegSkin(env, 'thigh', f, null, null);
+        if (!g || c.legs) paintLegSkin(env, 'thigh', f, null, null);
         else paintThighOutfit(env, g, f);
+        if (kit) kit.bottom.thigh(env, f);
       });
       this.part(env, `shin${side}` as BoneId, () => {
         paintLegSkin(env, 'shin', f, null, null);
-        if (!c.legs || !c.boots) paintShinOutfit(env, g, f);
+        if (g && (!c.legs || !c.boots)) paintShinOutfit(env, g, f);
+        if (kit) kit.bottom.shin(env, f);
       });
       this.part(env, `foot${side}` as BoneId, () => {
         paintFootSkin(env, f);
-        if (!c.boots) paintFootOutfit(env, g, f);
+        if (g && !c.boots) paintFootOutfit(env, g, f);
+        if (kit) kit.foot(env, f);
       });
     };
-    // cape layer (scarf tail, capes, tails, ribbons)
+    // cape layer (scarf tail, capes, tails, ribbons): stage garb only
     this.part(env, 'cape', () => {
+      if (!g) return;
       paintScarfTail(env);
       if (!c.back) paintBack(env, g);
     });
     arm('B');
     leg('B');
-    this.part(env, 'pelvis', () => paintPelvis(env, c.legs ? env.pal.cloth : g.pants, c.legs ? env.pal.clothShade : g.pantsS));
+    this.part(env, 'pelvis', () => {
+      if (g) paintPelvis(env, c.legs ? env.pal.cloth : g.pants, c.legs ? env.pal.clothShade : g.pantsS);
+      else kit!.bottom.pelvis(env);
+    });
     this.part(env, 'chest', () => {
-      paintTorsoSkin(env);
-      if (!c.torso) paintTorsoOutfit(env, g);
-      paintScarfWrap(env);
-      if (!c.torso) paintShoulder(env, g, false);
+      paintTorsoSkin(env, !g);
+      if (g) {
+        if (!c.torso) paintTorsoOutfit(env, g);
+        paintScarfWrap(env);
+        if (!c.torso) paintShoulder(env, g, false);
+      } else kit!.top.paint(env);
     });
     leg('F');
-    if (!c.torso) {
+    if (g && !c.torso) {
       env.ctx.save();
       this.setBone(env.ctx, 'pelvis');
       paintSkirt(env, g);
@@ -407,9 +430,9 @@ export class HeroRig {
     this.part(env, 'head', () => {
       paintHead(env);
     });
-    if (g.halo) this.drawHalo(env);
+    if (g?.halo) this.drawHalo(env);
     arm('F');
-    if (!c.torso) {
+    if (g && !c.torso) {
       env.ctx.save();
       this.setBone(env.ctx, 'chest');
       paintShoulder(env, g, true);
@@ -489,7 +512,7 @@ export class HeroRig {
     this.lastX = x;
     this.lastY = y;
     this.lastFacing = facing;
-    const strength = this.look.aura * (this.reducedMotion ? 0.4 : 1);
+    const strength = (this.look.dress ?? 'gear') === 'gear' ? this.look.aura * (this.reducedMotion ? 0.4 : 1) : 0;
     if (this.shadow) {
       const lift = clamp(-this.bones.root[5] * 0, 0, 1);
       void lift;

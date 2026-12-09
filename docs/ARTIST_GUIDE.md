@@ -176,7 +176,8 @@ body parts with your own PNG, add an entry keyed by the part:
 ```json
 {
   "parts": {
-    "chest": { "file": "chest.png", "pivot": [8, 2], "size": [16, 18] }
+    "chest": { "file": "chest.png", "pivot": [8, 2], "size": [16, 18] },
+    "chest@female": { "file": "chest-f.png", "pivot": [7, 2], "size": [15, 18] }
   }
 }
 ```
@@ -187,8 +188,18 @@ body parts with your own PNG, add an entry keyed by the part:
 - **Space**: the pivot is the joint the part hangs from (the shoulder for `upperArmF`, the neck base for
   `head`). +y runs down the bone, +x towards the hero's front (the hero faces right). 1 PNG pixel = 1 internal
   pixel; the hero is roughly 50–60 px tall depending on build.
-- **Morphology**: arm, chest and leg parts are stretched across the bone by the hero's build (0.82×–1.6×), so
-  paint them at the base width and keep detail that survives a horizontal stretch.
+- **Frames**: the hero has a male and a female body, each painted separately. A plain key (`chest`) replaces
+  the part on both frames. `chest@female` or `chest@male` replaces it on that frame only and is tried first,
+  so you can supply one frame, or a generic part plus one exception. Any part id takes the suffix. The
+  Checks panel names a wrong frame (`chest@other`) and lists the valid spellings.
+- **Morphology**: arm, forearm, chest, thigh and calf parts are stretched across the bone by that muscle
+  group's width (about 0.82× at size 0 up to about 2× at size 1; see `docs/RIG_SPEC.md`), so paint them at the
+  frame's base width and keep detail that survives a horizontal stretch. Female-frame parts are scaled against
+  the female base, not the male one.
+- **Checklist for a frame-specific part**: draw it at the frame's base dimensions (RIG_SPEC table), set the
+  pivot at the same joint as the generic part, keep the body-part height within the bone length, check it in
+  the Studio on both frames at physique presets Novice and Arm (or Leg), and in the `minimal` dress, which
+  shows the part with no clothing on it.
 - **What it replaces**: the whole painted part, including the base outfit on it. Equipment layers still
   draw on top. A `head` override replaces the face, hair, headband and expressions, which are the hero's
   identity: only do that with a full set of faces in mind.

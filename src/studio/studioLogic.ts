@@ -1,7 +1,7 @@
 // Pure helpers for the Artist Studio: presets, look building, plain-words problem explanations.
 // No DOM here so it can be unit-tested headless.
-import type { EquipSlot, FamilyId, HeroAppearance, HeroLook, ItemDef, Morphology, Stage } from '../core/types';
-import { EQUIP_SLOTS } from '../core/types';
+import type { BodyFrame, EquipSlot, FamilyId, HeroAppearance, HeroDress, HeroLook, ItemDef, Morphology, MuscleGroup, MuscleRecord, Physique, Stage } from '../core/types';
+import { EQUIP_SLOTS, MUSCLE_GROUPS } from '../core/types';
 import type { AssetRegistry } from '../assets/registry';
 
 export const PALETTES: { id: string; label: string; primary: FamilyId }[] = [
@@ -23,6 +23,45 @@ export const MORPH_PRESETS: { id: string; label: string; m: Morphology }[] = [
   { id: 'min', label: 'Min', m: { armMass: 0, chestMass: 0, legMass: 0, shoulderWidth: 0, leanness: 0, posture: 0 } },
 ];
 
+// ------------------------------------------------------------------------------------------------ physique
+
+export const FRAMES: readonly BodyFrame[] = ['male', 'female'];
+export const DRESSES: readonly HeroDress[] = ['gear', 'training', 'minimal'];
+export const GROUP_LABELS: Record<MuscleGroup, string> = {
+  arms: 'Arms', forearms: 'Forearms', shoulders: 'Shoulders', chest: 'Chest', back: 'Back', core: 'Core', glutes: 'Glutes', thighs: 'Thighs', calves: 'Calves',
+};
+/** The sliders, grouped by body region. */
+export const REGIONS: { id: string; label: string; groups: readonly MuscleGroup[] }[] = [
+  { id: 'upper', label: 'Upper body', groups: ['arms', 'forearms', 'shoulders'] },
+  { id: 'torso', label: 'Torso', groups: ['chest', 'back', 'core'] },
+  { id: 'lower', label: 'Lower body', groups: ['glutes', 'thighs', 'calves'] },
+];
+
+const rec = (a: number[]): MuscleRecord => Object.fromEntries(MUSCLE_GROUPS.map((g, i) => [g, a[i]])) as MuscleRecord;
+// Order of every row: arms, forearms, shoulders, chest, back, core, glutes, thighs, calves.
+/** Hand-tuned physiques: what a hero who trained one way looks like. Size is volume; definition is how crisp the lines read. */
+export const PHYSIQUE_PRESETS: { id: string; label: string; p: Physique }[] = [
+  { id: 'novice', label: 'Novice', p: { size: rec([0.1, 0.12, 0.1, 0.1, 0.08, 0.14, 0.12, 0.12, 0.12]), definition: rec([0.05, 0.05, 0.05, 0.05, 0.05, 0.08, 0.05, 0.05, 0.05]) } },
+  { id: 'arm', label: 'Arm', p: { size: rec([1, 0.9, 0.55, 0.3, 0.3, 0.2, 0.15, 0.15, 0.15]), definition: rec([0.95, 0.85, 0.6, 0.3, 0.3, 0.2, 0.15, 0.15, 0.15]) } },
+  { id: 'chest', label: 'Chest', p: { size: rec([0.4, 0.3, 0.7, 1, 0.45, 0.3, 0.15, 0.15, 0.15]), definition: rec([0.4, 0.3, 0.65, 0.95, 0.4, 0.4, 0.15, 0.15, 0.15]) } },
+  { id: 'leg', label: 'Leg', p: { size: rec([0.12, 0.12, 0.12, 0.15, 0.2, 0.35, 0.9, 1, 0.9]), definition: rec([0.1, 0.1, 0.1, 0.12, 0.15, 0.35, 0.7, 0.9, 0.85]) } },
+  { id: 'endurance', label: 'Endurance', p: { size: rec([0.18, 0.25, 0.22, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45]), definition: rec([0.45, 0.6, 0.5, 0.4, 0.55, 0.85, 0.55, 0.8, 0.9]) } },
+  { id: 'balanced', label: 'Balanced', p: { size: rec([0.62, 0.58, 0.64, 0.64, 0.62, 0.6, 0.6, 0.62, 0.6]), definition: rec([0.55, 0.5, 0.55, 0.55, 0.55, 0.6, 0.5, 0.55, 0.55]) } },
+];
+
+export const physiquePreset = (id: string): Physique => (PHYSIQUE_PRESETS.find((p) => p.id === id) ?? PHYSIQUE_PRESETS[0]).p;
+export const clonePhysique = (p: Physique): Physique => ({ size: { ...p.size }, definition: { ...p.definition } });
+export function withGroup(p: Physique, kind: 'size' | 'definition', g: MuscleGroup, v: number): Physique {
+  const out = clonePhysique(p);
+  out[kind][g] = Math.min(1, Math.max(0, v));
+  return out;
+}
+const mean = (r: MuscleRecord): number => MUSCLE_GROUPS.reduce((a, g) => a + r[g], 0) / MUSCLE_GROUPS.length;
+/** The aggregate morphology that goes with a physique (the rig reads the physique; the rest of the game reads these). */
+export function morphologyFromPhysique(p: Physique, posture = 0.4): Morphology {
+  return { armMass: p.size.arms, chestMass: p.size.chest, legMass: p.size.thighs, shoulderWidth: p.size.shoulders, leanness: mean(p.definition), posture, muscles: p };
+}
+
 export const SKIN_COUNT = 6;
 export const EXPRESSIONS = ['auto', 'neutral', 'determined', 'happy', 'strain', 'hurt', 'sleep'] as const;
 export type ExpressionChoice = (typeof EXPRESSIONS)[number];
@@ -36,9 +75,14 @@ export type Equipment = Partial<Record<EquipSlot, string>>;
 export interface StudioSettings {
   palette: string;
   stage: Stage;
+  /** aggregate morphology preset id (used when no per-group physique is set) */
   morph: string;
   skinTone: number;
   equipment: Equipment;
+  /** body frame (default male), dress mode (default gear) and per-group physique (default: the morph preset) */
+  frame?: BodyFrame;
+  dress?: HeroDress;
+  physique?: Physique;
 }
 
 export function paletteInfo(id: string) {
@@ -54,14 +98,17 @@ export function buildStudioLook(s: StudioSettings, lookup: (id: string) => ItemD
     if (def && def.slot === slot) equipped.push(def);
   }
   const weapon = equipped.find((i) => i.slot === 'weapon');
-  const appearance: HeroAppearance = { skinTone: s.skinTone, hairColor: 0, hairStyle: 0, build: 0.5, eyeColor: 0 };
-  const morphology = (MORPH_PRESETS.find((p) => p.id === s.morph) ?? MORPH_PRESETS[0]).m;
+  const appearance: HeroAppearance = { skinTone: s.skinTone, hairColor: 0, hairStyle: 0, build: 0.5, eyeColor: 0, frame: s.frame ?? 'male' };
+  const morphology = s.physique ? morphologyFromPhysique(s.physique) : (MORPH_PRESETS.find((p) => p.id === s.morph) ?? MORPH_PRESETS[0]).m;
+  const dress = s.dress ?? 'gear';
+  const gear = dress === 'gear';
   return {
     appearance, morphology, stage: s.stage,
     archetypeId: s.palette, primaryFamily: paletteInfo(s.palette).primary, palette: s.palette,
-    layers: equipped.flatMap((i) => i.layers),
-    weaponKind: weapon?.weaponKind ?? 'fists',
-    aura: s.stage / 3 * 0.7,
+    layers: gear ? equipped.flatMap((i) => i.layers) : [],
+    weaponKind: gear ? weapon?.weaponKind ?? 'fists' : 'fists',
+    aura: gear ? s.stage / 3 * 0.7 : 0,
+    dress,
   };
 }
 

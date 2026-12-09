@@ -25,11 +25,11 @@ src/render/          Canvas2D renderer (browser only)
   scenes/            SanctuaryScene, ForgeScene (reward), BattleScene (plays BattleResult events), StudioScene
   env/               environment painters: sanctuary tiers, arena, sky
   boss/              Anvilheart rig and painters
-src/assets/          asset registry: loads public/assets/**/manifest.json, PNG sprites, procedural fallbacks
+src/assets/          asset registry: bundles assets/**/*.json + PNGs via import.meta.glob, procedural fallbacks
 src/audio/           synth (ported from ASCEND), mixer budgets, SFX player
 src/ui/              React: App shell, tabs (Home, Train, Arena, Friends), sheets, onboarding, reward overlay
 src/studio/          Artist Studio React app (/artist-preview/)
-public/assets/       characters/ equipment/ environments/ ui/ vfx/ audio/ — artist-owned, data-driven
+assets/              characters/ equipment/ environments/ ui/ vfx/ audio/ templates/ — artist-owned, data-driven
 scripts/             validate-assets.mjs, simulate-balance.ts, check-refs.sh, png tools
 supabase/            optional backend: migrations (schema + RLS), edge function contracts
 tests/unit           Vitest (core logic, save migrations, asset validator)

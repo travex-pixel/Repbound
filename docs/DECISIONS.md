@@ -36,3 +36,8 @@ source file. See `docs/ASCEND_REUSE_AUDIT.md`.
 **D8 — Harness adoption: installed, not forked.** The kit was installed with `install.mjs` (v0.6.0,
 browser-game profile). `parallel_agents` raised from 3 to 5 at the operator's request for 4–6 concurrent
 workers. See `docs/HARNESS_ADOPTION.md`.
+
+**D9 — Artist assets live in a top-level `assets/` folder, bundled by Vite's `import.meta.glob`.**
+Dropping `assets/equipment/<id>/item.json` + PNGs adds an item with no index file and no code change;
+Vite fingerprints the PNGs for caching. (Acceptance A5 said `public/assets`; the intent — data and PNGs
+only, no `src/` change — is unchanged.) Reverse if assets must be swapped without a rebuild.

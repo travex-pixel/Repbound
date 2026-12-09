@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T96 · Linked workout edits.** A Train edit or deletion queues its previous workout and intended update for that signed-in account. Restoring, resetting or importing a save does not infer deletions. When an older save lacks server versions, the sender validates the original workout against the account row before pinning a version. A mismatch remains a conflict.

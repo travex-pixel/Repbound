@@ -5,7 +5,7 @@
 // overwriting: the op moves to `conflicts` for the player to decide.
 import type { StorageLike } from '../core/save/store';
 
-export type OutboxKind = 'submit-workouts' | 'delete-workout' | 'challenge' | 'profile';
+export type OutboxKind = 'submit-workouts' | 'edit-workout' | 'delete-workout' | 'challenge' | 'profile';
 
 export interface OutboxOp {
   /** Client op id; also the server idempotency key. */
@@ -32,6 +32,11 @@ export interface DrainReport { sent: number; retried: number; conflicts: number;
 export const OUTBOX_KEY = 'repbound:outbox';
 // No attempt limit: a queued workout is the player's data and is never dropped by the client.
 export const BACKOFF = { baseMs: 2_000, maxMs: 15 * 60_000 } as const;
+
+function owner(op: OutboxOp): string | undefined { return (op.payload as { uid?: string } | null)?.uid; }
+function sameOp(a: OutboxOp, b: OutboxOp): boolean {
+  return a.id === b.id && owner(a) === owner(b);
+}
 
 interface Persisted { v: 1; ops: OutboxOp[]; conflicts: OutboxConflict[]; rejected: OutboxConflict[] }
 
@@ -62,26 +67,37 @@ export class Outbox {
   enqueue(id: string, kind: OutboxKind, payload: unknown, nowIso: string): OutboxOp {
     const p = this.read();
     const op: OutboxOp = { id, kind, payload, createdAt: nowIso, attempts: 0, notBefore: 0 };
-    const i = p.ops.findIndex((o) => o.id === id);
+    const i = p.ops.findIndex(o => sameOp(o, op));
     if (i >= 0) p.ops[i] = { ...op, createdAt: p.ops[i]!.createdAt };
     else p.ops.push(op);
     this.write(p);
     return op;
   }
 
-  /** Player chose to drop a conflicted op (the server copy stands). */
-  dismissConflict(id: string): void {
+  pinWorkoutVersion(op: OutboxOp, baseVersion: number): void {
     const p = this.read();
-    p.conflicts = p.conflicts.filter((c) => c.op.id !== id);
+    const entry = p.ops.find(candidate => sameOp(candidate, op));
+    if (!entry) return;
+    entry.payload = { ...(entry.payload as object), baseVersion };
+    this.write(p);
+  }
+
+  /** Player chose to drop a conflicted op (the server copy stands). */
+  dismissConflict(id: string, uid?: string): void {
+    const p = this.read();
+    const matches = p.conflicts.filter(c => c.op.id === id && (!uid || owner(c.op) === uid));
+    if (new Set(matches.map(c => owner(c.op))).size !== 1) return;
+    p.conflicts = p.conflicts.filter(c => !matches.includes(c));
     this.write(p);
   }
 
   /** Player chose to send a conflicted op again (for example after reviewing it). */
-  retryConflict(id: string, nowMs: number): void {
+  retryConflict(id: string, nowMs: number, uid?: string): void {
     const p = this.read();
-    const c = p.conflicts.find((x) => x.op.id === id);
-    if (!c) return;
-    p.conflicts = p.conflicts.filter((x) => x.op.id !== id);
+    const matches = p.conflicts.filter(c => c.op.id === id && (!uid || owner(c.op) === uid));
+    if (matches.length !== 1) return;
+    const c = matches[0]!;
+    p.conflicts = p.conflicts.filter(entry => entry !== c);
     p.ops.push({ ...c.op, attempts: 0, notBefore: nowMs });
     this.write(p);
   }
@@ -102,7 +118,7 @@ export class Outbox {
         let res: SendResult;
         try { res = await send(op); } catch (e) { res = { status: 'retry', error: (e as Error)?.message ?? String(e) }; }
         const q = this.read();
-        const idx = q.ops.findIndex((o) => o.id === op.id);
+        const idx = q.ops.findIndex(o => sameOp(o, op));
         if (idx < 0) continue; // removed meanwhile
         if (res.status === 'ok') { q.ops.splice(idx, 1); report.sent++; }
         else if (res.status === 'conflict') { q.ops.splice(idx, 1); q.conflicts.push({ op, reason: res.reason, at: nowIso }); report.conflicts++; }
@@ -110,7 +126,7 @@ export class Outbox {
         else {
           const attempts = op.attempts + 1;
           const wait = Math.min(BACKOFF.maxMs, BACKOFF.baseMs * 2 ** Math.min(20, attempts - 1));
-          q.ops[idx] = { ...op, attempts, notBefore: nowMs + wait, lastError: res.error };
+          q.ops[idx] = { ...q.ops[idx]!, attempts, notBefore: nowMs + wait, lastError: res.error };
           report.retried++;
           this.write(q);
           break;

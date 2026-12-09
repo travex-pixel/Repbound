@@ -5,6 +5,8 @@
 import type { StorageLike } from '../core/save/store';
 import type { Workout } from '../core/types';
 import { PLAYER_SLOT } from '../core/save/schema';
+import type { WorkoutChange } from '../state/store';
+import { newId } from '../state/clock';
 import type { Outbox } from '../state/outbox';
 import { canUploadSlot } from './link';
 import { isUploadableWorkout } from '../core/workouts/validate';
@@ -52,6 +54,7 @@ export interface SyncDeps {
   storage: StorageLike;
   /** Current slot and workouts of the store. */
   current(): { slot: string; workouts: readonly Workout[] } | null;
+  onWorkoutChange?(fn: (change: WorkoutChange) => void): () => void;
   subscribe(fn: () => void): () => void;
   /** Resolves the signed-in user id, or null. */
   userId(): Promise<string | null>;
@@ -76,10 +79,25 @@ export function startSyncLoop(d: SyncDeps): () => void {
       // Only this account's ops, and only while this device is linked to it: a second account signing in on the
       // same device never sends the first account's queued workouts.
       const me = uid;
-      await d.outbox.drain(d.send, t, new Date(t).toISOString(), (op) => opAccount(op) === me && isLinked(d.storage, me));
+      await d.outbox.drain(d.send, t, new Date(t).toISOString(), (op) => uid === me && opAccount(op) === me && isLinked(d.storage, me));
     }
   };
-  const refreshUser = async () => { uid = await d.userId(); await tick(); };
+  let identityCheck = 0;
+  const refreshUser = async () => {
+    const generation = ++identityCheck;
+    uid = null;
+    const next = await d.userId();
+    if (stopped || generation !== identityCheck) return;
+    uid = next;
+    await tick();
+  };
+  const offChange = d.onWorkoutChange?.(({ before, after }) => {
+    if (!uid || !isLinked(d.storage, uid) || !isUploadableWorkout(before)
+      || (after && !isUploadableWorkout(after)) || !readQueued(d.storage, uid).has(before.id)) return;
+    const op = newId(after ? 'edit' : 'delete');
+    // Only explicit Train actions queue mutations. Loading a backup, switching slots or importing a save cannot enqueue a deletion.
+    d.outbox.enqueue(op, after ? 'edit-workout' : 'delete-workout', { uid, before, after }, new Date(d.now()).toISOString());
+  });
   void refreshUser();
   const offAuth = d.onAuthChange(() => { void refreshUser(); });
   const offStore = d.subscribe(() => { void tick(); });
@@ -88,7 +106,7 @@ export function startSyncLoop(d: SyncDeps): () => void {
   const timer = setInterval(() => { void tick(); }, d.intervalMs ?? 60_000);
   return () => {
     stopped = true;
-    offAuth(); offStore(); clearInterval(timer);
+    offChange?.(); offAuth(); offStore(); clearInterval(timer);
     if (typeof window !== 'undefined') window.removeEventListener('online', onOnline);
   };
 }

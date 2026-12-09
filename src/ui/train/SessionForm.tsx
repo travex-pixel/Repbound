@@ -12,6 +12,7 @@ export interface Draft {
   title?: string;
   durationMin: number;
   rpe?: number;
+  region?: Workout['region'];
   when: When;
   distanceKm: number;
   exercises: ExerciseSet[];
@@ -23,13 +24,13 @@ const hasExercises = (c: ActivityCategory) => c === 'strength' || c === 'bodywei
 
 export function draftFromTemplate(t: WorkoutTemplate, title?: string): Draft {
   return {
-    category: t.category, title: title ?? t.name, durationMin: t.durationMin, rpe: t.rpe, when: 'now',
+    category: t.category, title: title ?? t.name, durationMin: t.durationMin, rpe: t.rpe, region: t.region, when: 'now',
     distanceKm: t.distanceKm ?? 0, exercises: (t.exercises ?? []).map((e) => ({ ...e })), templateId: t.builtIn || t.id ? t.id : undefined,
   };
 }
 export function draftFromWorkout(w: Workout): Draft {
   return {
-    category: w.category, title: w.title, durationMin: w.durationMin, rpe: w.rpe, when: 'now',
+    category: w.category, title: w.title, durationMin: w.durationMin, rpe: w.rpe, region: w.region, when: 'now',
     distanceKm: w.distanceKm ?? 0, exercises: (w.exercises ?? []).map((e) => ({ ...e })), templateId: w.templateId,
   };
 }
@@ -51,6 +52,7 @@ export function draftToWorkout(d: Draft, nowIso: string, keepTime?: string) {
     category: d.category,
     durationMin: d.durationMin,
     rpe: d.rpe,
+    region: d.region,
   };
   if (d.title) w.title = d.title;
   if (CARDIO.includes(d.category)) w.distanceKm = d.distanceKm > 0 ? d.distanceKm : undefined;

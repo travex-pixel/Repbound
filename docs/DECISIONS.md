@@ -111,4 +111,4 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
 
 ### Preserve recorded effort and cleared fields in Train
 
-The form carries the exact effort rating from the template or saved workout. Choosing a different chip sets its rating. Clearing distance or removing the final exercise now clears that value from a saved session.
+The form carries the exact effort rating and explicit body region from the template or saved workout. This also preserves the region when repeating a workout without exercise details. Choosing a different chip sets its rating. Clearing distance or removing the final exercise now clears that value from a saved session.

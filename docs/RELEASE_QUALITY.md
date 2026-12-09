@@ -39,13 +39,20 @@ The separate production-mode test build ran `npm run test:e2e -- --project=chrom
 | [Demo Hearth comparison](qa/release-rehearsal/hearth-comparison.jpg) | 6,417 | Brann wears training clothes. “Repeat last workout” takes the primary position while Hero becomes secondary. The Train glyph changes. |
 | [Arena comparison](qa/release-rehearsal/arena-comparison.jpg) | 1,172 | The Dormant boss has furnace vents. The cloak, Train glyph and some text edges also differ. |
 
-This sweep remains red. Review the combined changes against the intended visual baselines on the actual merge candidate before accepting any new golden images. The three local differences came from this rehearsal. T106 separately tracks four hosted differences on the WebKit workflow branch.
+A separate repeatability check set up references outside both worktrees. It used the three inspected rehearsal images and the original frozen-battle reference. The same frozen build matched all four within tolerance in 27.0 seconds. The recorded result against the repository’s original images remains 41/44. Review the combined changes against the intended visual baselines on the actual merge candidate before accepting any new golden images. The three local differences came from this rehearsal. T106 separately tracks four hosted differences on the WebKit workflow branch.
 
 At 390×844 the title explained how to grow the hero, the defeat panel named Anvilheart’s finishing move and suggested strength work, and the Hearth offered a direct repeat action. These captures come from the local production smoke. The owner still needs the actual merged release candidate for S23 audio, link previews in messaging apps and physical-phone acceptance. [Title](qa/release-rehearsal/01-title.png) · [Defeat](qa/release-rehearsal/03-results.png) · [Hearth](qa/release-rehearsal/04-hearth.png)
 
 ### Targeted follow-up after PR 53
 
 Adding PRs 54–55 to the rehearsal passed the full balance lab (60,264 simulated battles, 76/76 checks) and the focused equipment, progression and sync suites (79/79). Adding PR 56 then passed the store/save suites (21/21). The workout-sync harness from PR 51 exercised the T95 write helper against local PGlite through create, offline edit and delete, replay after a lost response, and a divergent account conflict. Live Supabase remains NOT VERIFIED. The 625-test unit run, browser run and production smoke above cover the earlier PRs 1–53 source only.
+
+The separate source rehearsal through PR 57 passed typecheck, lint and the full unit suite (634/634 across 52 files). Phone acceptance on this combined source is NOT VERIFIED. The 41/44 Chromium result above belongs to the earlier source freeze.
+
+### Dependencies for owner review
+
+- Merge the versioned workout writer before its client. PR 57 supplies the server responses used by PR 51. The rehearsal through PR 57 reconciled the response object for the PR 55 snapshot-retry case and extended its fixture for the new API variants. That case passed. The linked workout create, offline edit/delete, lost-response replay and account-conflict script also passed against the PR 57 implementation in that checkout. [Server, PR 57](https://github.com/travex-pixel/Repbound/pull/57) · [Client, PR 51](https://github.com/travex-pixel/Repbound/pull/51) · [Snapshot retry, PR 55](https://github.com/travex-pixel/Repbound/pull/55)
+- Merge immediate-reload save durability before the single-writer change. Tested alone, PR 53 reproduced the immediate-reload loss. With PR 18 included, its three local two-tab cases passed. A handoff between a physical installed PWA and its browser remains NOT VERIFIED. [Durability, PR 18](https://github.com/travex-pixel/Repbound/pull/18) · [Single writer, PR 53](https://github.com/travex-pixel/Repbound/pull/53)
 
 ## Release order for unresolved issues
 

@@ -43,7 +43,7 @@ public/assets/
   "stats": { "hp": 6, "stamina": 3 },
   "description": "Dyed the colour of the hour after the forge goes quiet.",
   "unlock": { "kind": "level", "level": 5 },
-  "sprites": { "mantle.png": { "pivot": [13, 1], "size": [14, 22] } },
+  "sprites": { "mantle.png": { "pivot": [17, 1], "size": [18, 24] } },
   "layers": [
     { "bone": "cape", "sprite": "png:equipment/dusk-mantle/mantle.png", "z": -1, "morph": false }
   ]
@@ -81,9 +81,9 @@ weapon, toward the tip) and +x points to the front. The game draws your PNG so t
 lands exactly on that origin.
 
 ```
- PNG (14 x 22), pivot [13, 1]          on the hero (faces right ->)
+ PNG (18 x 24), pivot [17, 1]          on the hero (faces right ->)
 
-  0         13                                  head
+  0         17                                  head
   +---------*--  <- y = 1                      ( o )
   |         .|                              nape *====  <- cape bone origin
   |  cloak  .|    the * pixel sits on         /  |
@@ -108,7 +108,7 @@ For scale: the hero is about 60 px tall, the torso 12 px, the head about 22 px w
 
 - PNG must be RGBA with a transparent background. One sprite pixel is one game pixel; never export
   upscaled.
-- Keep each sprite small, ideally under 32 x 32 (the Dusk Mantle is 14 x 22). Weapons may be up to about 28
+- Keep each sprite small, ideally under 32 x 32 (the Dusk Mantle is 18 x 24). Weapons may be up to about 28
   px long. The validator checks that the PNG size matches the manifest; it does not set a maximum, but the
   hero's drawing area is 128 x 112 px, so anything larger is clipped.
 - Style: a clean 1 px ink outline (`#16110e`), one cel-shadow tone and one highlight per colour. No

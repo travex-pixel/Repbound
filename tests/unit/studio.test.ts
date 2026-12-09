@@ -9,7 +9,7 @@ import {
 
 const base: StudioSettings = { palette: 'flow', stage: 1, morph: 'neutral', skinTone: 1, equipment: {} };
 const ASSETS = resolve(__dirname, '../../public/assets');
-const fakeImg = { width: 14, height: 22 } as unknown as HTMLImageElement;
+const fakeImg = { width: 18, height: 24 } as unknown as HTMLImageElement;
 
 afterEach(() => clearRegisteredItems());
 
@@ -43,7 +43,7 @@ describe('studio with the repository assets', () => {
     const src = spriteSourceFromRegistry(reg);
     expect(src.get('png:equipment/dusk-mantle/mantle.png')).toBeNull(); // not preloaded yet
     expect(await src.preload(pngSpriteIds(look))).toEqual([]);
-    expect(src.get('png:equipment/dusk-mantle/mantle.png')).toMatchObject({ pivot: [13, 1], size: [14, 22] });
+    expect(src.get('png:equipment/dusk-mantle/mantle.png')).toMatchObject({ pivot: [17, 1], size: [18, 24] });
   });
   it('reports failed image loads instead of throwing', async () => {
     const reg = createRegistry(

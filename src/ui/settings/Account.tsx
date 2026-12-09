@@ -2,10 +2,13 @@
 // Settings -> Account. Local Demo Mode: a plain note. Configured: magic-link sign-in, status, and the link choice.
 import { useState } from 'react';
 import { LOCAL_MODE_NOTE } from '../../net/config';
+import { getNetRuntime } from '../../net/runtime';
+import { SyncIssues } from './SyncIssues';
 import { useAccount } from './useAccount';
 
 export function AccountSection() {
   const a = useAccount();
+  const outbox = getNetRuntime()?.outbox;
   const [email, setEmail] = useState('');
   if (a.mode === 'local') {
     return (
@@ -44,6 +47,7 @@ export function AccountSection() {
               )}
             </div>
           )}
+          {a.userId && outbox && <SyncIssues outbox={outbox} userId={a.userId} />}
           <button className="btn ghost" data-testid="account-signout" onClick={() => void a.signOut()}>Sign out</button>
         </>
       )}

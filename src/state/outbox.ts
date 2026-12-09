@@ -37,6 +37,14 @@ interface Persisted { v: 1; ops: OutboxOp[]; conflicts: OutboxConflict[]; reject
 
 export class Outbox {
   private draining = false;
+  private revision = 0;
+  private readonly listeners = new Set<() => void>();
+
+  getRevision = (): number => this.revision;
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
+  };
 
   constructor(private readonly storage: StorageLike, private readonly key = OUTBOX_KEY) {}
 
@@ -51,7 +59,11 @@ export class Outbox {
     return { v: 1, ops: [], conflicts: [], rejected: [] };
   }
 
-  private write(p: Persisted): void { this.storage.setItem(this.key, JSON.stringify(p)); }
+  private write(p: Persisted): void {
+    this.storage.setItem(this.key, JSON.stringify(p));
+    this.revision++;
+    for (const listener of this.listeners) listener();
+  }
 
   list(): OutboxOp[] { return this.read().ops; }
   conflicts(): OutboxConflict[] { return this.read().conflicts; }

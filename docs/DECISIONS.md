@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Physique inspection (T37).** Open the idle elbows in minimal dress and move the shoulders outward with arm growth. Arm specialists flex the forward elbow. High calf definition relative to its size produces an endurance stance, including when Studio playback is paused. Forearms, chest and lats can project farther within the existing rig. The 390×844 comparison uses twelve unscaled crops from the Artist Studio at 2×, with the same stage, family, skin and outfit for each build. See `docs/qa/physique-atlas-after.png`.

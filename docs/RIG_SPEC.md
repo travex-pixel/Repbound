@@ -32,13 +32,13 @@ width times a multiple.
 
 | Group (size) | Dimension | Male | Female |
 |---|---|---|---|
-| arms | `aw` upper-arm full width (biceps and triceps included) | 3.6 x [0.82, 1.95] | 3.0 x [0.84, 1.72] |
-| forearms | `fw` forearm full width | 3.2 x [0.84, 1.6] | 2.7 x [0.86, 1.48] |
+| arms | `aw` upper-arm full width (biceps and triceps included) | 3.6 x [0.82, 2] | 3.0 x [0.84, 1.98] |
+| forearms | `fw` forearm full width | 3.2 x [0.84, 1.85] | 2.7 x [0.86, 1.76] |
 | shoulders | `delt` deltoid cap radius | [2.1, 5.2] | [1.9, 4.3] |
-| shoulders, back, chest | `sw` torso half width at the shoulders | 5.4 x rng([0.82, 1.6], 0.55 sh + 0.2 back + 0.25 chest) | 4.6 x rng([0.84, 1.38], same) |
-| chest | `pec` front projection of the chest (px) | [0, 3.6] | [0, 2.6] |
+| shoulders, back, chest | `sw` torso half width at the shoulders | 5.4 x rng([0.82, 1.9], 0.55 sh + 0.2 back + 0.25 chest) | 4.6 x rng([0.84, 1.65], same) |
+| chest | `pec` front projection of the chest (px; squared chest size) | [0, 7] | [0, 6.2] |
 | chest | `bust` extra front curve (px) | 0 | [1.5, 2.1] |
-| back | `lat` flare past the shoulder line at the armpit (px) | [0, 2.3] | [0, 1.7] |
+| back | `lat` flare past the shoulder line at the armpit (px) | [0, 3.2] | [0, 2.6] |
 | core | `waist` torso half width at the waist | 4.4 x [0.86, 1.2] | 3.5 x [0.9, 1.14] |
 | glutes (0.6) + thighs (0.4) | `hip` pelvis half width | 4.7 x [0.92, 1.12] | 5.5 x [0.95, 1.2] |
 | glutes | `glute` projection behind the hip (px) | [0.3, 2.2] | [0.9, 3.2] |

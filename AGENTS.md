@@ -494,17 +494,12 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ### Implemented but not good enough yet
 
-- **Physique readability (top priority, task T37).** The body changes are real and tested (silhouette
-  difference: arm vs leg specialist 0.16; each build vs novice 0.07–0.16; male vs female 0.085). But at
-  phone game scale the arm, chest and endurance builds are subtle, and the two frames differ only
-  modestly. Legs, torso width and the female hips read; biceps and chest are hidden by the guard pose and
-  the 22 px head.
-  - **Goal:** a novice, an arm, a chest, a leg, an endurance and a balanced build, on both frames, must
-    read at a glance at 390×844 in the minimal outfit, with no weapon or aura.
-  - **Levers:** higher size ceilings for arms, chest and shoulders; an idle or inspection pose that opens
-    the arms; stronger shading and definition at detail 1; female bust and waist and male shoulder breadth
-    pushed further.
-  - Keep the 2 px height limit and the head unchanged.
+- **Physique readability (T37).** In minimal dress the idle hero opens the elbows. The upper arm
+  clears the torso as it grows and the chest and lats extend beyond the waist. At stage 1 the
+  arm/leg silhouette differences measure 0.264 (male) and 0.215 (female). Defined calves and
+  low calf mass produce a staggered endurance stance. Female chest and balanced still look similar.
+  Compare the 390×844 Studio crops in `docs/qa/physique-atlas-before.png` and
+  `docs/qa/physique-atlas-after.png`. Real-device recognition and the history-based T35 check remain open.
 - **Face options** (nose, mouth, brow) differ by only 1–3 px and are hard to tell apart at 1×. The bob and
   pixie hairstyles read as flat caps.
 
@@ -556,9 +551,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.
-3. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
-   history must be unmistakable in the hero's body. Add a contact-sheet test or e2e screenshot of the six
-   builds on both frames, and judge it at real phone scale.
+3. **T37 physique readability.** The first visual pass and twelve-build comparison are recorded in
+   section 9. Use the same scale in the independent T35 history-based check.
 4. **T33 training wear** on both frames, and the Hearth and inspection views showing it.
 5. **T34 customisation UI** (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
    frames, Studio face and hair pickers).

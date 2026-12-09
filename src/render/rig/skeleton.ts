@@ -128,16 +128,16 @@ interface FrameSpec {
 const MALE: FrameSpec = {
   torso: 12, thighL: 7.8, shinL: 7.8, upperL: 6.6, foreL: 6.2, handR: 2.4,
   sw: 5.4, waist: 4.4, hip: 4.7, aw: 3.6, fw: 3.2, tw: 3.9, cw: 3.1,
-  wAw: [0.82, 1.95], wFw: [0.84, 1.6], wSh: [0.82, 1.6], wCore: [0.86, 1.2], wHip: [0.92, 1.12],
+  wAw: [0.82, 2], wFw: [0.84, 1.85], wSh: [0.82, 1.9], wCore: [0.86, 1.2], wHip: [0.92, 1.12],
   wTw: [0.84, 1.85], wCw: [0.88, 1.62],
-  pec: [0, 3.6], lat: [0, 2.3], glute: [0.3, 2.2], bust: [0, 0], delt: [2.1, 5.2], stanceAdd: 0,
+  pec: [0, 7], lat: [0, 3.2], glute: [0.3, 2.2], bust: [0, 0], delt: [2.1, 5.2], stanceAdd: 0,
 };
 const FEMALE: FrameSpec = {
   torso: 11.4, thighL: 8.1, shinL: 8.1, upperL: 6.4, foreL: 6.0, handR: 2.2,
   sw: 4.6, waist: 3.5, hip: 5.5, aw: 3.0, fw: 2.7, tw: 4.1, cw: 2.8,
-  wAw: [0.84, 1.72], wFw: [0.86, 1.48], wSh: [0.84, 1.38], wCore: [0.9, 1.14], wHip: [0.95, 1.2],
+  wAw: [0.84, 1.98], wFw: [0.86, 1.76], wSh: [0.84, 1.65], wCore: [0.9, 1.14], wHip: [0.95, 1.2],
   wTw: [0.86, 1.8], wCw: [0.9, 1.56],
-  pec: [0, 2.6], lat: [0, 1.7], glute: [0.9, 3.2], bust: [1.5, 2.1], delt: [1.9, 4.3], stanceAdd: 0.5,
+  pec: [0, 6.2], lat: [0, 2.6], glute: [0.9, 3.2], bust: [1.5, 2.1], delt: [1.9, 4.3], stanceAdd: 0.5,
 };
 export const FRAME_SPECS: Record<BodyFrame, FrameSpec> = { male: MALE, female: FEMALE };
 
@@ -174,8 +174,8 @@ export function dimsFor(morph: Morphology, stage: Stage = 0, frame: BodyFrame = 
     aw,
     fw,
     delt: rng(F.delt, S.shoulders),
-    armX: sw * 0.42 + 0.22 * (aw - F.aw * 0.82),
-    pec: rng(F.pec, S.chest),
+    armX: sw * 0.42 + 0.8 * (aw - F.aw * 0.82),
+    pec: rng(F.pec, S.chest * S.chest),
     bust: rng(F.bust, S.chest),
     lat: rng(F.lat, S.back),
     hip: F.hip * rng(F.wHip, 0.6 * S.glutes + 0.4 * S.thighs),

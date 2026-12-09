@@ -83,14 +83,19 @@ describe.skipIf(!hasChromium)('rendered physique (real canvas in headless Chromi
       const d = silDiff(a, l);
       // measured idle XOR over the larger silhouette; thresholds sit below the measured values
       console.log(`silDiff arm vs leg ${frame}: ${d.toFixed(3)}; arm vs novice ${silDiff(a, n).toFixed(3)}; leg vs novice ${silDiff(l, n).toFixed(3)}`);
-      expect(d, `${frame} arm vs leg`).toBeGreaterThanOrEqual(0.12);
+      expect(d, `${frame} arm vs leg`).toBeGreaterThanOrEqual(0.17);
     }
   }, 60000);
 
-  it('each of the six presets differs from the novice, on both frames', async () => {
+  it('all six equal-stage physique presets have distinct silhouettes on both frames', async () => {
     for (const frame of ['male', 'female'] as const) {
       const ids = PHYSIQUE_PRESETS.map((p) => p.id);
       const m = await silhouettes(ids.map((id) => spec(mk(id, frame))));
+      for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) {
+          expect(silDiff(m[i], m[j]), `${frame}: ${ids[i]} vs ${ids[j]}`).toBeGreaterThan(0.045);
+        }
+      }
       const novice = m[ids.indexOf('novice')];
       const out: string[] = [];
       for (const [i, id] of ids.entries()) {

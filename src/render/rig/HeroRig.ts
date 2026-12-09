@@ -89,6 +89,8 @@ export class HeroRig {
   private bones: Bones = newBones();
   private readonly pose = newPose();
   private readonly target = newPose();
+  private readonly inspectionPose = newPose();
+  private runnerStance = 0;
   private readonly prevRoot = { x: 0 };
   private clip: Clip = CLIPS.idle;
   private clipT = 0;
@@ -135,6 +137,8 @@ export class HeroRig {
     this.pal = resolvePalette(look.palette, look.primaryFamily);
     const app = appearanceOf(look.appearance);
     this.dims = dimsFor(look.morphology, look.stage, app.frame, app.height);
+    const { size, definition } = muscleMorphOf(look.morphology);
+    this.runnerStance = clamp((definition.calves - size.calves) * 2, 0, 1);
     this.garb = null;
     this.style = moveStyleFor(look);
     this.layers.clear();
@@ -272,9 +276,25 @@ export class HeroRig {
 
   private solveNow(): void {
     const spin = this.reducedMotion ? 0 : flourishSpin(this.clip.id, this.style, this.time, this.phase, this.look.weaponKind);
-    this.pose[CH.weapon] += spin;
-    solve(this.bones, this.pose, this.dims, 0, 0);
-    this.pose[CH.weapon] -= spin;
+    let pose = this.pose;
+    if (this.clip.id === 'idle' && this.look.dress === 'minimal') {
+      pose = this.inspectionPose;
+      pose.set(this.pose);
+      // Open the guard so both the chest and the arms can be inspected, even on a paused frame.
+      const armLead = Math.max(0, this.dims.s.arms - this.dims.s.chest);
+      pose[CH.armF0] += 0.25 + armLead * 0.26;
+      pose[CH.armF1] = pose[CH.armF1] * 0.15 + this.runnerStance * 0.62 + armLead * 0.65;
+      pose[CH.armB0] -= 0.85;
+      pose[CH.armB1] *= 0.15;
+      // Lean, defined calves give a runner a staggered stance at rest.
+      pose[CH.chest] += this.runnerStance * 0.16;
+      pose[CH.legF0] += this.runnerStance * 0.21;
+      pose[CH.legB0] -= this.runnerStance * 0.23;
+      pose[CH.legB1] -= this.runnerStance * 0.12;
+    }
+    pose[CH.weapon] += spin;
+    solve(this.bones, pose, this.dims, 0, 0);
+    pose[CH.weapon] -= spin;
   }
 
   /** Joint positions relative to the feet point (x, y) of the last draw call (or 0,0), facing applied. */

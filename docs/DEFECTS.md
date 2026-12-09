@@ -40,3 +40,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
+
+T37 visual finding: the forward guard obscured the chest and made arm and chest specialists hard to distinguish in the minimal outfit. In the new idle pose the elbows separate and the biceps and chest have independent contours. Endurance has a staggered stance and flexed leading elbow. The female chest and balanced silhouettes still require close comparison at 2×. A7 is partially verified. A physical-phone recognition test and real-history comparison are NOT VERIFIED.

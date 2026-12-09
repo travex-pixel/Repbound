@@ -131,8 +131,6 @@ export interface HistoryDay {
 }
 
 const LINE_WORDS: Partial<Record<RewardLine['kind'], string>> = {
-  'daily-limit': 'Daily limit reached: extra effort earned nothing more today.',
-  'weekly-limit': 'Weekly limit reached: extra effort earned less.',
   duplicate: 'Looks like a duplicate of another session, so it earned nothing.',
   'too-short': 'Too short to earn XP.',
   'personal-best': 'Personal best bonus.',
@@ -140,8 +138,22 @@ const LINE_WORDS: Partial<Record<RewardLine['kind'], string>> = {
   'rekindle-bonus': 'Welcome-back bonus.',
 };
 
+/** Share of a session's effort that a limit set aside, 0..100 (from the line's multiplier). */
+function heldBackPct(line: RewardLine): number {
+  const m = line.multiplier;
+  return typeof m === 'number' ? Math.round((1 - m) * 100) : 0;
+}
+
 export function rewardLineWords(line: RewardLine): string | null {
   if (line.kind === 'base' || line.kind === 'intensity' || line.kind === 'consistency') return null;
+  if (line.kind === 'daily-limit' || line.kind === 'weekly-limit') {
+    // Only say something when credit was actually cut, and say how much.
+    const cut = heldBackPct(line);
+    if (cut <= 0) return null;
+    const where = line.kind === 'daily-limit' ? "today's limit" : "this week's limit";
+    if (cut >= 100) return `Rest is training too: ${where} was already reached, so this session added no XP.`;
+    return `Rest is training too: ${cut}% of this session's effort was held back by ${where}.`;
+  }
   return LINE_WORDS[line.kind] ?? line.label;
 }
 
@@ -187,6 +199,8 @@ export const FAMILY_BLURB: Record<FamilyId, string> = {
 };
 export const FAMILY_TIER_NAMES = ['Untrained', 'Tier I', 'Tier II', 'Tier III'] as const;
 
+export const SANCTUARY_NAMES = ['Camp', 'Hut', 'Training Hall', "Champion's Keep"] as const;
+
 export const STAGE_LEVELS: readonly [number, number, number, number] = [1, 4, 12, 25];
 
 /** The level a hero needs for the next stage, or null at the top. */
@@ -197,6 +211,14 @@ export function nextStageLevel(stage: Stage): number | null {
 export const VITALITY_WORD: Record<string, string> = {
   energised: 'Energised', rested: 'Rested', restless: 'Restless', dormant: 'Dormant', weary: 'Weary',
 };
+
+/** The HUD's vitality reading. A hero who has never trained is welcomed, not shown as dormant. */
+export function vitalityView(state: string, message: string, sessions: number): { word: string; message: string; cls: string } {
+  if (sessions === 0) {
+    return { word: 'Ready', message: 'Your hero is ready. Log a first session to light the forge.', cls: 'rested' };
+  }
+  return { word: VITALITY_WORD[state] ?? state, message, cls: state };
+}
 
 export const RARITY_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const;
 

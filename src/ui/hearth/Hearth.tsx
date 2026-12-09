@@ -4,6 +4,7 @@ import { useDirector, useGame } from '../../state/react';
 import { IconHero } from '../icons';
 import { useUi } from '../kit';
 import { useScene } from '../hooks';
+import { vitalityView } from '../format';
 
 export function HearthScreen() {
   const g = useGame();
@@ -21,7 +22,7 @@ export function HearthScreen() {
   return (
     <div className="screen-float">
       <button className="btn primary" data-testid="btn-hero" onClick={ui.openCharacter}><IconHero width={20} height={20} />Hero</button>
-      <span className="fine" style={{ textShadow: '0 1px 3px #000', textAlign: 'right' }}>{d.vitality.message}</span>
+      <span className="fine" style={{ textShadow: '0 1px 3px #000', textAlign: 'right' }}>{vitalityView(d.vitality.state, d.vitality.message, g.save!.workouts.length).message}</span>
     </div>
   );
 }

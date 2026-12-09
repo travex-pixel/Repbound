@@ -4,10 +4,11 @@ import { useDirector, useStore } from '../../state/react';
 import type { BattleResult, BattleSetup } from '../../core/types';
 import type { BattleHud } from '../../render/director';
 import { Bar } from '../kit';
-import { useReducedMotion, useSettings } from '../hooks';
+import { play, useReducedMotion, useSettings } from '../hooks';
+import { RESULTS_DELAY_MS } from './timing';
 import { pct } from '../format';
 
-/** Full-screen battle: the canvas plays it, this HUD mirrors it. Calls onDone once (finish or Skip). */
+/** Full-screen battle: the canvas plays it, this HUD mirrors it. Calls onDone once, RESULTS_DELAY_MS after the fight ends (finish or Skip), so the KO reads first. */
 export function BattleView(props: { setup: BattleSetup; result: BattleResult; onDone(): void }) {
   const { setup, result, onDone } = props;
   const director = useDirector();
@@ -17,13 +18,22 @@ export function BattleView(props: { setup: BattleSetup; result: BattleResult; on
   const [speed, setSpeed] = useState<1 | 2 | 4>(settings.battleSpeed);
   const [hud, setHud] = useState<BattleHud | null>(null);
   const done = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const finish = useRef(onDone);
+  useEffect(() => { finish.current = onDone; });
 
   useEffect(() => {
     done.current = false;
     director.show({
       kind: 'battle', setup, result, speed, reducedMotion: reduced, onHud: setHud,
-      onDone: () => { if (!done.current) { done.current = true; onDone(); } },
+      onDone: () => {
+        if (done.current) return;
+        done.current = true;
+        play(result.winner === 'a' ? 'victory' : 'defeat');
+        timer.current = setTimeout(() => finish.current(), RESULTS_DELAY_MS);
+      },
     });
+    return () => { if (timer.current) clearTimeout(timer.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setup, result]);
 
@@ -51,7 +61,7 @@ export function BattleView(props: { setup: BattleSetup; result: BattleResult; on
     <div className="overlay pass" data-testid="battle-overlay">
       <div className="battle-hud">{fighter('a')}{fighter('b')}</div>
       <div className="callout" data-testid="battle-callout" aria-live="polite">
-        {h?.callout ?? (h && h.phase > 1 ? `PHASE ${h.phase}` : '')}
+        {h?.callout ?? (h && h.phase > 1 && !h.done && h.hpA > 0 && h.hpB > 0 ? `PHASE ${h.phase}` : '')}
       </div>
       <div className="battle-ctrl">
         {([1, 2, 4] as const).map((s) => (

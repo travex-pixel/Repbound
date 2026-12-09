@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   EFFORTS, dayLabel, effortForRpe, formatDelta, formatDuration, groupHistoryByDay, nextStageLevel, rewardLineWords,
-  rpeForEffort, statText, trialWords, whenToIso,
+  rpeForEffort, statText, trialWords, vitalityView, whenToIso,
 } from '../../src/ui/format';
 import type { Workout, WorkoutReward } from '../../src/core/types';
 
@@ -69,13 +69,13 @@ describe('history grouping', () => {
     ];
     const rs = [
       reward('a', 100), reward('b', 50), reward('d', 0, [{ kind: 'duplicate', label: 'dup' }]),
-      reward('c', 20, [{ kind: 'daily-limit', label: 'x' }, { kind: 'base', label: 'base' }]),
+      reward('c', 20, [{ kind: 'daily-limit', label: 'x', multiplier: 0.8 }, { kind: 'base', label: 'base' }]),
     ];
     const days = groupHistoryByDay(ws, rs, NOW);
     expect(days.map((d) => d.label)).toEqual(['Today', 'Yesterday', 'Tue 1 Dec']);
     expect(days[0].entries.map((e) => e.workout.id)).toEqual(['c', 'a']);
     expect(days[0].xp).toBe(120);
-    expect(days[0].entries[0].notes).toEqual(['Daily limit reached: extra effort earned nothing more today.']);
+    expect(days[0].entries[0].notes).toEqual(["Rest is training too: 20% of this session's effort was held back by today's limit."]);
     expect(days[2].entries[0].notes[0]).toMatch(/duplicate/i);
   });
   it('shows zero credit for a workout with no reward row', () => {
@@ -85,8 +85,30 @@ describe('history grouping', () => {
     expect(dayLabel('2026-12-09', NOW)).toBe('Today');
     expect(dayLabel('2026-12-08', NOW)).toBe('Yesterday');
   });
+  it('speaks of a limit only when credit was cut, and says how much', () => {
+    expect(rewardLineWords({ kind: 'daily-limit', label: 'x', multiplier: 1 })).toBeNull();
+    expect(rewardLineWords({ kind: 'daily-limit', label: 'x' })).toBeNull();
+    expect(rewardLineWords({ kind: 'daily-limit', label: 'x', multiplier: 0.35 })).toMatch(/65%.*today/);
+    expect(rewardLineWords({ kind: 'daily-limit', label: 'x', multiplier: 0 })).toMatch(/Rest is training too.*no XP/);
+    expect(rewardLineWords({ kind: 'weekly-limit', label: 'x', multiplier: 0.5 })).toMatch(/50%.*week/);
+  });
+  it('welcomes a hero with no sessions instead of calling them dormant', () => {
+    expect(vitalityView('dormant', 'sleeps', 0)).toMatchObject({ word: 'Ready', cls: 'rested' });
+    expect(vitalityView('dormant', 'sleeps', 3)).toEqual({ word: 'Dormant', message: 'sleeps', cls: 'dormant' });
+  });
   it('hides routine lines', () => {
     expect(rewardLineWords({ kind: 'base', label: 'b' })).toBeNull();
     expect(rewardLineWords({ kind: 'too-short', label: 'b' })).toMatch(/short/);
+  });
+});
+
+describe('loss lines', () => {
+  it('speak for the opponent that actually won', async () => {
+    const { lossLine } = await import('../../src/ui/arena/Arena');
+    expect(lossLine('boss', 'Anvilheart, the Hollow Guardian', false)).toBe('Anvilheart is testing you. Train, and return.');
+    expect(lossLine('friendly', 'Ash', false)).toMatch(/^Ash took this one/);
+    expect(lossLine('friendly', 'Ash', false)).not.toMatch(/Anvilheart|testing you/);
+    expect(lossLine('balanced', 'Ash', false)).toMatch(/equal footing/);
+    expect(lossLine('friendly', 'Ash', true)).toMatch(/even match/i);
   });
 });

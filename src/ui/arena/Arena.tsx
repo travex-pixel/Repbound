@@ -7,7 +7,7 @@ import type { BattleRecord, BattleResult, BattleSetup } from '../../core/types';
 import { allItems, getItem } from '../../core/items/inventory';
 import { IconCheck, IconLock } from '../icons';
 import { Dock, Item, Sheet } from '../kit';
-import { play, useScene } from '../hooks';
+import { useScene } from '../hooks';
 import { LoadoutEditor } from '../hearth/Loadout';
 import { BattleView } from './Battle';
 import { formatXp, statText, trialMood, trialWords } from '../format';
@@ -52,7 +52,7 @@ export function ArenaScreen({ onboarding, onFinish }: { onboarding?: boolean; on
 
   if (view.kind === 'battle') {
     return <BattleView setup={view.setup} result={view.result}
-      onDone={() => { play(view.result.winner === 'a' ? 'victory' : 'defeat'); setView({ ...view, kind: 'results' }); }} />;
+      onDone={() => setView({ ...view, kind: 'results' })} />;
   }
   if (view.kind === 'results') {
     return <Results view={view} onboarding={!!onboarding}
@@ -120,10 +120,11 @@ export function ArenaScreen({ onboarding, onFinish }: { onboarding?: boolean; on
         </div>
       </Dock>
 
-      <Sheet open={prep} onClose={() => setPrep(false)} title="Prepare" initial="full" testid="loadout-sheet"
+      <Sheet open={prep} onClose={() => setPrep(false)} title="Prepare" initial="peek" testid="loadout-sheet"
         footer={<button className="btn primary block" data-sfx="confirm" data-testid="btn-fight" onClick={fight}>Fight</button>}>
         <div className="stack">
-          <div className="stat-grid" data-testid="key-stats">
+          <LoadoutEditor />
+          <div className="stat-grid six" data-testid="key-stats">
             {([['HP', d.combat.hp], ['Attack', d.combat.atk], ['Defence', d.combat.def]] as const).map(([k, v]) => (
               <div className="stat-box" key={k}><b>{Math.round(v)}</b><small>{k}</small></div>
             ))}
@@ -131,7 +132,6 @@ export function ArenaScreen({ onboarding, onFinish }: { onboarding?: boolean; on
               <div className="stat-box" key={k}><b>{v}</b><small>{k}</small></div>
             ))}
           </div>
-          <LoadoutEditor />
         </div>
       </Sheet>
     </>
@@ -149,11 +149,13 @@ export function Results(props: { view: Extract<View, { kind: 'results' }>; onboa
   const uid = reward ? g.save?.inventory.find((o) => o.itemId === reward.id)?.uid : undefined;
   const worn = !!reward && !!uid && g.save?.equipped[reward.slot] === uid;
   return (
-    <div className="overlay" data-testid="battle-results" style={{ background: 'rgba(15,11,9,.55)' }}>
-      <div className="forge-card">
-        <div className="forge-title" data-testid="result-title" style={{ color: win ? 'var(--gold)' : 'var(--muted)', fontSize: 22 }}>{win ? 'Victory' : draw ? 'Draw' : 'Defeat'}</div>
-        <div className="fine muted">{view.record.setup.a.name} vs {view.record.opponentName}</div>
-        <div className="stat-grid">
+    <div className="overlay pass results" data-testid="battle-results">
+      <div className="forge-card results-card">
+        <div className="row between">
+          <div className="forge-title" data-testid="result-title" style={{ color: win ? 'var(--gold)' : 'var(--muted)', fontSize: 22 }}>{win ? 'Victory' : draw ? 'Draw' : 'Defeat'}</div>
+          <div className="fine muted">{view.record.setup.a.name} vs {view.record.opponentName}</div>
+        </div>
+        <div className="stat-grid compact">
           <div className="stat-box"><b>{formatXp(s.damageA)}</b><small>Damage</small></div>
           <div className="stat-box"><b>{s.critsA}</b><small>Crits</small></div>
           <div className="stat-box"><b>{s.dodgesA}</b><small>Dodges</small></div>
@@ -169,12 +171,20 @@ export function Results(props: { view: Extract<View, { kind: 'results' }>; onboa
             )}
           </div>
         )}
-        {!win && !draw && <p data-testid="defeat-line">Anvilheart is testing you. Train, and return.</p>}
+        {!win && <p data-testid="defeat-line">{lossLine(view.record.setup.mode, view.record.opponentName, draw)}</p>}
         <div className="row">
-          {!win && !!view.outcome && onAgain && <button className="btn grow" data-testid="btn-fight-again" onClick={onAgain}>Fight again</button>}
+          {!win && !draw && !!view.outcome && onAgain && <button className="btn grow" data-testid="btn-fight-again" onClick={onAgain}>Fight again</button>}
           <button className="btn primary grow" data-testid="btn-results-done" onClick={onClose}>{onboarding ? 'To your Hearth' : 'Done'}</button>
         </div>
       </div>
     </div>
   );
+}
+
+/** What the loss or draw line says, for whoever the opponent was. Bosses test you; rivals just won. */
+export function lossLine(mode: BattleSetup['mode'], opponent: string, draw: boolean): string {
+  if (draw) return `An even match against ${opponent}. Neither of you gave an inch.`;
+  if (mode === 'boss') return `${opponent.split(',')[0]} is testing you. Train, and return.`;
+  if (mode === 'balanced') return `${opponent} won on equal footing, so it was skill, not gear. Train, and return.`;
+  return `${opponent} took this one. Train, then challenge again, or try Balanced for equal footing.`;
 }

@@ -48,6 +48,8 @@ export function useGrab(o: DragOpts) {
 interface SheetProps {
   open: boolean; onClose(): void; title?: ReactNode; initial?: 'peek' | 'full'; testid?: string;
   children: ReactNode; footer?: ReactNode; tabs?: ReactNode;
+  /** No dimming scrim: the scene behind the sheet stays bright (the Character sheet shows the hero there). */
+  clear?: boolean;
 }
 /** Mounts only while open, so its snap state starts fresh each time. */
 export function Sheet(props: SheetProps) {
@@ -55,7 +57,7 @@ export function Sheet(props: SheetProps) {
 }
 
 function SheetInner(props: SheetProps) {
-  const { open, onClose, title, initial = 'peek', testid, children, footer, tabs } = props;
+  const { open, onClose, title, initial = 'peek', testid, children, footer, tabs, clear } = props;
   const [snap, setSnap] = useState<'peek' | 'full'>(initial);
   const grab = useGrab({
     onSwipeDown: () => (snap === 'full' ? setSnap('peek') : onClose()),
@@ -70,7 +72,7 @@ function SheetInner(props: SheetProps) {
   }, [open, onClose]);
   return (
     <>
-      <div className="backdrop" data-testid={testid ? `${testid}-backdrop` : undefined} onClick={onClose} />
+      <div className={`backdrop ${clear ? 'clear' : ''}`} data-testid={testid ? `${testid}-backdrop` : undefined} onClick={onClose} />
       <section
         className={`sheet ${snap === 'full' ? 'full' : ''} ${grab.dragging ? 'dragging' : ''}`}
         style={grab.dy > 0 ? { transform: `translateY(${grab.dy}px)` } : undefined}

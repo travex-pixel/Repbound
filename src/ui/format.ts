@@ -1,5 +1,6 @@
 // Pure UI helpers: formatting, effort mapping, time arithmetic, history grouping. No DOM, no React.
 import type { ActivityCategory, AttributeId, FamilyId, RewardLine, Stage, Workout, WorkoutReward } from '../core/types';
+import { MUSCLE_GROUPS, type MuscleGroup, type MuscleRecord } from '../core/types';
 
 // ───────── effort ─────────
 export type EffortId = 'easy' | 'moderate' | 'hard' | 'max';
@@ -237,3 +238,15 @@ export function statText(stat: string, value: number): string {
 export const SKIN_TONES = ['#f3d2b3', '#e2b48a', '#c58c62', '#a56c46', '#7c4a2e', '#55321f'] as const;
 export const HAIR_COLORS = ['#2b1a12', '#6a3b1e', '#b0762c', '#d6c28e', '#9a2f27'] as const;
 export const HAIR_STYLES = ['Short', 'Long', 'Tied'] as const;
+
+export const MUSCLE_LABEL: Record<MuscleGroup, string> = {
+  arms: 'Arms', forearms: 'Forearms', shoulders: 'Shoulders', chest: 'Chest', back: 'Back',
+  core: 'Core', glutes: 'Glutes', thighs: 'Thighs', calves: 'Calves',
+};
+
+/** The muscle groups a session built, largest first (at most three), or [] when nothing visible changed. */
+export function physiqueGains(delta: MuscleRecord, min = 0.002): MuscleGroup[] {
+  return MUSCLE_GROUPS.filter((g) => delta[g] >= min)
+    .sort((a, b) => delta[b] - delta[a] || MUSCLE_GROUPS.indexOf(a) - MUSCLE_GROUPS.indexOf(b))
+    .slice(0, 3);
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EFFORTS, dayLabel, effortForRpe, formatDelta, formatDuration, groupHistoryByDay, nextStageLevel, rewardLineWords,
-  rpeForEffort, statText, trialWords, vitalityView, whenToIso,
+  EFFORTS, MUSCLE_LABEL, dayLabel, effortForRpe, formatDelta, formatDuration, groupHistoryByDay, nextStageLevel, rewardLineWords,
+  physiqueGains, rpeForEffort, statText, trialWords, vitalityView, whenToIso,
 } from '../../src/ui/format';
 import type { Workout, WorkoutReward } from '../../src/core/types';
 
@@ -110,5 +110,17 @@ describe('loss lines', () => {
     expect(lossLine('friendly', 'Ash', false)).not.toMatch(/Anvilheart|testing you/);
     expect(lossLine('balanced', 'Ash', false)).toMatch(/equal footing/);
     expect(lossLine('friendly', 'Ash', true)).toMatch(/even match/i);
+  });
+});
+
+describe('physiqueGains', () => {
+  const zero = { arms: 0, forearms: 0, shoulders: 0, chest: 0, back: 0, core: 0, glutes: 0, thighs: 0, calves: 0 };
+  it('names the groups a session built, largest first, at most three', () => {
+    expect(physiqueGains({ ...zero, chest: 0.03, shoulders: 0.02, arms: 0.01, forearms: 0.005 })).toEqual(['chest', 'shoulders', 'arms']);
+    expect(physiqueGains({ ...zero, thighs: 0.01 }).map((g) => MUSCLE_LABEL[g])).toEqual(['Thighs']);
+  });
+  it('says nothing when no group visibly changed', () => {
+    expect(physiqueGains(zero)).toEqual([]);
+    expect(physiqueGains({ ...zero, calves: 0.0005 })).toEqual([]);
   });
 });

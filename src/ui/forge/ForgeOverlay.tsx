@@ -10,7 +10,7 @@ import { ATTRIBUTES } from '../../core/types';
 import { getAbility, getItem } from '../../core/items/inventory';
 import { Item } from '../kit';
 import { useReducedMotion, useSettings, play } from '../hooks';
-import { ATTRIBUTE_INFO, FAMILY_LABEL, SANCTUARY_NAMES, formatDelta, formatXp, rewardLineWords } from '../format';
+import { ATTRIBUTE_INFO, FAMILY_LABEL, MUSCLE_LABEL, SANCTUARY_NAMES, formatDelta, formatXp, physiqueGains, rewardLineWords } from '../format';
 
 export const ATTR_FAMILY: Record<AttributeId, FamilyId> = {
   power: 'iron', fortitude: 'iron', agility: 'gale', endurance: 'gale', dexterity: 'flow', mastery: 'flow',
@@ -80,6 +80,7 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
     () => ATTRIBUTES.filter((a) => Math.abs(d.ratingDeltas[a]) >= 0.05).map((a) => ({ a, v: d.ratingDeltas[a] })),
     [d],
   );
+  const built = useMemo(() => physiqueGains(d.muscleDelta), [d]);
   const notes = (d.reward?.lines ?? []).map(rewardLineWords).filter((s): s is string => !!s);
   const abilities = d.newUnlocks.filter((u) => u.kind === 'ability').map((u) => getAbility(u.id)?.name ?? u.id);
   const newItems = reward.newItemIds.map((id) => getItem(id)).filter((x) => !!x);
@@ -211,6 +212,9 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
             <span className={`num ${v > 0 ? 'jade' : 'crimson'}`}>{formatDelta(v)}</span>
           </div>
         ))}
+        {built.length > 0 && (
+          <div className="gain-row" data-testid="gain-body"><span>Your body</span><b>{built.map((g) => MUSCLE_LABEL[g]).join(' · ')}</b></div>
+        )}
         {abilities.map((n) => <div className="gain-row gold" key={n}><span>New ability</span><b>{n}</b></div>)}
         {sanctuary && <div className="gain-row gold"><span>Your sanctuary grows</span><b>{SANCTUARY_NAMES[Math.min(3, Math.max(0, newTier))]}</b></div>}
         {newItems.map((it) => <div className="gain-row" key={it!.id}><span>New gear</span><b>{it!.name}</b></div>)}

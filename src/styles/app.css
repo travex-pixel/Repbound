@@ -239,6 +239,7 @@ h1, h2, h3, p { margin: 0; }
 .ob { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; }
 .ob-bottom { margin-top: auto; padding: 16px 16px calc(20px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 12px; background: linear-gradient(to top, rgba(22,17,14,.96) 62%, rgba(22,17,14,0)); }
 .logo { font-family: var(--font-title); font-weight: 700; letter-spacing: .3em; text-transform: uppercase; font-size: 38px; color: var(--text); text-align: center; text-shadow: 0 2px 0 var(--ink), 0 0 24px rgba(226,112,58,.35); padding-left: .3em; }
+.title-promise { text-align: center; font-size: 18px; font-weight: 600; }
 .tagline { text-align: center; font-size: 18px; color: var(--muted); }
 .ob-top { padding: calc(var(--safe-top) + 36px) 20px 0; display: flex; flex-direction: column; gap: 10px; }
 .ob-panel { margin-top: auto; padding: 16px 16px calc(20px + var(--safe-bottom)); background: var(--panel); border-top: 1px solid var(--border); border-radius: 18px 18px 0 0; box-shadow: inset 0 1px 0 rgba(241,230,210,.09); display: flex; flex-direction: column; gap: 14px; max-height: 66dvh; overflow-y: auto; }

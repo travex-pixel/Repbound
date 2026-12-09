@@ -52,7 +52,8 @@ export function Onboarding() {
             <p className="tagline">Every rep shapes your legend.</p>
           </div>
           <div className="ob-bottom">
-            <button className="btn primary block" data-sfx="confirm" data-testid="btn-begin" onClick={() => setStep('look')}>Begin your legend</button>
+            <p className="title-promise">Log real workouts to grow your hero.</p>
+            <button className="btn primary block" data-sfx="confirm" data-testid="btn-begin" onClick={() => setStep('look')}>Create my hero</button>
             <button className="btn ghost block" data-testid="btn-demo" onClick={() => store.enterDemo('iron-week2')}>Try a demo hero</button>
           </div>
         </div>

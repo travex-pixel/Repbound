@@ -1,0 +1,104 @@
+import { test, expect, webkit } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { creations, expectClean, flushStorage, openApp, stats, storageBackend, watch } from './helpers';
+
+// The first two minutes at 390x844, driven only by taps on the real UI. The test hook is used to
+// read state and the storage backend, never to progress the journey.
+test.skip(
+  ({ browserName }) => browserName === 'webkit' && !existsSync(webkit.executablePath() || '/nonexistent'),
+  'blocked: the WebKit browser is not installed in this environment',
+);
+
+const shot = (name: string) => `docs/qa/e2e-journey-${name}.png`;
+
+type Hook = { store: { getState(): { save: { workouts: unknown[]; inventory: { uid: string; id: string }[]; loadout: unknown; onboarded: boolean; hero: { name: string } } | null; derived: { equipped: { id: string }[] } | null; phase: string } } };
+
+test('@critical first two minutes: title to results, then reload keeps progress', async ({ page, browserName }) => {
+  test.setTimeout(120_000);
+  const errors = watch(page);
+  await openApp(page);
+  expect(await storageBackend(page)).toBe('indexeddb');
+  const prefix = browserName === 'webkit' ? 'webkit-' : '';
+  const snap = (n: string) => page.screenshot({ path: shot(prefix + n) });
+
+  // title
+  await expect(page.getByTestId('btn-begin')).toBeVisible();
+  await snap('01-title');
+  await page.getByTestId('btn-begin').click();
+
+  // name + look
+  await page.getByTestId('input-name').fill('Brynja');
+  await page.getByTestId('hair-2').click();
+  await snap('02-look');
+  await page.getByTestId('btn-look-next').click();
+
+  // premise
+  await expect(page.getByTestId('premise')).toBeVisible();
+  await snap('03-premise');
+  await page.getByTestId('btn-premise-next').click();
+
+  // sample session
+  await page.getByTestId('btn-sample-session').click();
+  await expect(page.getByTestId('btn-forge-it')).toBeVisible();
+  await snap('04-confirm');
+  await page.getByTestId('btn-forge-it').click();
+
+  // forge sequence: gains show, then continue
+  await expect(page.getByTestId('forge-overlay')).toBeVisible();
+  await expect(page.getByTestId('gain-xp')).toBeVisible({ timeout: 30_000 });
+  await snap('05-forge');
+  await page.getByTestId('btn-forge-continue').click();
+
+  // equip prompt (only when the session unlocked an item)
+  const equip = page.getByTestId('equip-prompt');
+  await expect(equip).toBeVisible();
+  await snap('06-equip');
+  const equipBtn = equip.locator('[data-testid^="btn-equip-"]:not([data-testid="btn-equip-done"])').first();
+  await expect(equipBtn).toBeVisible();
+  const equippedId = (await equipBtn.getAttribute('data-testid'))!.replace('btn-equip-', '');
+  await equipBtn.click();
+  await page.getByTestId('btn-equip-done').click();
+  await expect(page.getByTestId('forge-overlay')).toHaveCount(0);
+
+  // arena
+  await expect(page.getByTestId('stirs-line')).toBeVisible();
+  await snap('07-stirs');
+  await page.getByTestId('btn-enter-arena').click();
+  await expect(page.getByTestId('btn-fight')).toBeVisible();
+  await snap('08-arena');
+  await page.getByTestId('btn-fight').click();
+  await expect(page.getByTestId('battle-overlay')).toBeVisible();
+  await page.getByTestId('speed-4').click();
+  await snap('09-battle');
+  await expect(page.getByTestId('battle-results')).toBeVisible({ timeout: 60_000 });
+  await snap('10-results');
+  await page.getByTestId('btn-results-done').click();
+  await expect(page.getByTestId('tab-hearth')).toBeVisible();
+  await expect(page.getByTestId('hud-level')).toBeVisible();
+  await snap('11-hearth');
+
+  const before = await page.evaluate(() => {
+    const s = (window as unknown as { __REPBOUND_TEST__: Hook }).__REPBOUND_TEST__.store.getState();
+    return { workouts: s.save!.workouts.length, onboarded: s.save!.onboarded, name: s.save!.hero.name, equipped: s.derived!.equipped.map((i) => i.id) };
+  });
+  expect(before.workouts).toBe(1);
+  expect(before.onboarded).toBe(true);
+  expect(before.equipped).toContain(equippedId);
+  expect(await creations(page)).toBe(1);
+
+  await flushStorage(page);
+  await page.reload();
+  await expect(page.getByTestId('app')).toHaveAttribute('data-phase', 'ready', { timeout: 60_000 });
+  await expect(page.getByTestId('tab-hearth')).toBeVisible();
+  await expect(page.getByTestId('btn-begin')).toHaveCount(0);
+  expect(await storageBackend(page)).toBe('indexeddb');
+  const after = await page.evaluate(() => {
+    const s = (window as unknown as { __REPBOUND_TEST__: Hook }).__REPBOUND_TEST__.store.getState();
+    return { workouts: s.save!.workouts.length, onboarded: s.save!.onboarded, name: s.save!.hero.name, equipped: s.derived!.equipped.map((i) => i.id) };
+  });
+  expect(after).toEqual(before);
+  await page.getByTestId('btn-hero').first().click().catch(() => undefined);
+  await snap('12-after-reload');
+  expect((await stats(page)).contextLost).toBe(false);
+  expectClean(errors);
+});

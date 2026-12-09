@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
+    "test:e2e:critical": "playwright test --trace off --grep @critical",
     "assets:index": "tsx scripts/asset-index.ts",
     "validate:assets": "tsx scripts/validate-assets.ts",
     "new:item": "tsx scripts/new-item.ts",

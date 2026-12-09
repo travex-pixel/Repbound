@@ -4,7 +4,10 @@ import { test, expect } from '@playwright/test';
 //   npx next build --webpack && npx next start -p 3202   (E2E_PORT matches playwright.config.ts)
 // Skipped automatically against `next dev`.
 test('@critical the shell opens offline after one online visit', async ({ page, context }) => {
-  await page.goto('/');
+  const response = await page.goto('/');
+  expect(response?.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
+  expect(response?.headers()['referrer-policy']).toBe('strict-origin-when-cross-origin');
+  expect(response?.headers()['x-content-type-options']).toBe('nosniff');
   await expect(page.getByTestId('app')).toBeVisible();
 
   const hasSw = await page

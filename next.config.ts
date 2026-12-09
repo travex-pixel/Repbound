@@ -1,5 +1,14 @@
 import type { NextConfig } from 'next';
+import { checkBuildEnvironment } from './scripts/check-build-env';
 import { withSerwist } from '@serwist/turbopack';
+
+if (process.env.NODE_ENV === 'production') {
+  checkBuildEnvironment({
+    NEXT_PUBLIC_TEST_HOOKS: process.env.NEXT_PUBLIC_TEST_HOOKS,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    VERCEL_ENV: process.env.VERCEL_ENV,
+  });
+}
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,

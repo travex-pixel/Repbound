@@ -446,6 +446,8 @@ authoring session deployed nothing.
 
 ## 9. Status: what is done, partial and planned
 
+T95 routes authenticated workout creates and versioned edits/deletes through migration 0002 write functions. The local handler-to-Postgres test covers retries, stale versions, mutation validation, account identity and deletion.
+
 ### Completed and verified
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+D-017 still needs the client outbox to send explicit Train edits and deletions. T95 delivers the backward-compatible server contract. Live Deno/Supabase and physical device checks remain NOT VERIFIED.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

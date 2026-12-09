@@ -8,7 +8,7 @@ const tables = [...stripped.matchAll(/create table (?:if not exists )?public\.(\
 
 describe('supabase migration', () => {
   it('creates the expected tables', () => {
-    expect(tables.sort()).toEqual(['battles', 'challenges', 'friendships', 'hero_snapshots', 'profiles', 'rate_limits', 'workouts']);
+    expect(tables.sort()).toEqual(['battles', 'challenges', 'friendships', 'hero_snapshots', 'profiles', 'rate_limits', 'workout_mutation_receipts', 'workouts']);
   });
   for (const t of tables) {
     it(`${t}: row level security enabled and at least one policy`, () => {

@@ -158,12 +158,16 @@ export class SupabaseSocialBackend implements SocialBackend {
     throw new PendingFriendError(friendshipId);
   }
 
-  /** Requests waiting for this player. Names are not readable until accepted (RLS), so only ids are returned. */
-  async listIncomingRequests(): Promise<{ friendshipId: string; createdAt: string }[]> {
-    const me = await this.userId();
-    const r = await this.o.client.from('friendships').select('id, created_at').eq('addressee_id', me).eq('status', 'pending');
-    if (r.error) throw new Error(messageOf(r.error));
-    return ((r.data ?? []) as { id: string; created_at: string }[]).map((x) => ({ friendshipId: x.id, createdAt: x.created_at }));
+  /** The RPC returns pending requests addressed to the current authenticated player. */
+  async listIncomingRequests() {
+    const result = await this.o.client.rpc('incoming_friend_requests', {});
+    if (result.error) throw new Error(messageOf(result.error));
+    const rows = (result.data ?? []) as { friendship_id: string; display_name: string; created_at: string }[];
+    return rows.map((row) => ({
+      friendshipId: row.friendship_id,
+      displayName: row.display_name,
+      createdAt: row.created_at,
+    }));
   }
 
   async respondToRequest(friendshipId: string, accept: boolean): Promise<void> {

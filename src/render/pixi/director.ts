@@ -27,7 +27,7 @@ function hearthMode(req: SceneRequest): HearthMode | null {
   switch (req.kind) {
     case 'title': return { kind: 'title' };
     case 'preview': return { kind: 'preview', look: req.look, clip: req.clip };
-    case 'forge': return { kind: 'forge', reward: req.reward, reducedMotion: req.reducedMotion, onDone: req.onDone };
+    case 'forge': return req;
     case 'hearth': return { kind: 'hearth', look: req.look, tier: req.tier, trophies: req.trophies, vitality: req.vitality, mood: req.mood ?? 'idle' };
     default: return null;
   }

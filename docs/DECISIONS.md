@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T53 — Sound and text follow the same Forge milestone.** The scene publishes its level and item beats as it plays them. The overlay names each reveal and remembers which cues played, so skipping ahead can still sound the reward and continuing to equip can stay quiet after a full reveal. The XP counter sits outside the live region so assistive technology can announce the milestone without reading every animation frame.

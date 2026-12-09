@@ -5,6 +5,10 @@
 import type { BattleResult, BattleSetup, HeroLook, VitalityState } from '../core/types';
 import type { RewardEvent } from '../state/store';
 
+import type { ForgeBeat } from './scenes/sequence';
+
+export type ForgeMilestone = Extract<ForgeBeat, { kind: 'level' | 'item' }>;
+
 export interface BattleHud {
   t: number; // seconds into the battle
   duration: number; // total seconds
@@ -25,7 +29,7 @@ export type SceneRequest =
       vitality: VitalityState;
       mood?: 'idle' | 'prepare' | 'inspect' | 'cheer';
     }
-  | { kind: 'forge'; reward: RewardEvent; reducedMotion: boolean; onDone: () => void }
+  | { kind: 'forge'; reward: RewardEvent; reducedMotion: boolean; onMilestone?: (beat: ForgeMilestone) => void; onDone: () => void }
   | { kind: 'arena'; look: HeroLook; bossTier: 1 | 2 | 3; defeated: boolean }
   | {
       kind: 'battle';

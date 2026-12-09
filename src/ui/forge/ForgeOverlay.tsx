@@ -3,6 +3,7 @@
 // Rewards queue in the store; each is consumed here. Order: the scene plays (a slim strip only, the hero stays
 // in view), then a stage-up moment, then the gains card, then the sanctuary reveal, then the equip prompt.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ForgeMilestone } from '../../render/director';
 import { useGame, useDirector, useStore } from '../../state/react';
 import type { RewardEvent } from '../../state/store';
 import type { AttributeId, FamilyId } from '../../core/types';
@@ -54,17 +55,30 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
   const { skipLongRewards } = useSettings();
   const g = useGame();
   const [phase, setPhase] = useState<Phase>('scene');
+  const [milestone, setMilestone] = useState<ForgeMilestone | null>(null);
+  const heardLevel = useRef(false);
+  const heardItems = useRef(new Set<string>());
   const d = reward.diff;
   const logged = reward.kind === 'logged';
   const stageUp = reward.kind !== 'deleted' && d.stageChanged;
   const sanctuary = reward.kind !== 'deleted' && d.newUnlocks.some((u) => u.kind === 'sanctuary');
   const newTier = reward.after.sanctuaryTier;
-  const afterScene = () => setPhase((p) => (p === 'scene' ? (stageUp ? 'stage' : 'gains') : p));
+  const onMilestone = (beat: ForgeMilestone) => {
+    if (beat.kind === 'level') heardLevel.current = true;
+    else heardItems.current.add(beat.itemId);
+    setMilestone(beat);
+  };
+  const afterScene = () => {
+    if (d.levelsGained > 0 && !heardLevel.current) {
+      heardLevel.current = true;
+      play('level_up');
+    }
+    setPhase((p) => (p === 'scene' ? (stageUp ? 'stage' : 'gains') : p));
+  };
 
   useEffect(() => {
-    director.show({ kind: 'forge', reward, reducedMotion: reduced, onDone: afterScene });
+    director.show({ kind: 'forge', reward, reducedMotion: reduced, onMilestone, onDone: afterScene });
     play(reward.kind === 'deleted' ? 'ui_back' : 'log_stamp');
-    if (d.levelsGained > 0) play('level_up');
     if (skipLongRewards) director.skip();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reward.id]);
@@ -89,7 +103,7 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
     const look = store.getState().derived!.look;
     // The close-up preview draws the sanctuary tier last shown (the forge room, or the room just revealed).
     director.show({ kind: 'preview', look, clip: 'cheer' });
-    play('item_unlock');
+    if (newItems.some((item) => !heardItems.current.has(item.id))) play('item_unlock');
     setPhase('equip');
   };
   const finishOrEquip = () => (newItems.length > 0 && reward.kind !== 'deleted' ? toEquip() : store.consumeReward(reward.id));
@@ -99,7 +113,6 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
         kind: 'hearth', look: store.getState().derived!.look, tier: newTier, trophies: Object.keys(g.save?.bossesDefeated ?? {}),
         vitality: g.derived?.vitality.state ?? 'rested', mood: 'cheer',
       });
-      play('level_up');
       setPhase('sanctuary');
     } else finishOrEquip();
   };
@@ -108,11 +121,14 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
   const title = reward.kind === 'deleted' ? 'Rewards recalculated' : reward.kind === 'edited' ? 'Session updated' : 'Forged';
 
   if (phase === 'scene') {
+    let beatTitle = reward.kind === 'deleted' ? 'Recalculating' : 'Forging';
+    if (milestone?.kind === 'level') beatTitle = `Level ${milestone.level}`;
+    if (milestone?.kind === 'item') beatTitle = getItem(milestone.itemId)?.name ?? 'New gear';
     return (
       <div className="overlay pass" data-testid="forge-overlay">
         <div style={{ flex: 1 }} onClick={skip} data-testid="btn-skip-forge" aria-label="Skip animation" role="button" />
-        <div className="forge-strip" data-testid="forge-strip" aria-live="polite">
-          <span className="forge-title">{reward.kind === 'deleted' ? 'Recalculating' : 'Forging'}</span>
+        <div className="forge-strip" data-testid="forge-strip">
+          <span className="forge-title" aria-live="polite" data-testid="forge-beat-title">{beatTitle}</span>
           <span className="grow" />
           <span className={`big-xp ${d.xpGained < 0 ? 'crimson' : ''}`} data-testid="strip-xp">{d.xpGained >= 0 ? '+' : '−'}{formatXp(stripXp)}</span>
           <button className="btn small" data-testid="btn-forge-skip" onClick={skip}>Skip</button>

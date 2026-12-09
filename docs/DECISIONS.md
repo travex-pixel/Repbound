@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Portrait editing (T82).** Customisation folds under the name field so a new player can continue immediately. The height and face controls are optional. Both editors share the rig palettes and feature indices. Settings shows a static 2× preview while changes are in draft, then writes the active save only when the player chooses Save appearance.

@@ -28,7 +28,10 @@ test('@critical first two minutes: title to results, then reload keeps progress'
 
   // name + look
   await page.getByTestId('input-name').fill('Brynja');
+  await page.getByText('Customise appearance', { exact: true }).click();
+  await page.getByRole('button', { name: 'Female frame' }).click();
   await page.getByTestId('hair-2').click();
+  await page.getByText('Customise appearance', { exact: true }).click();
   await snap('02-look');
   await page.getByTestId('btn-look-next').click();
 

@@ -241,9 +241,6 @@ export function statText(stat: string, value: number): string {
 }
 
 // ───────── hero look swatches (UI side of appearance indices; must match the renderer's palettes) ─────────
-export const SKIN_TONES = ['#f3d2b3', '#e2b48a', '#c58c62', '#a56c46', '#7c4a2e', '#55321f'] as const;
-export const HAIR_COLORS = ['#2b1a12', '#6a3b1e', '#b0762c', '#d6c28e', '#9a2f27'] as const;
-export const HAIR_STYLES = ['Short', 'Long', 'Tied'] as const;
 
 export const MUSCLE_LABEL: Record<MuscleGroup, string> = {
   arms: 'Arms', forearms: 'Forearms', shoulders: 'Shoulders', chest: 'Chest', back: 'Back',

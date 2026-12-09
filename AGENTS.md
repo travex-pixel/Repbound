@@ -537,8 +537,9 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - a Settings choice for the sanctuary outfit;
   - frames for the demo heroes and rivals;
   - face, hair and skin pickers in the Studio.
-  - Today onboarding offers the existing skin and hair choices only, and every hero defaults to the male
-    frame.
+  - T82 implements the creation and Settings portrait editor on both frames. Skin, hair, eyes,
+    face features and height are editable. Settings writes on explicit Save. Wardrobe, cosmetic build,
+    sanctuary settings, demo/rival frames and Studio pickers remain open.
 - **T35 independent physique QA:**
   - a sheet of six builds × two frames in the minimal outfit at 390×844;
   - a test that the same level and gear with different histories look different;
@@ -560,8 +561,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
    history must be unmistakable in the hero's body. Add a contact-sheet test or e2e screenshot of the six
    builds on both frames, and judge it at real phone scale.
 4. **T33 training wear** on both frames, and the Hearth and inspection views showing it.
-5. **T34 customisation UI** (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
-   frames, Studio face and hair pickers).
+5. **T34 customisation UI.** T82 covers onboarding and saved portrait editing. Remaining work includes
+   wardrobe, cosmetic build, sanctuary setting, demo and rival frames, and Studio pickers.
 6. **T35 physique QA**, including the in-game progressive-change e2e.
 7. **T36 remaining hardening** before any Supabase project is turned on.
 8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`

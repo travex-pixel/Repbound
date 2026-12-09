@@ -1,5 +1,5 @@
 // Environment and mode. Only the two public NEXT_PUBLIC_ names are ever read here. The service role key is a
-// server-only secret that lives in supabase/ (edge functions); tests/unit/supabase-env.test.ts fails if src/ or app/ mention it.
+// server-only secret that lives in supabase/ (edge functions); tests/unit/supabase-config.test.ts fails if src/ or app/ mention it.
 // The accesses below are literal `process.env.NEXT_PUBLIC_*` so Next.js can inline them into the client bundle.
 
 export interface SupabaseConfig { url: string; anonKey: string }

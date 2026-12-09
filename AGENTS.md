@@ -481,9 +481,11 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - a failed account lookup never reads as an empty account;
   - SQL hardening migration `0002` (rate limiter, quotas, versioned edit and delete, block and friendship
     RPC fixes, `hero_config` CHECK), tested in PGlite.
-- **Accessibility:** 44 px targets at five viewports, reduced motion, keyboard-operable dock.
-- **E2E on the final code:** 22 of 22 Chromium specs pass. The visual baselines were regenerated
-  after each diff was inspected (`docs/HARNESS_EVIDENCE.md`, "Handoff verification").
+- **Accessibility:** the dock is keyboard-operable and five viewport layouts have tests. The later
+  Settings audit found two controls below 44 px on this default. Reduced-motion and device evidence are
+  scoped in [release quality](docs/RELEASE_QUALITY.md).
+- **E2E:** the historical handoff recorded 22/22 Chromium passes. The fresh default run at
+  `336edb6` had 10/22 passes; 12 failed on missing favicon console responses. See [release quality](docs/RELEASE_QUALITY.md).
 - **Acceptance A1–A6 pass:**
   - clean-clone verify;
   - the first-two-minutes journey;
@@ -546,9 +548,9 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 - **T29 second creative review** (independent reviewers score the build 1–10) and **T15 quality assault**
   (playtest, design, accessibility and security review; fixes).
 - **T16 final executive report.**
-- **Not verified anywhere:** Safari/WebKit (not installed in the authoring environment), real phones and
-  GPU frame rates, a live Supabase project, Deno edge runtime, GitHub Actions runs, Vercel's build
-  machines beyond the one production deploy (which passed `npm run smoke:prod` on 2026-12-09).
+- **Remaining verification:** physical phones and GPU performance, live Supabase and Deno edge runtime.
+  Hosted PR jobs and Vercel builds have run. A full hosted e2e job failed; Safari and per-browser outcomes
+  on the combined release candidate remain unverified. See [scope and results](docs/RELEASE_QUALITY.md).
 
 ---
 
@@ -566,8 +568,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 7. **T36 remaining hardening** before any Supabase project is turned on.
 8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.
-9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
-   (T16).
+9. **Release readiness:** use the [T104 quality audit](docs/RELEASE_QUALITY.md) to recheck the merged candidate, physical devices and hosted gates before the T16 report.
 
 `node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.
 

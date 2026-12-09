@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Release quality and defect triage (T104).** Audited default 336edb6 against its actual baseline, inspected production-mode and CI evidence, and ranked save, phone, browser and pre-Supabase gates in docs/RELEASE_QUALITY.md. T15 remains open for integrated and device checks.

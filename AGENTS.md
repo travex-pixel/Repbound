@@ -446,6 +446,8 @@ authoring session deployed nothing.
 
 ## 9. Status: what is done, partial and planned
 
+The Champion’s Keep secondary brazier now stands beside the rug above the mobile Hero control. See the 390×844 comparisons in `docs/qa/keep-brazier-{before,after}-390.png`.
+
 ### Completed and verified
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+Keep the tier-three brazier visible beside the rug when revisiting Hearth framing. Physical phone inspection is pending.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

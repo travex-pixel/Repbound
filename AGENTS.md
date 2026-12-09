@@ -446,6 +446,8 @@ authoring session deployed nothing.
 
 ## 9. Status: what is done, partial and planned
 
+The character Gear tab shows an unowned level or focus-tier reward for the selected slot.
+
 ### Completed and verified
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
@@ -556,7 +558,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.
-3. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
+3. The character sheet now exposes the next gear goal by slot. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
    history must be unmistakable in the hero's body. Add a contact-sheet test or e2e screenshot of the six
    builds on both frames, and judge it at real phone scale.
 4. **T33 training wear** on both frames, and the Hearth and inspection views showing it.

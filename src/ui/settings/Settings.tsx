@@ -6,6 +6,7 @@ import type { QualityPreset } from '../../render/pixi/quality';
 import { Sheet } from '../kit';
 import { useSettings } from '../hooks';
 import { DEMO_PROFILE_IDS, demoInfo } from './demo';
+import { AccountSection } from './Account';
 
 function Toggle({ on, id, label, set }: { on: boolean; id: string; label: string; set(v: boolean): void }) {
   return (
@@ -68,6 +69,9 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
           ))}</div>
           <span className="fine muted">Auto lowers effects and caps at 30 fps only if this device is struggling. Saver keeps the battery cool.</span></div>
         <p className="fine muted">Units: metric (km, kg).</p>
+
+        <div className="divider" />
+        <AccountSection />
 
         <div className="divider" />
         <span className="label">Demo heroes</span>

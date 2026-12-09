@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T54 — Keep impact legible with reduced motion.** Hits already have anticipation, hit-stop, camera response, sparks, a damage pop and audio. The Pixi effects layer reads the current reduced-motion preference at emission, activating the particle pool’s existing 40% count in addition to its quality budget. Keep the damage number and audio, so the player still knows a hit connected. Reset an in-flight camera kick on the first reduced-motion frame.

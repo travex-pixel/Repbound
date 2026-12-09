@@ -464,6 +464,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - family stance and gait, stage proportions, expressions, secondary motion.
 - **Combat:** seeded simulation, replays, Anvilheart with 3 phases and 3 tiers, KO collapse, pair framing,
   tactics, abilities, signature moves.
+- **T54 combat impact:** camera kick and trauma clear on switching to reduced motion. Impact sparks use the existing 40% budget while keeping damage numbers.
 - **Sanctuary:** 4 tiers, day and night, light pools, hero lit by the fire, tap targets matched to the art.
 - **Social:** 6 labelled simulated rivals, friendly and balanced challenges, rival ordering with
   level-gap advice.
@@ -564,7 +565,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
    frames, Studio face and hair pickers).
 6. **T35 physique QA**, including the in-game progressive-change e2e.
 7. **T36 remaining hardening** before any Supabase project is turned on.
-8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
+8. **T29 creative review cycle 2 and T15 quality assault;** T54 covers reduced-motion combat impact; fix what they find; keep `docs/DEFECTS.md`
    current.
 9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
    (T16).

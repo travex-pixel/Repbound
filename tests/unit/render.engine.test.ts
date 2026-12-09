@@ -70,11 +70,16 @@ describe('camera', () => {
   });
   it('reduced motion: no kick, no shake', () => {
     const c = new Camera();
+    c.kick(8, 4);
+    c.addTrauma(1);
+    c.update(0.016);
+    expect(c.offset.x).not.toBe(0);
     c.reduced = true;
     c.kick(10, 10);
     c.addTrauma(1);
     c.update(0.016);
     expect(c.offset.x).toBe(0);
+    expect(c.offset.y).toBe(0);
     expect(c.traumaLevel).toBe(0);
   });
 });

@@ -308,7 +308,7 @@ export class FxLayer {
   under: ((c: CanvasRenderingContext2D) => void) | null = null;
   private particleScale = 1;
 
-  constructor(ctx: SceneContext, seed = 7) {
+  constructor(private readonly ctx: SceneContext, seed = 7) {
     this.owner = ctx.textures;
     this.live = ctx.textures.live(ctx.width, ctx.height);
     this.sprite = new Sprite(this.live.texture);
@@ -326,6 +326,7 @@ export class FxLayer {
 
   emit(spec: Parameters<ParticlePool['emit']>[0]): void {
     const count = Math.max(1, Math.round(spec.count * this.particleScale));
+    this.particles.reduced = this.ctx.reducedMotion;
     this.particles.emit({ ...spec, count });
   }
 

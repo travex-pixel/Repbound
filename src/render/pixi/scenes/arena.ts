@@ -25,6 +25,7 @@ export type ArenaMode =
 
 export interface Rect { x0: number; y0: number; x1: number; y1: number }
 export interface ArenaProbe {
+  particles: number; damageVisible: boolean;
   viewport: { w: number; h: number }; scale: number; hero: Rect | null; boss: Rect | null;
   overlapPx: number; heroPx: number; heroX: number; bossX: number; t: number; duration: number; endAt: number; koAt: number; done: boolean; heroSx: number; bossSx: number;
 }
@@ -117,6 +118,7 @@ export class ArenaScene implements PixiScene {
     const b = m(bAct && bAct.sprite.visible ? bAct : null);
     const hp = h ? (h.mask.alpha.reduce((n, v) => n + v, 0)) : 0;
     return {
+      particles: this.fx.particles.count, damageVisible: this.fx.words.some(word => /^\d+$/.test(word.text)),
       viewport: { w: this.ctx.width * s, h: this.ctx.height * s }, scale: s,
       hero: h?.rect ?? null, boss: b?.rect ?? null,
       overlapPx: h && b ? overlapPixels(h.mask, b.mask) : 0, heroPx: hp,

@@ -32,7 +32,10 @@ npm run verify               # the release gate: typecheck, lint, unit tests, as
   works outside Claude Code. Section 10 of this file summarises it.
 - **Defects:** `docs/DEFECTS.md`. **Decisions:** `docs/DECISIONS.md`. Add to both when you change behaviour.
 - The unit tests that render the hero in headless Chromium **skip** when Playwright's Chromium is missing.
-  Install it with `npx playwright install --with-deps chromium` so they run, and so the e2e suite can run.
+  Install it with `npx playwright install chromium` (no root needed). `--with-deps` also installs Linux
+  system libraries and needs root or sudo; use it only where you have that. If the browser cannot be
+  installed, still run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`, and report
+  the browser checks (rig tests, e2e, `smoke:prod`) as NOT VERIFIED rather than stopping.
 
 ---
 

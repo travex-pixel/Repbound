@@ -41,10 +41,12 @@ Deno.serve(async (req) => {
   if (fErr) return json({ error: 'lookup failed' }, 500);
   if (!friends) return json({ error: 'not friends' }, 403);
 
-  // 4. Light rate limit: at most 20 challenges per hour per challenger.
-  const since = new Date(Date.now() - 3600_000).toISOString();
-  const { count } = await db.from('challenges').select('id', { count: 'exact', head: true }).eq('challenger_id', me).gte('created_at', since);
-  if ((count ?? 0) >= 20) return json({ error: 'slow down' }, 429);
+  // Reserve a challenge attempt before deriving either fighter.
+  const { data: allowed, error: rateError } = await db.rpc('rate_take', {
+    p_owner: me, p_bucket: 'resolve-challenge', p_limit: 20, p_window_secs: 3600,
+  });
+  if (rateError || typeof allowed !== 'boolean') return json({ error: 'rate check unavailable' }, 503);
+  if (!allowed) return json({ error: 'slow down' }, 429);
 
   // 5. Load both ledgers and profiles with the service role (RLS bypassed on purpose, server side only).
   const load = async (id: string) => {

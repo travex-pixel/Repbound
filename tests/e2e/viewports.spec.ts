@@ -71,3 +71,18 @@ test('every control is at least 44x44 at 390x844', async ({ page }) => {
   for (const tab of TABS) { await gotoTab(page, tab); await page.waitForTimeout(300); all.push(...(await undersized(page))); }
   expect(all).toEqual([]);
 });
+
+test('Settings volume and battle speed have 44px touch targets', async ({ page }) => {
+  await bootDemo(page);
+  await page.getByTestId('btn-menu').click();
+  for (const { w, h } of VIEWPORTS) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const id of ['set-volume', 'set-speed-1', 'set-speed-2', 'set-speed-4']) {
+      const control = page.getByTestId(id);
+      await expect(control).toBeVisible();
+      const bounds = await control.boundingBox();
+      expect(bounds!.height, id).toBeGreaterThanOrEqual(44);
+      expect(bounds!.width, id).toBeGreaterThanOrEqual(44);
+    }
+  }
+});

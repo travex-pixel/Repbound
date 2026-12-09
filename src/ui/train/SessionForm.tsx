@@ -5,13 +5,13 @@ import type { ActivityCategory, ExerciseSet, Workout, WorkoutTemplate } from '..
 import { ACTIVITY_CATEGORIES, EXERCISES, getExercise } from '../../core/workouts';
 import { CategoryIcon, IconClose, IconPlus, IconSearch } from '../icons';
 import { Stepper } from '../kit';
-import { CATEGORY_LABEL, EFFORTS, WHEN_OPTIONS, effortForRpe, rpeForEffort, whenToIso, type EffortId, type When } from '../format';
+import { CATEGORY_LABEL, EFFORTS, WHEN_OPTIONS, effortForRpe, rpeForEffort, whenToIso, type When } from '../format';
 
 export interface Draft {
   category: ActivityCategory;
   title?: string;
   durationMin: number;
-  effort: EffortId;
+  rpe?: number;
   when: When;
   distanceKm: number;
   exercises: ExerciseSet[];
@@ -23,13 +23,13 @@ const hasExercises = (c: ActivityCategory) => c === 'strength' || c === 'bodywei
 
 export function draftFromTemplate(t: WorkoutTemplate, title?: string): Draft {
   return {
-    category: t.category, title: title ?? t.name, durationMin: t.durationMin, effort: effortForRpe(t.rpe), when: 'now',
+    category: t.category, title: title ?? t.name, durationMin: t.durationMin, rpe: t.rpe, when: 'now',
     distanceKm: t.distanceKm ?? 0, exercises: (t.exercises ?? []).map((e) => ({ ...e })), templateId: t.builtIn || t.id ? t.id : undefined,
   };
 }
 export function draftFromWorkout(w: Workout): Draft {
   return {
-    category: w.category, title: w.title, durationMin: w.durationMin, effort: effortForRpe(w.rpe), when: 'now',
+    category: w.category, title: w.title, durationMin: w.durationMin, rpe: w.rpe, when: 'now',
     distanceKm: w.distanceKm ?? 0, exercises: (w.exercises ?? []).map((e) => ({ ...e })), templateId: w.templateId,
   };
 }
@@ -41,7 +41,7 @@ export const DEFAULT_DISTANCE: Partial<Record<ActivityCategory, number>> = { run
 
 export function blankDraft(category: ActivityCategory): Draft {
   const dur = category === 'mobility' ? 30 : 45;
-  return { category, durationMin: dur, effort: 'moderate', when: 'now', distanceKm: DEFAULT_DISTANCE[category] ?? 0, exercises: [] };
+  return { category, durationMin: dur, rpe: rpeForEffort('moderate'), when: 'now', distanceKm: DEFAULT_DISTANCE[category] ?? 0, exercises: [] };
 }
 
 /** Fields of a store.logWorkout call (the store adds id, loggedAt and source). */
@@ -50,11 +50,11 @@ export function draftToWorkout(d: Draft, nowIso: string, keepTime?: string) {
     performedAt: keepTime ?? whenToIso(nowIso, d.when),
     category: d.category,
     durationMin: d.durationMin,
-    rpe: rpeForEffort(d.effort),
+    rpe: d.rpe,
   };
   if (d.title) w.title = d.title;
-  if (CARDIO.includes(d.category) && d.distanceKm > 0) w.distanceKm = d.distanceKm;
-  if (hasExercises(d.category) && d.exercises.length) w.exercises = d.exercises;
+  if (CARDIO.includes(d.category)) w.distanceKm = d.distanceKm > 0 ? d.distanceKm : undefined;
+  if (hasExercises(d.category)) w.exercises = d.exercises.length ? d.exercises : undefined;
   if (d.templateId) w.templateId = d.templateId;
   return w;
 }
@@ -74,6 +74,7 @@ export function CategoryPicker({ onPick }: { onPick(c: ActivityCategory): void }
 
 export function SessionForm(props: { draft: Draft; onChange(d: Draft): void; hideWhen?: boolean }) {
   const { draft: d, onChange, hideWhen } = props;
+  const effort = effortForRpe(d.rpe);
   const set = (p: Partial<Draft>) => onChange({ ...d, ...p });
   return (
     <div className="stack">
@@ -95,7 +96,7 @@ export function SessionForm(props: { draft: Draft; onChange(d: Draft): void; hid
         <span className="label">Effort</span>
         <div className="seg" role="group" aria-label="Effort">
           {EFFORTS.map((e) => (
-            <button key={e.id} className={`chip ${d.effort === e.id ? 'on' : ''}`} data-testid={`effort-${e.id}`} aria-pressed={d.effort === e.id} onClick={() => set({ effort: e.id })}>{e.label}</button>
+            <button key={e.id} className={`chip ${effort === e.id ? 'on' : ''}`} data-testid={`effort-${e.id}`} aria-pressed={effort === e.id} onClick={() => set({ rpe: e.rpe })}>{e.label}</button>
           ))}
         </div>
       </div>

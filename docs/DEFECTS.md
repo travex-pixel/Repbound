@@ -31,6 +31,8 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | D-024 | P3 | live smoke test (`npm run smoke:prod` on https://repbound.vercel.app), 390×844 | On a defeat, the hero's knocked-out pose lies partly off the left edge of the screen | Open | `docs/qa/live-defeat-390.png` |
 | D-025 | P1 | owner report, live site on Android | No sound on Android | Open, not reproduced (an emulated Pixel 7 in headless Chromium reaches `running`). Leads: audio unlocks only once, on the first touch `pointerdown`, which Android may not treat as a gesture; nothing resumes the AudioContext after backgrounding (`SfxPlayer.resume()` has no callers). Spec: AGENTS.md section 12 (T39) | Needs the owner's phone: browser, whether it is silent from the start or only after switching apps, media volume |
 
+First-visit clarity (T76): the title previously offered only the tagline before character creation. The action panel now states how workouts affect the hero.
+
 ## Verification that is blocked (not defects)
 
 | What | Why | Status |

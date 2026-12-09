@@ -450,6 +450,7 @@ authoring session deployed nothing.
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
+- **First visit (T76):** the title explains that logging real workouts grows the hero, then offers character creation or a demo hero.
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
   reward sequence (scene, stage-up moment, gains card that names the muscles built, sanctuary reveal,
   equip prompt), persistence across reload in IndexedDB.
@@ -566,7 +567,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 7. **T36 remaining hardening** before any Supabase project is turned on.
 8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.
-9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
+9. **Release readiness:** WebKit run, real-device performance pass and title readability in sunlight (T76), security headers (D-020), final report
    (T16).
 
 `node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.

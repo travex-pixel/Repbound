@@ -9,6 +9,7 @@ import type { FriendsProps, RivalSummary } from './types';
 import { BattleView } from '../arena/Battle';
 import { Results, type View } from '../arena/Arena';
 import { play } from '../hooks';
+import { OnlinePanel } from './Online';
 
 export const MULTIPLAYER_NOTE = "Live multiplayer isn't switched on in this build. Rivals marked SIMULATED are local practice heroes.";
 
@@ -40,7 +41,7 @@ export function FriendsScreen({ rivals, onChallenge }: FriendsProps) {
     <>
       <Dock title="Friends" testid="friends-dock">
         <div className="stack">
-          <p className="fine gold" data-testid="friends-note">{MULTIPLAYER_NOTE}</p>
+          <OnlinePanel />
           {rivals.length === 0 ? (
             <div className="card" data-testid="friends-empty">
               <p><b>No rivals yet.</b></p>

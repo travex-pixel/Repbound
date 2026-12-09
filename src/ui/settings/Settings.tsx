@@ -4,6 +4,7 @@ import { useGame, useStore } from '../../state/react';
 import { Sheet } from '../kit';
 import { useSettings } from '../hooks';
 import { DEMO_PROFILE_IDS, demoInfo } from './demo';
+import { AccountSection } from './Account';
 
 function Toggle({ on, id, label, set }: { on: boolean; id: string; label: string; set(v: boolean): void }) {
   return (
@@ -58,6 +59,9 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
             <button key={v} className={`chip ${s.battleSpeed === v ? 'on' : ''}`} data-testid={`set-speed-${v}`} aria-pressed={s.battleSpeed === v} onClick={() => up({ battleSpeed: v })}>{v}×</button>
           ))}</div></div>
         <p className="fine muted">Units: metric (km, kg).</p>
+
+        <div className="divider" />
+        <AccountSection />
 
         <div className="divider" />
         <span className="label">Demo heroes</span>

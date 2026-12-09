@@ -15,8 +15,7 @@ Supabase for accounts, friends, snapshots and challenges. Never commit values.
 | `SUPABASE_SERVICE_ROLE_KEY` | edge function secret (Supabase injects it) | NO, server only, never in the app bundle |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | edge functions (injected by Supabase) | n/a |
 
-Note: the app is built with Vite, which only exposes variables with its `envPrefix` (default `VITE_`). To use the
-`NEXT_PUBLIC_` names the app config must set `envPrefix: ['VITE_', 'NEXT_PUBLIC_']` (not done here).
+Note: the app is a Next.js app, which inlines `NEXT_PUBLIC_*` variables at build time. `src/net/config.ts` reads exactly those two names.
 
 ## Steps
 

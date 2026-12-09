@@ -14,6 +14,7 @@ export type AccountMode = 'local' | 'signed-out' | 'signed-in';
 export interface AccountState {
   mode: AccountMode;
   email?: string;
+  userId?: string;
   local: ProgressSummary | null;
   remote: ProgressSummary | null;
   plan: LinkPlan | null;
@@ -73,7 +74,7 @@ export function useAccount(): AccountState {
 
   return {
     mode: !cfg ? 'local' : userId ? 'signed-in' : 'signed-out',
-    email, local, remote, plan, message, busy, backend,
+    email, userId, local, remote, plan, message, busy, backend,
     async signIn(addr) {
       if (!client) return;
       setBusy(true);

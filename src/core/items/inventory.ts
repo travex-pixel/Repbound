@@ -101,7 +101,8 @@ export function syncProgressionItems(save: SaveData, progress: Earned, nowIso: s
   let next = save;
   for (const id of earned) next = grantItem(next, id, 'progression', nowIso);
 
-  const stale = next.inventory.filter((o) => o.source === 'progression' && !earned.has(o.itemId));
+  // A missing artist manifest leaves its unlock unknown. Keep the owned item until its rule is available.
+  const stale = next.inventory.filter((o) => o.source === 'progression' && getItem(o.itemId) && !earned.has(o.itemId));
   if (stale.length === 0) return next;
   const staleUids = new Set(stale.map((o) => o.uid));
   const inventory = next.inventory.filter((o) => !staleUids.has(o.uid));

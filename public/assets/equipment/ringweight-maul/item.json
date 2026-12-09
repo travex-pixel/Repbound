@@ -1,0 +1,15 @@
+{
+  "id": "ringweight-maul",
+  "name": "Ringweight Maul",
+  "slot": "weapon",
+  "rarity": "uncommon",
+  "family": "iron",
+  "weaponKind": "hammer",
+  "stats": { "atk": 4 },
+  "description": "Iron rings slot onto a brass spindle. The yard master adds one when your swing holds steady.",
+  "unlock": { "kind": "familyTier", "family": "iron", "tier": 1 },
+  "sprites": { "maul.png": { "pivot": [8, 5], "size": [17, 27] } },
+  "layers": [
+    { "bone": "weapon", "sprite": "png:equipment/ringweight-maul/maul.png", "z": 1, "morph": false }
+  ]
+}

@@ -31,7 +31,7 @@ describe('basics', () => {
   });
   it('rejects unsupported rules versions rather than lying', () => {
     expect(() => computeProgress([], { rulesVersion: 99 })).toThrow();
-    expect(computeProgress([], { rulesVersion: 1 }).rulesVersion).toBe(1);
+    expect(computeProgress([], { rulesVersion: 2 }).rulesVersion).toBe(RULES_VERSION);
   });
   it('pace guard fixes unit mistakes but never inflates honest logs', () => {
     const mistake = computeProgress([mk('a', at('2026-12-01'), { category: 'run', durationMin: 5, distanceKm: 5 })]);

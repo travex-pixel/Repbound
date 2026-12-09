@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T14:51Z",
+  "updated": "2026-12-09T14:52Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -164,7 +164,7 @@
     {
       "id": "T10",
       "title": "Integration: game store + UI shell, tabs, onboarding, Forge reward sequence, battle scene",
-      "status": "doing",
+      "status": "done",
       "deps": [
         "T3",
         "T4",
@@ -173,7 +173,7 @@
         "T7"
       ],
       "owner": "orchestrator",
-      "notes": ""
+      "notes": "GameRoot → bootRuntime (IndexedDB) + registry items + Pixi director; Hearth/Forge/Arena/Battle/Rivals scenes; played title→hearth→arena→battle in Chromium at 390x844 with no page errors, 60 fps headless software"
     },
     {
       "id": "T11",
@@ -210,7 +210,7 @@
     {
       "id": "T14",
       "title": "E2E journeys, viewport matrix, stress tests, screenshots",
-      "status": "todo",
+      "status": "doing",
       "deps": [
         "T10"
       ],
@@ -274,7 +274,7 @@
     {
       "id": "T21",
       "title": "PWA (Serwist): offline shell, versioned caches, never cache authed API, icons",
-      "status": "todo",
+      "status": "doing",
       "deps": [],
       "owner": "hx-engineer",
       "notes": ""
@@ -282,7 +282,7 @@
     {
       "id": "T22",
       "title": "CI: GitHub Actions (npm ci, validate:assets, typecheck, lint, vitest, sim smoke, next build, critical Playwright), concurrency",
-      "status": "todo",
+      "status": "doing",
       "deps": [],
       "owner": "hx-engineer",
       "notes": ""
@@ -290,7 +290,7 @@
     {
       "id": "T23",
       "title": "Supabase: SupabaseSocialBackend + RLS tests with PGlite, account linking without silent overwrite",
-      "status": "todo",
+      "status": "doing",
       "deps": [],
       "owner": "hx-engineer",
       "notes": ""

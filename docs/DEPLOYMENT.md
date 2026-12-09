@@ -20,7 +20,7 @@ No Supabase project exists. The Supabase steps below are a procedure to follow, 
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`: optional (below). For a demo, set nothing.
    - Do **not** set `SUPABASE_SERVICE_ROLE_KEY` on the app project. It belongs only in Supabase edge functions
      (injected there by Supabase).
-   - Do **not** set `NEXT_PUBLIC_TEST_HOOKS` in Production (leave it unset or empty).
+   - Leave `NEXT_PUBLIC_TEST_HOOKS` unset in Vercel. A Vercel build with hooks enabled fails during configuration. Local test-hook builds require Local Demo Mode or a loopback Supabase URL.
 5. The production branch is the repository's default branch, `ccr-0cb96369-b0s4g2`. Pull requests get preview
    deployments; they work without Supabase.
 6. After a deploy, smoke-test the live site: `npm run smoke:prod -- https://<project>.vercel.app` (taps through a new

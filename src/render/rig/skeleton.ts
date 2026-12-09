@@ -69,6 +69,17 @@ export interface Dims {
   bulk: number;
 }
 
+/**
+ * Growth in experience by stage (Novice, Trained, Forged, Ascendant): legs and torso lengthen and the arms follow
+ * at half the rate, so the head (fixed, it carries the face) shrinks against the body. Not a judgement of build:
+ * morphology still decides every width and mass. Feet stay on the ground origin, so only the top of the hero moves.
+ */
+export const STAGE_LENGTH = [0.88, 0.98, 1.08, 1.2] as const;
+/** Extra forward spine slouch by stage (rad): the Novice stoops a little, the Ascendant stands straight. */
+export const STAGE_SLOUCH = [0.1, 0.045, 0, -0.025] as const;
+/** Hip spacing by stage: a small, careful stance grows into a settled one. */
+const STAGE_STANCE = [0.78, 0.92, 1, 1.06] as const;
+
 export const BASE_DIMS = { R: 11, torso: 12, thighL: 7.8, shinL: 7.8, upperL: 6.6, foreL: 6.2, handR: 2.4, sw: 5.4, waist: 4.4, aw: 3.6, tw: 3.9 };
 
 /** Body dimensions for a morphology. Only widths, offsets and torso depth change; head and face never do. */
@@ -78,20 +89,22 @@ export function dimsFor(morph: Morphology, stage: Stage = 0): Dims {
   const fChest = widthK(0.65 * m.chestMass + 0.35 * m.shoulderWidth);
   const fLeg = widthK(m.legMass);
   const lean = 1 - 0.14 * m.leanness;
+  const g = STAGE_LENGTH[stage] ?? 1;
+  const ga = 1 + (g - 1) * 0.5;
   return {
     R: BASE_DIMS.R,
-    torso: BASE_DIMS.torso + m.chestMass * 0.8,
-    thighL: BASE_DIMS.thighL + m.legMass * 0.4,
-    shinL: BASE_DIMS.shinL + m.legMass * 0.4,
-    upperL: BASE_DIMS.upperL,
-    foreL: BASE_DIMS.foreL,
+    torso: (BASE_DIMS.torso + m.chestMass * 0.8) * g,
+    thighL: (BASE_DIMS.thighL + m.legMass * 0.4) * g,
+    shinL: (BASE_DIMS.shinL + m.legMass * 0.4) * g,
+    upperL: BASE_DIMS.upperL * ga,
+    foreL: BASE_DIMS.foreL * ga,
     handR: BASE_DIMS.handR + m.armMass * 0.5,
     sw: BASE_DIMS.sw * fChest * lean,
     waist: BASE_DIMS.waist * widthK(m.chestMass * 0.8 + 0.1) * (1 - 0.25 * m.leanness),
     aw: BASE_DIMS.aw * fArm,
     tw: BASE_DIMS.tw * fLeg,
-    stance: 1.8 + m.posture * 1.4,
-    slouch: (1 - m.posture) * 0.13,
+    stance: (1.8 + m.posture * 1.4) * (STAGE_STANCE[stage] ?? 1),
+    slouch: (1 - m.posture) * 0.13 + (STAGE_SLOUCH[stage] ?? 0),
     fArm, fChest, fLeg,
     bulk: [0, 0.6, 1.4, 2.4][stage] ?? 0,
   };

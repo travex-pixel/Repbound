@@ -1,7 +1,8 @@
 'use client';
 // The Forge sequence: the canvas plays the scene; this overlay lists what the workout earned.
-// Rewards queue in the store; each is consumed here (one tap skips, Continue moves on).
-import { useEffect, useMemo, useState } from 'react';
+// Rewards queue in the store; each is consumed here. Order: the scene plays (a slim strip only, the hero stays
+// in view), then a stage-up moment, then the gains card, then the sanctuary reveal, then the equip prompt.
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGame, useDirector, useStore } from '../../state/react';
 import type { RewardEvent } from '../../state/store';
 import type { AttributeId, FamilyId } from '../../core/types';
@@ -9,7 +10,7 @@ import { ATTRIBUTES } from '../../core/types';
 import { getAbility, getItem } from '../../core/items/inventory';
 import { Item } from '../kit';
 import { useReducedMotion, useSettings, play } from '../hooks';
-import { ATTRIBUTE_INFO, FAMILY_LABEL, formatDelta, formatXp, rewardLineWords } from '../format';
+import { ATTRIBUTE_INFO, FAMILY_LABEL, SANCTUARY_NAMES, formatDelta, formatXp, rewardLineWords } from '../format';
 
 export const ATTR_FAMILY: Record<AttributeId, FamilyId> = {
   power: 'iron', fortitude: 'iron', agility: 'gale', endurance: 'gale', dexterity: 'flow', mastery: 'flow',
@@ -23,24 +24,57 @@ export function ForgeOverlay() {
   return <ForgeCard key={reward.id} reward={reward} />;
 }
 
+/** Count a number up over `ms`; jumps straight to the end for reduced motion or when `on` is false. */
+function useCountUp(target: number, ms: number, on: boolean): number {
+  const [v, setV] = useState(0);
+  const raf = useRef(0);
+  useEffect(() => {
+    if (!on) return;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms);
+      setV(Math.round(target * (1 - (1 - k) * (1 - k))));
+      if (k < 1) raf.current = requestAnimationFrame(step);
+    };
+    raf.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf.current);
+  }, [target, ms, on]);
+  return on ? v : target;
+}
+
+/** How long the stage moment waits before moving on by itself. A tap on Continue moves on sooner. */
+const STAGE_MOMENT_MS = 3200;
+
+type Phase = 'scene' | 'stage' | 'gains' | 'sanctuary' | 'equip';
+
 function ForgeCard({ reward }: { reward: RewardEvent }) {
   const store = useStore();
   const director = useDirector();
   const reduced = useReducedMotion();
   const { skipLongRewards } = useSettings();
   const g = useGame();
-  const [phase, setPhase] = useState<'gains' | 'equip'>('gains');
-  const [sceneDone, setSceneDone] = useState(false);
+  const [phase, setPhase] = useState<Phase>('scene');
   const d = reward.diff;
   const logged = reward.kind === 'logged';
+  const stageUp = reward.kind !== 'deleted' && d.stageChanged;
+  const sanctuary = reward.kind !== 'deleted' && d.newUnlocks.some((u) => u.kind === 'sanctuary');
+  const newTier = reward.after.sanctuaryTier;
+  const afterScene = () => setPhase((p) => (p === 'scene' ? (stageUp ? 'stage' : 'gains') : p));
 
   useEffect(() => {
-    director.show({ kind: 'forge', reward, reducedMotion: reduced, onDone: () => setSceneDone(true) });
+    director.show({ kind: 'forge', reward, reducedMotion: reduced, onDone: afterScene });
     play(reward.kind === 'deleted' ? 'ui_back' : 'log_stamp');
     if (d.levelsGained > 0) play('level_up');
     if (skipLongRewards) director.skip();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reward.id]);
+
+  const stripXp = useCountUp(Math.abs(d.xpGained), 1400, phase === 'scene' && !reduced);
+  useEffect(() => {
+    if (phase !== 'stage') return;
+    const t = setTimeout(() => setPhase('gains'), reduced ? 1200 : STAGE_MOMENT_MS);
+    return () => clearTimeout(t);
+  }, [phase, reduced]);
 
   const attrRows = useMemo(
     () => ATTRIBUTES.filter((a) => Math.abs(d.ratingDeltas[a]) >= 0.05).map((a) => ({ a, v: d.ratingDeltas[a] })),
@@ -48,19 +82,75 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
   );
   const notes = (d.reward?.lines ?? []).map(rewardLineWords).filter((s): s is string => !!s);
   const abilities = d.newUnlocks.filter((u) => u.kind === 'ability').map((u) => getAbility(u.id)?.name ?? u.id);
-  const sanctuary = d.newUnlocks.some((u) => u.kind === 'sanctuary');
   const newItems = reward.newItemIds.map((id) => getItem(id)).filter((x) => !!x);
 
-  const next = () => {
-    if (phase === 'gains' && newItems.length > 0 && reward.kind !== 'deleted') {
-      director.show({ kind: 'preview', look: store.getState().derived!.look, clip: 'cheer' });
-      play('item_unlock');
-      setPhase('equip');
-    } else store.consumeReward(reward.id);
+  const toEquip = () => {
+    const look = store.getState().derived!.look;
+    // The close-up preview always draws the Camp; once the sanctuary has grown, show the new room instead.
+    director.show(newTier > 0
+      ? { kind: 'hearth', look, tier: newTier, trophies: Object.keys(g.save?.bossesDefeated ?? {}), vitality: g.derived?.vitality.state ?? 'rested', mood: 'cheer' }
+      : { kind: 'preview', look, clip: 'cheer' });
+    play('item_unlock');
+    setPhase('equip');
   };
-  const skip = () => { director.skip(); setSceneDone(true); };
+  const finishOrEquip = () => (newItems.length > 0 && reward.kind !== 'deleted' ? toEquip() : store.consumeReward(reward.id));
+  const next = () => {
+    if (phase === 'gains' && sanctuary) {
+      director.show({
+        kind: 'hearth', look: store.getState().derived!.look, tier: newTier, trophies: Object.keys(g.save?.bossesDefeated ?? {}),
+        vitality: g.derived?.vitality.state ?? 'rested', mood: 'cheer',
+      });
+      play('level_up');
+      setPhase('sanctuary');
+    } else finishOrEquip();
+  };
+  const skip = () => director.skip();
 
   const title = reward.kind === 'deleted' ? 'Rewards recalculated' : reward.kind === 'edited' ? 'Session updated' : 'Forged';
+
+  if (phase === 'scene') {
+    return (
+      <div className="overlay pass" data-testid="forge-overlay">
+        <div style={{ flex: 1 }} onClick={skip} data-testid="btn-skip-forge" aria-label="Skip animation" role="button" />
+        <div className="forge-strip" data-testid="forge-strip" aria-live="polite">
+          <span className="forge-title">{reward.kind === 'deleted' ? 'Recalculating' : 'Forging'}</span>
+          <span className="grow" />
+          <span className={`big-xp ${d.xpGained < 0 ? 'crimson' : ''}`} data-testid="strip-xp">{d.xpGained >= 0 ? '+' : '−'}{formatXp(stripXp)}</span>
+          <button className="btn small" data-testid="btn-forge-skip" onClick={skip}>Skip</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === 'stage') {
+    return (
+      <div className="overlay pass" data-testid="forge-overlay">
+        <div className="moment" style={{ top: '41dvh' }} data-testid="stage-moment" role="status">
+          <span className="kicker">A new stage</span>
+          <span className="headline" data-testid="stage-title">{reward.after.archetype.stageTitle}</span>
+        </div>
+        <div style={{ flex: 1 }} />
+        <div className="moment-foot">
+          <button className="btn primary block" data-testid="btn-stage-continue" onClick={() => setPhase('gains')}>Continue</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === 'sanctuary') {
+    return (
+      <div className="overlay pass" data-testid="forge-overlay">
+        <div className="moment" style={{ top: 'calc(var(--safe-top) + 130px)' }} data-testid="sanctuary-moment" role="status">
+          <span className="kicker">Your sanctuary grows</span>
+          <span className="headline">{SANCTUARY_NAMES[Math.min(3, Math.max(0, newTier))]}</span>
+        </div>
+        <div style={{ flex: 1 }} />
+        <div className="moment-foot">
+          <button className="btn primary block" data-testid="btn-sanctuary-continue" onClick={finishOrEquip}>{newItems.length > 0 ? 'Continue' : 'Done'}</button>
+        </div>
+      </div>
+    );
+  }
 
   if (phase === 'equip') {
     const owned = g.save?.inventory ?? [];
@@ -92,9 +182,8 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
   return (
     <div className="overlay pass" data-testid="forge-overlay">
       <button className="sr" aria-hidden tabIndex={-1} />
-      <div style={{ flex: 1 }} onClick={skip} data-testid="btn-skip-forge" aria-label="Skip animation" role="button" />
-      <div className="forge-card" data-testid="forge-gains">
-        <div className="forge-title">{title}</div>
+      <div style={{ flex: 1 }} />
+      <div className="forge-card after-scene" data-testid="forge-gains">        <div className="forge-title">{title}</div>
         {reward.kind !== 'deleted' && (
           <div className="gain-row">
             <span className="muted">Forge XP</span>
@@ -123,12 +212,12 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
           </div>
         ))}
         {abilities.map((n) => <div className="gain-row gold" key={n}><span>New ability</span><b>{n}</b></div>)}
-        {sanctuary && <div className="gain-row gold"><span>Your sanctuary grows</span></div>}
+        {sanctuary && <div className="gain-row gold"><span>Your sanctuary grows</span><b>{SANCTUARY_NAMES[Math.min(3, Math.max(0, newTier))]}</b></div>}
         {newItems.map((it) => <div className="gain-row" key={it!.id}><span>New gear</span><b>{it!.name}</b></div>)}
         {reward.removedItemIds.map((id) => <div className="gain-row muted" key={id}><span>Gear returned to the forge</span><span>{getItem(id)?.name ?? id}</span></div>)}
         {notes.map((n) => <p className="fine gold" key={n}>{n}</p>)}
         {!logged && reward.kind === 'edited' && <p className="fine muted">Rewards were recalculated from your history.</p>}
-        <button className="btn primary block" data-testid="btn-forge-continue" onClick={next}>{sceneDone ? 'Continue' : 'Skip'}</button>
+        <div className="cta-bar"><button className="btn primary block" data-testid="btn-forge-continue" onClick={next}>Continue</button></div>
       </div>
     </div>
   );

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useGame, useStore } from '../state/react';
 import { IconArena, IconFriends, IconHearth, IconMenu, IconTrain } from './icons';
 import { Ring, useUi } from './kit';
-import { VITALITY_WORD } from './format';
+import { vitalityView } from './format';
 import { demoInfo } from './settings/demo';
 
 export type TabId = 'hearth' | 'train' | 'arena' | 'friends';
@@ -34,6 +34,7 @@ export function TopHud() {
   const hero = g.save?.hero;
   if (!d || !hero) return null;
   const p = d.progress;
+  const vit = vitalityView(d.vitality.state, d.vitality.message, g.save?.workouts.length ?? 0);
   return (
     <>
       <header className="hud" data-testid="hud">
@@ -46,11 +47,11 @@ export function TopHud() {
         </button>
         <button className="hud-chip hud-vit" data-testid="hud-vitality" onClick={() => setPop((v) => !v)} aria-expanded={pop}>
           <span className="k">Vitality</span>
-          <span className={`v v-${d.vitality.state}`}>{VITALITY_WORD[d.vitality.state]}</span>
+          <span className={`v v-${vit.cls}`}>{vit.word}</span>
         </button>
         <button className="hud-chip hud-menu" data-testid="btn-menu" aria-label="Menu" onClick={ui.openSettings}><IconMenu width={24} height={24} /></button>
       </header>
-      {pop && <div className="pop" data-testid="vitality-message" role="status" onClick={() => setPop(false)}>{d.vitality.message}</div>}
+      {pop && <div className="pop" data-testid="vitality-message" role="status" onClick={() => setPop(false)}>{vit.message}</div>}
     </>
   );
 }
@@ -62,7 +63,7 @@ export function DemoBanner() {
   const id = g.slot.replace('demo:', '');
   return (
     <div className="demo-banner" data-testid="demo-banner">
-      <span className="grow">DEMO HERO · {demoInfo(id, store.clock()).label}<br /><span className="muted">your own hero is safe</span></span>
+      <span className="grow">DEMO HERO · {demoInfo(id, store.clock()).label}<br /><span className="sub">your own hero is safe</span></span>
       <button className="btn small" data-testid="btn-exit-demo" onClick={() => store.exitDemo()}>Exit</button>
     </div>
   );

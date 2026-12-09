@@ -47,6 +47,10 @@ export function installTapSounds(): () => void {
 import { useDirector } from '../state/react';
 import type { SceneRequest } from '../render/director';
 
+let lastScene: SceneRequest | null = null;
+/** The scene the UI last asked for, so a sheet that borrows the canvas can hand it back. */
+export const getLastScene = () => lastScene;
+
 /** Ask the canvas for a scene whenever `deps` change; stays quiet while a reward sequence owns the canvas. */
 export function useScene(make: () => SceneRequest | null, deps: readonly unknown[]) {
   const director = useDirector();
@@ -55,7 +59,7 @@ export function useScene(make: () => SceneRequest | null, deps: readonly unknown
   useEffect(() => {
     if (blocked) return;
     const req = make();
-    if (req) director.show(req);
+    if (req) { lastScene = req; director.show(req); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, blocked, director]);
 }

@@ -113,8 +113,9 @@ h1, h2, h3, p { margin: 0; }
 .pop { position: absolute; z-index: 6; top: calc(var(--safe-top) + 70px); right: 70px; max-width: 240px; padding: 10px 12px; border-radius: var(--radius);
   background: var(--panel); border: 1px solid var(--border); font-size: 15px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
 .demo-banner { position: absolute; z-index: 5; left: 10px; right: 10px; top: calc(var(--safe-top) + 70px); display: flex; align-items: center; gap: 8px;
-  padding: 4px 4px 4px 12px; min-height: 44px; border-radius: var(--radius); background: rgba(232,183,90,.16); border: 1px solid rgba(232,183,90,.55); font-size: 14px; }
+  padding: 4px 4px 4px 12px; min-height: 44px; border-radius: var(--radius); background: rgba(26,19,15,.94); border: 1px solid rgba(232,183,90,.65); font-size: 14px; color: var(--text); backdrop-filter: blur(4px); }
 .demo-banner .grow { line-height: 1.15; }
+.demo-banner .sub { color: #d9c9ad; font-size: 14px; }
 .demo-banner .btn { min-height: 44px; padding: 0 14px; font-size: 14px; }
 
 /* ───────── bottom nav ───────── */
@@ -146,6 +147,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ───────── sheets ───────── */
 .backdrop { position: absolute; inset: 0; z-index: 10; background: rgba(10,7,5,.6); animation: fade .18s ease; }
+.backdrop.clear { background: transparent; animation: none; }
 .sheet {
   position: absolute; z-index: 11; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; height: var(--sheet-peek);
   background: var(--panel); border-top: 1px solid var(--border); border-radius: 18px 18px 0 0;
@@ -265,7 +267,7 @@ input[type=range] { width: 100%; accent-color: var(--ember); height: 32px; }
 
 .seg.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .seg.three .chip { padding: 0 6px; justify-content: center; font-size: 14px; }
-.app.forging .dock, .app.forging .nav, .app.forging .screen-float { visibility: hidden; }
+.app.forging .dock, .app.forging .nav, .app.forging .screen-float, .app.forging .demo-banner, .app.forging .pop { visibility: hidden; }
 .forge-card .gain-row:nth-child(2) { animation-delay: 0.28s; }
 .forge-card .gain-row:nth-child(3) { animation-delay: 0.42s; }
 .forge-card .gain-row:nth-child(4) { animation-delay: 0.56s; }
@@ -288,3 +290,35 @@ svg.cat { width: 26px; height: 26px; flex: none; color: var(--gold); }
 .update-toast { display: flex; flex-direction: column; gap: 10px; align-items: stretch; bottom: calc(var(--nav-h) + var(--safe-bottom) + 76px); }
 .update-toast .row { display: flex; gap: 8px; justify-content: center; }
 .update-toast .btn { min-height: 44px; flex: 1; }
+
+/* ───────── R2: scene first, cards second ───────── */
+/* Results: a peek at the top, so the winner's pose and the fallen boss stay in view below it. */
+.overlay.results { justify-content: flex-start; }
+.results-card { margin: calc(var(--safe-top) + 70px) 12px auto; max-height: 46dvh; gap: 8px; padding: 12px 14px; background: rgba(34,26,21,.92); }
+.stat-grid.compact { gap: 6px; }
+.stat-grid.compact .stat-box { padding: 4px 2px; }
+.stat-grid.compact .stat-box b { font-size: 18px; line-height: 1.15; }
+.stat-grid.compact .stat-box small { font-size: 12px; }
+.stat-grid.six { grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.stat-grid.six .stat-box { padding: 4px 0; }
+.stat-grid.six .stat-box b { font-size: 15px; }
+.stat-grid.six .stat-box small { font-size: 11px; }
+.app:has(.results) .nav, .app:has(.results) .demo-banner, .app:has(.results) .pop { visibility: hidden; }
+.battle-hud { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.fighter .fine { white-space: nowrap; font-size: 13px; }
+
+/* Forge: while the scene plays, only a slim strip; the card comes after the look swap. */
+.forge-strip { margin: auto 12px calc(14px + var(--safe-bottom)); display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 8px 6px 14px;
+  background: rgba(34,26,21,.9); border: 1px solid var(--border); border-radius: 14px; }
+.forge-strip .big-xp { font-size: 26px; }
+.forge-strip .btn { min-height: 44px; padding: 0 16px; }
+.moment { position: absolute; left: 0; right: 0; padding-block: 14px; background: linear-gradient(to bottom, rgba(15,11,9,0), rgba(15,11,9,.72) 30%, rgba(15,11,9,.72) 70%, rgba(15,11,9,0)); top: calc(var(--safe-top) + 84px); text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 0 16px; pointer-events: none; animation: pop .5s ease both; }
+.moment .kicker { font-family: var(--font-title); letter-spacing: .24em; font-size: 13px; text-transform: uppercase; color: var(--text); text-shadow: 0 1px 3px #000; }
+.moment .headline { font-family: var(--font-title); letter-spacing: .16em; font-size: 28px; text-transform: uppercase; color: var(--gold); text-shadow: 0 2px 8px #000, 0 0 24px rgba(226,112,58,.5); }
+.moment-foot { margin: auto 12px calc(14px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 8px; }
+.moment-foot .fine { text-align: center; color: var(--text); text-shadow: 0 1px 3px #000; }
+
+.rival-lv { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+.rival-lv small { color: var(--muted); font-size: 13px; }
+.forge-card.after-scene { max-height: 62dvh; padding-bottom: 0; }
+.cta-bar { position: sticky; bottom: 0; padding: 8px 0 16px; background: rgba(34,26,21,.97); }

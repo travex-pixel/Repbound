@@ -1,6 +1,7 @@
 'use client';
-import { useState } from 'react';
-import { useGame, useStore } from '../../state/react';
+import { useEffect, useState } from 'react';
+import { useDirector, useGame, useStore } from '../../state/react';
+import { getLastScene } from '../hooks';
 import { ATTRIBUTES, EQUIP_SLOTS, FAMILIES, type EquipSlot } from '../../core/types';
 import { ARCHETYPE_TABLE } from '../../core/character/archetype';
 import { RULES } from '../../core/progression';
@@ -15,9 +16,20 @@ const TAB_LABEL: Record<Tab, string> = { gear: 'Gear', attributes: 'Attributes',
 export function CharacterSheet({ open, onClose }: { open: boolean; onClose(): void }) {
   const [tab, setTab] = useState<Tab>('gear');
   const g = useGame();
+  const director = useDirector();
+  const look = g.derived?.look;
+  // The hero is the point of this sheet: borrow the canvas for a 2x close-up above the peek, hand it back on close.
+  useEffect(() => {
+    if (!open) return;
+    // Read at close, not at open: equipping gear meanwhile updates the scene the Hearth would ask for.
+    return () => { const prev = getLastScene(); if (prev) director.show(prev); };
+  }, [open, director]);
+  useEffect(() => {
+    if (open && look) director.show({ kind: 'preview', look });
+  }, [open, look, director]);
   if (!g.derived || !g.save) return null;
   return (
-    <Sheet open={open} onClose={onClose} initial="full" testid="character-sheet" title={g.save.hero.name}
+    <Sheet open={open} onClose={onClose} initial="peek" clear testid="character-sheet" title={g.save.hero.name}
       tabs={(
         <div className="tabs" role="tablist">
           {(Object.keys(TAB_LABEL) as Tab[]).map((t) => (

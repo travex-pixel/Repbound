@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import { useGame, useStore } from '../../state/react';
 import type { Tactic } from '../../core/types';
 import { ABILITIES } from '../../core/items/catalog';
@@ -17,6 +18,7 @@ export function LoadoutEditor() {
   const store = useStore();
   const d = g.derived!;
   const lo = d.loadout;
+  const [showLocked, setShowLocked] = useState(false);
   const avail = new Set(d.abilities.map((a) => a.id));
   const toggle = (id: string) => {
     const has = lo.abilities.includes(id);
@@ -25,35 +27,10 @@ export function LoadoutEditor() {
   };
   const actives = ABILITIES.filter((a) => a.kind !== 'signature');
   const sigs = ABILITIES.filter((a) => a.kind === 'signature');
+  const locked = [...actives, ...sigs].filter((a) => !avail.has(a.id));
   const lockText = (a: (typeof ABILITIES)[number]) => (a.family === 'core' ? '' : `${FAMILY_LABEL[a.family]} tier ${a.tier}`);
   return (
     <div className="stack" data-testid="loadout">
-      <div className="stack tight">
-        <span className="label">Abilities <span className="muted">({lo.abilities.length}/2)</span></span>
-        {actives.map((a) => {
-          const open = avail.has(a.id);
-          const on = lo.abilities.includes(a.id);
-          return (
-            <button key={a.id} className={`li ${open ? '' : 'muted'}`} disabled={!open} data-testid={`ability-${a.id}`} aria-pressed={on} onClick={() => toggle(a.id)}>
-              <span className="main"><b>{a.name} <span className="tag">{a.kind}</span></b><small>{a.description}</small></span>
-              {open ? <span className={`chip ${on ? 'on' : ''}`} style={{ minHeight: 44 }}>{on ? 'Equipped' : 'Equip'}</span> : <span className="row fine"><IconLock width={16} height={16} />{lockText(a)}</span>}
-            </button>
-          );
-        })}
-      </div>
-      <div className="stack tight">
-        <span className="label">Signature</span>
-        {sigs.map((a) => {
-          const open = avail.has(a.id);
-          const on = lo.signature === a.id;
-          return (
-            <button key={a.id} className={`li ${open ? '' : 'muted'}`} disabled={!open} data-testid={`signature-${a.id}`} aria-pressed={on} onClick={() => store.setLoadout({ ...lo, signature: a.id })}>
-              <span className="main"><b>{a.name}</b><small>{a.description}</small></span>
-              {open ? <span className={`chip ${on ? 'on' : ''}`}>{on ? 'Active' : 'Use'}</span> : <span className="row fine"><IconLock width={16} height={16} />{lockText(a)}</span>}
-            </button>
-          );
-        })}
-      </div>
       <div className="stack tight">
         <span className="label">Tactic</span>
         <div className="seg">
@@ -63,6 +40,43 @@ export function LoadoutEditor() {
         </div>
         <p className="fine muted">{TACTICS.find((t) => t.id === lo.tactic)?.hint}</p>
       </div>
+      <div className="stack tight">
+        <span className="label">Abilities <span className="muted">({lo.abilities.length}/2)</span></span>
+        {actives.filter((a) => avail.has(a.id)).map((a) => {
+          const on = lo.abilities.includes(a.id);
+          return (
+            <button key={a.id} className="li" data-testid={`ability-${a.id}`} aria-pressed={on} onClick={() => toggle(a.id)}>
+              <span className="main"><b>{a.name} <span className="tag">{a.kind}</span></b><small>{a.description}</small></span>
+              <span className={`chip ${on ? 'on' : ''}`} style={{ minHeight: 44 }}>{on ? 'Equipped' : 'Equip'}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="stack tight">
+        <span className="label">Signature</span>
+        {sigs.filter((a) => avail.has(a.id)).map((a) => {
+          const on = lo.signature === a.id;
+          return (
+            <button key={a.id} className="li" data-testid={`signature-${a.id}`} aria-pressed={on} onClick={() => store.setLoadout({ ...lo, signature: a.id })}>
+              <span className="main"><b>{a.name}</b><small>{a.description}</small></span>
+              <span className={`chip ${on ? 'on' : ''}`}>{on ? 'Active' : 'Use'}</span>
+            </button>
+          );
+        })}
+      </div>
+      {locked.length > 0 && (
+        <div className="stack tight">
+          <button className="btn ghost block" data-testid="btn-locked-abilities" aria-expanded={showLocked} onClick={() => setShowLocked((v) => !v)}>
+            <IconLock width={16} height={16} />{showLocked ? 'Hide' : 'Show'} {locked.length} locked abilities
+          </button>
+          {showLocked && locked.map((a) => (
+            <div key={a.id} className="li muted" data-testid={`${a.kind === 'signature' ? 'signature' : 'ability'}-${a.id}`} aria-disabled="true">
+              <span className="main"><b>{a.name} <span className="tag">{a.kind}</span></b><small>{a.description}</small></span>
+              <span className="row fine"><IconLock width={16} height={16} />{lockText(a)}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

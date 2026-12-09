@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDirector, useGame } from '../../state/react';
 import { ATTRIBUTES } from '../../core/types';
 import { Bar, Dock, Sheet } from '../kit';
@@ -8,8 +8,8 @@ import { ATTRIBUTE_INFO } from '../format';
 import type { FriendsProps, RivalSummary } from './types';
 import { BattleView } from '../arena/Battle';
 import { Results, type View } from '../arena/Arena';
-import { play } from '../hooks';
 import { OnlinePanel } from './Online';
+import { balancedAdvice, gapWords, levelGap, orderByCloseness } from './order';
 
 export const MULTIPLAYER_NOTE = "Live multiplayer isn't switched on in this build. Rivals marked SIMULATED are local practice heroes.";
 
@@ -19,6 +19,8 @@ export function FriendsScreen({ rivals, onChallenge }: FriendsProps) {
   const [sel, setSel] = useState<string | null>(null);
   const [view, setView] = useState<View>({ kind: 'idle' });
   const picked = rivals.find((r) => r.id === sel) ?? null;
+  const heroLevel = g.derived?.progress.level ?? 1;
+  const ordered = useMemo(() => orderByCloseness(rivals, heroLevel), [rivals, heroLevel]);
 
   useScene(() => (view.kind !== 'idle' ? null : { kind: 'rivals', looks: rivals.map((r) => ({ id: r.id, look: r.look, name: r.name })), selected: sel ?? undefined }),
     [rivals, sel, view.kind]);
@@ -33,7 +35,7 @@ export function FriendsScreen({ rivals, onChallenge }: FriendsProps) {
   };
   if (view.kind === 'battle') {
     return <BattleView setup={view.setup} result={view.result}
-      onDone={() => { play(view.result.winner === 'a' ? 'victory' : 'defeat'); setView({ ...view, kind: 'results' }); }} />;
+      onDone={() => setView({ ...view, kind: 'results' })} />;
   }
   if (view.kind === 'results') return <Results view={view} onboarding={false} onClose={() => setView({ kind: 'idle' })} />;
 
@@ -49,13 +51,13 @@ export function FriendsScreen({ rivals, onChallenge }: FriendsProps) {
             </div>
           ) : (
             <div className="list" data-testid="rival-list">
-              {rivals.map((r) => (
+              {ordered.map((r) => (
                 <button key={r.id} className="li" data-testid={`rival-${r.id}`} onClick={() => setSel(r.id)}>
                   <span className="main">
                     <b>{r.name} {r.simulated && <span className="tag sim" data-testid="badge-simulated">Simulated</span>}</b>
                     <small>{r.className} · {r.stageTitle}</small>
                   </span>
-                  <span className="num gold">Lv {r.level}</span>
+                  <span className="rival-lv"><span className="num gold">Lv {r.level}</span><small>{gapWords(levelGap(heroLevel, r.level))}</small></span>
                 </button>
               ))}
             </div>
@@ -74,6 +76,7 @@ export function FriendsScreen({ rivals, onChallenge }: FriendsProps) {
 function Compare({ rival, onChallenge }: { rival: RivalSummary; onChallenge(r: RivalSummary, m: 'friendly' | 'balanced'): void }) {
   const g = useGame();
   const me = g.derived!.progress;
+  const advice = balancedAdvice(levelGap(me.level, rival.level), rival.name);
   return (
     <div className="stack">
       <div className="row between">
@@ -93,9 +96,10 @@ function Compare({ rival, onChallenge }: { rival: RivalSummary; onChallenge(r: R
         ))}
       </div>
       <p className="fine muted">Record: {rival.record.wins} wins, {rival.record.losses} losses</p>
+      {advice && <p className="card fine" data-testid="balanced-advice">{advice}</p>}
       <div className="row">
-        <button className="btn primary grow" data-testid="btn-challenge-friendly" onClick={() => onChallenge(rival, 'friendly')}>Friendly</button>
-        <button className="btn grow" data-testid="btn-challenge-balanced" onClick={() => onChallenge(rival, 'balanced')}>Balanced</button>
+        <button className={`btn grow ${advice ? '' : 'primary'}`} data-testid="btn-challenge-friendly" onClick={() => onChallenge(rival, 'friendly')}>Friendly</button>
+        <button className={`btn grow ${advice ? 'primary' : ''}`} data-testid="btn-challenge-balanced" onClick={() => onChallenge(rival, 'balanced')}>Balanced{advice ? ' (suggested)' : ''}</button>
       </div>
       <p className="fine muted">Friendly: as you are, gear and all. Balanced: equal footing, skill decides.</p>
     </div>

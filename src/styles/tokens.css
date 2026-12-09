@@ -23,6 +23,6 @@
   --sheet-full: 88dvh;
   --font-title: 'Cinzel', 'Trajan Pro', Georgia, serif;
   --font-body: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
-  --font-num: 'Pixelify Sans', ui-monospace, monospace;
+  --font-num: 'Cinzel', Georgia, serif; /* DOM numbers: Pixelify's 2 read as an S at 22px (results tiles) */
   color-scheme: dark;
 }

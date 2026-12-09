@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T15:09Z",
+  "updated": "2026-12-09T15:10Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -200,12 +200,12 @@
     {
       "id": "T13",
       "title": "Social: simulated rivals, friendly/balanced duels, replays, Friends tab, Supabase contracts",
-      "status": "todo",
+      "status": "done",
       "deps": [
         "T10"
       ],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "Social merged 00e4912 (1e92702): simulated rivals labelled 'simulated', friendly/balanced challenges, SocialBackend, local friends (55eddc0), replays via store.replay; Supabase contracts extended by T23. Unit suites in tests/unit (social, challenge)."
     },
     {
       "id": "T14",
@@ -258,10 +258,10 @@
     {
       "id": "T19",
       "title": "Platform: GameCanvasProvider (single Pixi v8 app, scene host, context loss, pause when hidden, quality presets, adaptive DPR)",
-      "status": "todo",
+      "status": "done",
       "deps": [],
       "owner": "orchestrator",
-      "notes": ""
+      "notes": "GameCanvas (src/render/pixi/GameCanvas.ts): one Pixi app, acquire/release singleton with deferred release for Strict Mode, scene host with cross-fade, TextureOwner per scene, context loss/restore (test hook loseContext), pause when hidden, presets + AdaptiveQuality (tests/unit/pixi-quality.test.ts). Leak/transition stress is verified by T14."
     },
     {
       "id": "T20",
@@ -308,14 +308,22 @@
     {
       "id": "T25",
       "title": "Creative review cycle 1: independent reviewers play the build, score 1-10, findings",
-      "status": "todo",
+      "status": "doing",
       "deps": [],
       "owner": "hx-design-reviewer",
       "notes": ""
     }
   ],
   "failed": [],
-  "measurements": [],
+  "measurements": [
+    {
+      "date": "2026-12-09",
+      "metric": "vitest after T23 + sync wiring",
+      "value": "419 passed, 35 files (the T23 done note said 421 by mistake)",
+      "how": "npx vitest run",
+      "commit": "9f21d5b"
+    }
+  ],
   "git": {
     "branch": "ccr-0cb96369-b0s4g2",
     "commit": "40995fa",

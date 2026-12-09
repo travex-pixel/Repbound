@@ -124,8 +124,9 @@ add light pools (hearth, lanterns, torches, rune glow) with additive blending, t
 
 ## 9. UI
 
-- DOM over the canvas: Cinzel for titles, Alegreya Sans for body text, Pixelify Sans for numbers
-  (`--font-title`, `--font-body`, `--font-num`).
+- DOM over the canvas: Cinzel for titles and for numbers (lining, tabular figures), Alegreya Sans for
+  body text (`--font-title`, `--font-body`, `--font-num`). Pixelify Sans is used only in the Artist
+  Studio; in the game it made a 2 read as an S. Numbers inside the canvas use the built-in bitmap font.
 - Dark panels (`--panel`) with a 1 px warm border; ember for the primary action, gold for rewards.
 - Touch targets ≥ 44 px; stat bars always carry a text label; layouts use `dvh`/`svh` and safe-area
   insets. The HUD is compact so the hero stays the centre of the screen.

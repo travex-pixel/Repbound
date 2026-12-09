@@ -51,3 +51,5 @@ Note: the app is a Next.js app, which inlines `NEXT_PUBLIC_*` variables at build
 functions, friend-request hardening and the `hero_config` shape check. NOT VERIFIED on Supabase (PGlite only:
 `tests/unit/hardening-sql.test.ts`). The edge functions do not use the new functions yet; until they do, the limits
 are not live. Self-reported workouts cannot be verified, so a determined user can still bank training within the limits.
+
+Browser access defaults to `https://repbound.vercel.app`. For a trusted development site, set the optional edge function variable `REPBOUND_ALLOWED_ORIGINS` to a comma-separated list of exact origins (scheme, host and port, without paths or trailing slashes). Native and server callers can omit Origin.

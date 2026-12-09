@@ -7,8 +7,9 @@ import type { BattleRecord, BattleResult, BattleSetup } from '../../core/types';
 import { allItems, getItem } from '../../core/items/inventory';
 import { IconCheck, IconLock } from '../icons';
 import { Dock, Item, Sheet } from '../kit';
-import { useScene } from '../hooks';
+import { play, useScene } from '../hooks';
 import { LoadoutEditor } from '../hearth/Loadout';
+import { battleRecap, trainingTip } from './recap';
 import { BattleView } from './Battle';
 import { formatXp, statText, trialMood, trialWords } from '../format';
 
@@ -155,14 +156,8 @@ export function Results(props: { view: Extract<View, { kind: 'results' }>; onboa
           <div className="forge-title" data-testid="result-title" style={{ color: win ? 'var(--gold)' : 'var(--muted)', fontSize: 22 }}>{win ? 'Victory' : draw ? 'Draw' : 'Defeat'}</div>
           <div className="fine muted">{view.record.setup.a.name} vs {view.record.opponentName}</div>
         </div>
-        <div className="stat-grid compact">
-          <div className="stat-box"><b>{formatXp(s.damageA)}</b><small>Damage</small></div>
-          <div className="stat-box"><b>{s.critsA}</b><small>Crits</small></div>
-          <div className="stat-box"><b>{s.dodgesA}</b><small>Dodges</small></div>
-          <div className="stat-box"><b>{s.countersA}</b><small>Counters</small></div>
-          <div className="stat-box"><b>{s.signaturesA}</b><small>Signatures</small></div>
-          <div className="stat-box"><b>{Math.round(view.result.ticks / 20)}s</b><small>Length</small></div>
-        </div>
+        <p data-testid="battle-recap">{battleRecap(view.result, view.setup)}</p>
+        <p className="fine" data-testid="training-tip">{trainingTip(view.result, view.setup)}</p>
         {reward && (
           <div className={`item-reveal ${reward.rarity}`} data-testid="reward-reveal">
             <div className="grow"><div className="label">First victory</div><b>{reward.name}</b> <Item rarity={reward.rarity} /><div className="fine">{reward.description}</div></div>
@@ -171,20 +166,22 @@ export function Results(props: { view: Extract<View, { kind: 'results' }>; onboa
             )}
           </div>
         )}
-        {!win && <p data-testid="defeat-line">{lossLine(view.record.setup.mode, view.record.opponentName, draw)}</p>}
+        <details className="result-stats">
+          <summary onClick={() => play('ui_tap')}>Battle stats</summary>
+          <div className="stat-grid compact">
+            <div className="stat-box"><b>{formatXp(s.damageA)}</b><small>Damage</small></div>
+            <div className="stat-box"><b>{s.critsA}</b><small>Crits</small></div>
+            <div className="stat-box"><b>{s.dodgesA}</b><small>Dodges</small></div>
+            <div className="stat-box"><b>{s.countersA}</b><small>Counters</small></div>
+            <div className="stat-box"><b>{s.signaturesA}</b><small>Signatures</small></div>
+            <div className="stat-box"><b>{Math.round(view.result.ticks / 20)}s</b><small>Length</small></div>
+          </div>
+        </details>
         <div className="row">
           {!win && !draw && !!view.outcome && onAgain && <button className="btn grow" data-testid="btn-fight-again" onClick={onAgain}>Fight again</button>}
-          <button className="btn primary grow" data-testid="btn-results-done" onClick={onClose}>{onboarding ? 'To your Hearth' : 'Done'}</button>
+          <button className={reward && !worn && uid ? "btn grow" : "btn primary grow"} data-testid="btn-results-done" onClick={onClose}>{onboarding ? 'To your Hearth' : 'Done'}</button>
         </div>
       </div>
     </div>
   );
-}
-
-/** What the loss or draw line says, for whoever the opponent was. Bosses test you; rivals just won. */
-export function lossLine(mode: BattleSetup['mode'], opponent: string, draw: boolean): string {
-  if (draw) return `An even match against ${opponent}. Neither of you gave an inch.`;
-  if (mode === 'boss') return `${opponent.split(',')[0]} is testing you. Train, and return.`;
-  if (mode === 'balanced') return `${opponent} won on equal footing, so it was skill, not gear. Train, and return.`;
-  return `${opponent} took this one. Train, then challenge again, or try Balanced for equal footing.`;
 }

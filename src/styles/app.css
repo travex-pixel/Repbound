@@ -322,3 +322,5 @@ svg.cat { width: 26px; height: 26px; flex: none; color: var(--gold); }
 .rival-lv small { color: var(--muted); font-size: 13px; }
 .forge-card.after-scene { max-height: 62dvh; padding-bottom: 0; }
 .cta-bar { position: sticky; bottom: 0; padding: 8px 0 16px; background: rgba(34,26,21,.97); }
+
+.result-stats summary { cursor: pointer; min-height: 44px; padding: 12px 0; color: var(--muted); }

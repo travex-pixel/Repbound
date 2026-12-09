@@ -102,17 +102,6 @@ describe('history grouping', () => {
   });
 });
 
-describe('loss lines', () => {
-  it('speak for the opponent that actually won', async () => {
-    const { lossLine } = await import('../../src/ui/arena/Arena');
-    expect(lossLine('boss', 'Anvilheart, the Hollow Guardian', false)).toBe('Anvilheart is testing you. Train, and return.');
-    expect(lossLine('friendly', 'Ash', false)).toMatch(/^Ash took this one/);
-    expect(lossLine('friendly', 'Ash', false)).not.toMatch(/Anvilheart|testing you/);
-    expect(lossLine('balanced', 'Ash', false)).toMatch(/equal footing/);
-    expect(lossLine('friendly', 'Ash', true)).toMatch(/even match/i);
-  });
-});
-
 describe('physiqueGains', () => {
   const zero = { arms: 0, forearms: 0, shoulders: 0, chest: 0, back: 0, core: 0, glutes: 0, thighs: 0, calves: 0 };
   it('names the groups a session built, largest first, at most three', () => {

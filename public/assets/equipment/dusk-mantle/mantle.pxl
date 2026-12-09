@@ -1,30 +1,35 @@
-// Dusk Mantle: a short violet cloak with a gold hem, 14x22. Original placeholder art.
+// Dusk Mantle: violet twill, a falling-star border and two asymmetric tails.
+// Rightmost shoulder knot sits on the cape bone; the long outer tail swings free.
 . = transparent
-o = #16110e
-v = #8e6fc4
-s = #5e4690
-h = #b79be0
-g = #e8b75a
+o = #201827
+d = #44314f
+v = #655081
+m = #84699d
+h = #ae93be
+g = #d6aa62
+p = #f2d99b
 
-..........oooo
-........ooghho
-.......ovvvvvo
-......ovvhvvso
-.....ovvhvvsso
-.....ovvvvssso
-....ovvhvvssso
-....ovvvvsssso
-...ovvhvvsssso
-...ovvvvvsssso
-...ovhvvvssso.
-..ovvvvvvssso.
-..ovhvvvvssso.
-..ovvvvvvsssso
-.ovvhvvvvsssso
-.ovvvvvvvsssso
-.ovvvhvvvsssso
-.oggggggggggo.
-.ovvvvvvsssso.
-..ovvvsvvsso..
-..oovvovvsoo..
-...o.oo.oo....
+..............oooo
+............oodgpo
+..........oomhhgdo
+.........omhhmvvdo
+........omhhmvvvdo
+.......omhhmvgvvdo
+......omhhmvgpgvdo
+......ohhmvvvgvvdo
+.....omhmvvvmvvddo
+....omhmvvvmvvvddo
+....ohmvvvmvvvdddo
+...ohhmvvmvvvddvdo
+..omhmgvmvvvddmvdo
+..omhgpgvvvddmvvdo
+.omhgmggvvddmvvgdo
+.ohgmvvvgddmvvggdo
+omgvvvvddgmvvgvvo.
+ogmvvvdddmgggddo..
+omvvvdddomvvvdo...
+omvvddo.omvgdo....
+ogvddo..ogvdo.....
+ovgdo...ogdo......
+ogdo....oo........
+oo................

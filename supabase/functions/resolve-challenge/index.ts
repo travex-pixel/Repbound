@@ -8,7 +8,7 @@
 // TypeScript without file extensions, which Deno cannot import directly). Build it with the command in
 // supabase/README.md before `supabase functions deploy`. It is git-ignored.
 // @ts-ignore generated bundle, no type declarations
-import { resolveChallenge } from '../_shared/core.js';
+import { resolveChallenge, sanitizeHeroConfig } from '../_shared/core.js';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const json = (body: unknown, status = 200) =>
@@ -53,11 +53,11 @@ Deno.serve(async (req) => {
       db.from('workouts').select('data').eq('owner_id', id).order('performed_at', { ascending: true }).limit(5000),
     ]);
     if (!p) throw new Error('profile missing');
-    const cfg = (p.hero_config ?? {}) as { appearance?: unknown; loadout?: unknown };
+    const { appearance, loadout } = sanitizeHeroConfig(p.hero_config);
     return {
       playerId: id,
-      hero: { name: p.display_name, appearance: cfg.appearance ?? { skinTone: 0, hairColor: 0, hairStyle: 0, build: 0.5, eyeColor: 0 }, createdAt: new Date().toISOString() },
-      loadout: cfg.loadout ?? { abilities: [], signature: 'forge-strike', tactic: 'measured' },
+      hero: { name: p.display_name, appearance, createdAt: new Date().toISOString() },
+      loadout,
       workouts: (w ?? []).map((r: { data: unknown }) => r.data),
     };
   };

@@ -119,3 +119,25 @@ describe('hero_config shape', () => {
     expect(c.loadout.tactic).toBe('measured');
   });
 });
+
+describe('server workout ledger', () => {
+  it('reads the whole account in chronological order or reports that it exceeds the cap', async () => {
+    const owner = await newUser(db, 'Ledger fixture');
+    const read = async () => (await db.query<{ ledger: { id: number }[] | null }>(
+      'select public.read_workout_ledger($1) as ledger', [owner])).rows[0]!.ledger;
+    const insert = async (start: number, end: number) => db.query(
+      `insert into public.workouts(owner_id, id, client_op_id, performed_at, data)
+       select $1, n::text, n::text, '2026-01-01'::timestamptz - n * interval '1 minute', jsonb_build_object('id', n)
+       from generate_series($2::int, $3::int) n`, [owner, start, end]);
+    expect(await as(db, 'service_role', read)).toEqual([]);
+    await insert(1, 5000);
+    const ledger = await as(db, 'service_role', read);
+    expect(ledger).toHaveLength(5000);
+    expect(ledger?.[0]).toEqual({ id: 5000 });
+    expect(ledger?.at(-1)).toEqual({ id: 1 });
+    await insert(5001, 5001);
+    expect(await as(db, 'service_role', read)).toBeNull();
+    await expect(as(db, { user: owner }, read)).rejects.toThrow(/permission denied/);
+    await expect(as(db, 'anon', read)).rejects.toThrow(/permission denied/);
+  });
+});

@@ -51,3 +51,5 @@ Note: the app is a Next.js app, which inlines `NEXT_PUBLIC_*` variables at build
 functions, friend-request hardening and the `hero_config` shape check. NOT VERIFIED on Supabase (PGlite only:
 `tests/unit/hardening-sql.test.ts`). The edge functions do not use the new functions yet; until they do, the limits
 are not live. Self-reported workouts cannot be verified, so a determined user can still bank training within the limits.
+
+Migration 0003 supplies `read_workout_ledger` to both edge functions. Apply the migration before releasing the handlers. It returns chronological workouts in a single scalar JSON value and signals accounts over the 5,000-workout calculation limit.

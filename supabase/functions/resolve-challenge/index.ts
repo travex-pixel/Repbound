@@ -48,21 +48,23 @@ Deno.serve(async (req) => {
 
   // 5. Load both ledgers and profiles with the service role (RLS bypassed on purpose, server side only).
   const load = async (id: string) => {
-    const [{ data: p }, { data: w }] = await Promise.all([
-      db.from('profiles').select('display_name, hero_config').eq('id', id).single(),
-      db.from('workouts').select('data').eq('owner_id', id).order('performed_at', { ascending: true }).limit(5000),
+    const [{ data: p, error: profileError }, { data: workouts, error: ledgerError }] = await Promise.all([
+      db.from('profiles').select('display_name, hero_config').eq('id', id).maybeSingle(),
+      db.rpc('read_workout_ledger', { p_owner: id }),
     ]);
-    if (!p) throw new Error('profile missing');
+    if (profileError || ledgerError || !Array.isArray(workouts)) throw new Error('ledger unavailable');
+    if (!p) return null;
     const cfg = (p.hero_config ?? {}) as { appearance?: unknown; loadout?: unknown };
     return {
       playerId: id,
       hero: { name: p.display_name, appearance: cfg.appearance ?? { skinTone: 0, hairColor: 0, hairStyle: 0, build: 0.5, eyeColor: 0 }, createdAt: new Date().toISOString() },
       loadout: cfg.loadout ?? { abilities: [], signature: 'forge-strike', tactic: 'measured' },
-      workouts: (w ?? []).map((r: { data: unknown }) => r.data),
+      workouts,
     };
   };
   let challenger, opponent;
-  try { [challenger, opponent] = await Promise.all([load(me), load(opponentId)]); } catch { return json({ error: 'profile missing' }, 404); }
+  try { [challenger, opponent] = await Promise.all([load(me), load(opponentId)]); } catch { return json({ error: 'ledger unavailable' }, 503); }
+  if (!challenger || !opponent) return json({ error: 'profile missing' }, 404);
 
   // 6. Server seed and time. The client has no say in either.
   const seedBytes = crypto.getRandomValues(new Uint32Array(1));

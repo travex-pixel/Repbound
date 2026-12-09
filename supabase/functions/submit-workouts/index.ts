@@ -9,7 +9,6 @@ import { cardFromLedger, validateWorkout, RULES_VERSION, SIM_VERSION } from '../
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const MAX_BATCH = 50;
-const MAX_LEDGER = 5000;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
@@ -63,17 +62,18 @@ Deno.serve(async (req) => {
   }
 
   // Recompute from the whole stored ledger, never from the batch.
-  const [{ data: p }, { data: w }] = await Promise.all([
-    db.from('profiles').select('display_name, hero_config').eq('id', me).single(),
-    db.from('workouts').select('data').eq('owner_id', me).order('performed_at', { ascending: true }).limit(MAX_LEDGER),
+  const [{ data: p, error: profileError }, { data: workouts, error: ledgerError }] = await Promise.all([
+    db.from('profiles').select('display_name, hero_config').eq('id', me).maybeSingle(),
+    db.rpc('read_workout_ledger', { p_owner: me }),
   ]);
+  if (profileError || ledgerError || !Array.isArray(workouts)) return json({ error: 'ledger unavailable' }, 503);
   if (!p) return json({ error: 'profile missing' }, 404);
   const cfg = (p.hero_config ?? {}) as { appearance?: unknown; loadout?: unknown };
   const nowIso = new Date(nowMs).toISOString();
   const card = cardFromLedger({
     playerId: me,
     hero: { name: p.display_name, appearance: cfg.appearance ?? { skinTone: 0, hairColor: 0, hairStyle: 0, build: 0.5, eyeColor: 0 }, createdAt: nowIso },
-    workouts: (w ?? []).map((r: { data: unknown }) => r.data),
+    workouts,
     loadout: cfg.loadout ?? { abilities: [], signature: 'forge-strike', tactic: 'measured' },
     simulated: false, nowIso,
   });

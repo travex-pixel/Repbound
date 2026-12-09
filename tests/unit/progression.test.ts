@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { computeProgress, diffProgress, levelForXp, RULES, RULES_VERSION } from '../../src/core/progression';
 import type { ActivityCategory, Workout } from '../../src/core/types';
 
-let n = 0;
 const mk = (id: string, performedAt: string, over: Partial<Workout> = {}): Workout => ({
   id, performedAt, loggedAt: performedAt, category: 'strength', durationMin: 45, rpe: 6, source: { kind: 'manual' }, ...over,
 });

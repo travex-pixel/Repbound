@@ -67,7 +67,7 @@ describe('boss Anvilheart', () => {
       ticks += r.ticks;
     }
     const rate = wins / N;
-    // eslint-disable-next-line no-console
+     
     console.log(`tier-1 win rate (L2 hero, forge strike, measured, ${N} seeds): ${(rate * 100).toFixed(1)}%, avg ${(ticks / N / 20).toFixed(1)} s`);
     expect(rate).toBeGreaterThanOrEqual(0.2);
     expect(rate).toBeLessThanOrEqual(0.98);

@@ -145,3 +145,16 @@ describe('validate-assets script', () => {
     expect((await validateAssets(resolve(FX, 'invalid-bone'), '/nonexistent')).errors.length).toBeGreaterThan(0);
   });
 });
+
+describe('asset index (D15)', async () => {
+  const { buildAssetIndex } = await import('../../src/assets/indexer');
+  const { registryFromIndex } = await import('../../src/assets/registry');
+  it('inlines manifests and lists PNGs under /assets URLs, and the registry reads it', () => {
+    const index = buildAssetIndex(resolve(FX, 'valid'));
+    expect(Object.keys(index.json).every((k) => k.startsWith('/assets/'))).toBe(true);
+    expect(index.png.every((p) => p.startsWith('/assets/') && p.endsWith('.png'))).toBe(true);
+    const reg = registryFromIndex(index);
+    expect(reg.problems()).toEqual([]);
+    expect(reg.items().length).toBe(Object.keys(index.json).filter((k) => k.endsWith('/item.json')).length);
+  });
+});

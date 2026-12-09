@@ -1,5 +1,5 @@
-/// <reference types="vite/client" />
-// Runtime asset registry (browser / Vite). Invalid manifests are skipped and reported, never thrown.
+// Runtime asset registry (browser). Invalid manifests are skipped and reported, never thrown.
+// Assets live in public/assets and are described by a generated index (D15).
 import type { ItemDef } from '../core/types';
 import { validateItemManifest, validatePartsManifest, type SpriteMeta } from './schema';
 
@@ -93,13 +93,40 @@ function defaultLoader(url: string): Promise<HTMLImageElement> {
   });
 }
 
-let shared: AssetRegistry | null = null;
-/** The game's registry, built once from the Vite globs. Browser/Vite only. */
-export function getRegistry(): AssetRegistry {
+/** Shape of public/assets/index.json, written by scripts/asset-index.ts. */
+export interface AssetIndexFile { version: 1; json: Record<string, unknown>; png: string[] }
+
+/** Build a registry from an asset index. PNG paths are served as-is from public/. */
+export function registryFromIndex(index: AssetIndexFile, loader?: (url: string) => Promise<HTMLImageElement>): AssetRegistry {
+  const png: Record<string, string> = {};
+  for (const url of index.png) png[url] = url;
+  return createRegistry(index.json, png, loader);
+}
+
+const EMPTY: AssetIndexFile = { version: 1, json: {}, png: [] };
+let shared: Promise<AssetRegistry> | null = null;
+
+/**
+ * The game's registry, fetched once. In development the index is rebuilt on every load by the
+ * dev route, so a new item folder shows up after a refresh with no build step. A missing index
+ * yields an empty registry (built-in items still work) and a reported problem.
+ */
+export function loadRegistry(fetcher: typeof fetch = fetch): Promise<AssetRegistry> {
   if (!shared) {
-    const json = import.meta.glob('/assets/**/*.json', { eager: true }) as Record<string, unknown>;
-    const png = import.meta.glob('/assets/**/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-    shared = createRegistry(json, png);
+    shared = (async () => {
+      const urls = process.env.NODE_ENV === 'development' ? ['/api/dev/assets-index', '/assets/index.json'] : ['/assets/index.json'];
+      for (const url of urls) {
+        try {
+          const res = await fetcher(url, { cache: 'no-store' });
+          if (res.ok) return registryFromIndex((await res.json()) as AssetIndexFile);
+        } catch { /* try the next source */ }
+      }
+      const reg = registryFromIndex(EMPTY);
+      return { ...reg, problems: () => ['asset index could not be loaded; only built-in items are available'] };
+    })();
   }
   return shared;
 }
+
+/** Forget the cached registry (Artist Studio "rescan"). */
+export function resetRegistry(): void { shared = null; }

@@ -82,7 +82,7 @@ describe('runBattle', () => {
     }
     for (const id of [...ACTIVES, ...SIGNATURES]) expect(fired.has(id), `ability never fired: ${id}`).toBe(true);
     expect(tactics.size).toBe(3);
-    // eslint-disable-next-line no-console
+     
     console.log(`hero-vs-hero avg length over 500 random fights: ${(totalTicks / 500 / SIM_TICK_HZ).toFixed(1)} s`);
   });
 

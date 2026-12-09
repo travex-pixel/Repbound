@@ -11,8 +11,8 @@ import { AccountSection } from './Account';
 function Toggle({ on, id, label, set }: { on: boolean; id: string; label: string; set(v: boolean): void }) {
   return (
     <div className="settings-row">
-      <span>{label}</span>
-      <button className={`chip ${on ? 'on' : ''}`} role="switch" aria-checked={on} data-testid={id} onClick={() => set(!on)} style={{ minWidth: 72, justifyContent: 'center' }}>{on ? 'On' : 'Off'}</button>
+      <span id={`${id}-label`}>{label}</span>
+      <button className={`chip ${on ? 'on' : ''}`} role="switch" aria-labelledby={`${id}-label`} aria-checked={on} data-testid={id} onClick={() => set(!on)} style={{ minWidth: 72, justifyContent: 'center' }}>{on ? 'On' : 'Off'}</button>
     </div>
   );
 }

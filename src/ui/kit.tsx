@@ -1,6 +1,6 @@
 'use client';
 // Small shared building blocks: sheet, dock grab handle, bars, ring, stepper, UI context.
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
 import { IconClose, IconMinus, IconPlus } from './icons';
 import { clamp, pct } from './format';
 
@@ -58,6 +58,7 @@ export function Sheet(props: SheetProps) {
 
 function SheetInner(props: SheetProps) {
   const { open, onClose, title, initial = 'peek', testid, children, footer, tabs, clear } = props;
+  const titleId = useId();
   const [snap, setSnap] = useState<'peek' | 'full'>(initial);
   const grab = useGrab({
     onSwipeDown: () => (snap === 'full' ? setSnap('peek') : onClose()),
@@ -76,12 +77,12 @@ function SheetInner(props: SheetProps) {
       <section
         className={`sheet ${snap === 'full' ? 'full' : ''} ${grab.dragging ? 'dragging' : ''}`}
         style={grab.dy > 0 ? { transform: `translateY(${grab.dy}px)` } : undefined}
-        role="dialog" aria-modal="true" data-testid={testid}
+        role="dialog" aria-modal="true" aria-labelledby={titleId} data-testid={testid}
       >
         <div className="sheet-head" {...grab.bind}>
           <div className="grab" aria-hidden="true" />
           <div className="sheet-title">
-            <h2 className="screen-title">{title}</h2>
+            <h2 id={titleId} className="screen-title">{title}</h2>
             <button className="icon-btn" aria-label="Close" data-testid={testid ? `${testid}-close` : undefined}
               onPointerDown={(e) => e.stopPropagation()} onClick={onClose}><IconClose /></button>
           </div>

@@ -510,13 +510,13 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ### Partial
 
-- **T36 server hardening.** The SQL side is done (migration 0002). Not done:
+- **T36 server hardening.** The SQL side is done (migration 0002). This branch has pinned CI actions to reviewed commit IDs. Not done:
   - the edge functions do not yet call the new SQL functions or `sanitizeHeroConfig`, and
     `_shared/core.js` is not regenerated;
   - the client does not queue edit and delete ops, and Settings does not list rejected or conflicted ops;
   - two-tab single-writer locking (`navigator.locks`);
   - CSP and security headers, edge-function CORS, the build guard against `NEXT_PUBLIC_TEST_HOOKS` with a
-    real Supabase URL, removing the unused `@supabase/ssr`, and pinning Actions to SHAs.
+    real Supabase URL, removing the unused `@supabase/ssr`.
   - Details: `docs/DEFECTS.md` D-016..D-020.
 - **Training wear (T33).** The data model exists (`appearance.wear`: singlet, tee, sports top, none ×
   shorts, leggings, trousers × colour), but `training` dress still paints the reference outfit. Painting
@@ -563,7 +563,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 5. **T34 customisation UI** (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
    frames, Studio face and hair pickers).
 6. **T35 physique QA**, including the in-game progressive-change e2e.
-7. **T36 remaining hardening** before any Supabase project is turned on.
+7. **T36 remaining hardening** before any Supabase project is turned on. This branch has pinned CI actions to reviewed commit IDs.
 8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.
 9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report

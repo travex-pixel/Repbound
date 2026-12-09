@@ -1,6 +1,6 @@
 # Release quality review
 
-**The default branch passes the deterministic game checks. The current evidence does not clear a multiplayer launch or a phone-quality release sign-off.** A first-run example can become a real workout. Chrome on the owner's Galaxy S23 is silent from launch. The latest full local Chromium run ended with twelve failures. Each feature PR below requires owner review and merge before it changes production.
+**The default branch passes the deterministic game checks. The current evidence does not clear a multiplayer launch or a phone-quality release sign-off.** A first-run example can become a real workout. Chrome on the owner's Galaxy S23 is silent from launch. The full local Chromium run on the default build ended with twelve failures. Each feature PR below requires owner review and merge before it changes production.
 
 ## Default build tested
 
@@ -15,7 +15,11 @@ Reviewed `336edb6`, Node 24.22.3 and Debian Chromium 156.0.8078.79. The producti
 | Persistence, account isolation and storage policies | 86/86 checks across seven suites for saves, demo profiles, SQL hardening, row-level security, account linking, sync and vitality. The separate persistence suite passed 9/9. SQL policy cases used PGlite; these runs did not exercise a hosted account or Deno edge runtime. |
 | Balance and art assets | `npm run simulate:balance -- --smoke` passed 12/12 invariants on two deterministic runs. `npm run validate:assets` passed for the one registered item and one PNG. |
 | Production smoke | `npm run smoke:prod -- https://repbound.vercel.app` failed at navigation with ERR_CERT_AUTHORITY_INVALID in this Cloud environment. This differs from a previous successful smoke recorded in the defect register. Production interactions are NOT VERIFIED by the fresh run. |
-| Hosting and CI | The ordinary PR job installs dependencies and Chromium, checks types/lint/rules/build and runs critical e2e. A passing PR job does not establish a green full browser sweep. On the WebKit workflow PR, the hosted full balance job succeeded on the same core and simulation sources as default; the e2e job failed. Individual browser outcomes from that run are NOT VERIFIED. [Full workflow](https://github.com/travex-pixel/Repbound/actions/runs/48413851581) |
+| Hosting and CI | The ordinary PR job installs dependencies and Chromium, checks types/lint/rules/build and runs critical e2e. A passing PR job does not establish a green full browser sweep. On the WebKit workflow PR, the hosted full balance job passed using the same core and simulation sources as default. The subsequent split run at `d125cd5` passed the WebKit first-workout journey and the full balance lab. Its full Chromium step passed 18/22. The title differed by 1,563 pixels, Hearth by 2,045, Arena by 3,296 and the frozen battle by 887. T106 tracks inspection of the hosted expected, actual and difference images. Downloading the hosted Playwright artifact returned HTTP 403, so the differing regions and cause are unverified. The completed WebKit journey covers desktop browser automation. Physical Safari remains NOT VERIFIED. [Initial workflow](https://github.com/travex-pixel/Repbound/actions/runs/48413851581) · [Split workflow](https://github.com/travex-pixel/Repbound/actions/runs/48416352388) |
+
+## Isolated favicon comparison
+
+The control at `336edb6` returned HTTP 404 for `/favicon.ico`. A copy of that production-mode build with only the icon from `0e69f52` returned HTTP 200 with type `image/x-icon`. Both servers had the same Next build ID and served byte-identical service workers. The one-worker Chromium suite on the copy passed 21/22 in 6.7 minutes. All twelve previous console failures passed, as did all four existing image comparisons. No snapshot was updated. The offline case timed out waiting 15 seconds for the service worker to control the reloaded page. An isolated repeat on the same server passed in 4.9 seconds. The timeout's cause remains unverified. [Favicon PR](https://github.com/travex-pixel/Repbound/pull/38)
 
 ## Release order for unresolved issues
 

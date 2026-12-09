@@ -40,3 +40,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
+
+### T114 · Partly published friend battle
+
+When the card write failed, the previous handler returned a successful fight, leaving its challenge and replay without refreshed hero cards. A local PostgreSQL fixture verified that the updated handler returned 503 with zero new rows. A subsequent successful request stored one challenge, one replay and both hero cards. Hosted multiplayer is NOT VERIFIED.

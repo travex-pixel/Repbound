@@ -448,6 +448,8 @@ authoring session deployed nothing.
 
 ### Completed and verified
 
+- Friend battle publication now stores the result, replay and both hero cards in one database transaction. The local SQL rollback and retry fixture passed.
+
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+Before multiplayer opens, apply migration 0005 before the challenge handler and verify a remote friendly battle with its replay and cards.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

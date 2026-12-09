@@ -22,7 +22,7 @@ Note: the app is a Next.js app, which inlines `NEXT_PUBLIC_*` variables at build
 1. Create a project at supabase.com (free tier is enough for 5-10 friends). Note the project ref.
 2. Install the CLI and link: `supabase login`, then `supabase link --project-ref <ref>`.
 3. Auth: in the dashboard enable Email (magic link) sign-in. Turn off open sign-ups if the alpha is invite-only.
-4. Run the migration: `supabase db push` (applies `supabase/migrations/0001_init.sql`).
+4. Apply the repository migrations with `supabase db push`. Migration `0005_store_resolved_challenge.sql` must be installed before deploying the updated resolve-challenge function.
 5. Check RLS: in the SQL editor, `select tablename, rowsecurity from pg_tables where schemaname = 'public';` must show
    `true` for profiles, friendships, workouts, hero_snapshots, challenges, battles.
 6. Bundle the shared game core for the edge functions (the rules are extensionless TypeScript that Deno cannot import

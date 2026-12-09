@@ -74,20 +74,11 @@ Deno.serve(async (req) => {
   // 7. Recompute both cards from the ledgers, build the BattleSetup (balanced normalises both sides), run the sim.
   const r = resolveChallenge({ mode, challenger, opponent, seed, nowIso, battleId });
 
-  // 8. Persist atomically-enough for an alpha: challenge, then battle, then both snapshots.
-  const { error: cErr } = await db.from('challenges').insert({
-    id: challengeId, challenger_id: me, opponent_id: opponentId, mode, status: 'resolved', seed,
-    setup: r.record.setup, result: r.summary, rules_version: r.rulesVersion, sim_version: r.simVersion, resolved_at: nowIso,
+  const { error: storeError } = await db.rpc('store_resolved_challenge', {
+    p_challenge: challengeId, p_challenger: me, p_opponent: opponentId,
+    p_mode: mode, p_seed: seed, p_result: r,
   });
-  if (cErr) return json({ error: 'store failed' }, 500);
-  const { error: bErr } = await db.from('battles').insert({
-    id: battleId, challenge_id: challengeId, challenger_id: me, opponent_id: opponentId, winner: r.summary.winner, record: r.record,
-  });
-  if (bErr) return json({ error: 'store failed' }, 500);
-  await db.from('hero_snapshots').upsert([
-    { owner_id: me, card: r.challengerCard, rules_version: r.rulesVersion, sim_version: r.simVersion, snapshot_at: nowIso },
-    { owner_id: opponentId, card: r.opponentCard, rules_version: r.rulesVersion, sim_version: r.simVersion, snapshot_at: nowIso },
-  ]);
+  if (storeError) return json({ error: 'store failed' }, 503);
 
   // 9. Return the summary only. The event log is reproduced on the client by running the stored setup (replay).
   return json({ challengeId, battleId, mode, summary: r.summary, setup: r.record.setup, simulated: false });

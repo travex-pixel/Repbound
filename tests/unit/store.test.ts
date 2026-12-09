@@ -106,11 +106,12 @@ describe('GameStore — first-two-minutes journey (headless)', () => {
     store.logWorkout({ performedAt: T0, category: 'run', durationMin: 30, distanceKm: 5 });
     const before = store.getState();
     const portrait = { ...appearance, frame: 'female' as const, hairStyle: 4, eyeColor: 2 };
-    store.updateAppearance(portrait);
+    store.updateAppearance({ ...portrait, build: 0.2, wear: { top: 'tee', bottom: 'trousers', color: 2 } });
     const reloaded = new GameStore(storage, fixedClock(T0));
     reloaded.boot();
     const after = reloaded.getState();
     expect(after.save!.hero.appearance).toMatchObject(portrait);
+    expect(after.save!.hero.appearance.wear).toBeUndefined();
     expect(after.save!.hero.name).toBe('Ada');
     expect(after.save!.workouts).toEqual(before.save!.workouts);
     expect(after.derived!.progress).toEqual(before.derived!.progress);

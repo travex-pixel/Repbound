@@ -340,7 +340,9 @@ export class GameStore {
   updateAppearance(appearance: Hero['appearance']) {
     if (this.state.readOnly) return;
     const save = this.requireSave();
-    this.commit({ ...save, hero: { ...save.hero, appearance } });
+    // The portrait editor owns the face and frame. Another draft may have saved the wardrobe meanwhile.
+    const current = save.hero.appearance;
+    this.commit({ ...save, hero: { ...save.hero, appearance: { ...appearance, build: current.build, wear: current.wear } } });
   }
 
   renameHero(name: string) {

@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Fallen hero framing (D-024).** Standing attack spacing leaves too little room for the sideways fall. Once the results pose holds, measure its opaque bounds once and clamp its displayed sprite inside the current viewport. Read the actual silhouette so armour, body frame and weapon overrides receive the same treatment.

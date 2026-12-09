@@ -12,7 +12,7 @@ import { sfx } from '../../../audio/sfx';
 import type { PixiScene, SceneContext } from '../GameCanvas';
 import type { QualityLevel } from '../quality';
 import { BossActor, EnvView, FxLayer, HeroActor, frameOffset, makeCamera, overlapPixels } from '../world';
-import { pairLayout, rivalSlots, screenGap } from '../battleFrame';
+import { MARGIN, pairLayout, rivalSlots, screenGap } from '../battleFrame';
 import { FAMILY_FX, drawFloatWord, familyOf } from './common';
 
 export type ArenaMode =
@@ -51,6 +51,8 @@ interface Battle {
   lastHudAt: number;
   lastHudKey: string;
   koAt: number;
+  /** Left/right opaque edges relative to the fallen hero's origin in the held results pose. */
+  fallenEdges?: { left: number; right: number };
   /** lane: sim units ahead of the boss (999 = whole side of the arena). */
   telegraph: { lane: number; from: number; until: number } | null;
   /** Boss fight: sim x is shown through pairLayout; a duel through simX. */
@@ -520,6 +522,22 @@ export class ArenaScene implements PixiScene {
     // cinematic framing move between docked (arena tab) and full (battle)
     this.frameY += (this.frameTarget - this.frameY) * Math.min(1, dt * (this.ctx.reducedMotion ? 60 : 5));
     this.world.position.set(Math.round(this.cam.offset.x), Math.round(this.frameY + this.cam.offset.y));
+    if (bt?.doneCalled) this.frameFallenHero(bt);
+  }
+
+  /** The fallen pose can reach far behind the standing footprint used during combat. */
+  private frameFallenHero(bt: Battle): void {
+    const fallen = bt.result.winner === 'b' ? this.heroA : this.heroB;
+    if (!fallen || fallen.rig.currentClip !== 'defeat') return;
+    if (!bt.fallenEdges) {
+      // Measure the held pose once, including the equipped weapon and artist overrides.
+      const mask = fallen.opaque();
+      if (!mask) return;
+      bt.fallenEdges = { left: mask.x0 - fallen.sprite.x, right: mask.x1 - fallen.sprite.x };
+    }
+    const left = MARGIN - this.world.x - bt.fallenEdges.left;
+    const right = this.ctx.width - MARGIN - this.world.x - bt.fallenEdges.right;
+    fallen.sprite.x = Math.round(Math.max(left, Math.min(right, fallen.sprite.x)));
   }
 
   private drawTelegraph(): void {

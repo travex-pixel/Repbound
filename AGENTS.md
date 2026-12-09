@@ -462,6 +462,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - per-group physique shaping and definition lines;
   - all face, hair and skin options; dress modes;
   - family stance and gait, stage proportions, expressions, secondary motion.
+- **KO framing:** the results camera keeps the fallen hero’s held pose inside the screen, including equipped gear. The defeat-frame browser test checks the actual opaque pixels.
 - **Combat:** seeded simulation, replays, Anvilheart with 3 phases and 3 tiers, KO collapse, pair framing,
   tactics, abilities, signature moves.
 - **Sanctuary:** 4 tiers, day and night, light pools, hero lit by the fire, tap targets matched to the art.
@@ -571,7 +572,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 `node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.
 
-Product decision for the owner, not a defect: the first boss fight is seeded and "never rigged", targeting a
+Defeat framing is tracked separately from difficulty in D-024. Product decision for the owner, not a defect: the first boss fight is seeded and "never rigged", targeting a
 70–85% win rate for a brand-new hero, so roughly one new player in four or five loses their first fight
 (seen on the live site: `docs/qa/live-defeat-390.png`; "Fight again" retries at once). Do not change this
 without the owner's say.

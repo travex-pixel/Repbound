@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Weekly training rhythm.** Train shows the existing first-session and three-day Mastery bonuses. A consistency week counts distinct credited training days in the workout’s local calendar. The current week can be incomplete while a previous weekly streak remains visible. This display issues no rewards and adds no save fields.

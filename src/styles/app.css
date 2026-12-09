@@ -322,3 +322,8 @@ svg.cat { width: 26px; height: 26px; flex: none; color: var(--gold); }
 .rival-lv small { color: var(--muted); font-size: 13px; }
 .forge-card.after-scene { max-height: 62dvh; padding-bottom: 0; }
 .cta-bar { position: sticky; bottom: 0; padding: 8px 0 16px; background: rgba(34,26,21,.97); }
+
+.training-week { margin: 4px 0 12px; padding: 8px 12px; border-left: 2px solid var(--jade); }
+.training-week .row { justify-content: space-between; }
+.training-week .num { color: var(--jade); }
+.training-week p, .training-week > span { font-size: 15px; color: var(--muted); }

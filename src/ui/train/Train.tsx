@@ -2,6 +2,8 @@
 import { useMemo, useState } from 'react';
 import { useGame, useStore } from '../../state/react';
 import type { ActivityCategory, Workout, WorkoutTemplate } from '../../core/types';
+import { RULES } from '../../core/progression/rules';
+import { trainingWeek } from './trainingWeek';
 import { BUILT_IN_TEMPLATES } from '../../core/workouts';
 import { CategoryIcon, IconRepeat, IconPlus, IconTrash } from '../icons';
 import { Dock, Sheet } from '../kit';
@@ -37,6 +39,9 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [save.workouts, g.derived],
   );
+  const now = store.clock();
+  const week = trainingWeek(save.workouts, g.derived!.progress.rewards, now);
+  const { weeklyBonusDays, firstSessionOfDay, weeklyBonus } = RULES.mastery;
   const last = useMemo(() => [...save.workouts].sort((a, b) => (a.performedAt < b.performedAt ? 1 : -1))[0], [save.workouts]);
 
   const close = () => { setMode(null); setErrors([]); setConfirmDelete(false); };
@@ -74,6 +79,12 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
             <button className="btn ghost" data-testid="btn-custom" onClick={() => setMode({ kind: 'custom-pick' })}><IconPlus width={18} height={18} />Log my own session</button>
           </div>
         )}
+        {!onboarding && <section className="training-week" aria-label="Training consistency">
+          <div className="row"><b>This week</b><span className="num">{Math.min(week.count, weeklyBonusDays)} of {weeklyBonusDays} days</span></div>
+          <p>{week.todayCredited ? 'Today’s training counted.' : `First credited session today: +${firstSessionOfDay} Mastery.`}{' '}
+            {week.count >= weeklyBonusDays ? `Weekly bonus earned: +${weeklyBonus} Mastery.` : `Train on ${weeklyBonusDays} separate days for +${weeklyBonus} Mastery.`}</p>
+          {week.streak > 0 && <span>{week.streak} {week.streak === 1 ? 'week' : 'weeks'} of consistency</span>}
+        </section>}
         <div className="tiles" data-testid="template-grid">
           {templates.map((t) => (
             <button key={t.id} className="tile" data-testid={`tpl-${t.id}`} onClick={() => setMode({ kind: 'confirm', draft: draftFromTemplate(t) })}>

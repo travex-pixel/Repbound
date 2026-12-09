@@ -9,7 +9,9 @@ IndexedDB, audio or `window` runs on the server. No AI, no paid service at runti
 
 ```
 app/                 routes: / (game), /artist-preview (Studio), /dev/[lab] (rig and env labs),
-                     /api/dev/assets-index (dev-only asset rescan), manifest.ts; layout + Tailwind tokens
+                     /api/dev/assets-index (dev-only asset rescan), manifest.ts; layout + Tailwind tokens;
+                     PWA: sw.ts (Serwist), pwa/rules.ts (NetworkOnly for /api, Supabase, Authorization),
+                     serwist/[path] (serves the worker), SwRegister.tsx, ~offline
 src/core/            PURE game logic. No DOM, no Date.now(), no Math.random(). Unit-tested headless.
   types.ts           shared contracts (orchestrator-owned)
   rng.ts             mulberry32 + fork (ported from ASCEND)
@@ -26,7 +28,8 @@ src/state/           GameStore (actions, derived state), clock, React bindings,
                      persistentStorage.ts (IndexedDB mirror + write-behind), outbox.ts, boot.ts
 src/render/
   pixi/              GameCanvas (the one Pixi app), quality presets, texture ownership, Director,
-                     world.ts (EnvView, HeroActor, BossActor, FxLayer), scenes/ (Hearth, Arena)
+                     world.ts (EnvView, HeroActor, BossActor, FxLayer), framing.ts (docked floor, D20),
+                     scenes/ (Hearth, Arena)
   engine/            camera, hit-stop, flash, particles, pixel font, post pass (threshold + ink outline)
   rig/               skeleton, pose channels, clips, HeroRig, part painters, movement style
   env/               Canvas2D environment painters as depth layers: sanctuary tiers, arena variants
@@ -34,7 +37,11 @@ src/render/
   scenes/sequence.ts pure pacing for the Forge and battle playback (tested headless)
 src/assets/          registry (fetches the generated index), indexer (node), schema, sprite adapter
 src/audio/           synth (ported from ASCEND), mixer budgets, SFX player
-src/ui/              React shell: HUD, tabs (Hearth, Train, Arena, Friends), sheets, onboarding, forge overlay
+src/net/             optional Supabase: config (Local Demo Mode when unset), client, SupabaseSocialBackend,
+                     link.ts (planLink: never merge, never upload demo), sync.ts (queue after linking,
+                     drain while signed in and online), startSync.ts (loaded only in a configured build)
+src/ui/              React shell: HUD, tabs (Hearth, Train, Arena, Friends), sheets, onboarding, forge overlay,
+                     settings (Graphics, Account), useAppUpdate (new-version prompt)
 src/studio/          Artist Studio (/artist-preview)
 public/assets/       artist-owned files: equipment/<id>/item.json + PNGs, characters/hero/parts.json, …
 scripts/             asset-index.ts, validate-assets.ts, new-item.ts, pixels-to-png.ts, simulate-balance.ts,
@@ -45,8 +52,9 @@ tests/e2e            Playwright (journey, viewports, stress, visual, studio, PWA
 ```
 
 Runtime boot (`GameRoot`): open storage (IndexedDB → localStorage → memory, with a visible warning for
-memory) → GameStore → load the asset index and register artist items (+ preload their PNG sprites) →
-create the Pixi director → render GameApp. Boot is shared across React Strict Mode's double effects.
+memory) → GameStore and outbox → register them for `src/net` (and, only in a configured build, start
+sync) → load the asset index and register artist items (+ preload item and body-part PNGs) → create the
+Pixi director → render GameApp. Boot is shared across React Strict Mode's double effects.
 
 ## Module contracts (exports other modules rely on)
 

@@ -74,6 +74,12 @@ export class HearthScene implements PixiScene {
   private queued: keyof typeof B | null = null;
   private reactLeft = 0;
   private rng = 1;
+  // framing: world scale and where the hero's feet sit on screen (eased between modes)
+  private zoom = 1;
+  private zoomTarget = 1;
+  private focusY = 0;
+  private focusYTarget = 0;
+  private framed = false;
   // forge
   private forge: { plan: ForgePlan; t: number; next: number; reward: RewardEvent; onDone: () => void; swapped: boolean; doneCalled: boolean } | null = null;
 
@@ -159,23 +165,50 @@ export class HearthScene implements PixiScene {
     this.env = createHearth(this.ctx.width, this.ctx.height, tier, { timeOfDay: tod, palette, trophies });
     this.envView = new EnvView(this.ctx, this.env);
     this.world.removeChildren();
-    this.world.addChild(this.envView.back);
+    // order: room (back) → forge dimmer → hero → room (front occluders, light) → effects
+    this.world.addChild(this.envView.back, this.dim);
     if (this.hero) this.world.addChild(this.hero.sprite);
-    this.world.addChild(this.envView.front, this.dim, this.fx.sprite);
-    this.dim.clear().rect(0, 0, this.ctx.width, this.ctx.height).fill({ color: 0x0b0806, alpha: 0.45 });
+    this.world.addChild(this.envView.front, this.fx.sprite);
+    const w = this.ctx.width, h = this.ctx.height;
+    this.dim.clear().rect(-w, -h, w * 3, h * 3).fill({ color: 0x0b0806, alpha: 0.5 });
   }
 
   private makeHero(look: HeroLook | null): void {
     const l = look ?? TITLE_LOOK_FALLBACK;
     if (!l) return;
     this.hero = new HeroActor(this.ctx, l, 3);
-    this.world.addChildAt(this.hero.sprite, this.world.getChildIndex(this.envView!.back) + 1);
+    this.world.addChildAt(this.hero.sprite, this.world.getChildIndex(this.dim) + 1);
   }
 
+  /**
+   * Framing per mode. Close-ups use an integer 2× zoom on the hero (the 60 px source becomes a
+   * 120 px-tall hero on screen) and keep the feet above the UI sheet that covers the lower screen.
+   */
   private layout(): void {
     if (!this.env) return;
-    const docked = (this.mode.kind === 'hearth' && this.mode.mood === 'prepare') || this.mode.kind === 'forge';
-    this.world.y = frameOffset(docked ? 'docked' : 'full', this.env.floorY, this.ctx.height);
+    const h = this.ctx.height;
+    const m = this.mode;
+    if (m.kind === 'forge') { this.zoomTarget = 2; this.focusYTarget = Math.round(h * 0.35); }
+    else if (m.kind === 'preview') { this.zoomTarget = 2; this.focusYTarget = Math.round(h * 0.43); }
+    else if (m.kind === 'hearth' && m.mood === 'prepare') { this.zoomTarget = 1; this.focusYTarget = this.env.floorY + frameOffset('docked', this.env.floorY, h); }
+    else { this.zoomTarget = 1; this.focusYTarget = this.env.floorY; }
+    if (!this.framed || this.ctx.reducedMotion) { this.zoom = this.zoomTarget; this.focusY = this.focusYTarget; this.framed = true; }
+  }
+
+  private placeWorld(dt: number): void {
+    const env = this.env!;
+    const k = Math.min(1, dt * 7);
+    this.zoom += (this.zoomTarget - this.zoom) * k;
+    if (Math.abs(this.zoom - this.zoomTarget) < 0.01) this.zoom = this.zoomTarget;
+    this.focusY += (this.focusYTarget - this.focusY) * k;
+    const z = this.zoom;
+    // horizontally: at 1× the room is shown whole; zoomed in, the hero is centred (clamped to the room)
+    const heroX = this.hero?.x ?? env.w / 2;
+    let x = z === 1 ? 0 : env.w / 2 - heroX * z;
+    x = Math.min(0, Math.max(env.w - env.w * z, x));
+    const y = this.focusY - env.floorY * z;
+    this.world.scale.set(z);
+    this.world.position.set(Math.round(x + this.cam.offset.x), Math.round(y + this.cam.offset.y));
   }
 
   // ── behaviour AI ─────────────────────────────────────────────────────────────────────────
@@ -263,8 +296,7 @@ export class HearthScene implements PixiScene {
     this.fx.render(drawFloatWord);
     this.cam.update(dt);
     this.envView.update(t);
-    this.envView.parallax(this.cam.offset.x, this.cam.offset.y);
-    this.world.x = Math.round(this.cam.offset.x);
+    this.placeWorld(dt);
   }
 
   private updateForge(dt: number): void {
@@ -330,7 +362,9 @@ export class HearthScene implements PixiScene {
     const env = this.env;
     const hero = this.hero;
     if (!env || !hero || this.forge) return;
-    const wy = y - this.world.y;
+    const z = this.world.scale.x || 1;
+    x = (x - this.world.x) / z;
+    const wy = (y - this.world.y) / z;
     if (hero.contains(x, wy)) {
       sfx.play('ui_tap');
       hero.rig.play('cheer');

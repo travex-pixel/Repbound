@@ -110,3 +110,5 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
 `framing.ts` names the CSS rule, so a change to one must change both.
 
 **Save ordering on navigation (D-023).** Coalesce one synchronous action in a microtask. Create each outstanding IndexedDB transaction while the document is active. Each newer batch includes unacknowledged keys and reads their latest mirror values, so an older batch cannot clear a newer error or bring back a deleted key. Explicit retries preserve backup and slot writes together.
+
+D-023 is a P1 because a player can lose the workout they just confirmed. Test the two distinct save points by reloading inside the Forge and Equip clicks. Flush only the initial empty hero so the test exercises normal IndexedDB submission for both player actions.

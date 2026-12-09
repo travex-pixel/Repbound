@@ -1,0 +1,4 @@
+functions/_shared/core.js
+.env
+.env.*
+.temp/

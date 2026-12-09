@@ -1,6 +1,6 @@
 // The Arena: the boss (or a rival) waiting, the rival line-up, and the battle playback itself.
 // Battles are played from the simulator's event log; the canvas never decides an outcome.
-import { Container } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import type { BattleEvent, BattleResult, BattleSetup, HeroLook } from '../../../core/types';
 import { SIM_TICK_HZ } from '../../../core/types';
 import { createArena, type Arena } from '../../env/arena';
@@ -74,6 +74,7 @@ export class ArenaScene implements PixiScene {
   readonly id = 'arena';
   private ctx!: SceneContext;
   private readonly world = new Container({ label: 'world' });
+  private readonly dangerLane = new Graphics({ label: 'boss-windup' });
   private readonly actorsLayer = new Container({ label: 'actors' });
   private env: Arena | null = null;
   private envView: EnvView | null = null;
@@ -201,7 +202,7 @@ export class ArenaScene implements PixiScene {
     this.env = createArena(this.ctx.width, this.ctx.height, { variant });
     this.envView = new EnvView(this.ctx, this.env);
     this.world.removeChildren();
-    this.world.addChild(this.envView.back, this.actorsLayer, this.envView.front, this.fx.sprite);
+    this.world.addChild(this.envView.back, this.dangerLane, this.actorsLayer, this.envView.front, this.fx.sprite);
   }
 
   private ensureHeroA(look: HeroLook): HeroActor {
@@ -524,30 +525,39 @@ export class ArenaScene implements PixiScene {
 
   private drawTelegraph(): void {
     const bt = this.battle;
-    const env = this.env!;
-    if (!bt || !bt.telegraph || bt.t > bt.telegraph.until) { this.fx.under = null; return; }
-    const tg = bt.telegraph;
+    const tg = bt?.telegraph;
     const boss = this.boss;
-    if (!boss) { this.fx.under = null; return; }
-    // the lane ends where a hero standing `lane` sim units from the boss is drawn (same mapping as the layout)
-    const bx = boss.sx;
-    const far = tg.lane >= 999 ? (boss.facing < 0 ? 0 : env.w) : bx + boss.facing * screenGap(tg.lane, env.w);
-    const x0 = Math.min(bx, far), x1 = Math.max(bx, far);
-    const k = Math.min(1, (bt.t - tg.from) / Math.max(0.1, tg.until - tg.from));
-    const pulse = this.ctx.reducedMotion ? 0.5 : 0.35 + 0.25 * Math.sin(bt.t * 18);
-    this.fx.under = (c) => {
-      const y0 = env.floorBand.y0;
-      const h = Math.max(4, env.floorBand.y1 - env.floorBand.y0);
-      c.fillStyle = `rgba(217,83,79,${(0.18 + pulse * 0.35).toFixed(3)})`;
-      c.fillRect(Math.round(x0), y0, Math.round(x1 - x0), h);
-      // the fill sweeps toward the strike so the timing reads
-      c.fillStyle = 'rgba(255,214,150,0.55)';
-      const fillW = Math.round((x1 - x0) * k);
-      c.fillRect(Math.round(boss.facing < 0 ? x1 - fillW : x0), y0 + h - 1, fillW, 1);
-      c.fillStyle = '#e8b75a';
-      c.fillRect(Math.round(x0), y0, 1, h);
-      c.fillRect(Math.round(x1) - 1, y0, 1, h);
-    };
+    const env = this.env!;
+    const lane = this.dangerLane;
+    if (!bt || !tg || !boss || bt.t > tg.until) {
+      lane.visible = false;
+      return;
+    }
+    lane.visible = true;
+
+    // Use the same distance mapping as the fighters so the far edge marks the actual attack range.
+    const origin = Math.round(boss.sx);
+    const far = tg.lane >= 999 ? (boss.facing < 0 ? 0 : env.w) : Math.round(origin + boss.facing * screenGap(tg.lane, env.w));
+    const left = Math.min(origin, far);
+    const width = Math.abs(origin - far);
+    const { y0, y1 } = env.floorBand;
+    const height = y1 - y0;
+    lane.clear();
+    lane.rect(left, y0, width, height).fill({ color: 0xc0392b, alpha: 0.42 });
+
+    // Arrowheads carry direction even in grayscale. Keep them stationary and below the fighters' feet.
+    const midY = y1 - 8;
+    for (let offset = 6; offset + 6 <= width; offset += 15) {
+      const x = origin + boss.facing * offset;
+      lane.rect(x, midY - 2, 2, 1).rect(x + boss.facing * 2, midY - 1, 2, 1)
+        .rect(x + boss.facing * 4, midY, 2, 1).rect(x + boss.facing * 2, midY + 1, 2, 1)
+        .rect(x, midY + 2, 2, 1);
+    }
+    lane.fill(0xffce87);
+    lane.rect(left, y1 - 3, width, 3).fill(0x431c1b);
+    const progress = Math.min(1, (bt.t - tg.from) / Math.max(0.1, tg.until - tg.from));
+    const filled = Math.round(width * progress);
+    lane.rect(boss.facing < 0 ? origin - filled : origin, y1 - 2, filled, 2).fill(0xffce87);
   }
 
   tap(x: number, y: number): void {

@@ -294,7 +294,7 @@ export class BossActor {
   get sx(): number { return this.x + this.shift; }
 }
 
-// ── FX canvas: particles, telegraphs, floating words ─────────────────────────────────────────
+// ── FX canvas: particles and floating words ─────────────────────────────────────────
 
 export interface FloatWord { text: string; x: number; y: number; color: string; life: number; age: number; big: boolean }
 
@@ -304,8 +304,6 @@ export class FxLayer {
   readonly words: FloatWord[] = [];
   private readonly live: LiveCanvas;
   private readonly owner: TextureOwner;
-  /** Extra drawing before particles (telegraph lanes, rings). Reset every frame by the scene. */
-  under: ((c: CanvasRenderingContext2D) => void) | null = null;
   private particleScale = 1;
 
   constructor(ctx: SceneContext, seed = 7) {
@@ -346,7 +344,6 @@ export class FxLayer {
   render(drawWord: (c: CanvasRenderingContext2D, w: FloatWord) => void): void {
     const c = this.live.ctx;
     c.clearRect(0, 0, this.live.canvas.width, this.live.canvas.height);
-    this.under?.(c);
     this.particles.draw(c);
     for (const w of this.words) drawWord(c, w);
     this.live.refresh();

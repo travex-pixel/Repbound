@@ -112,3 +112,9 @@ Adding a face option:
 4. Check that the option changes pixels against index 0 on both frames (the test does this) and wraps modulo.
 5. Facial hair stays male-only and must be clipped to `facePath`.
 6. Do not change the 22 px head, the face window position or any dimension the rig tests fix.
+
+## Status
+
+Everything above is implemented and covered by `tests/unit/render.head.test.ts`. Planned (not built): a head grid view in
+`src/render/dev/riglab.ts`; a visual check of hair under real helm and hood art; a check of deep skin tones under the
+Hearth and night lighting; inspection of hair motion under gust in motion.

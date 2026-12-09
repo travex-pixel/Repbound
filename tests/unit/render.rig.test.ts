@@ -1,0 +1,223 @@
+import { describe, expect, it } from 'vitest';
+import type { HeroLook, Morphology } from '../../src/core/types';
+import { CLIP_IDS, CLIPS, eventsBetween, sampleClip } from '../../src/render/rig/clips';
+import { HeroRig } from '../../src/render/rig/HeroRig';
+import { resolveStyle } from '../../src/render/rig/itemStyles';
+import { resolvePalette, SKIN_TONES } from '../../src/render/rig/palettes';
+import { blendPose, CH, N_CHANNELS, newPose } from '../../src/render/rig/pose';
+import { apply, clampMorph, dimsFor, MAX_WIDTH_GROWTH } from '../../src/render/rig/skeleton';
+import { familyWeights, moveStyleFor } from '../../src/render/rig/style';
+
+const M0: Morphology = { armMass: 0, chestMass: 0, legMass: 0, shoulderWidth: 0, leanness: 0, posture: 0 };
+const M1: Morphology = { armMass: 1, chestMass: 1, legMass: 1, shoulderWidth: 1, leanness: 1, posture: 1 };
+const look = (over: Partial<HeroLook> = {}): HeroLook => ({
+  appearance: { skinTone: 2, hairColor: 0, hairStyle: 0, build: 0.5, eyeColor: 0 },
+  morphology: { armMass: 0.5, chestMass: 0.5, legMass: 0.5, shoulderWidth: 0.5, leanness: 0.5, posture: 0.5 },
+  stage: 1, archetypeId: 'iron', primaryFamily: 'iron', palette: 'iron', layers: [], weaponKind: 'fists', aura: 0.3, ...over,
+});
+
+describe('pose blending', () => {
+  it('converges to the target', () => {
+    const cur = newPose(), tgt = newPose();
+    tgt[CH.lean] = 0.6; tgt[CH.rootX] = 10;
+    for (let i = 0; i < 120; i++) blendPose(cur, tgt, 14, 1 / 60);
+    expect(cur[CH.lean]).toBeCloseTo(0.6, 3);
+    expect(cur[CH.rootX]).toBeCloseTo(10, 2);
+  });
+  it('is frame-rate independent', () => {
+    const run = (fps: number) => {
+      const cur = newPose(), tgt = newPose();
+      tgt[CH.armF0] = 2;
+      for (let i = 0; i < fps * 0.5; i++) blendPose(cur, tgt, 14, 1 / fps);
+      return cur[CH.armF0];
+    };
+    expect(run(30)).toBeCloseTo(run(240), 6);
+    expect(run(60)).toBeCloseTo(run(120), 6);
+  });
+});
+
+describe('clips', () => {
+  it('has every clip the spec lists, all well formed', () => {
+    for (const id of ['idle', 'blink', 'walk', 'run', 'windupLight', 'strikeLight', 'windupHeavy', 'strikeHeavy', 'recover', 'dodge', 'block', 'hit', 'stagger', 'victory', 'defeat', 'cast', 'sit', 'sleep', 'stretch', 'sharpen', 'practise', 'inspect', 'cheer', 'transform']) {
+      expect(CLIP_IDS).toContain(id);
+      const c = CLIPS[id as keyof typeof CLIPS];
+      expect(c.keys.length).toBeGreaterThanOrEqual(2);
+      expect(c.keys[0].pose.length).toBe(N_CHANNELS);
+      for (let i = 1; i < c.keys.length; i++) expect(c.keys[i].t).toBeGreaterThanOrEqual(c.keys[i - 1].t);
+      expect(c.keys[c.keys.length - 1].t).toBeLessThanOrEqual(c.duration + 1e-9);
+    }
+  });
+  it('samples keys exactly and interpolates between them; loops wrap', () => {
+    const c = CLIPS.walk, out = newPose();
+    sampleClip(c, 0, out);
+    expect(out[CH.legF0]).toBeCloseTo(c.keys[0].pose[CH.legF0], 6);
+    sampleClip(c, c.duration, out);
+    expect(out[CH.legF0]).toBeCloseTo(c.keys[0].pose[CH.legF0], 6);
+    sampleClip(c, c.duration * 3 + 0.18, out);
+    expect(out[CH.legF0]).toBeCloseTo(c.keys[1].pose[CH.legF0], 6);
+    const mid = newPose();
+    sampleClip(CLIPS.strikeLight, 0.035, mid);
+    const a = CLIPS.strikeLight.keys[0].pose[CH.armF0], b = CLIPS.strikeLight.keys[1].pose[CH.armF0];
+    expect(mid[CH.armF0]).toBeGreaterThan(Math.min(a, b));
+    expect(mid[CH.armF0]).toBeLessThan(Math.max(a, b));
+  });
+  it('strikes emit exactly one contact event, once', () => {
+    for (const id of ['strikeLight', 'strikeHeavy'] as const) {
+      let n = 0;
+      eventsBetween(CLIPS[id], 0, CLIPS[id].duration, (e) => { if (e.name === 'contact') n++; });
+      expect(n).toBe(1);
+    }
+  });
+  it('HeroRig fires contact from update, then returns to idle', () => {
+    const r = new HeroRig(look());
+    const seen: string[] = [];
+    r.play('strikeHeavy', { onEvent: (n) => seen.push(n) });
+    for (let i = 0; i < 90; i++) r.update(1 / 60);
+    expect(seen.filter((s) => s === 'contact')).toHaveLength(1);
+    expect(seen).toContain('end');
+    expect(r.currentClip).toBe('idle');
+  });
+  it('holding clips stay; wind-up holds until the strike', () => {
+    const r = new HeroRig(look());
+    r.play('windupHeavy');
+    for (let i = 0; i < 120; i++) r.update(1 / 60);
+    expect(r.currentClip).toBe('windupHeavy');
+    r.play('sleep');
+    for (let i = 0; i < 200; i++) r.update(1 / 60);
+    expect(r.currentClip).toBe('sleep');
+  });
+  it('contact time does not depend on frame rate', () => {
+    const t = (fps: number) => {
+      const r = new HeroRig(look());
+      let at = -1, k = 0;
+      r.play('strikeHeavy', { onEvent: (n) => { if (n === 'contact') at = k / fps; } });
+      for (; k < fps; k++) r.update(1 / fps);
+      return at;
+    };
+    expect(Math.abs(t(30) - 0.12)).toBeLessThan(1 / 30 + 1e-9);
+    expect(Math.abs(t(240) - 0.12)).toBeLessThan(1 / 240 + 1e-9);
+  });
+});
+
+describe('morphology', () => {
+  it('clamps every channel into 0..1', () => {
+    const c = clampMorph({ armMass: 5, chestMass: -3, legMass: NaN, shoulderWidth: 0.4, leanness: 2, posture: -1 });
+    expect(c).toEqual({ armMass: 1, chestMass: 0, legMass: 0, shoulderWidth: 0.4, leanness: 1, posture: 0 });
+  });
+  it('widths grow at most +60% and never change the head', () => {
+    const a = dimsFor(M0), b = dimsFor({ ...M1, leanness: 0 });
+    expect(b.aw / a.aw).toBeLessThanOrEqual(1 + MAX_WIDTH_GROWTH + 1e-9);
+    expect(b.tw / a.tw).toBeLessThanOrEqual(1 + MAX_WIDTH_GROWTH + 1e-9);
+    expect(b.sw / a.sw).toBeLessThanOrEqual(1 + MAX_WIDTH_GROWTH + 1e-9);
+    expect(b.sw).toBeGreaterThan(a.sw);
+    expect(b.R).toBe(a.R);
+    const wild = dimsFor({ armMass: 9, chestMass: 9, legMass: 9, shoulderWidth: 9, leanness: 0, posture: 9 });
+    expect(wild.aw / a.aw).toBeLessThanOrEqual(1.6 + 1e-9);
+  });
+  it('Novice is about 60 px tall with a 22 px head', () => {
+    const r = new HeroRig(look({ stage: 0, morphology: M0 }));
+    const d = dimsFor(M0);
+    expect(d.R * 2).toBe(22);
+    const top = r.anchors(0, 0, 1).aboveHead.y; // head top region
+    expect(top).toBeLessThan(-45);
+    // ground to the tip of the tallest hair spike (1.9 R above the skull centre)
+    const total = d.thighL + d.shinL + d.torso + (d.R - 1) + 1.9 * d.R;
+    expect(total).toBeGreaterThan(56);
+    expect(total).toBeLessThan(62);
+  });
+});
+
+describe('rig', () => {
+  it('feet rest on the ground at idle and the root is where we drew it', () => {
+    const r = new HeroRig(look());
+    for (let i = 0; i < 30; i++) r.update(1 / 60);
+    const a = r.anchors(100, 200, 1);
+    expect(a.feet).toEqual({ x: 100, y: 200 });
+    expect(a.head.y).toBeLessThan(a.chest.y);
+    expect(a.chest.y).toBeLessThan(200);
+  });
+  it('facing -1 mirrors anchors about the feet', () => {
+    const r = new HeroRig(look());
+    r.play('strikeHeavy');
+    for (let i = 0; i < 10; i++) r.update(1 / 60);
+    const R = r.anchors(0, 0, 1), L = r.anchors(0, 0, -1);
+    expect(L.hand.x).toBeCloseTo(-R.hand.x, 6);
+    expect(L.hand.y).toBeCloseTo(R.hand.y, 6);
+  });
+  it('the strike reaches forward of the idle weapon tip', () => {
+    const r = new HeroRig(look({ weaponKind: 'sword' }));
+    for (let i = 0; i < 30; i++) r.update(1 / 60);
+    const idle = r.anchors(0, 0, 1).hand.x;
+    r.play('strikeHeavy');
+    for (let i = 0; i < 12; i++) r.update(1 / 60);
+    expect(r.anchors(0, 0, 1).hand.x).toBeGreaterThan(idle + 8);
+  });
+  it('lying down (sleep) puts the head near the ground', () => {
+    const r = new HeroRig(look());
+    r.play('sleep');
+    for (let i = 0; i < 400; i++) r.update(1 / 60);
+    expect(r.anchors(0, 0, 1).head.y).toBeGreaterThan(-14);
+  });
+  it('expressions follow the clip unless forced', () => {
+    const r = new HeroRig(look());
+    expect(r.expression).toBe('neutral');
+    r.play('victory');
+    expect(r.expression).toBe('happy');
+    r.setExpression('hurt');
+    expect(r.expression).toBe('hurt');
+    r.setExpression(null);
+    expect(r.expression).toBe('happy');
+  });
+  it('setLook swaps the look without breaking the pose', () => {
+    const r = new HeroRig(look());
+    r.setLook(look({ stage: 3, palette: 'gale', primaryFamily: 'gale', archetypeId: 'gale' }));
+    r.update(1 / 60);
+    expect(r.look.stage).toBe(3);
+  });
+});
+
+describe('movement style', () => {
+  it('derives distinct styles per family; nobody is "better" (same total weight)', () => {
+    const s = (f: 'iron' | 'gale' | 'flow') => moveStyleFor(look({ archetypeId: f, primaryFamily: f }));
+    expect(s('iron').spread).toBeGreaterThan(s('flow').spread);
+    expect(s('iron').tempo).toBeLessThan(s('gale').tempo);
+    expect(s('gale').lean).toBeGreaterThan(s('flow').lean);
+    expect(s('gale').stride).toBeGreaterThan(s('iron').stride);
+    expect(s('iron').twoHand).toBeGreaterThan(0.9);
+    expect(s('flow').martial).toBeGreaterThan(0.9);
+  });
+  it('hybrids blend 62/38 and balanced is thirds', () => {
+    const w = familyWeights(look({ archetypeId: 'gale+iron', primaryFamily: 'gale' }));
+    expect(w).toEqual([['gale', 0.62], ['iron', 0.38]]);
+    const iron = moveStyleFor(look({ archetypeId: 'iron', primaryFamily: 'iron' }));
+    const gale = moveStyleFor(look({ archetypeId: 'gale', primaryFamily: 'gale' }));
+    const hyb = moveStyleFor(look({ archetypeId: 'gale+iron', primaryFamily: 'gale' }));
+    expect(hyb.tempo).toBeGreaterThan(iron.tempo);
+    expect(hyb.tempo).toBeLessThan(gale.tempo);
+    expect(familyWeights(look({ archetypeId: 'balanced' })).reduce((a, [, x]) => a + x, 0)).toBeCloseTo(1, 9);
+  });
+});
+
+describe('palettes and items', () => {
+  it('six diverse skin tones, all distinct', () => {
+    expect(new Set(SKIN_TONES).size).toBe(6);
+  });
+  it('hybrid palette mixes primary outfit with secondary accent', () => {
+    const p = resolvePalette('gale+iron', 'gale');
+    expect(p.family).toBe('gale');
+    expect(p.secondaryFamily).toBe('iron');
+    expect(p.a2).not.toBe(resolvePalette('gale', 'gale').a2);
+  });
+  it('unknown item ids still resolve to a sensible style for every slot', () => {
+    const pal = resolvePalette('flow', 'flow');
+    for (const slot of ['weapon', 'head', 'body', 'arms', 'legs', 'feet', 'back'] as const) {
+      const s = resolveStyle('mystery-thing-123', slot, pal, undefined, 'sword');
+      expect(s.shape).toBeTruthy();
+      expect(s.colors.main).toMatch(/^#[0-9a-f]{6}$/);
+    }
+    expect(resolveStyle('x', 'body', pal, '#112233').colors.main).toBe('#112233');
+  });
+  it('apply() maps bone points', () => {
+    expect(apply([1, 0, 0, 1, 5, 6], 1, 2)).toEqual([6, 8]);
+  });
+});

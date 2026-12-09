@@ -117,6 +117,25 @@ export function SessionForm(props: { draft: Draft; onChange(d: Draft): void; hid
   );
 }
 
+/** Keep the text being typed until blur, including an empty field or a trailing decimal separator. */
+function ExerciseNumber({ label, unit, value, min, max, onChange }: {
+  label: string; unit: 'kg' | 'sets' | 'reps'; value: number; min: number; max: number; onChange(value: number): void;
+}) {
+  const [text, setText] = useState<string | null>(null);
+  const decimal = unit === 'kg';
+  function edit(next: string) {
+    if (!(decimal ? /^\d*(?:[.,]\d*)?$/ : /^\d*$/).test(next)) return;
+    setText(next);
+    const parsed = Number(next.replace(',', '.'));
+    onChange(Number.isNaN(parsed) ? min : Math.min(max, Math.max(min, parsed)));
+  }
+  return <label className="mini-field grow">
+    <input inputMode={decimal ? 'decimal' : 'numeric'} aria-label={label} value={text ?? value}
+      onChange={event => edit(event.target.value)} onBlur={() => setText(null)} />
+    <span>{unit}</span>
+  </label>;
+}
+
 function ExerciseEditor(props: { category: ActivityCategory; items: ExerciseSet[]; onChange(e: ExerciseSet[]): void }) {
   const { category, items, onChange } = props;
   const [adding, setAdding] = useState(false);
@@ -126,7 +145,6 @@ function ExerciseEditor(props: { category: ActivityCategory; items: ExerciseSet[
     return EXERCISES.filter((e) => e.category === category && (!needle || e.name.toLowerCase().includes(needle))).slice(0, 8);
   }, [q, category]);
   const upd = (i: number, p: Partial<ExerciseSet>) => onChange(items.map((e, j) => (j === i ? { ...e, ...p } : e)));
-  const num = (v: string, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(Number(v) || lo)));
   return (
     <div className="stack tight">
       <span className="label">Exercises</span>
@@ -137,12 +155,12 @@ function ExerciseEditor(props: { category: ActivityCategory; items: ExerciseSet[
             <div className="row between"><b>{def?.name ?? e.exerciseId}</b>
               <button className="icon-btn" aria-label="Remove exercise" onClick={() => onChange(items.filter((_, j) => j !== i))}><IconClose /></button></div>
             <div className="row" style={{ gap: 6 }}>
-              <label className="mini-field grow"><input inputMode="numeric" aria-label="Sets" value={e.sets} onChange={(ev) => upd(i, { sets: num(ev.target.value, 1, 20) })} /><span>sets</span></label>
+              <ExerciseNumber label="Sets" unit="sets" value={e.sets} min={1} max={20} onChange={v => upd(i, { sets: v })} />
               <span className="muted">×</span>
-              <label className="mini-field grow"><input inputMode="numeric" aria-label="Reps" value={e.reps} onChange={(ev) => upd(i, { reps: num(ev.target.value, 1, 100) })} /><span>reps</span></label>
+              <ExerciseNumber label="Reps" unit="reps" value={e.reps} min={1} max={100} onChange={v => upd(i, { reps: v })} />
               {category === 'strength' && (<>
                 <span className="muted">×</span>
-                <label className="mini-field grow"><input inputMode="decimal" aria-label="Load in kilograms" value={e.loadKg ?? 0} onChange={(ev) => upd(i, { loadKg: Math.min(500, Math.max(0, Number(ev.target.value) || 0)) })} /><span>kg</span></label>
+                <ExerciseNumber label="Load in kilograms" unit="kg" value={e.loadKg ?? 0} min={0} max={500} onChange={v => upd(i, { loadKg: v })} />
               </>)}
             </div>
           </div>

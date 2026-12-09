@@ -115,3 +115,22 @@ for (const s of SIZES) {
     expect(errors).toEqual([]);
   });
 }
+
+test('reduced motion pauses Studio previews until the artist chooses Play', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, '?clip=walk');
+  const play = page.getByRole('button', { name: 'Play', exact: true });
+  await expect(play).toBeVisible();
+  const frames = () => page.locator('[data-testid="studio"] canvas').evaluateAll((canvases) =>
+    canvases.map((canvas) => (canvas as HTMLCanvasElement).toDataURL()));
+  const first = await frames();
+  expect(first).toHaveLength(3);
+  await page.waitForTimeout(300);
+  expect(await frames()).toEqual(first);
+  await play.click();
+  await expect.poll(frames).not.toEqual(first);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(play).toBeVisible();
+});

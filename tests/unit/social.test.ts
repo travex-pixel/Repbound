@@ -30,6 +30,7 @@ describe('simulated rivals', () => {
     for (const r of rivals) expect(r.card.combat.stats.hp).toBeGreaterThan(100);
   });
   it('are visually diverse', () => {
+    expect(new Set(rivals.map((r) => r.card.look.appearance.frame))).toEqual(new Set(['female', 'male']));
     expect(new Set(rivals.map((r) => r.card.look.appearance.skinTone)).size).toBeGreaterThanOrEqual(5);
     expect(new Set(rivals.map((r) => r.card.look.appearance.hairColor)).size).toBeGreaterThanOrEqual(5);
   });

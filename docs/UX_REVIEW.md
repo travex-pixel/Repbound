@@ -39,3 +39,21 @@ On the solid panel colour (#221a15), the normal text token (#f1e6d2) measures 13
 ## Limits
 
 The inspected route completed with reduced motion requested. Motion safety for other animation paths remains unmeasured. No timed first-impression study, physical sunlight reading test, instrumented end-to-end 100 ms audio/visual latency test or real-device accessibility audit was run. These checks remain **NOT VERIFIED**. Live friend linking and network challenges require a configured backend. No production save was touched. The tutorial fight’s win policy remains the owner’s decision.
+
+## Retest of the proposed fixes
+
+A local production-mode build combined the seven review fixes (#5, #6, #9–#13) with the favicon, accessible Settings names, Studio motion preference, keyboard focus and save-import confirmation (#38, #43–#45, #48). The checkout started at `336edb6`. Two overlapping edits needed reconciliation. The title keeps the new workout promise and confirmation sound. The sheet keeps its accessible name and keyboard focus handling. Typecheck and lint passed. All 22 selected Chromium cases passed in 4.8 minutes, covering the player journey, sound, results, Hearth repeat, Settings, imports, Studio and viewport controls. This combination has not been deployed.
+
+| Player action | Observed result |
+|---|---|
+| Create a hero, practise in a demo, reload, exit the demo | The player's complete exported save and XP matched their pre-practice values. Confirming a workout in the player slot then produced exactly one workout and positive XP. |
+| Finish the first fight, return to Hearth, reload | The result explained the finishing hit and suggested what to train. The hero returned with the same workout, level and equipped item. |
+| Repeat from Hearth | The first tap opened the populated confirmation. Cancelling kept the workout count unchanged. Confirming with the second tap added one session. |
+| Open Settings with a keyboard | The sheet and switches exposed their visible names. Tab cycled within the sheet, and Escape returned focus to Menu. Volume and all three battle-speed controls measured at least 44×44 CSS px at five tested widths. |
+| Edit a hero in Studio | The preview remained visible during mobile physique editing. System reduced motion paused the canvases until Play was selected. |
+
+| Title · 390×844 | Battle results · 390×844 | Returning Hearth · 390×844 |
+|---|---|---|
+| ![Title with the workout promise](qa/ux-review/combined/title.png) | ![Victory with the finishing hit, training suggestion and equipment reward](qa/ux-review/combined/results.png) | ![Hearth with Repeat last workout](qa/ux-review/combined/hearth.png) |
+
+These captures are from local Chromium. Physical-device sound, sunlight legibility, human first-impression timing and end-to-end feedback latency remain **NOT VERIFIED**.

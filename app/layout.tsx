@@ -8,7 +8,19 @@ import '@fontsource/pixelify-sans/500.css';
 import './globals.css';
 import SwRegister from './SwRegister';
 
+const shareTitle = 'REPBOUND: Every rep shapes your legend';
+const shareDescription = 'A fantasy RPG where your real workouts forge a living hero.';
+const shareImage = '/og-image.png';
+
 export const metadata: Metadata = {
+  metadataBase: new URL('https://repbound.vercel.app'),
+  openGraph: {
+    type: 'website', url: '/', siteName: 'REPBOUND', locale: 'en_AU',
+    title: shareTitle, description: shareDescription,
+    images: [{ url: shareImage, width: 1200, height: 630, type: 'image/png', alt: 'REPBOUND hero resting by a fire in the moonlit camp' }],
+  },
+  twitter: { card: 'summary_large_image', title: shareTitle, description: shareDescription, images: [shareImage] },
+  icons: { apple: [{ url: 'https://repbound.vercel.app/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }], icon: '/icons/icon-192.png' },
   title: 'REPBOUND',
   description: 'Every rep shapes your legend. A fantasy RPG where real workouts forge a living hero.',
   applicationName: 'REPBOUND',

@@ -41,6 +41,32 @@ try {
     await page.waitForTimeout(1500);
     await shot('01-title');
   });
+  await step('social preview metadata and images', async () => {
+    const tags = await page.locator('head meta').evaluateAll(nodes =>
+      Object.fromEntries(nodes.map(node => [node.getAttribute('property') ?? node.name, node.content])));
+    const origin = 'https://repbound.vercel.app';
+    const expected = {
+      'og:type': 'website', 'og:url': origin, 'og:site_name': 'REPBOUND', 'og:locale': 'en_AU',
+      'og:title': 'REPBOUND: Every rep shapes your legend', 'og:image': origin + '/og-image.png',
+      'og:image:width': '1200', 'og:image:height': '630', 'og:image:type': 'image/png',
+      'twitter:card': 'summary_large_image', 'twitter:title': tags['og:title'],
+      'twitter:description': tags['og:description'], 'twitter:image': tags['og:image'],
+    };
+    for (const [key, value] of Object.entries(expected)) {
+      if (tags[key] !== value) throw new Error(key + ' mismatch: ' + tags[key]);
+    }
+    if (!tags['og:description'] || !tags['og:image:alt']) throw new Error('Missing social description or image alt');
+    const apple = await page.locator('link[rel="apple-touch-icon"][sizes="180x180"]').getAttribute('href');
+    for (const image of [tags['og:image'], apple]) {
+      // On a PR, check the asset on that deployment even though metadata is canonical.
+      const path = new URL(image, root).pathname;
+      const result = await page.evaluate(async url => {
+        const r = await fetch(url);
+        return [r.status, r.headers.get('content-type')];
+      }, path);
+      if (result[0] !== 200 || result[1] !== 'image/png') throw new Error(path + ': ' + result);
+    }
+  });
   await step('new player: look, premise, sample session, forge', async () => {
     await tid('btn-begin').click();
     await tid('input-name').fill('Smoke');

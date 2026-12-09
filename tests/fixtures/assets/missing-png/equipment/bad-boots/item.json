@@ -1,0 +1,3 @@
+{ "id": "bad-boots", "name": "Bad Boots", "slot": "feet", "rarity": "common", "stats": {}, "description": "x",
+  "unlock": { "kind": "starter" }, "sprites": { "boot.png": { "pivot": [1, 1], "size": [4, 4] } },
+  "layers": [ { "bone": "footF", "sprite": "png:equipment/bad-boots/boot.png", "z": 0 } ] }

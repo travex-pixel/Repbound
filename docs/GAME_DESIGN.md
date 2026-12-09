@@ -75,8 +75,8 @@ Strength region tweaks: `lower` moves 0.05 from power to endurance and feeds `le
 **Mastery XP** comes from consistency, not volume: +6 for the first credited session of a day, +12 bonus
 once per ISO week with ≥ 3 active days, +4 per distinct category used in a week (max 3 categories).
 
-**Rating** shown to players (0–100, bounded, concave): `rating = 100 × x / (x + K)` with `K = 900` per
-attribute (Mastery `K = 400`), plus a floor of 3 for every hero. `x` is attribute XP in effort units.
+**Rating** shown to players (0–100, bounded, concave): `rating = 3 + 97 × x / (x + K)` with `K = 900` per
+attribute (Mastery `K = 400`): every hero starts at 3 and every session's gain is visible. `x` is attribute XP in effort units.
 Lifting twice as much does not double anything: load only matters through personal bests.
 
 ## Hero level and stages

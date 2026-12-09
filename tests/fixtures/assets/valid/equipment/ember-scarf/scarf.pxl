@@ -1,0 +1,9 @@
+// tiny ember scarf, 8x4
+. = transparent
+a = #b8321f
+b = #e8742a
+
+.aaaaaa.
+abbbbbba
+.aaaaaa.
+..a..a..

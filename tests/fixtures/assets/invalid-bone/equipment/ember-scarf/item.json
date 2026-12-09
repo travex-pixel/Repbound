@@ -1,0 +1,3 @@
+{ "id": "ember-scarf", "name": "Ember Scarf", "slot": "body", "rarity": "rare", "stats": {}, "description": "x",
+  "unlock": { "kind": "starter" }, "sprites": {},
+  "layers": [ { "bone": "chest", "sprite": "proc:a", "z": 0 }, { "bone": "nek", "sprite": "proc:b", "z": 0 } ] }

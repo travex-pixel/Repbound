@@ -1,5 +1,5 @@
 // Pure UI helpers: formatting, effort mapping, time arithmetic, history grouping. No DOM, no React.
-import { epochMs } from '../core/time';
+import { parseIso } from '../core/time';
 import type { ActivityCategory, AttributeId, FamilyId, RewardLine, Stage, Workout, WorkoutReward } from '../core/types';
 import { MUSCLE_GROUPS, type MuscleGroup, type MuscleRecord } from '../core/types';
 
@@ -165,8 +165,13 @@ export function rewardLineWords(line: RewardLine): string | null {
   return LINE_WORDS[line.kind] ?? line.label;
 }
 
+// Older saves also accept Date.parse-compatible dates, including date-only workout entries.
+function sessionTime(iso: string): number {
+  return parseIso(iso)?.ms ?? Date.parse(iso);
+}
+
 export function newestWorkoutFirst(a: Workout, b: Workout): number {
-  return epochMs(b.performedAt) - epochMs(a.performedAt);
+  return sessionTime(b.performedAt) - sessionTime(a.performedAt);
 }
 
 /** Group the ledger by local day (newest first), attaching what each session credited and why. */

@@ -12,7 +12,7 @@ import {
 } from './SessionForm';
 
 type Mode =
-  | { kind: 'confirm'; draft: Draft; sample?: boolean }
+  | { kind: 'confirm'; draft: Draft }
   | { kind: 'custom-pick' }
   | { kind: 'custom'; draft: Draft }
   | { kind: 'edit'; workout: Workout; draft: Draft }
@@ -51,7 +51,6 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
   };
   const remove = (w: Workout) => { store.deleteWorkout(w.id); close(); };
 
-  const sampleTemplate = BUILT_IN_TEMPLATES.find((t) => t.id === 'full-body')!;
 
   return (
     <>
@@ -64,14 +63,9 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
         )}>
         {onboarding && (
           <div className="stack" style={{ marginBottom: 12 }}>
-            <button className="tile hl" data-testid="btn-sample-session" style={{ width: '100%' }}
-              onClick={() => setMode({ kind: 'confirm', sample: true, draft: draftFromTemplate(sampleTemplate, 'Sample session') })}>
-              <CategoryIcon category="strength" />
-              <span className="t-name">Sample session</span>
-              <span className="fine">Log a sample session to see how it works. You can delete it later.</span>
-            </button>
-            <p className="muted">Or log your own, below.</p>
-            <button className="btn ghost" data-testid="btn-custom" onClick={() => setMode({ kind: 'custom-pick' })}><IconPlus width={18} height={18} />Log my own session</button>
+            <p>Log a workout you finished. Pick a template below or enter your own session.</p>
+            <button className="btn primary" data-testid="btn-custom" onClick={() => setMode({ kind: 'custom-pick' })}><IconPlus width={18} height={18} />Log my workout</button>
+            <button className="btn ghost" data-testid="btn-practice-demo" onClick={() => store.enterDemo('day1')}>Practise with a demo hero</button>
           </div>
         )}
         <div className="tiles" data-testid="template-grid">
@@ -108,14 +102,13 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
         </div>
       </Dock>
 
-      <Sheet open={mode?.kind === 'confirm'} onClose={close} title={mode?.kind === 'confirm' && mode.sample ? 'Sample session' : 'Confirm session'} initial="full" testid="confirm-sheet"
+      <Sheet open={mode?.kind === 'confirm'} onClose={close} title="Confirm session" initial="full" testid="confirm-sheet"
         footer={mode?.kind === 'confirm' && (
           <button className="btn primary block" data-sfx="confirm" data-testid="btn-forge-it" onClick={() => forge(mode.draft)}>Forge it</button>
         )}>
         {mode?.kind === 'confirm' && (
           <div className="stack">
             <div className="row"><CategoryIcon category={mode.draft.category} /><b>{mode.draft.title ?? CATEGORY_LABEL[mode.draft.category]}</b></div>
-            {mode.sample && <p className="fine gold">Sample session, labelled as such. You can delete it later.</p>}
             <SessionForm draft={mode.draft} onChange={(draft) => setMode({ ...mode, draft })} />
             {errors.map((e) => <p className="err" key={e}>{e}</p>)}
           </div>

@@ -37,8 +37,12 @@ test('@critical first two minutes: title to results, then reload keeps progress'
   await snap('03-premise');
   await page.getByTestId('btn-premise-next').click();
 
-  // sample session
-  await page.getByTestId('btn-sample-session').click();
+  // full-body workout
+  // Exploring a demo must preserve the new player's empty workout ledger.
+  await page.getByTestId('btn-practice-demo').click();
+  await page.getByTestId('btn-exit-demo').click();
+  expect(await page.evaluate(() => (window as unknown as { __REPBOUND_TEST__: Hook }).__REPBOUND_TEST__.store.getState().save!.workouts.length)).toBe(0);
+  await page.getByTestId('tpl-full-body').click();
   await expect(page.getByTestId('btn-forge-it')).toBeVisible();
   await snap('04-confirm');
   await page.getByTestId('btn-forge-it').click();

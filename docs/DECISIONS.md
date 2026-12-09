@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Artist Studio portrait controls (T90).** Studio projects the selected face shape, hairstyle and the rig’s full skin, hair and eye palettes into its preview and side-by-side views. Verified in Chromium at 390×844; see docs/qa/t90-studio-after-390.png.

@@ -7,9 +7,10 @@ import { ITEMS } from '../core/items/catalog';
 import { allItems, clearRegisteredItems, getItem, registerItems } from '../core/items/inventory';
 import { EQUIP_SLOTS, type BodyFrame, type EquipSlot, type HeroDress, type ItemDef, type MuscleGroup, type Stage } from '../core/types';
 import { CLIP_IDS, type ClipId } from '../render/rig/clips';
+import { EYE_COLORS, HAIR_COLORS, SKIN_TONES } from '../render/rig/palettes';
 import { HeroCanvas } from './HeroCanvas';
 import {
-  BACKGROUNDS, DRESSES, EXPRESSIONS, FRAMES, GROUP_LABELS, PHYSIQUE_PRESETS, PALETTES, REGIONS, SKIN_COUNT, ZOOMS,
+  BACKGROUNDS, DRESSES, EXPRESSIONS, FRAMES, GROUP_LABELS, PHYSIQUE_PRESETS, PALETTES, REGIONS, ZOOMS,
   buildStudioLook, clonePhysique, physiquePreset, withGroup, cacheBustingLoader, explainProblem, pngSpriteIds, spriteSourceFromRegistry, withSlot,
   type Background, type ExpressionChoice, type PreloadedSprites, type StudioSettings, type Zoom,
 } from './studioLogic';
@@ -61,6 +62,15 @@ function FieldGroup({ label, children }: { label: string; children: ReactNode })
   );
 }
 
+function ColourField({ label, colours, value, change }: { label: string; colours: readonly string[]; value: number; change(i: number): void }) {
+  return <FieldGroup label={label}><div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+    {colours.map((colour, i) => <button key={colour} className={`${BTN} ${value === i ? BTN_ON : BTN_OFF}`}
+      aria-label={`${label} ${i + 1}`} aria-pressed={value === i} onClick={() => change(i)}>
+      <span className="block h-5 w-5 rounded-full border border-line" style={{ backgroundColor: colour }} />
+    </button>)}
+  </div></FieldGroup>;
+}
+
 function initialParams() {
   const q = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
   const clip = q.get('clip');
@@ -88,6 +98,7 @@ export function ArtistStudio() {
   const [expression, setExpression] = useState<ExpressionChoice>('auto');
   const [paused, setPaused] = useState(false);
   const [settings, setSettings] = useState<StudioSettings>({ palette: 'flow', stage: 1, morph: 'neutral', skinTone: 1, equipment: {}, frame: 'male', dress: 'gear', physique: clonePhysique(physiquePreset('balanced')) });
+  const portrait = settings.portrait ?? { hairStyle: 0, hairColor: 0, eyeColor: 0, faceShape: 0 };
   const [preset, setPreset] = useState('balanced');
   const [pendingEquip, setPendingEquip] = useState<string[]>(params.equip);
   const [cmpArtist, setCmpArtist] = useState<string | null>(null);
@@ -239,9 +250,32 @@ export function ArtistStudio() {
               <FieldGroup label="Stage">
                 <Segmented label="Stage" value={settings.stage} options={[0, 1, 2, 3] as const} onChange={(v) => setSettings({ ...settings, stage: v as Stage })} />
               </FieldGroup>
-              <FieldGroup label="Skin tone">
-                <Segmented label="Skin tone" value={settings.skinTone} options={Array.from({ length: SKIN_COUNT }, (_, i) => i)} onChange={(v) => setSettings({ ...settings, skinTone: v })} fmt={(i) => String(i + 1)} />
-              </FieldGroup>
+              <details className="rounded-sm border border-line p-2">
+                <summary className="min-h-11 cursor-pointer content-center text-gold">Portrait</summary>
+                <div className="grid gap-3 pt-2">
+                  <ColourField label="Skin tone" colours={SKIN_TONES} value={settings.skinTone}
+                    change={skinTone => setSettings({ ...settings, skinTone })} />
+                  <ColourField label="Hair colour" colours={HAIR_COLORS} value={portrait.hairColor}
+                    change={hairColor => setSettings({ ...settings, portrait: { ...portrait, hairColor } })} />
+                  <ColourField label="Eye colour" colours={EYE_COLORS} value={portrait.eyeColor}
+                    change={eyeColor => setSettings({ ...settings, portrait: { ...portrait, eyeColor } })} />
+                  <Field label="Hairstyle">
+                    <select className={SELECT} value={portrait.hairStyle}
+                      onChange={e => setSettings({ ...settings, portrait: { ...portrait, hairStyle: Number(e.target.value) } })}>
+                      {(settings.frame === 'female' ? ['Ponytail', 'Side braid', 'Bob', 'Long waves', 'Bun', 'Pixie']
+                        : ['Messy crop', 'Swept back', 'Undercut', 'Top knot', 'Tied fringe', 'Braided ridge'])
+                        .map((name, i) => <option key={name} value={i}>{name}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Face shape">
+                    <select className={SELECT} value={portrait.faceShape ?? 0}
+                      onChange={e => setSettings({ ...settings, portrait: { ...portrait, faceShape: Number(e.target.value) } })}>
+                      {(settings.frame === 'female' ? ['Heart', 'Oval', 'Round', 'Slender'] : ['Square', 'Broad', 'Long', 'Round'])
+                        .map((name, i) => <option key={name} value={i}>{name}</option>)}
+                    </select>
+                  </Field>
+                </div>
+              </details>
               <FieldGroup label="Facing">
                 <Segmented label="Facing" value={facing} options={[1, -1] as const} onChange={setFacing} fmt={(f) => (f === 1 ? 'Right' : 'Left')} />
               </FieldGroup>

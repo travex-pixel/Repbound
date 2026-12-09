@@ -115,3 +115,18 @@ for (const s of SIZES) {
     expect(errors).toEqual([]);
   });
 }
+
+test('portrait choices update both comparison views while paused', async ({ page }) => {
+  const errors = await open(page, '?zoom=2');
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  const pixels = (id: string) => page.getByTestId(id).locator('canvas').evaluate(c => (c as HTMLCanvasElement).toDataURL());
+  const ids = ['preview', 'cmp-artist-canvas', 'cmp-builtin-canvas'];
+  const before = await Promise.all(ids.map(pixels));
+  await page.getByText('Portrait', { exact: true }).click();
+  await page.getByRole('button', { name: 'Skin tone 8' }).click();
+  await page.getByLabel('Hairstyle').selectOption('3');
+  await page.getByRole('button', { name: 'Hair colour 8' }).click();
+  await page.getByLabel('Face shape').selectOption('2');
+  for (const [i, id] of ids.entries()) await expect.poll(() => pixels(id)).not.toBe(before[i]);
+  expect(errors).toEqual([]);
+});

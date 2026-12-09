@@ -62,7 +62,7 @@ export function morphologyFromPhysique(p: Physique, posture = 0.4): Morphology {
   return { armMass: p.size.arms, chestMass: p.size.chest, legMass: p.size.thighs, shoulderWidth: p.size.shoulders, leanness: mean(p.definition), posture, muscles: p };
 }
 
-export const SKIN_COUNT = 6;
+
 export const EXPRESSIONS = ['auto', 'neutral', 'determined', 'happy', 'strain', 'hurt', 'sleep'] as const;
 export type ExpressionChoice = (typeof EXPRESSIONS)[number];
 export const BACKGROUNDS = ['plain', 'checker', 'hearth', 'arena'] as const;
@@ -78,6 +78,7 @@ export interface StudioSettings {
   /** aggregate morphology preset id (used when no per-group physique is set) */
   morph: string;
   skinTone: number;
+  portrait?: Pick<HeroAppearance, 'hairStyle' | 'hairColor' | 'eyeColor' | 'faceShape'>;
   equipment: Equipment;
   /** body frame (default male), dress mode (default gear) and per-group physique (default: the morph preset) */
   frame?: BodyFrame;
@@ -98,7 +99,7 @@ export function buildStudioLook(s: StudioSettings, lookup: (id: string) => ItemD
     if (def && def.slot === slot) equipped.push(def);
   }
   const weapon = equipped.find((i) => i.slot === 'weapon');
-  const appearance: HeroAppearance = { skinTone: s.skinTone, hairColor: 0, hairStyle: 0, build: 0.5, eyeColor: 0, frame: s.frame ?? 'male' };
+  const appearance: HeroAppearance = { skinTone: s.skinTone, hairColor: 0, hairStyle: 0, build: 0.5, eyeColor: 0, frame: s.frame ?? 'male', ...s.portrait };
   const morphology = s.physique ? morphologyFromPhysique(s.physique) : (MORPH_PRESETS.find((p) => p.id === s.morph) ?? MORPH_PRESETS[0]).m;
   const dress = s.dress ?? 'gear';
   const gear = dress === 'gear';

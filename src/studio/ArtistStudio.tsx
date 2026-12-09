@@ -162,7 +162,7 @@ export function ArtistStudio() {
   const artistDef = artistId ? getItem(artistId) : undefined;
 
   return (
-    <main className="min-h-dvh bg-ink text-parchment pb-16" data-testid="studio" data-ready={registry && !scanning ? 'true' : 'false'}
+    <main className="h-dvh overflow-y-auto bg-ink text-parchment pb-16" data-testid="studio" data-ready={registry && !scanning ? 'true' : 'false'}
       data-equipped={equippedNow} data-sprites-loaded={loadedSprites} data-artist-items={artistItems.length} data-problems={problems.length}>
       <header className="px-3 pt-3 pb-2 flex items-center justify-between gap-2">
         <div>
@@ -174,9 +174,9 @@ export function ArtistStudio() {
         </button>
       </header>
 
-      <div className="px-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start">
-        <div className="grid gap-3 lg:sticky lg:top-3">
-          <div className="sticky top-0 z-10 -mx-3 px-3 py-2 bg-ink/95 lg:static lg:mx-0 lg:p-0 lg:bg-transparent">
+      <div className="px-3 flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start">
+        <div className="contents lg:grid lg:gap-3 lg:sticky lg:top-3">
+          <div className="[@media(min-height:600px)_and_(max-width:1023px)]:sticky top-0 z-10 -mx-3 px-3 py-2 bg-ink lg:static lg:mx-0 lg:p-0 lg:bg-transparent">
             <HeroCanvas key={spriteKey} look={look} clip={clip} facing={facing} expression={expression} zoom={zoom} bg={bg} sprites={sprites} paused={paused} testId="preview" />
             <div className="mt-2 flex flex-wrap gap-2 items-center">
               <Segmented label="Zoom" value={zoom} options={ZOOMS} onChange={setZoom} fmt={(z) => `${z}×`} />

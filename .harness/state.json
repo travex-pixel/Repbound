@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T14:08Z",
+  "updated": "2026-12-09T14:09Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -112,10 +112,10 @@
     {
       "id": "T5",
       "title": "Core: save schema/migrations/store, item+ability catalogue, demo profile histories (src/core/save, items, demo)",
-      "status": "doing",
+      "status": "done",
       "deps": [],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "merged 1815e67; 32 tests re-run by orchestrator pass; boss ids anvilheart:<tier>"
     },
     {
       "id": "T6",
@@ -130,7 +130,7 @@
     {
       "id": "T7",
       "title": "Render: sanctuary tiers, arena environment, Anvilheart boss rig (src/render/env, boss)",
-      "status": "todo",
+      "status": "doing",
       "deps": [
         "T2"
       ],
@@ -236,7 +236,7 @@
   "measurements": [],
   "git": {
     "branch": "ccr-0cb96369-b0s4g2",
-    "commit": "8054506",
+    "commit": "c13ee1b",
     "base": "8defd7f375ca3366e9234b82b7f1cbf72bad447d"
   },
   "risks": [],

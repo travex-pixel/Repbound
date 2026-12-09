@@ -637,7 +637,8 @@ const FEMALE: HairStyle[] = [
       const dy = bandOff(h) ? 0.5 : 0;
       // the tail rises from the crown, arcs back and falls; its tip lifts in wind
       h.poly([[-0.7, -1.0 + dy, 0], [-1.15, -1.5 + dy, 0], [-1.8, -1.5 + dy, 1], [-2.25, -0.95 + dy, 2], [-2.4, -0.1 + dy, 3], [-2.05, 0.55 + dy, 4], [-1.88, -0.3 + dy, 0], [-1.6, -0.9 + dy, 0], [-1.15, -0.95 + dy, 0]], 0.5);
-      h.hair.light && (h.ctx.fillStyle = h.hair.light, h.ctx.fillRect(Math.round(h.R * -1.6), Math.round(h.R * (-1.3 + dy)), 3, 1));
+      h.ctx.fillStyle = h.hair.light;
+      h.ctx.fillRect(Math.round(h.R * -1.6), Math.round(h.R * (-1.3 + dy)), 3, 1);
     },
     crown: (h) => { h.poly(CAP); glints(h); if (!bandOff(h)) tie(h, -0.92, -0.95, SCARF_SHADE); },
     fringe: (h) => h.poly([[-0.1, -0.94], [0.4, -0.5, 5], [0.78, -0.62, 6], [1.02, -0.88]], 0.4),

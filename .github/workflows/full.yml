@@ -1,0 +1,74 @@
+name: Full end-to-end and balance
+
+# Expensive checks kept off every commit. Manual or weekly only.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 18 * * 0' # Sundays 18:17 UTC
+
+concurrency:
+  group: full-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      # Throwaway CI build only (never deployed): lets the e2e specs use the test hooks.
+      NEXT_PUBLIC_TEST_HOOKS: '1'
+      # Optional: leave the secrets unset and the app runs in Local Demo Mode.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Start the production server
+        run: |
+          npx next start -p 3202 > next-start.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs http://localhost:3202/ >/dev/null && exit 0; sleep 1; done
+          cat next-start.log; exit 1
+      - name: Full Playwright suite
+        run: npm run test:e2e
+        env:
+          E2E_PORT: '3202'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-full
+          path: |
+            playwright-report/
+            test-results/
+            docs/qa/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  balance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Full balance lab (7/30/90/365-day profiles and seeded duels)
+        run: |
+          if [ -f scripts/simulate-balance.ts ]; then npm run simulate:balance; else echo "Balance lab not present; skipping."; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balance-report
+          path: docs/BALANCE_REPORT.md
+          if-no-files-found: ignore

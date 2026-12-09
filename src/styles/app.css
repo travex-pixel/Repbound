@@ -53,6 +53,7 @@ h1, h2, h3, p { margin: 0; }
 .btn.small { min-height: 44px; padding: 0 14px; font-size: 15px; }
 .btn:disabled { opacity: .45; pointer-events: none; }
 .chip {
+  min-width: 44px;
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px;
   border: 1px solid var(--border); background: var(--panel); color: var(--muted); font-weight: 600; white-space: nowrap;
 }
@@ -256,7 +257,7 @@ h1, h2, h3, p { margin: 0; }
 .splash { position: absolute; inset: 0; display: grid; place-items: center; z-index: 50; background: var(--ink); }
 
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
-input[type=range] { width: 100%; accent-color: var(--ember); height: 32px; }
+input[type=range] { width: 100%; accent-color: var(--ember); min-height: 44px; }
 .fine { font-size: 14px; color: var(--muted); line-height: 1.35; }
 
 .rm *, .rm *::before, .rm *::after { animation-duration: 0.001s !important; animation-delay: 0s !important; transition-duration: 0.001s !important; }

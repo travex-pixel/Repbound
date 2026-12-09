@@ -22,7 +22,7 @@ export function useGrab(o: DragOpts) {
   const start = useRef<number | null>(null);
   const [dy, setDy] = useState(0);
   const optsRef = useRef(o);
-  optsRef.current = o;
+  useEffect(() => { optsRef.current = o; });
   const down = useCallback((e: RPointerEvent) => {
     start.current = e.clientY;
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -45,13 +45,18 @@ export function useGrab(o: DragOpts) {
 }
 
 // ───────── sheet ─────────
-export function Sheet(props: {
+interface SheetProps {
   open: boolean; onClose(): void; title?: ReactNode; initial?: 'peek' | 'full'; testid?: string;
   children: ReactNode; footer?: ReactNode; tabs?: ReactNode;
-}) {
+}
+/** Mounts only while open, so its snap state starts fresh each time. */
+export function Sheet(props: SheetProps) {
+  return props.open ? <SheetInner {...props} /> : null;
+}
+
+function SheetInner(props: SheetProps) {
   const { open, onClose, title, initial = 'peek', testid, children, footer, tabs } = props;
   const [snap, setSnap] = useState<'peek' | 'full'>(initial);
-  useEffect(() => { if (open) setSnap(initial); }, [open, initial]);
   const grab = useGrab({
     onSwipeDown: () => (snap === 'full' ? setSnap('peek') : onClose()),
     onSwipeUp: () => setSnap('full'),
@@ -63,7 +68,6 @@ export function Sheet(props: {
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [open, onClose]);
-  if (!open) return null;
   return (
     <>
       <div className="backdrop" data-testid={testid ? `${testid}-backdrop` : undefined} onClick={onClose} />
@@ -102,7 +106,7 @@ export function Ring({ progress, children, size = 44 }: { progress: number; chil
   const r = (size - 6) / 2;
   const c = 2 * Math.PI * r;
   return (
-    <div className="ring" style={{ width: size, height: size }}>
+    <div className="lvl-ring" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#3a2c22" strokeWidth="4" />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e8b75a" strokeWidth="4" strokeLinecap="round"

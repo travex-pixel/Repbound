@@ -108,7 +108,7 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
         </div>
       </Dock>
 
-      <Sheet open={mode?.kind === 'confirm'} onClose={close} title={mode?.kind === 'confirm' && mode.sample ? 'Sample session' : 'Confirm session'} testid="confirm-sheet"
+      <Sheet open={mode?.kind === 'confirm'} onClose={close} title={mode?.kind === 'confirm' && mode.sample ? 'Sample session' : 'Confirm session'} initial="full" testid="confirm-sheet"
         footer={mode?.kind === 'confirm' && (
           <button className="btn primary block" data-sfx="confirm" data-testid="btn-forge-it" onClick={() => forge(mode.draft)}>Forge it</button>
         )}>

@@ -15,7 +15,7 @@ import { formatXp, statText, trialMood, trialWords } from '../format';
 const ROMAN = ['I', 'II', 'III'] as const;
 type Tier = 1 | 2 | 3;
 
-type View =
+export type View =
   | { kind: 'idle' }
   | { kind: 'battle'; setup: BattleSetup; result: BattleResult; outcome: BattleOutcome | null; record: BattleRecord }
   | { kind: 'results'; setup: BattleSetup; result: BattleResult; outcome: BattleOutcome | null; record: BattleRecord };
@@ -138,7 +138,7 @@ export function ArenaScreen({ onboarding, onFinish }: { onboarding?: boolean; on
   );
 }
 
-function Results(props: { view: Extract<View, { kind: 'results' }>; onboarding: boolean; onClose(): void; onAgain(): void }) {
+export function Results(props: { view: Extract<View, { kind: 'results' }>; onboarding: boolean; onClose(): void; onAgain?(): void }) {
   const { view, onboarding, onClose, onAgain } = props;
   const store = useStore();
   const g = useGame();
@@ -171,7 +171,7 @@ function Results(props: { view: Extract<View, { kind: 'results' }>; onboarding: 
         )}
         {!win && !draw && <p data-testid="defeat-line">Anvilheart is testing you. Train, and return.</p>}
         <div className="row">
-          {!win && !!view.outcome && <button className="btn grow" data-testid="btn-fight-again" onClick={onAgain}>Fight again</button>}
+          {!win && !!view.outcome && onAgain && <button className="btn grow" data-testid="btn-fight-again" onClick={onAgain}>Fight again</button>}
           <button className="btn primary grow" data-testid="btn-results-done" onClick={onClose}>{onboarding ? 'To your Hearth' : 'Done'}</button>
         </div>
       </div>

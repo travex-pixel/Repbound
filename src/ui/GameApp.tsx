@@ -1,13 +1,6 @@
 'use client';
 // Root of the game UI. Mounts the canvas director once, then lays the HUD, tabs, sheets and overlays over it.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import '@fontsource/cinzel/latin-600.css';
-import '@fontsource/cinzel/latin-700.css';
-import '@fontsource/alegreya-sans/latin-400.css';
-import '@fontsource/alegreya-sans/latin-500.css';
-import '@fontsource/alegreya-sans/latin-700.css';
-import '@fontsource/pixelify-sans/latin-400.css';
-import '@fontsource/pixelify-sans/latin-500.css';
 import '../styles/tokens.css';
 import '../styles/app.css';
 import { GameProvider, useGame } from '../state/react';
@@ -25,6 +18,7 @@ import { TrainScreen } from './train/Train';
 import { ArenaScreen } from './arena/Arena';
 import { FriendsScreen } from './friends/Friends';
 import type { FriendsProps } from './friends/types';
+import { useLocalFriends } from './friends/local';
 import { SettingsSheet } from './settings/Settings';
 import { ForgeOverlay } from './forge/ForgeOverlay';
 import { Onboarding } from './onboarding/Onboarding';
@@ -36,7 +30,6 @@ export interface GameAppProps {
   friends?: FriendsProps;
 }
 
-const NO_FRIENDS: FriendsProps = { rivals: [], onChallenge() {} };
 
 export function GameApp(props: GameAppProps) {
   const [store] = useState(() => props.store ?? new GameStore(window.localStorage, createClock()));
@@ -57,12 +50,14 @@ export function GameApp(props: GameAppProps) {
 
   return (
     <GameProvider store={store} director={director}>
-      <Shell host={host} friends={props.friends ?? NO_FRIENDS} />
+      <Shell host={host} friends={props.friends} />
     </GameProvider>
   );
 }
 
-function Shell({ host, friends }: { host: React.RefObject<HTMLDivElement | null>; friends: FriendsProps }) {
+function Shell({ host, friends: friendsProp }: { host: React.RefObject<HTMLDivElement | null>; friends?: FriendsProps }) {
+  const local = useLocalFriends();
+  const friends = friendsProp ?? local;
   const g = useGame();
   const reduced = useReducedMotion();
   const settings = useSettings();
@@ -82,7 +77,6 @@ function Shell({ host, friends }: { host: React.RefObject<HTMLDivElement | null>
     const t = setTimeout(() => setToast(''), 2800);
     return () => clearTimeout(t);
   }, [toast]);
-  useEffect(() => { if (g.storageError) setToast(`Could not save: ${g.storageError}`); }, [g.storageError]);
 
   const api: UiApi = useMemo(() => ({
     reduced, toast: setToast, openSettings: () => setSettingsOpen(true), openCharacter: () => setCharacter(true),
@@ -115,7 +109,7 @@ function Shell({ host, friends }: { host: React.RefObject<HTMLDivElement | null>
         {ready && !onboarding && <CharacterSheet open={character} onClose={closeChar} />}
         {ready && <SettingsSheet open={settingsOpen} onClose={closeSettings} />}
         {g.readOnly && <div className="toast" role="status">This save is from a newer version, so it is read-only.</div>}
-        {toast && <div className="toast" role="status" data-testid="toast">{toast}</div>}
+        {(toast || g.storageError) && <div className="toast" role="status" data-testid="toast">{toast || `Could not save: ${g.storageError}`}</div>}
       </div>
     </UiCtx.Provider>
   );

@@ -5,6 +5,15 @@ import { Sheet } from '../kit';
 import { useSettings } from '../hooks';
 import { DEMO_PROFILE_IDS, demoInfo } from './demo';
 
+function Toggle({ on, id, label, set }: { on: boolean; id: string; label: string; set(v: boolean): void }) {
+  return (
+    <div className="settings-row">
+      <span>{label}</span>
+      <button className={`chip ${on ? 'on' : ''}`} role="switch" aria-checked={on} data-testid={id} onClick={() => set(!on)} style={{ minWidth: 72, justifyContent: 'center' }}>{on ? 'On' : 'Off'}</button>
+    </div>
+  );
+}
+
 export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): void }) {
   const store = useStore();
   const g = useGame();
@@ -32,12 +41,6 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
     setMsg(out.ok ? 'Save imported. Welcome back.' : `Import failed: ${out.error}`);
     if (out.ok) onClose();
   };
-  const Toggle = ({ on, id, label, set }: { on: boolean; id: string; label: string; set(v: boolean): void }) => (
-    <div className="settings-row">
-      <span>{label}</span>
-      <button className={`chip ${on ? 'on' : ''}`} role="switch" aria-checked={on} data-testid={id} onClick={() => set(!on)} style={{ minWidth: 72, justifyContent: 'center' }}>{on ? 'On' : 'Off'}</button>
-    </div>
-  );
 
   return (
     <Sheet open={open} onClose={onClose} title="Settings" initial="full" testid="settings-sheet">

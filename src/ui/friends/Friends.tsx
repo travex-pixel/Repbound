@@ -6,6 +6,9 @@ import { Bar, Dock, Sheet } from '../kit';
 import { useScene } from '../hooks';
 import { ATTRIBUTE_INFO } from '../format';
 import type { FriendsProps, RivalSummary } from './types';
+import { BattleView } from '../arena/Battle';
+import { Results, type View } from '../arena/Arena';
+import { play } from '../hooks';
 
 export const MULTIPLAYER_NOTE = "Live multiplayer isn't switched on in this build. Rivals marked SIMULATED are local practice heroes.";
 
@@ -13,14 +16,25 @@ export function FriendsScreen({ rivals, onChallenge }: FriendsProps) {
   const g = useGame();
   const director = useDirector();
   const [sel, setSel] = useState<string | null>(null);
+  const [view, setView] = useState<View>({ kind: 'idle' });
   const picked = rivals.find((r) => r.id === sel) ?? null;
 
-  useScene(() => ({ kind: 'rivals', looks: rivals.map((r) => ({ id: r.id, look: r.look, name: r.name })), selected: sel ?? undefined }),
-    [rivals, sel]);
+  useScene(() => (view.kind !== 'idle' ? null : { kind: 'rivals', looks: rivals.map((r) => ({ id: r.id, look: r.look, name: r.name })), selected: sel ?? undefined }),
+    [rivals, sel, view.kind]);
   useEffect(() => {
     director.onRivalTap((id) => setSel(id));
     return () => director.onRivalTap(null);
   }, [director]);
+
+  const challenge = (r: RivalSummary, mode: 'friendly' | 'balanced') => {
+    const out = onChallenge(r, mode);
+    if (out) { setSel(null); setView({ kind: 'battle', setup: out.record.setup, result: out.result, outcome: out, record: out.record }); }
+  };
+  if (view.kind === 'battle') {
+    return <BattleView setup={view.setup} result={view.result}
+      onDone={() => { play(view.result.winner === 'a' ? 'victory' : 'defeat'); setView({ ...view, kind: 'results' }); }} />;
+  }
+  if (view.kind === 'results') return <Results view={view} onboarding={false} onClose={() => setView({ kind: 'idle' })} />;
 
   return (
     <>
@@ -49,14 +63,14 @@ export function FriendsScreen({ rivals, onChallenge }: FriendsProps) {
       </Dock>
       <Sheet open={!!picked} onClose={() => setSel(null)} title={picked?.name ?? ''} initial="full" testid="compare-sheet">
         {picked && g.derived && (
-          <Compare rival={picked} onChallenge={onChallenge} />
+          <Compare rival={picked} onChallenge={challenge} />
         )}
       </Sheet>
     </>
   );
 }
 
-function Compare({ rival, onChallenge }: { rival: RivalSummary } & Pick<FriendsProps, 'onChallenge'>) {
+function Compare({ rival, onChallenge }: { rival: RivalSummary; onChallenge(r: RivalSummary, m: 'friendly' | 'balanced'): void }) {
   const g = useGame();
   const me = g.derived!.progress;
   return (

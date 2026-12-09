@@ -40,8 +40,10 @@ export function BattleView(props: { setup: BattleSetup; result: BattleResult; on
         <div className="fname">{name}</div>
         <Bar className={`hp ${side === 'b' ? 'foe' : ''}`} value={pct(hp, maxHp)} label={`${name} health`} />
         <div className="num fine">HP {Math.max(0, Math.round(hp))}/{Math.round(maxHp)}</div>
-        <Bar className="sta thin" value={pct(sta, maxSta)} label={`${name} stamina`} />
-        <div className="num fine muted">STA {Math.round(sta)}/{Math.round(maxSta)}</div>
+        {maxSta < 500 && (<>
+          <Bar className="sta thin" value={pct(sta, maxSta)} label={`${name} stamina`} />
+          <div className="num fine muted">STA {Math.round(sta)}/{Math.round(maxSta)}</div>
+        </>)}
       </div>
     );
   };

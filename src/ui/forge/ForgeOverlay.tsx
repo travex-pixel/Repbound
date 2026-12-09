@@ -61,8 +61,6 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
   const skip = () => { director.skip(); setSceneDone(true); };
 
   const title = reward.kind === 'deleted' ? 'Rewards recalculated' : reward.kind === 'edited' ? 'Session updated' : 'Forged';
-  let delay = 0;
-  const step = () => ({ style: reduced ? undefined : { animationDelay: `${(delay += 0.18)}s` } });
 
   if (phase === 'equip') {
     const owned = g.save?.inventory ?? [];
@@ -98,36 +96,36 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
       <div className="forge-card" data-testid="forge-gains">
         <div className="forge-title">{title}</div>
         {reward.kind !== 'deleted' && (
-          <div className="gain-row" {...step()}>
+          <div className="gain-row">
             <span className="muted">Forge XP</span>
             <span className="big-xp" data-testid="gain-xp">{d.xpGained >= 0 ? '+' : '−'}{formatXp(Math.abs(d.xpGained))}</span>
           </div>
         )}
         {reward.kind === 'deleted' && (
-          <div className="gain-row" {...step()}>
+          <div className="gain-row">
             <span className="muted">Forge XP</span>
             <span className="num" style={{ fontSize: 24 }} data-testid="gain-xp">{d.xpGained >= 0 ? '+' : '−'}{formatXp(Math.abs(d.xpGained))}</span>
           </div>
         )}
         {d.levelsGained !== 0 && (
-          <div className="gain-row gold" {...step()} data-testid="gain-level">
+          <div className="gain-row gold" data-testid="gain-level">
             <span>Level</span><span className="num">{reward.before.level} → {d.newLevel}</span>
           </div>
         )}
         {d.stageChanged && (
-          <div className="gain-row gold" {...step()}><span>New stage</span><span className="title" style={{ fontSize: 13 }}>{reward.after.archetype.stageTitle}</span></div>
+          <div className="gain-row gold"><span>New stage</span><span className="title" style={{ fontSize: 13 }}>{reward.after.archetype.stageTitle}</span></div>
         )}
         {attrRows.map(({ a, v }) => (
-          <div className="gain-row" key={a} {...step()} data-testid={`gain-${a}`}>
+          <div className="gain-row" key={a} data-testid={`gain-${a}`}>
             <span><i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: FAM_COLOR[ATTR_FAMILY[a]], marginRight: 8 }} />
               {ATTRIBUTE_INFO[a].label} <span className="muted fine">{FAMILY_LABEL[ATTR_FAMILY[a]]}</span></span>
             <span className={`num ${v > 0 ? 'jade' : 'crimson'}`}>{formatDelta(v)}</span>
           </div>
         ))}
-        {abilities.map((n) => <div className="gain-row gold" key={n} {...step()}><span>New ability</span><b>{n}</b></div>)}
-        {sanctuary && <div className="gain-row gold" {...step()}><span>Your sanctuary grows</span></div>}
-        {newItems.map((it) => <div className="gain-row" key={it!.id} {...step()}><span>New gear</span><b>{it!.name}</b></div>)}
-        {reward.removedItemIds.map((id) => <div className="gain-row muted" key={id} {...step()}><span>Gear returned to the forge</span><span>{getItem(id)?.name ?? id}</span></div>)}
+        {abilities.map((n) => <div className="gain-row gold" key={n}><span>New ability</span><b>{n}</b></div>)}
+        {sanctuary && <div className="gain-row gold"><span>Your sanctuary grows</span></div>}
+        {newItems.map((it) => <div className="gain-row" key={it!.id}><span>New gear</span><b>{it!.name}</b></div>)}
+        {reward.removedItemIds.map((id) => <div className="gain-row muted" key={id}><span>Gear returned to the forge</span><span>{getItem(id)?.name ?? id}</span></div>)}
         {notes.map((n) => <p className="fine gold" key={n}>{n}</p>)}
         {!logged && reward.kind === 'edited' && <p className="fine muted">Rewards were recalculated from your history.</p>}
         <button className="btn primary block" data-testid="btn-forge-continue" onClick={next}>{sceneDone ? 'Continue' : 'Skip'}</button>

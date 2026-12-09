@@ -26,9 +26,9 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useScene(() => g.derived && g.save ? {
-    kind: 'hearth', look: g.derived.look, tier: g.derived.progress.sanctuaryTier,
+    kind: 'hearth', look: g.derived.sanctuaryLook, tier: g.derived.progress.sanctuaryTier,
     trophies: Object.keys(g.save.bossesDefeated), vitality: g.derived.vitality.state, mood: 'prepare',
-  } : null, [g.derived?.look]);
+  } : null, [g.derived?.sanctuaryLook]);
 
   const save = g.save!;
   const templates: WorkoutTemplate[] = [...BUILT_IN_TEMPLATES, ...save.templates];

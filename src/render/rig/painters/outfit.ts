@@ -414,9 +414,7 @@ export function paintBack(e: PaintEnv, g: Garb): void {
 // ------------------------------------------------------------------------------------------------ training wear
 // Dress modes 'minimal' and 'training' paint the body in a base outfit instead of the stage garb. 'minimal' is the reference
 // outfit for physique inspection and is identical on every build: fitted training shorts with a bare torso (male), a sports
-// top and fitted shorts (female), the same simple training shoes. 'training' reads appearance.wear and today renders the
-// reference outfit; a top or bottom that has no entry in the tables below falls back to the reference one, so adding a
-// singlet, tee, leggings or trousers is one table entry (and, if it covers more of the body, a taller `bottom.hem`).
+// top and fitted shorts (female), and the same simple training shoes. Training dress uses the saved garments and dye.
 
 /** The reference colours (not palette-driven, so the outfit is the same on every hero). */
 const WEAR = { cloth: '#3d4659', shade: '#283043', trim: '#aab5c9', shoe: '#e8e2d2', shoeShade: '#b6ae98', sole: '#35343e' };
@@ -424,9 +422,22 @@ const WEAR = { cloth: '#3d4659', shade: '#283043', trim: '#aab5c9', shoe: '#e8e2
 const WEAR_FAR = { cloth: farTone(WEAR.cloth), shade: farTone(WEAR.shade), trim: farTone(WEAR.trim), shoe: farTone(WEAR.shoe), shoeShade: farTone(WEAR.shoeShade), sole: farTone(WEAR.sole) };
 const wc = (k: keyof typeof WEAR, front: boolean): string => (front ? WEAR[k] : WEAR_FAR[k]);
 
+// Keep dyes separate from family colours so a change of training history preserves a chosen outfit.
+const DYES = ['#3d4659', '#8e453d', '#38776d', '#75608a', '#af8450', '#c7beaf'].map(cloth => {
+  const shade = shadeOf(cloth, 0.28);
+  return { near: { cloth, shade }, far: { cloth: farTone(cloth), shade: farTone(shade) } };
+});
+
+function fabric(e: PaintEnv, front = true) {
+  if (e.dress === 'minimal') return front ? WEAR : WEAR_FAR;
+  const dye = DYES[e.app.wear.color % DYES.length] ?? DYES[0];
+  return front ? dye.near : dye.far;
+}
+
 export interface WearTop {
   /** Chest bone, after the skin torso. */
   paint(e: PaintEnv): void;
+  sleeve?(e: PaintEnv, front: boolean): void;
 }
 export interface WearBottom {
   /** Fraction of the thigh the garment covers (0.36 shorts, 1 trousers). */
@@ -446,17 +457,18 @@ const noTop: WearTop = { paint() { /* bare torso: the skin torso carries the def
 const sportsTop: WearTop = {
   paint(e) {
     const { ctx, dims: d, phys } = e;
+    const cloth = fabric(e);
     const hem = d.torso * 0.5;
     // body of the top, then straps, then the seam under the bust and the hem band
-    celP(ctx, torsoPoly(poly, e, 0.5, 2.8, hem), WEAR.cloth, WEAR.shade);
+    celP(ctx, torsoPoly(poly, e, 0.5, 2.8, hem), cloth.cloth, cloth.shade);
     const f1 = torsoFront(2.8), b1 = torsoBack(2.8), fs = torsoFront(0.9), bs = torsoBack(0.9);
-    cel(ctx, [[fs * 0.5, 0.2], [fs * 0.78, 0.4], [f1 * 0.86, 3.2], [f1 * 0.5, 3.2]], WEAR.cloth, null, INK, 0);
-    cel(ctx, [[-bs * 0.5, 0.2], [-bs * 0.78, 0.4], [-b1 * 0.86, 3.2], [-b1 * 0.5, 3.2]], WEAR.shade, null, INK, 0);
-    celP(ctx, torsoPoly(poly, e, 0.55, hem - 1.4, hem), WEAR.trim, WEAR.cloth, null, 0);
+    cel(ctx, [[fs * 0.5, 0.2], [fs * 0.78, 0.4], [f1 * 0.86, 3.2], [f1 * 0.5, 3.2]], cloth.cloth, null, INK, 0);
+    cel(ctx, [[-bs * 0.5, 0.2], [-bs * 0.78, 0.4], [-b1 * 0.86, 3.2], [-b1 * 0.5, 3.2]], cloth.shade, null, INK, 0);
+    celP(ctx, torsoPoly(poly, e, 0.55, hem - 1.4, hem), WEAR.trim, cloth.cloth, null, 0);
     // bust seam: a line that follows the curve of the bust (subtle definition on cloth, scaled by chest definition)
     ctx.save();
     ctx.globalAlpha = 0.45 + 0.35 * phys.definition.chest;
-    ctx.strokeStyle = WEAR.shade;
+    ctx.strokeStyle = cloth.shade;
     ctx.lineWidth = e.detail > 1 ? 0.7 : 1;
     ctx.beginPath(); ctx.moveTo(torsoFront(hem - 2.2) + 0.2, hem - 2.2); ctx.quadraticCurveTo(d.sw * 0.3, hem - 3.8, d.sw * 0.12, hem - 2.6); ctx.stroke();
     ctx.restore();
@@ -467,20 +479,20 @@ const shorts: WearBottom = {
   hem: 0.36,
   pelvis(e) {
     const { ctx, dims: d } = e;
-    celP(ctx, pelvisPoly(poly, e, 0.35), WEAR.cloth, WEAR.shade);
+    celP(ctx, pelvisPoly(poly, e, 0.35), fabric(e).cloth, fabric(e).shade);
     // waistband
     const w = d.waist;
     poly.reset(); poly.add(-(w + 1), -1.9); poly.add(w + 1.1, -1.9); poly.add(w + 1, -0.5); poly.add(-(w + 1), -0.5);
-    celP(ctx, poly, WEAR.trim, WEAR.cloth, null, 0.3);
+    celP(ctx, poly, WEAR.trim, fabric(e).cloth, null, 0.3);
   },
   thigh(e, front) {
     const { ctx, dims: d } = e;
     const P = legProf(e, false);
-    celP(ctx, tubeP(poly, d.thighL, P, d.s.thighs, d.tw, 0, shorts.hem, 0.8), wc('cloth', front), wc('shade', front));
+    celP(ctx, tubeP(poly, d.thighL, P, d.s.thighs, d.tw, 0, shorts.hem, 0.8), fabric(e, front).cloth, fabric(e, front).shade);
     // the leg opening: a darker hem line
     const y = shorts.hem * d.thighL;
     ctx.save();
-    ctx.globalAlpha = 0.9; ctx.strokeStyle = wc('shade', front); ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = fabric(e, front).shade; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(-0.5 - (d.tw * 0.45), y - 0.3); ctx.lineTo(d.tw * 0.5 + 0.4, y - 0.3); ctx.stroke();
     ctx.restore();
   },
@@ -495,16 +507,56 @@ const shoe = (e: PaintEnv, front: boolean): void => {
   ctx.fillRect(0, -0.6, 2, 1);
 };
 
-const TOPS: Partial<Record<TrainingTop, WearTop>> = { none: noTop, 'sports-top': sportsTop };
-const BOTTOMS: Partial<Record<TrainingBottom, WearBottom>> = { shorts };
+function shirt(e: PaintEnv, tank: boolean) {
+  const { ctx, dims: d } = e;
+  const fabricTone = fabric(e);
+  const neck = tank ? 3 : 1;
+  celP(ctx, torsoPoly(poly, e, 0.65, neck, d.torso), fabricTone.cloth, fabricTone.shade);
+  if (tank) {
+    for (const side of [-1, 1]) {
+      const x = side * d.sw * 0.62;
+      cel(ctx, [[x - 1, 0], [x + 1, 0], [x + 1.4, neck + 0.5], [x - 1.4, neck + 0.5]], fabricTone.cloth, null, INK, 0);
+    }
+  }
+  celP(ctx, torsoPoly(poly, e, 0.7, d.torso - 1, d.torso), fabricTone.shade, null, null, 0);
+}
 
-/** The base outfit to paint for this dress mode ('minimal' or 'training'). */
+const tee: WearTop = {
+  paint(e) { shirt(e, false); },
+  sleeve(e, front) {
+    const { ctx, dims: d } = e;
+    const dye = fabric(e, front);
+    celP(ctx, tubeP(poly, d.upperL, armProf(e, false), d.s.arms, d.aw, 0, 0.53, 0.9), dye.cloth, dye.shade);
+  },
+};
+
+function longBottom(loose: boolean): WearBottom {
+  const pad = loose ? 1.5 : 0.35;
+  return {
+    hem: 1, pelvis: shorts.pelvis,
+    thigh(e, front) {
+      const { dims: d } = e;
+      const dye = fabric(e, front);
+      celP(e.ctx, tubeP(poly, d.thighL, legProf(e, false), d.s.thighs, d.tw, 0, 1, pad), dye.cloth, dye.shade);
+    },
+    shin(e, front) {
+      const { dims: d } = e;
+      const dye = fabric(e, front);
+      celP(e.ctx, tubeP(poly, d.shinL, legProf(e, true), d.s.calves, d.cw, 0, 1, pad), dye.cloth, dye.shade);
+      if (loose) celP(e.ctx, tubeP(poly, d.shinL, legProf(e, true), d.s.calves, d.cw, 0.78, 1, pad), dye.shade, null);
+    },
+  };
+}
+
+const TOPS: Record<TrainingTop, WearTop> = { none: noTop, 'sports-top': sportsTop, singlet: { paint(e) { shirt(e, true); } }, tee };
+const BOTTOMS: Record<TrainingBottom, WearBottom> = { shorts, leggings: longBottom(false), trousers: longBottom(true) };
+
+/** Training follows the saved wardrobe while minimal stays a fixed inspection reference. */
 export function wearKit(e: PaintEnv): WearKit {
-  // 'training' will read e.app.wear here; until then both modes paint the reference outfit.
-  const top: TrainingTop = e.dims.frame === 'female' ? 'sports-top' : 'none';
-  const bottom: TrainingBottom = 'shorts';
-  KIT.top = TOPS[top] ?? noTop;
-  KIT.bottom = BOTTOMS[bottom] ?? shorts;
+  const top = e.dress === 'training' ? e.app.wear.top : e.dims.frame === 'female' ? 'sports-top' : 'none';
+  const bottom = e.dress === 'training' ? e.app.wear.bottom : 'shorts';
+  KIT.top = TOPS[top];
+  KIT.bottom = BOTTOMS[bottom];
   return KIT;
 }
 const KIT: WearKit = { top: noTop, bottom: shorts, foot: shoe };

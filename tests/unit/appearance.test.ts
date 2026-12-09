@@ -1,3 +1,4 @@
+import { derive } from '../../src/state/store';
 import { describe, expect, it } from 'vitest';
 import { appearanceOf, sanitizeAppearance, defaultWear, muscleMorphOf, buildHeroLook } from '../../src/core/character';
 import { computeProgress } from '../../src/core/progression/engine';
@@ -92,4 +93,17 @@ describe('hero look dress', () => {
     }
     expect(buildHeroLook(hero, progress, items, { dress: 'minimal' }).aura).toBe(0);
   });
+});
+
+it('the sanctuary preference only dresses the sanctuary look, including older saves', () => {
+  const now = '2026-12-01T08:00:00+10:00';
+  const save = newSave('player', { name: 'Test', appearance: base, createdAt: now }, now);
+  delete save.settings.sanctuaryOutfit;
+  const d = derive(save, now);
+  expect(d.look.dress).toBe('gear');
+  expect(d.sanctuaryLook.dress).toBe('training');
+  expect(d.sanctuaryLook.layers).toEqual([]);
+  save.settings.sanctuaryOutfit = 'gear';
+  const dressed = derive(save, now);
+  expect(dressed.sanctuaryLook).toBe(dressed.look);
 });

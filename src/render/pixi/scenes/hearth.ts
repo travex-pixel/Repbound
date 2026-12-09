@@ -18,7 +18,7 @@ import { EMBER_SPEC, FAMILY_FX, drawFloatWord, familyOf } from './common';
 export type HearthMode =
   | { kind: 'hearth'; look: HeroLook; tier: number; trophies: string[]; vitality: VitalityState; mood: 'idle' | 'prepare' | 'inspect' | 'cheer' }
   | { kind: 'title' }
-  | { kind: 'preview'; look: HeroLook; clip?: string }
+  | { kind: 'preview'; look: HeroLook; clip?: string; tier?: number }
   | { kind: 'forge'; reward: RewardEvent; reducedMotion: boolean; onDone: () => void };
 
 export interface HearthProbe {
@@ -60,6 +60,11 @@ function weightsFor(v: VitalityState, night: boolean, hasTrophies: boolean): [ke
   if (night && v !== 'dormant') table = table.map(([k, n]) => [k, k === 'fire' ? n * 3 : k === 'dummy' ? n * 0.5 : n] as [keyof typeof B, number]).concat([['sleep', 1]]);
   return table;
 }
+
+/** The sanctuary tier last shown, so a preview (Character sheet, look editor) shows the player's real room. */
+let lastTier = 0;
+/** Headroom for a 2× close-up: the tallest hero (stage 3) plus its hair, doubled, so the top is never cropped. */
+const CLOSEUP_MIN_FOCUS = 2 * (60 + 8 + 6) + 4;
 
 const WALK_SPEED = 26; // internal px per second
 
@@ -144,7 +149,8 @@ export class HearthScene implements PixiScene {
     this.mode = mode;
     const tod = mode.kind === 'title' ? 'night' : this.hooks.timeOfDay();
     const look = mode.kind === 'forge' ? mode.reward.lookBefore : mode.kind === 'title' ? null : mode.look;
-    const tier = (mode.kind === 'hearth' ? mode.tier : mode.kind === 'forge' ? mode.reward.after.sanctuaryTier : 0) as SanctuaryTier;
+    const tier = (mode.kind === 'hearth' ? mode.tier : mode.kind === 'forge' ? mode.reward.before.sanctuaryTier : mode.kind === 'preview' ? (mode.tier ?? lastTier) : 0) as SanctuaryTier;
+    if (mode.kind === 'hearth') lastTier = Math.max(0, Math.min(3, mode.tier));
     const trophies = mode.kind === 'hearth' ? mode.trophies.map(trophyId) : [];
     this.ensureEnv(Math.max(0, Math.min(3, tier)) as SanctuaryTier, tod, look ? familyOf(look) : 'ember', trophies);
     if (look && !this.hero) this.makeHero(look);
@@ -180,6 +186,9 @@ export class HearthScene implements PixiScene {
         else if (first) {
           hero.x = env.spots.centre.x + 12;
           this.pickBehaviour(true);
+        } else if (this.behaviourLeft > 1e8 && !this.walking) {
+          // back from a preview or the title, which hold their pose indefinitely: resume the day
+          this.behaviourLeft = 0.3;
         }
         break;
     }
@@ -220,8 +229,8 @@ export class HearthScene implements PixiScene {
     if (!this.env) return;
     const h = this.ctx.height;
     const m = this.mode;
-    if (m.kind === 'forge') { this.zoomTarget = 2; this.focusYTarget = Math.round(h * 0.35); }
-    else if (m.kind === 'preview') { this.zoomTarget = 2; this.focusYTarget = Math.round(h * 0.43); }
+    if (m.kind === 'forge') { this.zoomTarget = 2; this.focusYTarget = Math.max(CLOSEUP_MIN_FOCUS, Math.round(h * 0.35)); }
+    else if (m.kind === 'preview') { this.zoomTarget = 2; this.focusYTarget = Math.max(CLOSEUP_MIN_FOCUS, Math.round(h * 0.43)); }
     else if (m.kind === 'hearth' && m.mood === 'prepare') { this.zoomTarget = 1; this.focusYTarget = this.env.floorY + frameOffset('docked', this.env.floorY, h, this.ctx.scale); }
     else { this.zoomTarget = 1; this.focusYTarget = this.env.floorY; }
     if (!this.framed || this.ctx.reducedMotion) { this.zoom = this.zoomTarget; this.focusY = this.focusYTarget; this.framed = true; }
@@ -368,12 +377,22 @@ export class HearthScene implements PixiScene {
     while (f.next < beats.length && beats[f.next]!.at <= f.t) this.playBeat(beats[f.next++]!);
     if (!f.swapped && f.t >= f.plan.lookSwapAt && f.plan.lookSwapAt > 0) {
       f.swapped = true;
+      this.revealSanctuary(f.reward);
       hero.rig.setLook(f.reward.lookAfter);
       hero.rig.flash(120);
       this.cam.addTrauma(0.5);
       this.burst(hero.x, hero.y - 26, 40, FAMILY_FX[familyOf(f.reward.lookAfter)], 70);
     }
     if (f.t >= f.plan.total && !f.doneCalled) this.finishForge();
+  }
+
+  /** The forge plays in the old room; the new tier replaces it at the look swap (under the flash). */
+  private revealSanctuary(reward: RewardEvent): void {
+    const after = reward.after.sanctuaryTier;
+    if (after === reward.before.sanctuaryTier || !this.env || this.env.tier === after) return;
+    lastTier = after;
+    this.ensureEnv(Math.max(0, Math.min(3, after)) as SanctuaryTier, this.hooks.timeOfDay(), familyOf(reward.lookAfter), []);
+    if (this.hero) this.hero.y = this.env.floorY;
   }
 
   private playBeat(b: ForgeBeat): void {
@@ -405,6 +424,7 @@ export class HearthScene implements PixiScene {
     this.forge = null;
     if (!f.doneCalled) {
       f.doneCalled = true;
+      this.revealSanctuary(f.reward);
       this.hero?.rig.setLook(f.reward.lookAfter);
       this.hero?.rig.setExpression('happy');
       this.hero?.rig.play('idle', { loop: true });
@@ -471,7 +491,7 @@ export class HearthScene implements PixiScene {
     this.envKey = '';
     const m = this.mode;
     const look = m.kind === 'forge' ? m.reward.lookAfter : m.kind === 'title' ? null : m.look;
-    const tier = (m.kind === 'hearth' ? m.tier : 0) as SanctuaryTier;
+    const tier = (m.kind === 'hearth' ? m.tier : lastTier) as SanctuaryTier;
     this.ensureEnv(tier, m.kind === 'title' ? 'night' : this.hooks.timeOfDay(), look ? familyOf(look) : 'ember', m.kind === 'hearth' ? m.trophies.map(trophyId) : []);
     if (this.hero && this.env) { this.hero.y = this.env.floorY; this.hero.x = Math.min(this.hero.x, this.env.w - 14); }
     this.fx.destroy();

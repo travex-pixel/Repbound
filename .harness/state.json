@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T15:42Z",
+  "updated": "2026-12-09T15:54Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -44,8 +44,9 @@
       "id": "A4",
       "criterion": "Balance lab runs headless training profiles over 7/30/90/365 days and thousands of seeded duels, and reports results within documented tolerances",
       "verify": "npm run simulate:balance → exit 0 and docs/BALANCE_REPORT.md tolerances section all PASS",
-      "status": "unverified",
-      "evidence": ""
+      "status": "pass",
+      "evidence": "npm run simulate:balance on main after merge → exit 0, '60,264 battles, 17.8 s, 76/76 tolerances pass'; npm run simulate:balance -- --smoke → 12/12 invariants, deterministic; docs/BALANCE_REPORT.md TOLERANCES table [2026-12-09 @1bd9a66]",
+      "at": "2026-12-09T15:52Z"
     },
     {
       "id": "A5",
@@ -207,13 +208,13 @@
     {
       "id": "T12",
       "title": "Balance lab: simulate:balance, tune, BALANCE_REPORT",
-      "status": "doing",
+      "status": "done",
       "deps": [
         "T3",
         "T4"
       ],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "merged wt/balance (85654f4): 76/76 tolerances pass, smoke 12/12 deterministic; Rook rival schedule adjusted after the weekly cap retune"
     },
     {
       "id": "T13",
@@ -342,10 +343,10 @@
     {
       "id": "T27",
       "title": "Review fixes R2: forge scene before card, stage/sanctuary reveals; Character sheet shows the hero; results after victory pose; prepare (tactic first); copy fixes (duel loss, daily limit, new-hero vitality); rival ordering; run stepper; banner contrast; credits path",
-      "status": "doing",
+      "status": "done",
       "deps": [],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "merged wt/uifx 46e7330; tsc, eslint, 463 tests at merge; journey/viewports/reduced-motion e2e 9 passed on the agent's build; render follow-ups 1-4 handed to R1/next render packet"
     },
     {
       "id": "T28",
@@ -370,10 +371,10 @@
     {
       "id": "T30",
       "title": "Physique core: exercise-to-muscle map, per-group size and definition from credited effort, compound spread, per-group weekly safeguard, bounded saturation",
-      "status": "doing",
+      "status": "done",
       "deps": [],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "merged wt/physique 69d4bde + orchestrator change (day-capped effort into the physique, test proves late-week legs grow); 24 physique tests; 487 unit tests pass"
     },
     {
       "id": "T31",

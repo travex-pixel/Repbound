@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { bootRuntime, type GameRuntime } from '../state/boot';
 import { loadRegistry } from '../assets/registry';
 import { spriteSourceFromRegistry } from '../assets/sprites';
+import { bodySpriteId } from '../assets/schema';
 import { registerItems } from '../core/items/inventory';
 import { createPixiDirector, type PixiDirector } from '../render/pixi/director';
 import { setGameSprites } from '../render/pixi/world';
@@ -34,7 +35,10 @@ async function boot(): Promise<Booted> {
     const reg = await loadRegistry();
     registerItems(reg.items());
     const sprites = spriteSourceFromRegistry(reg);
-    const ids = reg.items().flatMap((i) => i.layers.map((l) => l.sprite)).filter((s) => s.startsWith('png:'));
+    const ids = [
+      ...reg.items().flatMap((i) => i.layers.map((l) => l.sprite)).filter((s) => s.startsWith('png:')),
+      ...Object.keys(reg.bodyOverrides()).map(bodySpriteId),
+    ];
     assetProblems.push(...reg.problems(), ...(await sprites.preload([...new Set(ids)])));
     setGameSprites(sprites);
   } catch (e) {

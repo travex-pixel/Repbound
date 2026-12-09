@@ -67,6 +67,19 @@ describe('item schema', () => {
     expect(validatePartsManifest({ parts: { head: { file: 'head.png', pivot: [2, 2], size: [8, 8] } } }).ok).toBe(true);
     expect(validatePartsManifest({ parts: { head: { file: 'head.png', pivot: [9, 2], size: [8, 8] } } }).errors[0]).toContain('outside');
     expect(validatePartsManifest(7).ok).toBe(false);
+    const bad = validatePartsManifest({ parts: { torso: { file: 't.png', pivot: [1, 1], size: [4, 4] } } });
+    expect(bad.ok).toBe(false);
+    expect(bad.errors[0]).toContain('"torso" is not a body part');
+  });
+
+  it('registers body-part overrides as body:<part> sprites', () => {
+    const reg = createRegistry(
+      { '/assets/characters/hero/parts.json': { parts: { chest: { file: 'chest.png', pivot: [5, 0], size: [10, 12] } } } },
+      { '/assets/characters/hero/chest.png': '/a/chest.png' },
+    );
+    expect(reg.problems()).toEqual([]);
+    expect(reg.spriteMeta('body:chest')).toEqual({ url: '/a/chest.png', pivot: [5, 0], size: [10, 12] });
+    expect(Object.keys(reg.bodyOverrides())).toEqual(['chest']);
   });
 });
 

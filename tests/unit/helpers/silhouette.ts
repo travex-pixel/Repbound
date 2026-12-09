@@ -49,6 +49,23 @@ window.__portrait = (look) => {
     out['d' + D] = { w, h, ox: c.originX, scale: c.scale, opaque, partial, ink };
   }
   return out;
+};
+window.__override = (look, part) => {
+  const count = (sprites) => {
+    const r = new HeroRig(look, sprites, 1);
+    r.shadow = false; r.rim = 0; r.reducedMotion = true;
+    r.play('idle', { loop: true });
+    for (let i = 0; i < 10; i++) r.update(1 / 60);
+    const c = r.renderToCanvas();
+    const d = c.canvas.getContext('2d').getImageData(0, 0, c.canvas.width, c.canvas.height).data;
+    let magenta = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 0 && d[i] > 200 && d[i + 1] < 40 && d[i + 2] > 200) magenta++;
+    return magenta;
+  };
+  const img = document.createElement('canvas'); img.width = 10; img.height = 12;
+  const g = img.getContext('2d'); g.fillStyle = '#ff00ff'; g.fillRect(0, 0, 10, 12);
+  const src = { get: (id) => (id === 'body:' + part ? { img, pivot: [5, 0], size: [10, 12] } : null) };
+  return { without: count(undefined), with: count(src) };
 };`,
       resolveDir: resolve(__dirname, '../../..'),
       loader: 'ts',
@@ -107,3 +124,16 @@ export async function portraitInfo(look: HeroLook): Promise<{ d1: PortraitInfo; 
 
 /** False where no Chromium is installed; the render-based tests skip instead of failing. */
 export const hasChromium = ((): boolean => { try { return existsSync(chromium.executablePath()); } catch { return false; } })();
+
+/** Magenta pixels in a hero render without and with a solid magenta PNG override for one body part. */
+export async function overridePixels(look: HeroLook, part: string): Promise<{ without: number; with: number }> {
+  browser ??= await chromium.launch();
+  const page = await browser.newPage();
+  try {
+    await page.setContent('<html><body></body></html>');
+    await page.addScriptTag({ content: await getBundle() });
+    return await page.evaluate(([l, p]) => (window as unknown as { __override: (a: unknown, b: unknown) => never }).__override(l, p), [look, part] as unknown[]);
+  } finally {
+    await page.close();
+  }
+}

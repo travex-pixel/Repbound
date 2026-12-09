@@ -86,7 +86,7 @@
 
 ```
 public/assets/                  (served as /assets/…; indexed by scripts/asset-index.ts at build, D15)
-  characters/hero/parts.json    optional PNG overrides of body painters
+  characters/hero/parts.json    optional PNG overrides of body parts (sprite id body:<part>)
   equipment/<item-id>/item.json an ItemDef (+ sprite metadata) — dropping a folder adds an item
   equipment/<item-id>/*.png     the item's layer sprites
   environments/  ui/  vfx/  audio/   (reserved; same conventions)

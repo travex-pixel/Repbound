@@ -1,7 +1,7 @@
 // Runtime asset registry (browser). Invalid manifests are skipped and reported, never thrown.
 // Assets live in public/assets and are described by a generated index (D15).
 import type { ItemDef } from '../core/types';
-import { validateItemManifest, validatePartsManifest, type SpriteMeta } from './schema';
+import { bodySpriteId, validateItemManifest, validatePartsManifest, type SpriteMeta } from './schema';
 
 export interface SpriteInfo extends SpriteMeta { url: string }
 
@@ -64,7 +64,10 @@ export function createRegistry(
     else for (const [pid, p] of Object.entries(r.value)) {
       const url = pngUrls[`/assets/characters/hero/${p.file}`] ?? pngUrls[`assets/characters/hero/${p.file}`];
       if (!url) problems.push(`assets/characters/hero/parts.json: part "${pid}" file "${p.file}" was not found; ignored`);
-      else overrides[pid] = { url, pivot: p.pivot, size: p.size };
+      else {
+        overrides[pid] = { url, pivot: p.pivot, size: p.size };
+        sprites.set(bodySpriteId(pid), overrides[pid]!);
+      }
     }
   }
 

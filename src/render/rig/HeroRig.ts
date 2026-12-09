@@ -305,9 +305,7 @@ export class HeroRig {
     if (layer.sprite.startsWith('png:')) {
       const s = this.sprites?.get(layer.sprite);
       if (s) {
-        const d = this.dims;
-        const sx = layer.morph ? (bone.startsWith('upperArm') || bone.startsWith('forearm') || bone.startsWith('hand') ? d.fArm : bone === 'chest' ? d.fChest : bone.startsWith('thigh') || bone.startsWith('shin') || bone.startsWith('foot') ? d.fLeg : 1) : 1;
-        ctx.scale(sx, 1);
+        ctx.scale(layer.morph ? this.morphScale(bone) : 1, 1);
         ctx.drawImage(s.img, -s.pivot[0], -s.pivot[1], s.size[0], s.size[1]);
       }
     } else {
@@ -322,12 +320,27 @@ export class HeroRig {
     ctx.setTransform(m[0] * D, m[1] * D, m[2] * D, m[3] * D, (m[4] + BUF_OX) * D, (m[5] + BUF_OY) * D);
   }
 
-  /** Paint one body part: item layers behind, the part, item layers in front. */
+  /** Thickness scale morphology applies to a bone (PNG layers with `morph`, and body-part overrides). */
+  private morphScale(bone: BoneId): number {
+    const d = this.dims;
+    return bone.startsWith('upperArm') || bone.startsWith('forearm') || bone.startsWith('hand') ? d.fArm
+      : bone === 'chest' ? d.fChest
+      : bone.startsWith('thigh') || bone.startsWith('shin') || bone.startsWith('foot') ? d.fLeg : 1;
+  }
+
+  /**
+   * Paint one body part: item layers behind, the part, item layers in front. An artist's PNG from
+   * characters/hero/parts.json (sprite id `body:<bone>`) replaces the painted part, scaled by morphology.
+   */
   private part(env: PaintEnv, bone: BoneId, fn: () => void): void {
     this.layersAt(env, bone, 'behind');
     env.ctx.save();
     this.setBone(env.ctx, bone);
-    fn();
+    const art = this.sprites?.get(`body:${bone}`);
+    if (art) {
+      env.ctx.scale(this.morphScale(bone), 1);
+      env.ctx.drawImage(art.img, -art.pivot[0], -art.pivot[1], art.size[0], art.size[1]);
+    } else fn();
     env.ctx.restore();
     this.layersAt(env, bone, 'front');
   }

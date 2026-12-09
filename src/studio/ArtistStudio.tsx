@@ -2,6 +2,7 @@
 // The Artist Studio (/artist-preview): see a registry item on the animated hero, with no code and no rebuild.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadRegistry, resetRegistry, type AssetRegistry } from '../assets/registry';
+import { bodySpriteId } from '../assets/schema';
 import { ITEMS } from '../core/items/catalog';
 import { allItems, clearRegisteredItems, getItem, registerItems } from '../core/items/inventory';
 import { EQUIP_SLOTS, type EquipSlot, type ItemDef, type Stage } from '../core/types';
@@ -140,7 +141,8 @@ export function ArtistStudio() {
   const builtinLook = useMemo(() => buildStudioLook(withSlot(settings, slot, builtinId), lookup), [settings, slot, builtinId, lookup, scanCount]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Preload every PNG the visible looks need before they are drawn.
-  const neededKey = [...pngSpriteIds(look), ...pngSpriteIds(artistLook)].sort().join('|');
+  const bodyIds = registry ? Object.keys(registry.bodyOverrides()).map(bodySpriteId) : [];
+  const neededKey = [...new Set([...pngSpriteIds(look), ...pngSpriteIds(artistLook), ...bodyIds])].sort().join('|');
   useEffect(() => {
     if (!sprites) return;
     let live = true;

@@ -7,6 +7,14 @@ export const BONES: readonly BoneId[] = [
   'thighF', 'shinF', 'footF', 'thighB', 'shinB', 'footB',
   'weapon', 'cape',
 ];
+/** Body parts the hero rig paints and an artist may replace with a PNG via characters/hero/parts.json. */
+export const BODY_PART_IDS: readonly BoneId[] = [
+  'head', 'chest', 'pelvis', 'cape',
+  'upperArmF', 'forearmF', 'handF', 'upperArmB', 'forearmB', 'handB',
+  'thighF', 'shinF', 'footF', 'thighB', 'shinB', 'footB',
+];
+/** Sprite id of a body-part override: `body:<part>`. */
+export const bodySpriteId = (part: string): string => `body:${part}`;
 export const SLOTS: readonly EquipSlot[] = ['weapon', 'head', 'body', 'arms', 'legs', 'feet', 'back'];
 export const RARITIES: readonly ItemRarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 export const FAMILY_IDS = ['iron', 'gale', 'flow'] as const;
@@ -206,7 +214,8 @@ export interface PartOverride extends SpriteMeta { file: string }
 export type PartsManifest = Record<string, PartOverride>;
 
 /**
- * Validate `assets/characters/hero/parts.json`: `{ "parts": { "<bodyPainterId>": { "file", "pivot", "size" } } }`.
+ * Validate `assets/characters/hero/parts.json`: `{ "parts": { "<bodyPart>": { "file", "pivot", "size" } } }`, where
+ * bodyPart is one of BODY_PART_IDS. The pivot is the joint the part hangs from; +y runs down the bone, +x to the hero's front.
  * (A bare top-level map of painter id → entry is also accepted.) Files are relative to characters/hero/.
  */
 export function validatePartsManifest(raw: unknown): ValidationResult<PartsManifest> {
@@ -217,7 +226,7 @@ export function validatePartsManifest(raw: unknown): ValidationResult<PartsManif
   if (!isObj(map)) return { ok: false, errors: [`${P}: "parts" must be an object`] };
   const out: PartsManifest = {};
   for (const [id, e] of Object.entries(map)) {
-    if (!/^[A-Za-z0-9_.-]+$/.test(id)) { errs.push(`${P}: painter id "${id}" has invalid characters`); continue; }
+    if (!(BODY_PART_IDS as readonly string[]).includes(id)) { errs.push(`${P}: "${id}" is not a body part${suggest(id, BODY_PART_IDS)} (allowed: ${BODY_PART_IDS.join(', ')})`); continue; }
     if (!isObj(e)) { errs.push(`${P}: part "${id}" must be an object { "file", "pivot", "size" }`); continue; }
     if (typeof e.file !== 'string' || !/^[^/\\]+\.png$/.test(e.file)) { errs.push(`${P}: part "${id}" needs "file" (a plain .png file name)`); continue; }
     const local: string[] = [];

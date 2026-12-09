@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeSilhouetteBrowser, hasChromium, portraitInfo, silDiff, silhouettes } from './helpers/silhouette';
+import { closeSilhouetteBrowser, hasChromium, overridePixels, portraitInfo, silDiff, silhouettes } from './helpers/silhouette';
 import type { HeroLook, Morphology } from '../../src/core/types';
 import { CLIP_IDS, CLIPS, eventsBetween, sampleClip } from '../../src/render/rig/clips';
 import { HeroRig } from '../../src/render/rig/HeroRig';
@@ -285,4 +285,12 @@ describe('movement style wave 2', () => {
     for (let i = 0; i < 400; i++) r.update(1 / 60);
     expect(Math.abs((r as unknown as { fx: number }).fx)).toBeLessThan(0.05);
   });
+});
+
+describe.skipIf(!hasChromium)('artist body-part overrides (parts.json)', () => {
+  it('a PNG for body:chest replaces the painted chest', async () => {
+    const r = await overridePixels(look(), 'chest');
+    expect(r.without).toBe(0);
+    expect(r.with).toBeGreaterThan(60); // 10x12 sprite, partly covered by the front arm and scarf
+  }, 60_000);
 });

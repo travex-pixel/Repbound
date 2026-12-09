@@ -170,21 +170,31 @@ rather than crashing the game.
 
 ## Replacing body parts: parts.json
 
-`public/assets/characters/hero/parts.json` starts as `{ "parts": {} }`. To replace a body part's drawing
-with a PNG, add an entry keyed by the body painter's id:
+`public/assets/characters/hero/parts.json` starts as `{ "parts": {} }`. To replace one of the hero's painted
+body parts with your own PNG, add an entry keyed by the part:
 
 ```json
 {
   "parts": {
-    "<painterId>": { "file": "torso.png", "pivot": [8, 2], "size": [16, 18] }
+    "chest": { "file": "chest.png", "pivot": [8, 2], "size": [16, 18] }
   }
 }
 ```
 
-The file lives in `public/assets/characters/hero/`. Validation checks the shape, the PNG size and that the
-file exists. Not verified: the list of valid `<painterId>` names, and that the renderer draws these
-overrides. The registry exposes them (`bodyOverrides()`), but the hero renderer does not read them yet; ask the
-developer before relying on this.
+- **Parts**: `head`, `chest`, `pelvis`, `cape`, `upperArmF`, `forearmF`, `handF`, `upperArmB`, `forearmB`,
+  `handB`, `thighF`, `shinF`, `footF`, `thighB`, `shinB`, `footB` (F = front, B = back). Any other key is
+  rejected with the list of valid ones.
+- **Space**: the pivot is the joint the part hangs from (the shoulder for `upperArmF`, the neck base for
+  `head`). +y runs down the bone, +x towards the hero's front (the hero faces right). 1 PNG pixel = 1 internal
+  pixel; the hero is roughly 50–60 px tall depending on build.
+- **Morphology**: arm, chest and leg parts are stretched across the bone by the hero's build (0.82×–1.6×), so
+  paint them at the base width and keep detail that survives a horizontal stretch.
+- **What it replaces**: the whole painted part, including the base outfit on it. Equipment layers still
+  draw on top. A `head` override replaces the face, hair, headband and expressions, which are the hero's
+  identity: only do that with a full set of faces in mind.
+- The file lives in `public/assets/characters/hero/`. Validation checks the key, the shape, the PNG size and
+  that the file exists. The game and the Studio both preload overrides and pass them to the rig
+  (`tests/unit/render.rig.test.ts` checks a `chest` PNG replaces the painted chest in Chromium).
 
 ## In production
 

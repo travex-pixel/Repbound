@@ -539,7 +539,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - face, hair and skin pickers in the Studio.
   - Today onboarding offers the existing skin and hair choices only, and every hero defaults to the male
     frame.
-- **T35 independent physique QA:**
+- **T35 independent physique QA** ([report](docs/PHYSIQUE_QA.md)). Chromium captured a real player before and after 78 logs. At equal level, class, stage and gear the curls versus squats histories differ by 9.4% and 9.7% of silhouette pixels on the two frames. Physical recognition remains open. Scope:
   - a sheet of six builds × two frames in the minimal outfit at 390×844;
   - a test that the same level and gear with different histories look different;
   - an e2e that logs workouts in the running game and screenshots the body changing.
@@ -562,7 +562,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 4. **T33 training wear** on both frames, and the Hearth and inspection views showing it.
 5. **T34 customisation UI** (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
    frames, Studio face and hair pickers).
-6. **T35 physique QA**, including the in-game progressive-change e2e.
+6. **T35 physique QA** (history tests and independent review in docs/PHYSIQUE_QA.md), including the in-game progressive-change e2e.
 7. **T36 remaining hardening** before any Supabase project is turned on.
 8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.

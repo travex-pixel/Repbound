@@ -1,14 +1,14 @@
 // The sanctuary in four tiers: Camp, Hut, Training Hall, Champion's Keep.
 // Painted at internal resolution relative to width/height; a floor line and anchor spots are computed from the size.
 // Each tier is a stack of parallax layers (far / mid / near / front statics + sway / window / fx dynamics).
-import { flicker, lightStrength, PoolPainter, type Light, type LightSpec } from './light';
+import { flicker, lightRGB, lightStrength, PoolPainter, type Light, type LightSpec } from './light';
 import { bayer, bevel, clamp, dot, ell, hash2, line, makeLayer, mix, poly, R, rng, shade, vgrad, type Ctx, type Layer, type RGB } from './px';
 import {
   animateWindow, armourStand, banner, barrel, bucket, cot, drawLantern, drawTrophy, drawWindow, dummy, embers, firewood, flagFloor, flames,
   hearthStone, lanternGlow, plankFloor, plant, ringMat, rug, sack, stool, stoneWall, timberWall, trophyShelf, weaponRack, WOOD, WOODD, WOODL,
   type SkyKind, type TrophyGlow, type WindowInfo,
 } from './props';
-import { assemble, type DynamicDef, type EnvScene, type Spot, type StaticDef } from './scene';
+import { assemble, type DynamicDef, type EnvScene, type Rect, type Spot, type StaticDef } from './scene';
 import { boots, clothesLine, contact, deskCrate, ditherEll, letter, mapSheet, noiseWash, sootGrad, tallies, tin, wornPatch } from './story';
 
 export type SanctuaryTier = 0 | 1 | 2 | 3;
@@ -20,9 +20,17 @@ export interface HearthOpts {
   trophies?: string[];
   /** window view and lighting; default 'dusk' */
   timeOfDay?: TimeOfDay;
+  /** The title screen: the logo covers the top quarter of the screen, so the moon sits below it. */
+  title?: boolean;
 }
 export type HearthSpotId = 'hearth' | 'bed' | 'dummy' | 'rack' | 'window' | 'centre' | 'trophy';
+/** The art of the things a player can tap, in internal px (the room's own drawing, not where the hero stands). */
+export type HearthObjectId = 'fire' | 'dummy' | 'rack' | 'trophy';
 export interface Hearth extends EnvScene {
+  /** Bounding boxes of the drawn fire, practice dummy, weapon rack and trophy shelf; the Keep has no dummy. */
+  readonly objects: Partial<Record<HearthObjectId, Rect>>;
+  /** Where the hero sits beside the fire, clear of the flames (feet x on floorY). */
+  readonly sitX: number;
   readonly tier: SanctuaryTier;
   readonly timeOfDay: TimeOfDay;
   /** hero standing points are on floorY; bed/window/trophy are the objects' own positions */
@@ -55,6 +63,8 @@ interface Build {
   spec: LightSpec;
   statics: StaticDef[];
   dynamics: DynamicDef[];
+  objects: Partial<Record<HearthObjectId, Rect>>;
+  sitX: number;
 }
 const WARM: RGB = [1, 0.55, 0.22];
 
@@ -69,6 +79,8 @@ export function createHearth(w: number, h: number, tier: SanctuaryTier, opts: He
     w, h, tier: t, timeOfDay: tod, floorY: b.floorY, spots: b.spots,
     layers: env.layers, drawStatic: env.drawStatic, drawBack: env.drawBack, drawFront: env.drawFront,
     lightAt: (x, y) => lightStrength(b.spec, x, y),
+    lightColor: (x, y) => lightRGB(b.spec, w, h, x, y, [0, 0, 0]),
+    objects: b.objects, sitX: b.sitX,
   };
 }
 
@@ -94,7 +106,11 @@ function makeShaft(w: number, h: number, wx: number, wy0: number, ww: number, fl
         g.fillStyle = `rgb(${Math.round(col[0] * 255)},${Math.round(col[1] * 255)},${Math.round(col[2] * 255)})`;
         for (let y = wy0; y < floorBottom; y++) {
           const u = (y - wy0) / (floorBottom - wy0), a0 = Math.round(wx + dx * u), a1 = wx + ww + dx * u;
-          for (let x = a0; x < a1; x++) if (bayer(x, y) < 0.7 - u * 0.35) g.fillRect(x, y, 1, 1);
+          // thins toward the floor and toward both edges, so it reads as light through a window, not a column
+          for (let x = a0; x < a1; x++) {
+            const side = Math.min(x - a0, a1 - x) / Math.max(1, (a1 - a0) / 2);
+            if (bayer(x, y) < (0.7 - u * 0.5) * Math.min(1, 0.25 + side * 2.2)) g.fillRect(x, y, 1, 1);
+          }
         }
       }
     }
@@ -148,9 +164,9 @@ function buildCamp(w: number, h: number, sY: number, floorY: number, opts: Heart
   const stump = { x: Math.round(w * 0.4), y: floorY + 4 };
   const glows: TrophyGlow[] = [];
   const bedX = xb + 32;
-  const sun = { x: Math.round(w * (tod === 'dawn' ? 0.3 : tod === 'day' ? 0.72 : 0.78)), y: Math.round(h * (tod === 'dawn' ? 0.2 : tod === 'day' ? 0.09 : tod === 'dusk' ? 0.2 : 0.1)) };
+  const sun = { x: Math.round(w * (tod === 'dawn' ? 0.3 : tod === 'day' ? 0.72 : 0.78)), y: Math.round(h * (tod === 'dawn' ? 0.2 : tod === 'day' ? 0.09 : tod === 'dusk' ? 0.2 : opts.title ? 0.31 : 0.1)) };
   const spots: Record<HearthSpotId, Spot> = {
-    hearth: { x: fx - 30, y: floorY }, bed: { x: bedX, y: g - 4 }, dummy: { x: post.x - 26, y: floorY },
+    hearth: { x: fx - 36, y: floorY }, bed: { x: bedX, y: g - 4 }, dummy: { x: post.x - 26, y: floorY },
     rack: { x: xf + 10, y: floorY }, window: { x: sun.x, y: sun.y },
     centre: { x: Math.round(w * 0.5), y: floorY }, trophy: { x: xf + 35, y: g - 36 },
   };
@@ -285,6 +301,13 @@ function buildCamp(w: number, h: number, sY: number, floorY: number, opts: Heart
   ];
   return {
     floorY, spots, spec: sp, dynamics,
+    objects: {
+      fire: { x: fx - 18, y: fy - 34, w: 36, h: 38 },
+      dummy: { x: post.x - 12, y: post.base - 54, w: 24, h: 56 },
+      rack: { x: xf + 4, y: g - 54, w: 16, h: 58 },
+      trophy: { x: xf + 16, y: g - 36, w: 38, h: 40 },
+    },
+    sitX: fx - 36,
     statics: [{ id: 'far', depth: 0, paint: far }, { id: 'mid', depth: 0.35, paint: mid }, { id: 'near', depth: 0.6, paint: near }, { id: 'front', depth: 0.85, paint: front }],
   };
 }
@@ -398,7 +421,7 @@ function buildHut(w: number, h: number, sY: number, floorY: number, opts: Hearth
     {
       id: 'fx', depth: 1, draw: (c, tt) => {
         const pp = ppOf(c), f = flicker(tt);
-        shaftA(c, T.wi, tt);
+        shaftA(c, T.wi * (tod === 'night' ? 0.4 : 1), tt);
         pp.draw(c, hx, base - 22, 70, WARM, 0.55 * f);
         pp.draw(c, hx - 26, floorY, 100, WARM, 0.45 * f, 0.4);
         flames(c, hx, hs.fireY - 1, 28, 38, tt, 2);
@@ -410,7 +433,7 @@ function buildHut(w: number, h: number, sY: number, floorY: number, opts: Hearth
       },
     },
   ];
-  return { floorY, spots, spec: sp, dynamics, statics: [{ id: 'far', depth: 0, paint: far }, { id: 'mid', depth: 0.35, paint: mid }, { id: 'near', depth: 0.6, paint: near }, { id: 'front', depth: 0.85, paint: front }] };
+  return { floorY, spots, spec: sp, dynamics, objects: { fire: { x: hx - 16, y: hs.fireY - 38, w: 32, h: 42 }, dummy: { x: dum.x - 12, y: dum.base - 48, w: 24, h: 50 }, rack: { x: rackR.x, y: rackR.y, w: rackR.w, h: rackR.h }, trophy: { x: shelfX, y: shelfY - 14, w: 38, h: 30 } }, sitX: hx - 18, statics: [{ id: 'far', depth: 0, paint: far }, { id: 'mid', depth: 0.35, paint: mid }, { id: 'near', depth: 0.6, paint: near }, { id: 'front', depth: 0.85, paint: front }] };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -499,7 +522,7 @@ function buildHall(w: number, h: number, sY: number, floorY: number, opts: Heart
     {
       id: 'fx', depth: 1, draw: (c, tt) => {
         const pp = ppOf(c), f = flicker(tt);
-        shaftB(c, T.wi, tt);
+        shaftB(c, T.wi * (tod === 'night' ? 0.4 : 1), tt);
         pp.draw(c, hx, base - 26, 82, WARM, 0.6 * f);
         pp.draw(c, hx - 34, floorY, 118, WARM, 0.48 * f, 0.4);
         flames(c, hx, hs.fireY - 1, 34, 46, tt, 3);
@@ -511,7 +534,7 @@ function buildHall(w: number, h: number, sY: number, floorY: number, opts: Heart
       },
     },
   ];
-  return { floorY, spots, spec: sp, dynamics, statics: [{ id: 'far', depth: 0, paint: far }, { id: 'mid', depth: 0.35, paint: mid }, { id: 'near', depth: 0.6, paint: near }, { id: 'front', depth: 0.85, paint: front }] };
+  return { floorY, spots, spec: sp, dynamics, objects: { fire: { x: hx - 18, y: hs.fireY - 44, w: 36, h: 48 }, dummy: { x: dum.x - 13, y: dum.base - 50, w: 26, h: 52 }, rack: { x: rack1.x, y: rack1.y, w: rack1.w, h: rack1.h }, trophy: { x: shelf.x, y: shelf.y - 14, w: shelf.w, h: 30 } }, sitX: hx - 24, statics: [{ id: 'far', depth: 0, paint: far }, { id: 'mid', depth: 0.35, paint: mid }, { id: 'near', depth: 0.6, paint: near }, { id: 'front', depth: 0.85, paint: front }] };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -616,5 +639,5 @@ function buildKeep(w: number, h: number, sY: number, floorY: number, opts: Heart
       },
     },
   ];
-  return { floorY, spots, spec: sp, dynamics, statics: [{ id: 'far', depth: 0, paint: far }, { id: 'mid', depth: 0.35, paint: mid }, { id: 'near', depth: 0.6, paint: near }, { id: 'front', depth: 0.85, paint: front }] };
+  return { floorY, spots, spec: sp, dynamics, objects: { fire: { x: hx - 20, y: hs.fireY - 52, w: 40, h: 56 }, rack: { x: armour.x - 11, y: armour.base - 46, w: 22, h: 48 }, trophy: { x: panel.x, y: panel.y, w: panel.w, h: panel.h } }, sitX: hx - 26, statics: [{ id: 'far', depth: 0, paint: far }, { id: 'mid', depth: 0.35, paint: mid }, { id: 'near', depth: 0.6, paint: near }, { id: 'front', depth: 0.85, paint: front }] };
 }

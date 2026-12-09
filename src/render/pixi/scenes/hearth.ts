@@ -12,13 +12,20 @@ import { sfx } from '../../../audio/sfx';
 import type { PixiScene, SceneContext } from '../GameCanvas';
 import type { QualityLevel } from '../quality';
 import { EnvView, FxLayer, HeroActor, frameOffset, makeCamera } from '../world';
+import { pickHearthTarget } from '../hit';
 import { EMBER_SPEC, FAMILY_FX, drawFloatWord, familyOf } from './common';
 
 export type HearthMode =
   | { kind: 'hearth'; look: HeroLook; tier: number; trophies: string[]; vitality: VitalityState; mood: 'idle' | 'prepare' | 'inspect' | 'cheer' }
   | { kind: 'title' }
-  | { kind: 'preview'; look: HeroLook; clip?: string }
+  | { kind: 'preview'; look: HeroLook; clip?: string; tier?: number }
   | { kind: 'forge'; reward: RewardEvent; reducedMotion: boolean; onDone: () => void };
+
+export interface HearthProbe {
+  scale: number; zoom: number; floorY: number; behaviour: string;
+  objects: Record<string, { x: number; y: number; w: number; h: number }>;
+  hero: { x: number; y: number; w: number; h: number } | null; heroX: number; tint: number;
+}
 
 export interface HearthHooks {
   heroTap(): void;
@@ -53,6 +60,11 @@ function weightsFor(v: VitalityState, night: boolean, hasTrophies: boolean): [ke
   if (night && v !== 'dormant') table = table.map(([k, n]) => [k, k === 'fire' ? n * 3 : k === 'dummy' ? n * 0.5 : n] as [keyof typeof B, number]).concat([['sleep', 1]]);
   return table;
 }
+
+/** The sanctuary tier last shown, so a preview (Character sheet, look editor) shows the player's real room. */
+let lastTier = 0;
+/** Headroom for a 2× close-up: the tallest hero (stage 3) plus its hair, doubled, so the top is never cropped. */
+const CLOSEUP_MIN_FOCUS = 2 * (60 + 8 + 6) + 4;
 
 const WALK_SPEED = 26; // internal px per second
 
@@ -93,6 +105,22 @@ export class HearthScene implements PixiScene {
     ctx.root.addChild(this.world);
     this.fx = new FxLayer(ctx, 11);
     this.apply(this.mode, true);
+    const w = window as unknown as Record<string, unknown>;
+    if (w.__REPBOUND_TEST__) w.__REPBOUND_RENDER__ = { hearth: () => this.probe() };
+  }
+
+  /** Test hook: the tap zones and the hero's drawn bounds on screen (CSS px), and the tint it is drawn with. */
+  probe(): HearthProbe {
+    const env = this.env!;
+    const z = this.world.scale.x || 1, s = this.ctx.scale;
+    const css = (r: { x: number; y: number; w: number; h: number }) => ({ x: (r.x * z + this.world.x) * s, y: (r.y * z + this.world.y) * s, w: r.w * z * s, h: r.h * z * s });
+    const o = this.hero?.opaque();
+    return {
+      scale: s, zoom: z, floorY: env.floorY, behaviour: this.behaviour.clip,
+      objects: Object.fromEntries(Object.entries(env.objects).map(([k, r]) => [k, css(r)])),
+      hero: o ? css({ x: o.x0, y: o.y0, w: o.x1 - o.x0, h: o.y1 - o.y0 }) : null,
+      heroX: this.hero?.x ?? 0, tint: this.hero ? this.hero.sprite.tint : 0xffffff,
+    };
   }
 
   /** Same scene, new request: update in place (no fade). Returns false if this scene can't show it. */
@@ -121,7 +149,8 @@ export class HearthScene implements PixiScene {
     this.mode = mode;
     const tod = mode.kind === 'title' ? 'night' : this.hooks.timeOfDay();
     const look = mode.kind === 'forge' ? mode.reward.lookBefore : mode.kind === 'title' ? null : mode.look;
-    const tier = (mode.kind === 'hearth' ? mode.tier : mode.kind === 'forge' ? mode.reward.after.sanctuaryTier : 0) as SanctuaryTier;
+    const tier = (mode.kind === 'hearth' ? mode.tier : mode.kind === 'forge' ? mode.reward.before.sanctuaryTier : mode.kind === 'preview' ? (mode.tier ?? lastTier) : 0) as SanctuaryTier;
+    if (mode.kind === 'hearth') lastTier = Math.max(0, Math.min(3, mode.tier));
     const trophies = mode.kind === 'hearth' ? mode.trophies.map(trophyId) : [];
     this.ensureEnv(Math.max(0, Math.min(3, tier)) as SanctuaryTier, tod, look ? familyOf(look) : 'ember', trophies);
     if (look && !this.hero) this.makeHero(look);
@@ -133,7 +162,7 @@ export class HearthScene implements PixiScene {
     this.dim.visible = mode.kind === 'forge';
     switch (mode.kind) {
       case 'title':
-        hero.x = env.spots.hearth.x + 14; hero.facing = -1;
+        hero.x = env.sitX; hero.facing = this.towardFire(hero.x);
         this.setBehaviour(B.sleep!, 1e9);
         break;
       case 'preview':
@@ -157,6 +186,9 @@ export class HearthScene implements PixiScene {
         else if (first) {
           hero.x = env.spots.centre.x + 12;
           this.pickBehaviour(true);
+        } else if (this.behaviourLeft > 1e8 && !this.walking) {
+          // back from a preview or the title, which hold their pose indefinitely: resume the day
+          this.behaviourLeft = 0.3;
         }
         break;
     }
@@ -164,17 +196,20 @@ export class HearthScene implements PixiScene {
   }
 
   private ensureEnv(tier: SanctuaryTier, tod: TimeOfDay, palette: string, trophies: string[]): void {
-    const key = `${tier}|${tod}|${palette}|${trophies.join(',')}|${this.ctx.width}x${this.ctx.height}`;
+    const title = this.mode.kind === 'title';
+    const key = `${title ? 'title|' : ''}${tier}|${tod}|${palette}|${trophies.join(',')}|${this.ctx.width}x${this.ctx.height}`;
     if (key === this.envKey) return;
     this.envKey = key;
     this.envView?.destroy();
-    this.env = createHearth(this.ctx.width, this.ctx.height, tier, { timeOfDay: tod, palette, trophies });
+    this.env = createHearth(this.ctx.width, this.ctx.height, tier, { timeOfDay: tod, palette, trophies, title });
     this.envView = new EnvView(this.ctx, this.env);
     this.world.removeChildren();
-    // order: room (back) → forge dimmer → hero → room (front occluders, light) → effects
-    this.world.addChild(this.envView.back, this.dim);
+    // order: room (back) → forge dimmer → room (front: light layers, fire, motes) → hero → effects.
+    // The hero is drawn above the light layers (their multiply and dithered pools turned it into a dark,
+    // screen-doored blob) and lit by hand instead: see lightHero().
+    this.world.addChild(this.envView.back, this.dim, this.envView.front);
     if (this.hero) this.world.addChild(this.hero.sprite);
-    this.world.addChild(this.envView.front, this.fx.sprite);
+    this.world.addChild(this.fx.sprite);
     const w = this.ctx.width, h = this.ctx.height;
     this.dim.clear().rect(-w, -h, w * 3, h * 3).fill({ color: 0x0b0806, alpha: 0.5 });
   }
@@ -183,7 +218,7 @@ export class HearthScene implements PixiScene {
     const l = look ?? TITLE_LOOK_FALLBACK;
     if (!l) return;
     this.hero = new HeroActor(this.ctx, l, 3);
-    this.world.addChildAt(this.hero.sprite, this.world.getChildIndex(this.dim) + 1);
+    this.world.addChildAt(this.hero.sprite, this.world.getChildIndex(this.fx.sprite));
   }
 
   /**
@@ -194,8 +229,8 @@ export class HearthScene implements PixiScene {
     if (!this.env) return;
     const h = this.ctx.height;
     const m = this.mode;
-    if (m.kind === 'forge') { this.zoomTarget = 2; this.focusYTarget = Math.round(h * 0.35); }
-    else if (m.kind === 'preview') { this.zoomTarget = 2; this.focusYTarget = Math.round(h * 0.43); }
+    if (m.kind === 'forge') { this.zoomTarget = 2; this.focusYTarget = Math.max(CLOSEUP_MIN_FOCUS, Math.round(h * 0.35)); }
+    else if (m.kind === 'preview') { this.zoomTarget = 2; this.focusYTarget = Math.max(CLOSEUP_MIN_FOCUS, Math.round(h * 0.43)); }
     else if (m.kind === 'hearth' && m.mood === 'prepare') { this.zoomTarget = 1; this.focusYTarget = this.env.floorY + frameOffset('docked', this.env.floorY, h, this.ctx.scale); }
     else { this.zoomTarget = 1; this.focusYTarget = this.env.floorY; }
     if (!this.framed || this.ctx.reducedMotion) { this.zoom = this.zoomTarget; this.focusY = this.focusYTarget; this.framed = true; }
@@ -253,10 +288,20 @@ export class HearthScene implements PixiScene {
 
   private spotX(b: Behaviour): number {
     const env = this.env!;
+    if (b.spot === 'hearth') return env.sitX;
     const s = env.spots[b.spot];
-    const off = b.spot === 'hearth' ? 16 : b.spot === 'dummy' ? -14 : b.spot === 'rack' ? 12 : 0;
+    const off = b.spot === 'dummy' ? -14 : b.spot === 'rack' ? 12 : 0;
     return Math.round(Math.max(14, Math.min(env.w - 14, s.x + off)));
   }
+
+  /** The fire's x (centre of its drawn art). */
+  private fireX(): number {
+    const f = this.env!.objects.fire;
+    return f ? f.x + f.w / 2 : this.env!.spots.hearth.x;
+  }
+
+  /** Facing for a hero at x so that it looks at the fire. */
+  private towardFire(x: number): 1 | -1 { return this.fireX() >= x ? 1 : -1; }
 
   private setBehaviour(b: Behaviour, dur?: number): void {
     const hero = this.hero!;
@@ -264,7 +309,7 @@ export class HearthScene implements PixiScene {
     this.behaviourLeft = dur ?? b.min + this.rand() * (b.max - b.min);
     this.walking = null;
     const env = this.env!;
-    if (b.spot === 'hearth') hero.facing = env.spots.hearth.x < hero.x ? -1 : 1;
+    if (b.spot === 'hearth') hero.facing = this.towardFire(hero.x);
     else if (b.spot === 'dummy') hero.facing = env.spots.dummy.x > hero.x ? 1 : -1;
     else if (b.spot === 'window' || b.spot === 'trophy') hero.facing = env.spots[b.spot].x > hero.x ? 1 : -1;
     hero.rig.setExpression(b.expr);
@@ -291,6 +336,7 @@ export class HearthScene implements PixiScene {
         if (this.behaviourLeft <= 0) this.pickBehaviour();
       }
       hero.update(dt);
+      this.lightHero();
       hero.render();
     }
     // the fire breathes embers
@@ -305,6 +351,24 @@ export class HearthScene implements PixiScene {
     this.placeWorld(dt);
   }
 
+  /**
+   * The hero is drawn above the room's light layers, so it takes the light of the spot it stands on by tint
+   * (never darker than ~60% per channel, so the face reads at night) and a warm rim on the side facing the fire.
+   */
+  private lightHero(): void {
+    const env = this.env, hero = this.hero;
+    if (!env || !hero) return;
+    const px = hero.x, py = hero.y - 26;
+    const L = env.lightColor?.(px, py) ?? [1, 1, 1];
+    const ch = (v: number): number => Math.max(0, Math.min(1, 0.6 + 0.4 * Math.min(1.1, v)));
+    hero.setLightTint([ch(L[0]), ch(L[1]), ch(L[2])]);
+    const fire = env.objects.fire;
+    const s = env.lightAt(px, py);
+    hero.rimLight = fire && s > 0.05 && Math.abs(this.fireX() - px) > 4
+      ? { side: this.fireX() > px ? 1 : -1, strength: Math.min(0.75, s * 0.9), colour: '#ff9f4d' }
+      : null;
+  }
+
   private updateForge(dt: number): void {
     const f = this.forge!;
     const hero = this.hero!;
@@ -313,12 +377,22 @@ export class HearthScene implements PixiScene {
     while (f.next < beats.length && beats[f.next]!.at <= f.t) this.playBeat(beats[f.next++]!);
     if (!f.swapped && f.t >= f.plan.lookSwapAt && f.plan.lookSwapAt > 0) {
       f.swapped = true;
+      this.revealSanctuary(f.reward);
       hero.rig.setLook(f.reward.lookAfter);
       hero.rig.flash(120);
       this.cam.addTrauma(0.5);
       this.burst(hero.x, hero.y - 26, 40, FAMILY_FX[familyOf(f.reward.lookAfter)], 70);
     }
     if (f.t >= f.plan.total && !f.doneCalled) this.finishForge();
+  }
+
+  /** The forge plays in the old room; the new tier replaces it at the look swap (under the flash). */
+  private revealSanctuary(reward: RewardEvent): void {
+    const after = reward.after.sanctuaryTier;
+    if (after === reward.before.sanctuaryTier || !this.env || this.env.tier === after) return;
+    lastTier = after;
+    this.ensureEnv(Math.max(0, Math.min(3, after)) as SanctuaryTier, this.hooks.timeOfDay(), familyOf(reward.lookAfter), []);
+    if (this.hero) this.hero.y = this.env.floorY;
   }
 
   private playBeat(b: ForgeBeat): void {
@@ -350,6 +424,7 @@ export class HearthScene implements PixiScene {
     this.forge = null;
     if (!f.doneCalled) {
       f.doneCalled = true;
+      this.revealSanctuary(f.reward);
       this.hero?.rig.setLook(f.reward.lookAfter);
       this.hero?.rig.setExpression('happy');
       this.hero?.rig.play('idle', { loop: true });
@@ -371,7 +446,11 @@ export class HearthScene implements PixiScene {
     const z = this.world.scale.x || 1;
     x = (x - this.world.x) / z;
     const wy = (y - this.world.y) / z;
-    if (hero.contains(x, wy)) {
+    const hit = pickHearthTarget({
+      objects: env.objects, hero: hero.opaque(), floorY: env.floorY,
+      hasTrophies: this.mode.kind === 'hearth' && this.mode.trophies.length > 0,
+    }, x, wy);
+    if (hit === 'hero') {
       sfx.play('ui_tap');
       hero.rig.play('cheer');
       hero.rig.setExpression('happy');
@@ -381,15 +460,15 @@ export class HearthScene implements PixiScene {
       return;
     }
     if (this.mode.kind !== 'hearth') return;
-    const near = (id: HearthSpotId, r = 18) => Math.abs(env.spots[id].x - x) < r && wy > env.spots[id].y - 50 && wy < env.floorY + 8;
-    if (near('hearth', 20)) {
+    if (hit === 'fire') {
+      const f = env.objects.fire!;
       sfx.play('forge_ember');
-      this.fx.emit({ ...EMBER_SPEC, count: 18, x: env.spots.hearth.x, y: env.spots.hearth.y - 8, speed: [20, 50], colors: FAMILY_FX.iron });
+      this.fx.emit({ ...EMBER_SPEC, count: 18, x: f.x + f.w / 2, y: f.y + f.h * 0.6, speed: [20, 50], colors: FAMILY_FX.iron });
       this.queueAndGo('fire');
-    } else if (near('dummy')) this.queueAndGo('dummy');
-    else if (near('rack')) this.queueAndGo('rack');
-    else if (this.mode.trophies.length && near('trophy')) this.queueAndGo('trophy');
-    else if (Math.abs(wy - env.floorY) < 30) {
+    } else if (hit === 'dummy') this.queueAndGo('dummy');
+    else if (hit === 'rack') this.queueAndGo('rack');
+    else if (hit === 'trophy') this.queueAndGo('trophy');
+    else if (hit === 'floor') {
       // walk over and look around
       const b: Behaviour = { ...B.idle!, spot: 'centre' };
       this.walking = { x: Math.max(14, Math.min(env.w - 14, x)), then: b };
@@ -412,7 +491,7 @@ export class HearthScene implements PixiScene {
     this.envKey = '';
     const m = this.mode;
     const look = m.kind === 'forge' ? m.reward.lookAfter : m.kind === 'title' ? null : m.look;
-    const tier = (m.kind === 'hearth' ? m.tier : 0) as SanctuaryTier;
+    const tier = (m.kind === 'hearth' ? m.tier : lastTier) as SanctuaryTier;
     this.ensureEnv(tier, m.kind === 'title' ? 'night' : this.hooks.timeOfDay(), look ? familyOf(look) : 'ember', m.kind === 'hearth' ? m.trophies.map(trophyId) : []);
     if (this.hero && this.env) { this.hero.y = this.env.floorY; this.hero.x = Math.min(this.hero.x, this.env.w - 14); }
     this.fx.destroy();
@@ -422,6 +501,7 @@ export class HearthScene implements PixiScene {
   }
 
   destroy(): void {
+    delete (window as unknown as Record<string, unknown>).__REPBOUND_RENDER__;
     if (this.forge && !this.forge.doneCalled) this.finishForge();
   }
 }

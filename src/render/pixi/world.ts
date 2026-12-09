@@ -10,6 +10,8 @@ import { ParticlePool } from '../engine/particles';
 import type { HeroLook } from '../../core/types';
 import type { SceneContext } from './GameCanvas';
 import type { LiveCanvas, TextureOwner } from './textures';
+import { maskHit, type OpaqueMask } from './hit';
+export type { OpaqueMask } from './hit';
 import type { QualityLevel } from './quality';
 
 // ── environment ──────────────────────────────────────────────────────────────────────────────
@@ -103,12 +105,17 @@ export class HeroActor {
   private readonly oy: number;
   x = 0;
   y = 0;
+  /** Added to x when drawing: the battle camera maps simulated positions to screen positions. */
+  shift = 0;
   facing: 1 | -1 = 1;
   /** Seconds this actor is held still by local hit-stop. */
   hold = 0;
   /** A 1 px light separation halo (CSS colour), for dark-on-dark moments such as boss fights. */
   halo: string | null = null;
   private haloCanvas: HTMLCanvasElement | null = null;
+  private rimCanvas: HTMLCanvasElement | null = null;
+  /** A warm edge light on the side facing a fire (strength 0..1); the scene sets it each frame. */
+  rimLight: { side: 1 | -1; strength: number; colour: string } | null = null;
   /** Tween target for movement (battle); null when idle. */
   private tween: { x0: number; x1: number; t: number; dur: number } | null = null;
 
@@ -131,6 +138,9 @@ export class HeroActor {
 
   get moving(): boolean { return this.tween !== null; }
 
+  /** Where the actor is drawn (x plus the battle camera shift). */
+  get sx(): number { return this.x + this.shift; }
+
   update(dt: number): void {
     if (this.hold > 0) { this.hold = Math.max(0, this.hold - dt); return; }
     if (this.tween) {
@@ -148,9 +158,34 @@ export class HeroActor {
     const { width: w, height: h } = this.live.canvas;
     c.clearRect(0, 0, w, h);
     this.rig.draw(c, this.ox, this.oy, this.facing);
+    if (this.rimLight && this.rimLight.strength > 0.04) this.paintRim(c, w, h, this.rimLight);
     if (this.halo) this.paintHalo(c, w, h, this.halo);
     this.live.refresh();
-    this.sprite.position.set(Math.round(this.x) - this.ox, Math.round(this.y) - this.oy);
+    this.sprite.position.set(Math.round(this.sx) - this.ox, Math.round(this.y) - this.oy);
+  }
+
+  /** Tint the hero by the light where it stands (a Sprite tint multiplies, so 1 = unlit white). */
+  setLightTint(rgb: readonly [number, number, number]): void {
+    this.sprite.tint = (Math.round(rgb[0] * 255) << 16) | (Math.round(rgb[1] * 255) << 8) | Math.round(rgb[2] * 255);
+  }
+
+  private paintRim(c: CanvasRenderingContext2D, w: number, h: number, rim: { side: 1 | -1; strength: number; colour: string }): void {
+    // the two outermost pixel columns on the lit side, in the light's colour
+    const rc = (this.rimCanvas ??= Object.assign(document.createElement('canvas'), { width: w, height: h }));
+    const x = rc.getContext('2d');
+    if (!x) return;
+    x.globalCompositeOperation = 'copy';
+    x.drawImage(this.live.canvas, 0, 0);
+    x.globalCompositeOperation = 'destination-out';
+    x.drawImage(this.live.canvas, -rim.side * 2, 0);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = rim.colour;
+    x.fillRect(0, 0, w, h);
+    c.save();
+    c.globalCompositeOperation = 'source-atop';
+    c.globalAlpha = Math.min(1, rim.strength);
+    c.drawImage(rc, 0, 0);
+    c.restore();
   }
 
   private paintHalo(c: CanvasRenderingContext2D, w: number, h: number, colour: string): void {
@@ -169,10 +204,38 @@ export class HeroActor {
     c.restore();
   }
 
-  /** Rough hit box in world pixels for taps. */
+  /** Is a world point on the hero? Its own drawn pixels (a seated hero is narrower than a standing one). */
   contains(px: number, py: number): boolean {
-    return Math.abs(px - this.x) <= 16 && py <= this.y + 4 && py >= this.y - 58;
+    const m = this.opaque();
+    return !!m && maskHit(m, px, py);
   }
+
+  /** The drawn (opaque) pixels in world coordinates: used by tests and the render probe. */
+  opaque(): OpaqueMask | null { return maskOf(this.live.canvas, this.sprite.x, this.sprite.y); }
+}
+
+export function maskOf(canvas: HTMLCanvasElement, ox: number, oy: number, minAlpha = 40): OpaqueMask | null {
+  const c = canvas.getContext('2d');
+  if (!c) return null;
+  const { width: w, height: h } = canvas;
+  const d = c.getImageData(0, 0, w, h).data;
+  const alpha = new Uint8Array(w * h);
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (d[(y * w + x) * 4 + 3]! >= minAlpha) { alpha[y * w + x] = 1; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  if (x1 < 0) return null;
+  return { x0: x0 + ox, y0: y0 + oy, x1: x1 + ox + 1, y1: y1 + oy + 1, w, h, ox, oy, alpha };
+}
+
+/** Pixels where two masks are both opaque. */
+export function overlapPixels(a: OpaqueMask, b: OpaqueMask): number {
+  const x0 = Math.max(a.x0, b.x0), x1 = Math.min(a.x1, b.x1), y0 = Math.max(a.y0, b.y0), y1 = Math.min(a.y1, b.y1);
+  let n = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    if (a.alpha[(y - a.oy) * a.w + (x - a.ox)] && b.alpha[(y - b.oy) * b.w + (x - b.ox)]) n++;
+  }
+  return n;
 }
 
 const BOSS_W = 200;
@@ -188,11 +251,8 @@ export class BossActor {
   y = 0;
   facing: 1 | -1 = -1;
   hold = 0;
-  /**
-   * The boss's body is drawn this far behind its simulated position, so at melee range the hero
-   * stands clear of the torso and only the fists reach across (the hero must never be lost).
-   */
-  standoff = 18;
+  /** Added to x when drawing; the battle layout (pairLayout) puts the body clear of the hero. */
+  shift = 0;
   private tween: { x0: number; x1: number; t: number; dur: number } | null = null;
 
   constructor(ctx: SceneContext) {
@@ -225,11 +285,13 @@ export class BossActor {
     c.clearRect(0, 0, BOSS_W, BOSS_H);
     this.rig.draw(c, BOSS_OX, BOSS_OY, this.facing);
     this.live.refresh();
-    this.sprite.position.set(Math.round(this.visX) - BOSS_OX, Math.round(this.y) - BOSS_OY);
+    this.sprite.position.set(Math.round(this.sx) - BOSS_OX, Math.round(this.y) - BOSS_OY);
   }
 
-  /** Where the body is drawn (simulated x pushed back by the standoff). */
-  get visX(): number { return this.x - this.facing * this.standoff; }
+  opaque(): OpaqueMask | null { return maskOf(this.live.canvas, this.sprite.x, this.sprite.y); }
+
+  /** Where the body is drawn. */
+  get sx(): number { return this.x + this.shift; }
 }
 
 // ── FX canvas: particles, telegraphs, floating words ─────────────────────────────────────────

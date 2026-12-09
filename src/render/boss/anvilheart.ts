@@ -27,6 +27,8 @@ export interface BossEvent {
 export interface PlayOpts { onEvent?: (e: BossEvent) => void; /** time scale, 1 = authored speed */ speed?: number }
 
 export const BOSS_HEIGHT = 108;
+/** Seconds of the death clip: the collapse reads complete at DEATH_SECONDS (flare 1.0, implode 1.4, rubble 1.55 to 2.7). */
+export const DEATH_SECONDS = 3.0;
 
 interface Pose {
   bx: number; by: number; tilt: number; head: number;
@@ -231,6 +233,11 @@ export class AnvilheartRig {
   reset(): void {
     this.phase = 1; this.clip = 'idle'; this.clipTime = 0; this.dead = false; this.collapse = 0; this.plate = 0; this.crack = 0.12; this.enrage = 0;
     this.cur = { ...BASE }; this.tgt = { ...BASE }; this.debris = []; this.flashT = 0; this.fired.clear(); this.onEvent = undefined;
+  }
+  /** Jump to the end of the death clip: the heap of rubble, no animation (Skip). */
+  settle(): void {
+    this.clip = 'death'; this.clipTime = CLIPS.death.dur; this.dead = true; this.collapse = 1; this.crack = 1;
+    this.cur = { ...BASE, core: 0 }; this.tgt = { ...this.cur }; this.flashT = 0; this.onEvent = undefined;
   }
   get durationOf(): (c: BossClip) => number { return (c) => CLIPS[c].dur; }
 

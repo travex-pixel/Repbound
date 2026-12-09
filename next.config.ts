@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
   // The game is client-rendered inside small client boundaries; pages stay server components.
   images: { unoptimized: true },
   headers: async () => [
+    {
+      source: '/:path*',
+      headers: [
+        { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+      ],
+    },
     { source: '/serwist/:path*', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }] },
     {
       source: '/assets/:path*',

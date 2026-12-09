@@ -515,7 +515,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
     `_shared/core.js` is not regenerated;
   - the client does not queue edit and delete ops, and Settings does not list rejected or conflicted ops;
   - two-tab single-writer locking (`navigator.locks`);
-  - CSP and security headers, edge-function CORS, the build guard against `NEXT_PUBLIC_TEST_HOOKS` with a
+  - the Next app sends document security headers. Remaining edge-function CORS, the build guard against `NEXT_PUBLIC_TEST_HOOKS` with a
     real Supabase URL, removing the unused `@supabase/ssr`, and pinning Actions to SHAs.
   - Details: `docs/DEFECTS.md` D-016..D-020.
 - **Training wear (T33).** The data model exists (`appearance.wear`: singlet, tee, sports top, none ×
@@ -566,7 +566,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 7. **T36 remaining hardening** before any Supabase project is turned on.
 8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.
-9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
+9. **Release readiness:** WebKit run, real-device performance pass, security header verification (D-020), final report
    (T16).
 
 `node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.

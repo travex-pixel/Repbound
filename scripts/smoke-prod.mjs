@@ -33,16 +33,12 @@ const step = async (name, fn) => {
 };
 
 try {
-  await step('title loads with test hooks off', async () => {
-    await page.goto(root + '/');
-    await tid('btn-begin').waitFor({ timeout: 30_000 });
-    const hooks = await page.evaluate(() => typeof window.__REPBOUND_TEST__);
-    if (hooks !== 'undefined') throw new Error('test hooks are present in this build');
-    await page.waitForTimeout(1500);
-    await shot('01-title');
-  });
   await step('social preview metadata and images', async () => {
-    const tags = await page.locator('head meta').evaluateAll(nodes =>
+    // Link unfurlers read the initial HTML without running the game or its service worker.
+    const crawler = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block' });
+    const card = await crawler.newPage();
+    await card.goto(root + '/');
+    const tags = await card.locator('head meta').evaluateAll(nodes =>
       Object.fromEntries(nodes.map(node => [node.getAttribute('property') ?? node.name, node.content])));
     const origin = 'https://repbound.vercel.app';
     const expected = {
@@ -56,16 +52,25 @@ try {
       if (tags[key] !== value) throw new Error(key + ' mismatch: ' + tags[key]);
     }
     if (!tags['og:description'] || !tags['og:image:alt']) throw new Error('Missing social description or image alt');
-    const apple = await page.locator('link[rel="apple-touch-icon"][sizes="180x180"]').getAttribute('href');
+    const apple = await card.locator('link[rel="apple-touch-icon"][sizes="180x180"]').getAttribute('href');
+    if (!apple) throw new Error('Missing apple-touch-icon URL');
     for (const image of [tags['og:image'], apple]) {
       // On a PR, check the asset on that deployment even though metadata is canonical.
       const path = new URL(image, root).pathname;
-      const result = await page.evaluate(async url => {
-        const r = await fetch(url);
-        return [r.status, r.headers.get('content-type')];
-      }, path);
-      if (result[0] !== 200 || result[1] !== 'image/png') throw new Error(path + ': ' + result);
+      const asset = await card.goto(root + path);
+      if (asset?.status() !== 200 || asset.headers()['content-type'] !== 'image/png') {
+        throw new Error(path + ': expected an HTTP 200 PNG');
+      }
     }
+    await crawler.close();
+  });
+  await step('title loads with test hooks off', async () => {
+    await page.goto(root + '/');
+    await tid('btn-begin').waitFor({ timeout: 30_000 });
+    const hooks = await page.evaluate(() => typeof window.__REPBOUND_TEST__);
+    if (hooks !== 'undefined') throw new Error('test hooks are present in this build');
+    await page.waitForTimeout(1500);
+    await shot('01-title');
   });
   await step('new player: look, premise, sample session, forge', async () => {
     await tid('btn-begin').click();

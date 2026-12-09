@@ -181,7 +181,7 @@ describe('ratings, morphology and absurd input', () => {
     }
     const p = computeProgress(ws);
     for (const v of Object.values(p.attributes)) { expect(v).toBeLessThanOrEqual(100); expect(v).toBeGreaterThanOrEqual(3); }
-    for (const v of Object.values(p.morphology)) { expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(1); }
+    for (const v of Object.values({ ...p.morphology, muscles: undefined }).filter((x) => x !== undefined)) { expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(1); }
     expect(Number.isFinite(p.forgeXp)).toBe(true);
     // weekly cap bounds the whole year: 53 weeks x 800 effort x 10 xp
     expect(p.forgeXp).toBeLessThanOrEqual(53 * 800 * 10);

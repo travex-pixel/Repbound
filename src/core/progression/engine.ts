@@ -4,6 +4,7 @@ import type {
 import { ATTRIBUTES, FAMILIES } from '../types';
 import { parseIso, weekKeyOfDayNumber } from '../time';
 import { deriveArchetype, stageTitleFor } from '../character/archetype';
+import { createPhysiqueAccumulator } from '../character/physique';
 import { RULES, RULES_VERSION } from './rules';
 import { baseEffort, round2, upperFraction, workoutRegion } from './effort';
 
@@ -114,6 +115,7 @@ export function replayLedger(workouts: readonly Workout[], opts: ComputeOptions 
   let lastTrainDay: string | null = null;
   let rekindleLeft = 0;
   const morph = { upper: 0, lower: 0, bw: 0, cycle: 0, run: 0, swim: 0, racket: 0, sport: 0, flow: 0 };
+  const physique = createPhysiqueAccumulator();
   let stage: Stage = 0;
   const tiers = zeroFam();
 
@@ -280,6 +282,7 @@ export function replayLedger(workouts: readonly Workout[], opts: ComputeOptions 
     else if (w.category === 'racket') morph.racket += effort;
     else if (w.category === 'sport') morph.sport += effort;
     morph.flow += famGain.flow;
+    physique.add(w, effort, e.ms, e.week);
     for (const a of ATTRIBUTES) attributeXp[a] += attrGain[a];
 
     const xp = Math.floor(effort * RULES.xpPerEffort + 1e-9);
@@ -328,6 +331,7 @@ export function replayLedger(workouts: readonly Workout[], opts: ComputeOptions 
     shoulderWidth: Math.min(1, M.shoulderArm * armMass + M.shoulderPower * (baseXp > 0 ? attributeXp.power / baseXp : 0)),
     leanness: one(morph.run + morph.swim + morph.cycle + morph.racket + morph.sport, M.leanK),
     posture: one(morph.flow + attributeXp.mastery, M.postureK),
+    muscles: physique.result(),
   };
 
   const progress: ProgressState = {

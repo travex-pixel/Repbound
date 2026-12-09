@@ -22,6 +22,31 @@
 - Text inside the canvas is rare (damage numbers, callouts) and uses a small built-in pixel font
   (3×5 / 5×7 glyph bitmaps), never anti-aliased system text. All UI text is DOM.
 
+## Pixi composition (src/render/pixi, D13, D18)
+
+- **One persistent Pixi Application** (`GameCanvas`) for the whole game: a single WebGL context created
+  once per page (`acquireGameCanvas` with a deferred release, so React Strict Mode's remount reuses it).
+  The canvas moves between hosts; it is never recreated on Hearth ↔ Arena.
+- Internal resolution as above (CSS ÷ S, DPR-independent); `antialias: false`, nearest sampling.
+- Scenes implement `PixiScene` (`mount · update(dt, t) · resize · setQuality · tap · contextRestored ·
+  destroy`). Each scene gets its own root container and `TextureOwner`; both are destroyed with it.
+  Scene swaps cross-fade (0.22 s; a cut under reduced motion). Requests the current scene can show are
+  applied in place: Hearth ↔ Forge ↔ look preview, Arena ↔ battle ↔ rivals.
+- Environments are Canvas2D painters (`src/render/env`) described as depth layers. `EnvView` merges
+  adjacent layers of the same kind into one texture: static runs are baked once, dynamic runs are
+  repainted per frame (once only on the Saver preset). Multiply light layers stay multiply sprites.
+- Characters: `HeroRig.draw` (shadow, aura, post pass) into a per-actor canvas, uploaded each frame as a
+  texture. The boss likewise. Effects (particles, telegraph lanes, pixel-font words) share one FX canvas.
+- Close-ups use an **integer 2× zoom** of the world (character creation, the Forge), never fractional
+  scale at rest; the hero's feet are framed above the UI sheet. Tabs with a dock (Train, Arena, Friends)
+  raise the floor line to ~47% of the height.
+- Pause when hidden (ticker stops on `visibilitychange`), `webglcontextlost` → pause, `restored` →
+  resume (Pixi re-uploads canvas sources). Quality presets: High / Balanced / Saver (30 fps cap, fewer
+  particles, static environment) and Auto, which drops a level only after two consecutive 90-frame
+  windows with p95 frame time over budget × 1.25 and climbs back after eight fast windows.
+- Test hooks (development, or builds with `NEXT_PUBLIC_TEST_HOOKS=1`): `window.__REPBOUND_TEST__.canvas`
+  `freeze · step(frames, dt) · stats() · loseContext(ms) · creations() · textures()`.
+
 ## Hero rig (src/render/rig)
 
 - Faces right; `facing = -1` mirrors. ~50 internal px tall at morphology 0 (chibi: head ≈ 1/3).
@@ -37,7 +62,16 @@
   charge), sit, sleep, stretch, sharpen, practise, inspect, cheer, transform.
 - Morphology changes part **widths and offsets**, never the face: arm/forearm thickness (armMass),
   torso width and chest depth (chestMass, shoulderWidth), thigh/calf thickness (legMass), waist
-  (leanness), stance width and spine straightness (posture). Bounded: max +60% width.
+  (leanness), stance width and spine straightness (posture). Range 0.82×–1.6× of the base frame
+  (morphology 0 is slimmer than the base; max +60% width).
+- Pose has a 16th channel `toe` (appended; clips that do not set it are unchanged); grounding uses the toe
+  tip and heel. `renderToCanvas({ detail: 1 | 2 })` and `renderPortrait()` paint the same parts at 2×
+  source density (more face pixels) for close inspection; the post pass still applies.
+- Family movement (`style.ts`): Iron low, wide, sinking, two-handed carry; Gale on the toes, forward lean,
+  bounce, long stride; Flow tall, centred, calm sway, fluid guard. Guarded by silhouette tests in
+  Chromium (`tests/unit/render.rig.test.ts`): same outfit, no aura, XOR of alpha silhouettes over the
+  larger one — idle pairs ≥ 0.40, run pairs ≥ 0.15, each stage step ≥ 4% (Flow ≥ 6.5%), morphology
+  extremes ≥ 30%.
 - Draw order back → front: cape, back arm (upper, fore, hand), back leg, pelvis, torso, front leg, neck,
   head (hair back, face, eyes, hair front, headband), front arm, weapon, front hand.
 - Every part is drawn by a **part source**: `proc:<painterId>` (a function drawing in bone space with
@@ -51,7 +85,7 @@
 ## Assets (data-driven; no gameplay code names a path)
 
 ```
-assets/                         (repository root; bundled by Vite with import.meta.glob)
+public/assets/                  (served as /assets/…; indexed by scripts/asset-index.ts at build, D15)
   characters/hero/parts.json    optional PNG overrides of body painters
   equipment/<item-id>/item.json an ItemDef (+ sprite metadata) — dropping a folder adds an item
   equipment/<item-id>/*.png     the item's layer sprites

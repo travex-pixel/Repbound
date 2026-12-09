@@ -74,12 +74,22 @@ in-memory mirror loaded at boot and written behind to IndexedDB (flushed on `pag
 `visibilitychange`), so SaveStore's tested rules (backup rotation, read-only newer schema, corruption
 fallback) are unchanged. One-time import from localStorage. An IndexedDB outbox queues server operations.
 
-**D15 — Artist assets move to `public/assets/`** (Next serves only `public/`); `scripts/build-asset-index.ts`
+**D15 — Artist assets move to `public/assets/`** (Next serves only `public/`); `scripts/asset-index.ts`
 generates `public/assets/index.json` before `dev` and `build`, and a dev-only route rescans on request,
 so dropping a folder still adds an item with no code change (supersedes D9's mechanism, not its intent).
 
-**D16 — PWA via Serwist** (`@serwist/next` 9.x, the maintained successor of next-pwa): versioned precache
+**D16 — PWA via Serwist** (`serwist` + `@serwist/turbopack` 9.6.0 for Next 16's Turbopack build, the maintained successor of next-pwa): versioned precache
 of the app shell and game assets, runtime cache for same-origin static assets only, never for Supabase or
 authenticated API calls; updates wait for the next launch, so no save is ever touched.
 
 **D17 — Tailwind CSS v4** for the DOM UI with theme tokens in `@theme`; the canvas is unaffected.
+
+**D18 — Scene composition: Canvas2D painters as textures inside one Pixi stage; scenes are long-lived.**
+The rig, environment and boss painters (wave B) stay Canvas2D and are composed by Pixi as textures:
+environment layers merged into runs (static runs baked once, dynamic runs re-uploaded), one canvas per
+actor, one FX canvas. Two scenes cover the game: the Hearth also hosts the title, look preview and Forge;
+the Arena also hosts rivals and battles. Requests between those apply in place, so the Forge starts in
+the room the player was looking at and a fight begins with a camera move rather than a cut. Integer 2×
+zoom for close-ups. *Why:* reuses the tested painters and post pass (D13) while giving one WebGL context,
+GPU compositing, texture ownership and cross-fades. *Cost:* per-frame texture uploads (one per actor,
+one per dynamic run, one FX canvas); measured in e2e stress runs, and Saver drops the dynamic runs.

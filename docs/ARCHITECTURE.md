@@ -1,11 +1,15 @@
 # REPBOUND — architecture
 
-Lowest-complexity stack that reaches the quality bar (decisions D1–D6 in `docs/DECISIONS.md`):
-**Vite + React 19 + TypeScript (strict) + a low-resolution Canvas2D pixel renderer**, Web Audio
-synthesis, localStorage saves, Vitest, Playwright. Static build; deploys anywhere (Vercel-compatible).
-No runtime network, no AI, no paid service. Optional multiplayer contracts target Supabase.
+Stack (directive 2; decisions D12–D18 in `docs/DECISIONS.md`): **Next.js 16 App Router + React 19 +
+TypeScript (strict) + PixiJS v8 + Tailwind CSS v4**, IndexedDB saves (`idb`), Serwist PWA, Supabase
+contracts (optional; Local Demo Mode without credentials), Vitest, Playwright. The game is one client
+boundary: `app/page.tsx` → `app/GameClient.tsx` (`'use client'`, `dynamic(..., { ssr: false })`) →
+`src/ui/GameRoot.tsx`, so the server render is only a static boot screen and nothing touching the canvas,
+IndexedDB, audio or `window` runs on the server. No AI, no paid service at runtime.
 
 ```
+app/                 routes: / (game), /artist-preview (Studio), /dev/[lab] (rig and env labs),
+                     /api/dev/assets-index (dev-only asset rescan), manifest.ts; layout + Tailwind tokens
 src/core/            PURE game logic. No DOM, no Date.now(), no Math.random(). Unit-tested headless.
   types.ts           shared contracts (orchestrator-owned)
   rng.ts             mulberry32 + fork (ported from ASCEND)
@@ -13,28 +17,36 @@ src/core/            PURE game logic. No DOM, no Date.now(), no Math.random(). U
   workouts/          catalogue, templates, validation, effort maths, WorkoutSourceAdapter registry
   progression/       rules.ts (versioned constants), engine.ts computeProgress(), vitality.ts, rewards diff
   character/         archetype + titles, morphology, look.ts (HeroLook from progress + equipment)
-  items/             item + ability catalogue (data), inventory/equip rules, stat aggregation
-  combat/            rules.ts, stats.ts (CombatStats), sim.ts runBattle(), boss.ts, normalise.ts, forecast.ts
-  social/            rivals (simulated), challenges, PublicHeroCard, SocialBackend interface (local impl)
+  items/             item + ability catalogue (data), inventory/equip rules, artist item registration
+  combat/            rules.ts, stats.ts, sim.ts runBattle() (20 Hz, event log), boss.ts, normalise, forecast
+  social/            simulated rivals, challenges, PublicHeroCard, SocialBackend (local impl), resolve (server)
   demo/              seeded demo profiles = generated workout histories run through the real engine
-  save/              schema, migrations, sanitiser, SaveStore (localStorage + backup), slots
-src/state/           game store: SaveData + derived ProgressState; actions (log, edit, delete, equip, fight)
-src/render/          Canvas2D renderer (browser only)
-  engine/            Stage (low-res canvas, loop, pause when hidden, DPR-free), camera, hitstop, particles, light
-  rig/               skeleton, pose channels, clips, HeroRig (draws HeroLook), part painters, sprite parts
-  scenes/            SanctuaryScene, ForgeScene (reward), BattleScene (plays BattleResult events), StudioScene
-  env/               environment painters: sanctuary tiers, arena, sky
+  save/              schema, migrations, sanitiser, SaveStore over a synchronous StorageLike
+src/state/           GameStore (actions, derived state), clock, React bindings,
+                     persistentStorage.ts (IndexedDB mirror + write-behind), outbox.ts, boot.ts
+src/render/
+  pixi/              GameCanvas (the one Pixi app), quality presets, texture ownership, Director,
+                     world.ts (EnvView, HeroActor, BossActor, FxLayer), scenes/ (Hearth, Arena)
+  engine/            camera, hit-stop, flash, particles, pixel font, post pass (threshold + ink outline)
+  rig/               skeleton, pose channels, clips, HeroRig, part painters, movement style
+  env/               Canvas2D environment painters as depth layers: sanctuary tiers, arena variants
   boss/              Anvilheart rig and painters
-src/assets/          asset registry: bundles assets/**/*.json + PNGs via import.meta.glob, procedural fallbacks
+  scenes/sequence.ts pure pacing for the Forge and battle playback (tested headless)
+src/assets/          registry (fetches the generated index), indexer (node), schema, sprite adapter
 src/audio/           synth (ported from ASCEND), mixer budgets, SFX player
-src/ui/              React: App shell, tabs (Home, Train, Arena, Friends), sheets, onboarding, reward overlay
-src/studio/          Artist Studio React app (/artist-preview/)
-assets/              characters/ equipment/ environments/ ui/ vfx/ audio/ templates/ — artist-owned, data-driven
-scripts/             validate-assets.mjs, simulate-balance.ts, check-refs.sh, png tools
-supabase/            optional backend: migrations (schema + RLS), edge function contracts
-tests/unit           Vitest (core logic, save migrations, asset validator)
-tests/e2e            Playwright (journeys, viewports, studio, stress)
+src/ui/              React shell: HUD, tabs (Hearth, Train, Arena, Friends), sheets, onboarding, forge overlay
+src/studio/          Artist Studio (/artist-preview)
+public/assets/       artist-owned files: equipment/<id>/item.json + PNGs, characters/hero/parts.json, …
+scripts/             asset-index.ts, validate-assets.ts, new-item.ts, pixels-to-png.ts, simulate-balance.ts,
+                     check-refs.sh
+supabase/            migrations (schema + RLS), edge functions (submit-workouts, resolve-challenge)
+tests/unit           Vitest (core, save, persistence, assets, render pure parts, silhouettes in Chromium)
+tests/e2e            Playwright (journey, viewports, stress, visual, studio, PWA)
 ```
+
+Runtime boot (`GameRoot`): open storage (IndexedDB → localStorage → memory, with a visible warning for
+memory) → GameStore → load the asset index and register artist items (+ preload their PNG sprites) →
+create the Pixi director → render GameApp. Boot is shared across React Strict Mode's double effects.
 
 ## Module contracts (exports other modules rely on)
 

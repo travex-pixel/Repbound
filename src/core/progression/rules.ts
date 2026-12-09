@@ -29,7 +29,7 @@ export const RULES = {
   },
   limits: {
     daily: { full: 100, half: 160 }, // effort units: ≤full at 100%, ≤half at 50%, then nothing
-    weekly: { full: 550, half: 800 },
+    weekly: { full: 260, half: 420 },
     halfRate: 0.5,
     spam: { halfFrom: 4, zeroFrom: 6, halfRate: 0.5 }, // nth session on one local day
   },
@@ -57,8 +57,8 @@ export const RULES = {
   /** Strength sessions: lower body moves this much weight from power to endurance (upper: none, full: half). */
   lowerPowerShift: 0.05,
   mastery: { firstSessionOfDay: 6, weeklyBonus: 12, weeklyBonusDays: 3, perCategory: 4, maxCategories: 3 },
-  rating: { k: 900, masteryK: 400, floor: 3, max: 100 },
-  level: { base: 450, exponent: 1.5 },
+  rating: { k: 3600, masteryK: 2000, floor: 3, max: 100 },
+  level: { base: 630, exponent: 1.5 },
   stageLevels: [1, 4, 12, 25] as readonly number[], // level needed for stage 0..3
   sanctuaryLevels: [1, 4, 12, 25] as readonly number[], // Camp, Hut, Training Hall, Champion's Keep
   sanctuaryIds: ['camp', 'hut', 'training-hall', 'champions-keep'] as readonly string[],

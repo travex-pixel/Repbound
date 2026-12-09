@@ -36,8 +36,11 @@ export function clampMorph(m: Morphology): Morphology {
   };
 }
 
-/** Max width growth from morphology: +60%. */
+/** Max width growth from morphology: +60% over the base frame. */
 export const MAX_WIDTH_GROWTH = 0.6;
+/** Width at morphology 0 as a fraction of the base frame, so 0 and 1 are visibly different bodies (0.82x to 1.6x). */
+export const MIN_WIDTH = 0.82;
+const widthK = (m: number): number => MIN_WIDTH + (1 + MAX_WIDTH_GROWTH - MIN_WIDTH) * m;
 
 export interface Dims {
   /** head radius (head is 2R wide) */
@@ -71,9 +74,9 @@ export const BASE_DIMS = { R: 11, torso: 12, thighL: 7.8, shinL: 7.8, upperL: 6.
 /** Body dimensions for a morphology. Only widths, offsets and torso depth change; head and face never do. */
 export function dimsFor(morph: Morphology, stage: Stage = 0): Dims {
   const m = clampMorph(morph);
-  const fArm = 1 + MAX_WIDTH_GROWTH * m.armMass;
-  const fChest = 1 + MAX_WIDTH_GROWTH * (0.65 * m.chestMass + 0.35 * m.shoulderWidth);
-  const fLeg = 1 + MAX_WIDTH_GROWTH * m.legMass;
+  const fArm = widthK(m.armMass);
+  const fChest = widthK(0.65 * m.chestMass + 0.35 * m.shoulderWidth);
+  const fLeg = widthK(m.legMass);
   const lean = 1 - 0.14 * m.leanness;
   return {
     R: BASE_DIMS.R,
@@ -84,11 +87,11 @@ export function dimsFor(morph: Morphology, stage: Stage = 0): Dims {
     foreL: BASE_DIMS.foreL,
     handR: BASE_DIMS.handR + m.armMass * 0.5,
     sw: BASE_DIMS.sw * fChest * lean,
-    waist: BASE_DIMS.waist * (1 + MAX_WIDTH_GROWTH * 0.5 * m.chestMass) * (1 - 0.25 * m.leanness),
+    waist: BASE_DIMS.waist * widthK(m.chestMass * 0.8 + 0.1) * (1 - 0.25 * m.leanness),
     aw: BASE_DIMS.aw * fArm,
     tw: BASE_DIMS.tw * fLeg,
     stance: 1.8 + m.posture * 1.4,
-    slouch: (1 - m.posture) * 0.07,
+    slouch: (1 - m.posture) * 0.13,
     fArm, fChest, fLeg,
     bulk: [0, 0.6, 1.4, 2.4][stage] ?? 0,
   };
@@ -139,7 +142,7 @@ export function solve(bones: Bones, pose: Float32Array, d: Dims, ox: number, oy:
       const th = bones[`thigh${side}` as BoneId];
       child(th, bones.pelvis, f * d.stance, 0, -l0);
       child(bones[`shin${side}` as BoneId], th, 0, d.thighL, -l1);
-      child(bones[`foot${side}` as BoneId], bones[`shin${side}` as BoneId], 0, d.shinL, (l0 + l1) * 0.9);
+      child(bones[`foot${side}` as BoneId], bones[`shin${side}` as BoneId], 0, d.shinL, (l0 + l1) * 0.9 + pose[CH.toe]);
     }
     child(bones.weapon, bones.handF, 0, 0, -pose[CH.weapon]);
     child(bones.cape, bones.chest, -d.sw * 0.4, 0.5);
@@ -148,7 +151,12 @@ export function solve(bones: Bones, pose: Float32Array, d: Dims, ox: number, oy:
   root[5] = oy;
   wrap();
   let low = -1e9;
-  for (const id of ['footF', 'footB'] as BoneId[]) low = Math.max(low, apply(bones[id], 0, 0)[1] + FOOT_H);
+  for (const id of ['footF', 'footB'] as BoneId[]) {
+    const m = bones[id];
+    // lowest of ankle, toe tip (5 px ahead) and heel (2 px behind) so a pitched foot still rests on the ground
+    const ay = apply(m, 0, 0)[1];
+    low = Math.max(low, ay + FOOT_H, apply(m, 5, 0)[1] + FOOT_H - 0.4, apply(m, -2, 0)[1] + FOOT_H - 0.4);
+  }
   low = Math.max(low, apply(bones.pelvis, 0, 0)[1] + 3.2);
   for (const id of ['handF', 'handB'] as BoneId[]) low = Math.max(low, apply(bones[id], 0, 0)[1] + d.handR);
   low = Math.max(low, apply(bones.head, 0, -d.R + 1)[1] + d.R * 0.9);

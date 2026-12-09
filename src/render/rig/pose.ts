@@ -6,12 +6,13 @@ import { damp } from '../engine/math';
  *   armF0/armB0 upper arm from hanging; armF1/armB1 elbow flex (added to the upper arm)
  *   legF0/legB0 thigh from hanging; legF1/legB1 knee (added; negative bends the shin back)
  *   lean = whole body tilt about the pelvis; chest = extra spine bend; weapon = wrist cock (positive = tip up)
+ *   toe = both feet pitched toe-down (heel up, on the balls of the feet), added to the ankle
  */
 export const CHANNELS = [
   'rootX', 'rootY', 'lean', 'chest', 'head',
   'armF0', 'armF1', 'armB0', 'armB1',
   'legF0', 'legF1', 'legB0', 'legB1',
-  'weapon', 'squash',
+  'weapon', 'squash', 'toe',
 ] as const;
 export type Channel = (typeof CHANNELS)[number];
 export const N_CHANNELS = CHANNELS.length;
@@ -24,7 +25,7 @@ export const BASE: Record<Channel, number> = {
   rootX: 0, rootY: 0, lean: 0.0, chest: 0.02, head: -0.04,
   armF0: 0.45, armF1: 1.15, armB0: 0.15, armB1: 0.95,
   legF0: 0.22, legF1: -0.2, legB0: -0.3, legB1: 0.28,
-  weapon: 0.9, squash: 0,
+  weapon: 0.9, squash: 0, toe: 0,
 };
 
 export function newPose(): Float32Array {

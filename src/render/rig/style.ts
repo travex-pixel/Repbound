@@ -38,13 +38,23 @@ export interface MoveStyle {
   reach: number;
   /** wind-up depth multiplier */
   windup: number;
+  /** both knees bent (>0 low and grounded) or straightened (<0 tall), rad */
+  sink: number;
+  /** feet pitched onto the balls of the feet, rad */
+  toe: number;
+  /** extra head pitch, rad (>0 head forward and down) */
+  head: number;
+  /** 0..1 idle weapon flourish (twinblade flip, staff spin) every few seconds */
+  flourish: number;
+  /** slow side-to-side weight glide in px (calm, fluid) */
+  sway: number;
 }
 
-const ZERO: MoveStyle = { lean: 0, chest: 0, spread: 0, crouch: 0, tempo: 1, bounce: 0, breath: 1, stride: 1, runLean: 0, twoHand: 0, martial: 0, reach: 1, windup: 1 };
+const ZERO: MoveStyle = { lean: 0, chest: 0, spread: 0, crouch: 0, tempo: 1, bounce: 0, breath: 1, stride: 1, runLean: 0, twoHand: 0, martial: 0, reach: 1, windup: 1, sink: 0, toe: 0, head: 0, flourish: 0, sway: 0 };
 
-const IRON: MoveStyle = { lean: 0.0, chest: 0.1, spread: 0.4, crouch: 0.7, tempo: 0.6, bounce: 0, breath: 1.9, stride: 0.82, runLean: -0.02, twoHand: 1, martial: 0, reach: 0.8, windup: 1.2 };
-const GALE: MoveStyle = { lean: 0.26, chest: 0.04, spread: 0.12, crouch: -0.2, tempo: 1.6, bounce: 1.7, breath: 0.8, stride: 1.4, runLean: 0.16, twoHand: 0, martial: 0, reach: 1.35, windup: 0.85 };
-const FLOW: MoveStyle = { lean: -0.07, chest: -0.1, spread: 0.1, crouch: 0.15, tempo: 0.8, bounce: 0.0, breath: 1.0, stride: 1.0, runLean: -0.05, twoHand: 0, martial: 1, reach: 1.0, windup: 1.0 };
+const IRON: MoveStyle = { lean: 0.04, chest: 0.1, spread: 0.62, crouch: 0.9, tempo: 0.55, bounce: 0, breath: 2.2, stride: 0.78, runLean: 0.0, twoHand: 1, martial: 0, reach: 0.78, windup: 1.3, sink: 0.55, toe: 0, head: -0.06, flourish: 0, sway: 0 };
+const GALE: MoveStyle = { lean: 0.24, chest: 0.12, spread: 0.2, crouch: -0.2, tempo: 1.9, bounce: 1.8, breath: 0.8, stride: 1.5, runLean: 0.25, twoHand: 0, martial: 0, reach: 1.5, windup: 0.8, sink: 0.1, toe: 0.5, head: -0.12, flourish: 1, sway: 0 };
+const FLOW: MoveStyle = { lean: -0.1, chest: -0.16, spread: 0.08, crouch: -0.1, tempo: 0.7, bounce: 0.0, breath: 1.3, stride: 1.0, runLean: -0.1, twoHand: 0, martial: 1, reach: 1.0, windup: 1.0, sink: -0.24, toe: 0, head: -0.02, flourish: 0.6, sway: 1.3 };
 const FAM: Record<FamilyId, MoveStyle> = { iron: IRON, gale: GALE, flow: FLOW };
 
 const FIELDS = Object.keys(ZERO) as (keyof MoveStyle)[];
@@ -100,6 +110,13 @@ export function applyStyle(pose: Float32Array, clip: ClipId, s: MoveStyle, time:
     pose[CH.armF0] *= 1 + (s.stride - 1) * 0.6 * k; pose[CH.armB0] *= 1 + (s.stride - 1) * 0.6 * k;
     pose[CH.lean] += s.runLean * k;
     pose[CH.rootY] += clip === 'run' ? (s.stride - 1) * 2 : 0;
+    pose[CH.toe] += s.toe * 0.5 * k;
+    if (clip === 'run' && s.twoHand > 0) {
+      // a heavy weapon is carried with both hands: back arm follows the front, weapon rides high
+      pose[CH.armB0] = lerp(pose[CH.armB0], pose[CH.armF0], s.twoHand * 0.6);
+      pose[CH.armB1] = lerp(pose[CH.armB1], pose[CH.armF1], s.twoHand * 0.6);
+      pose[CH.weapon] = lerp(pose[CH.weapon], 1.2, s.twoHand * 0.8);
+    }
     return;
   }
   if (!STANCE_CLIPS.has(clip)) return;
@@ -108,7 +125,13 @@ export function applyStyle(pose: Float32Array, clip: ClipId, s: MoveStyle, time:
   pose[CH.legF0] += s.spread; pose[CH.legB0] -= s.spread;
   pose[CH.legF1] -= s.spread * 0.6; pose[CH.legB1] += s.spread * 0.6;
   pose[CH.squash] += s.crouch;
+  pose[CH.legF0] += s.sink * 0.5; pose[CH.legB0] += s.sink * 0.5;
+  pose[CH.legF1] -= s.sink * 1.1; pose[CH.legB1] -= s.sink * 1.1;
+  pose[CH.head] += s.head;
+  pose[CH.toe] += s.toe;
   if (clip === 'idle') {
+    pose[CH.rootX] += Math.sin(time * 1.1 + phase) * s.sway;
+    pose[CH.chest] += Math.sin(time * 1.1 + phase - 0.8) * 0.02 * s.sway;
     pose[CH.rootY] += Math.abs(Math.sin(time * 6 + phase)) * s.bounce;
     pose[CH.squash] -= Math.abs(Math.sin(time * 6 + phase)) * s.bounce * 0.5;
     // gale: back heel up, ready to spring
@@ -140,4 +163,19 @@ export function applyStyle(pose: Float32Array, clip: ClipId, s: MoveStyle, time:
     if (s.twoHand > 0) { pose[CH.armB0] = lerp(pose[CH.armB0], pose[CH.armF0] - 0.12, s.twoHand * 0.9); pose[CH.armB1] = lerp(pose[CH.armB1], pose[CH.armF1] + 0.1, s.twoHand * 0.9); }
   }
   pose[CH.squash] = clamp(pose[CH.squash], -1.2, 1.4);
+}
+
+const TAU = Math.PI * 2;
+
+/**
+ * Idle weapon flourish as extra wrist angle (rad), added after the pose blend so a full turn does not unwind
+ * through the damping: a twinblade flip or a staff spin for about 0.7 s every 5 s, each hero on its own phase.
+ */
+export function flourishSpin(clip: ClipId, s: MoveStyle, time: number, phase: number, weaponKind: string): number {
+  if (clip !== 'idle' || s.flourish <= 0 || (weaponKind !== 'twinblades' && weaponKind !== 'staff')) return 0;
+  const cyc = 5;
+  const u = (((time + phase * 0.8) % cyc) + cyc) % cyc / 0.75;
+  if (u >= 1) return 0;
+  const e = u * u * (3 - 2 * u);
+  return e * TAU * (weaponKind === 'staff' ? 1 : 2) * Math.min(1, s.flourish);
 }

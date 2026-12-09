@@ -99,8 +99,8 @@ export const CLIPS: Record<ClipId, Clip> = {
   }),
   recover: build('recover', { dur: 0.32, lambda: 12, keys: [[0, { ...STRIKE_L, rootX: 4, lean: 0.2 }], [0.32, {}]] }),
   dodge: build('dodge', {
-    dur: 0.36, snap: true, lambda: 26,
-    keys: [[0, { rootX: -2, lean: -0.1, squash: 0.5 }], [0.1, { rootX: -12, rootY: 4, lean: -0.5, chest: -0.3, head: 0.15, armF0: 0.9, armF1: 0.9, armB0: -0.4, armB1: 0.8, legF0: 0.7, legF1: -0.9, legB0: -0.2, legB1: 0.6 }, 'out'], [0.36, { rootX: -8, rootY: 0, lean: -0.2, squash: 0.2 }, 'out']],
+    dur: 0.4, snap: true, lambda: 26,
+    keys: [[0, { rootX: -1, lean: 0.12, chest: 0.2, squash: 1.0, legF0: 0.6, legF1: -0.9, legB0: -0.5, legB1: 0.7 }], [0.05, { rootX: 0, lean: 0.14, chest: 0.24, squash: 1.1, legF0: 0.65, legF1: -1.0, legB0: -0.55, legB1: 0.8 }, 'out'], [0.14, { rootX: -12, rootY: 4, lean: -0.5, chest: -0.3, head: 0.15, armF0: 0.9, armF1: 0.9, armB0: -0.4, armB1: 0.8, legF0: 0.7, legF1: -0.9, legB0: -0.2, legB1: 0.6 }, 'out'], [0.4, { rootX: -8, rootY: 0, lean: -0.2, squash: 0.2 }, 'out']],
   }),
   block: build('block', {
     dur: 0.38, snap: true, lambda: 30,

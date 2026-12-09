@@ -89,6 +89,11 @@ function build(w: number): { cells: Cell[]; labels: { text: string; x: number; y
   ];
   morphs.forEach((mo, i) => cells.push({ rig: new HeroRig(makeLook({ family: 'iron', stage: 2, morph: mo, aura: 0, weapon: false }), undefined, seed++), x: cw * i + cw / 2 - 2, y: y + 82 }));
   y += 92;
+  labels.push({ text: 'EXTREMES 0 VS 1 LEAN 0: CLOTH THEN ROBE', x: 4, y });
+  y += 10;
+  const ext = (v: number): Morphology => ({ armMass: v, chestMass: v, legMass: v, shoulderWidth: v, leanness: 0, posture: v });
+  ([[1, 0], [1, 1], [2, 0], [2, 1]] as [Stage, number][]).forEach(([st, v], i) => cells.push({ rig: new HeroRig(makeLook({ family: 'flow', stage: st, morph: ext(v), aura: 0, weapon: false }), undefined, seed++), x: cw * i + cw / 2 - 2, y: y + 82 }));
+  y += 92;
   labels.push({ text: 'SAME OUTFIT NO AURA: IRON GALE FLOW', x: 4, y });
   y += 10;
   const cw3 = Math.floor(w / 3);
@@ -113,24 +118,91 @@ function build(w: number): { cells: Cell[]; labels: { text: string; x: number; y
   return { cells, labels, h: y };
 }
 
-/** ?solo=iron,2,idle[,expression][,scale]: one hero large, for judging detail. */
-function faces(fam: string): void {
+/** ?faces=iron: the six expressions at 1:1 as on a 390 px phone (195 px internal canvas, S=2). &zoom=N for a close look. */
+function faces(famQ: string): void {
   const exprs = ['neutral', 'determined', 'happy', 'strain', 'hurt', 'sleep'] as const;
+  const q = new URLSearchParams(location.search);
+  const sc = Number(q.get('zoom') ?? 2);
+  const stage = Number(q.get('stage') ?? 1) as Stage;
   const host = document.getElementById('host') as HTMLElement;
-  const canvas = document.createElement('canvas');
-  canvas.width = 6 * 40; canvas.height = 64;
-  canvas.style.width = `${canvas.width * 4}px`; canvas.style.height = `${canvas.height * 4}px`;
-  host.appendChild(canvas);
-  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-  const rigs = exprs.map((x, i) => { const r = new HeroRig(makeLook({ family: fam as FamilyId, stage: 1 }), undefined, 5 + i); r.setExpression(x); return r; });
-  let last = performance.now();
-  const frame = (now: number): void => {
-    ctx.fillStyle = '#243455'; ctx.fillRect(0, 0, canvas.width, 64);
-    ctx.save(); ctx.translate(0, -36);
-    rigs.forEach((r, i) => { r.update(Math.min(0.05, (now - last) / 1000)); r.draw(ctx, 16 + i * 40, 96, 1); });
-    ctx.restore(); last = now; requestAnimationFrame(frame);
+  const fams = famQ === 'all' ? FAMS : [famQ as FamilyId];
+  const panels = fams.map((fam) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 195; canvas.height = 150;
+    canvas.style.width = `${195 * sc}px`; canvas.style.height = `${150 * sc}px`; canvas.style.display = 'block';
+    host.appendChild(canvas);
+    const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+    ctx.imageSmoothingEnabled = false;
+    const rigs = exprs.map((x, i) => { const r = new HeroRig(makeLook({ family: fam, stage }), undefined, 5 + i); r.setExpression(x); r.reducedMotion = true; return r; });
+    return { ctx, rigs };
+  });
+  const frame = (): void => {
+    for (const { ctx, rigs } of panels) {
+      ctx.fillStyle = '#243455'; ctx.fillRect(0, 0, 195, 150);
+      rigs.forEach((r, i) => { r.update(1 / 60); r.draw(ctx, 32 + (i % 3) * 65, 70 + Math.floor(i / 3) * 75, 1); });
+    }
+    requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+}
+
+/** Alpha silhouette of a rig, flat colour, drawn with feet at (x, y). */
+const silTmp = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+function drawSil(ctx: CanvasRenderingContext2D, rig: HeroRig, x: number, y: number, col: string): void {
+  if (!silTmp) return;
+  const r = rig.renderToCanvas();
+  silTmp.width = (r.canvas as HTMLCanvasElement).width; silTmp.height = (r.canvas as HTMLCanvasElement).height;
+  const c = silTmp.getContext('2d') as CanvasRenderingContext2D;
+  c.drawImage(r.canvas as CanvasImageSource, 0, 0);
+  c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, silTmp.width, silTmp.height);
+  c.globalCompositeOperation = 'source-over';
+  ctx.drawImage(silTmp, Math.round(x) - r.originX, Math.round(y) - r.originY);
+}
+
+/** ?silhouettes=1: Iron / Gale / Flow in the same outfit, no aura, idle and run, as flat silhouettes; then Flow stages 0-3. */
+function silhouettes(): void {
+  const host = document.getElementById('host') as HTMLElement;
+  const w = 195, h = 270;
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  canvas.style.width = `${w * 2}px`; canvas.style.height = `${h * 2}px`;
+  host.appendChild(canvas);
+  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+  ctx.imageSmoothingEnabled = false;
+  const neutral = (f: FamilyId, st: Stage = 2): HeroLook => makeLook({ family: f, stage: st, palette: 'balanced', archetype: f, aura: 0, weapon: false, morph: { armMass: 0.5, chestMass: 0.5, legMass: 0.5, shoulderWidth: 0.5, leanness: 0.5, posture: 0.5 } });
+  const rigs: { rig: HeroRig; x: number; y: number; col: string }[] = [];
+  const cols = ['#f0a060', '#60d0c8', '#d8c8f0'];
+  let seed = 1;
+  FAMS.forEach((f, i) => {
+    rigs.push({ rig: frozen(neutral(f), 'idle', 0.5, seed++), x: 32 + i * 65, y: 70, col: cols[i] });
+    rigs.push({ rig: frozen(neutral(f), 'run', 0.12, seed++), x: 32 + i * 65, y: 145, col: cols[i] });
+  });
+  for (let st = 0 as Stage; st < 4; st = (st + 1) as Stage) rigs.push({ rig: frozen(makeLook({ family: 'flow', stage: st, aura: 0, weapon: false }), 'idle', 0.5, seed++), x: 24 + st * 48, y: 225, col: '#d8c8f0' });
+  ctx.fillStyle = '#243455'; ctx.fillRect(0, 0, w, h);
+  for (const r of rigs) drawSil(ctx, r.rig, r.x, r.y, r.col);
+}
+
+/** ?portrait=iron,2[,expr]: the 2x inspection render beside the 1x game render, both shown at the same on-screen size. */
+function portrait(spec: string): void {
+  const [fam, st, expr = 'determined'] = spec.split(',');
+  const host = document.getElementById('host') as HTMLElement;
+  const canvas = document.createElement('canvas');
+  canvas.width = 390; canvas.height = 260;
+  host.appendChild(canvas);
+  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+  ctx.imageSmoothingEnabled = false;
+  const rig = new HeroRig(makeLook({ family: fam as FamilyId, stage: Number(st) as Stage }), undefined, 3);
+  rig.setExpression(expr as never);
+  rig.reducedMotion = true;
+  for (let i = 0; i < 60; i++) rig.update(1 / 60);
+  ctx.fillStyle = '#243455'; ctx.fillRect(0, 0, 390, 260);
+  const lo = rig.renderToCanvas();
+  ctx.drawImage(lo.canvas as CanvasImageSource, 0, 0, 128, 112, 0, 40, 192, 168);
+  ctx.fillStyle = '#10142a'; ctx.fillRect(193, 0, 3, 260);
+  const hi = rig.renderPortrait();
+  ctx.drawImage(hi.canvas as CanvasImageSource, 0, 0, 256, 224, 198, 40, 192, 168);
+  drawText(ctx, '1X GAME', 6, 6, '#f0c866', 3);
+  drawText(ctx, '2X INSPECT', 202, 6, '#f0c866', 3);
 }
 
 function solo(spec: string): void {
@@ -179,6 +251,9 @@ function main(): void {
   const q = new URLSearchParams(location.search).get('solo');
   const fq = new URLSearchParams(location.search).get('faces');
   if (fq) return faces(fq);
+  if (new URLSearchParams(location.search).get('silhouettes')) return silhouettes();
+  const pq = new URLSearchParams(location.search).get('portrait');
+  if (pq) return portrait(pq);
   if (q) return solo(q);
   const host = document.getElementById('host') as HTMLElement;
   const { w, s } = internalSize(window.innerWidth, 800);

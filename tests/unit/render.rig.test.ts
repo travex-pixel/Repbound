@@ -1,13 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeSilhouetteBrowser, hasChromium, portraitInfo, silDiff, silhouettes } from './helpers/silhouette';
 import type { HeroLook, Morphology } from '../../src/core/types';
 import { CLIP_IDS, CLIPS, eventsBetween, sampleClip } from '../../src/render/rig/clips';
 import { HeroRig } from '../../src/render/rig/HeroRig';
 import { resolveStyle } from '../../src/render/rig/itemStyles';
 import { resolvePalette, SKIN_TONES } from '../../src/render/rig/palettes';
 import { blendPose, CH, N_CHANNELS, newPose } from '../../src/render/rig/pose';
-import { apply, clampMorph, dimsFor, MAX_WIDTH_GROWTH } from '../../src/render/rig/skeleton';
+import { apply, BASE_DIMS, clampMorph, dimsFor, MAX_WIDTH_GROWTH, MIN_WIDTH } from '../../src/render/rig/skeleton';
 import { familyWeights, moveStyleFor } from '../../src/render/rig/style';
 
+const BASE_AW = BASE_DIMS.aw, BASE_TW = BASE_DIMS.tw, BASE_SW = BASE_DIMS.sw;
 const M0: Morphology = { armMass: 0, chestMass: 0, legMass: 0, shoulderWidth: 0, leanness: 0, posture: 0 };
 const M1: Morphology = { armMass: 1, chestMass: 1, legMass: 1, shoulderWidth: 1, leanness: 1, posture: 1 };
 const look = (over: Partial<HeroLook> = {}): HeroLook => ({
@@ -104,15 +106,16 @@ describe('morphology', () => {
     const c = clampMorph({ armMass: 5, chestMass: -3, legMass: NaN, shoulderWidth: 0.4, leanness: 2, posture: -1 });
     expect(c).toEqual({ armMass: 1, chestMass: 0, legMass: 0, shoulderWidth: 0.4, leanness: 1, posture: 0 });
   });
-  it('widths grow at most +60% and never change the head', () => {
+  it('widths span 0.82x to 1.6x of the base frame and never change the head', () => {
     const a = dimsFor(M0), b = dimsFor({ ...M1, leanness: 0 });
-    expect(b.aw / a.aw).toBeLessThanOrEqual(1 + MAX_WIDTH_GROWTH + 1e-9);
-    expect(b.tw / a.tw).toBeLessThanOrEqual(1 + MAX_WIDTH_GROWTH + 1e-9);
-    expect(b.sw / a.sw).toBeLessThanOrEqual(1 + MAX_WIDTH_GROWTH + 1e-9);
-    expect(b.sw).toBeGreaterThan(a.sw);
+    expect(a.aw / BASE_AW).toBeCloseTo(MIN_WIDTH, 6);
+    expect(b.aw / BASE_AW).toBeLessThanOrEqual(1 + MAX_WIDTH_GROWTH + 1e-9);
+    expect(b.tw / BASE_TW).toBeLessThanOrEqual(1 + MAX_WIDTH_GROWTH + 1e-9);
+    expect(b.sw / BASE_SW).toBeLessThanOrEqual(1 + MAX_WIDTH_GROWTH + 1e-9);
+    expect(b.sw).toBeGreaterThan(a.sw * 1.7);
     expect(b.R).toBe(a.R);
     const wild = dimsFor({ armMass: 9, chestMass: 9, legMass: 9, shoulderWidth: 9, leanness: 0, posture: 9 });
-    expect(wild.aw / a.aw).toBeLessThanOrEqual(1.6 + 1e-9);
+    expect(wild.aw / BASE_AW).toBeLessThanOrEqual(1.6 + 1e-9);
   });
   it('Novice is about 60 px tall with a 22 px head', () => {
     const r = new HeroRig(look({ stage: 0, morphology: M0 }));
@@ -120,10 +123,10 @@ describe('morphology', () => {
     expect(d.R * 2).toBe(22);
     const top = r.anchors(0, 0, 1).aboveHead.y; // head top region
     expect(top).toBeLessThan(-45);
-    // ground to the tip of the tallest hair spike (1.9 R above the skull centre)
-    const total = d.thighL + d.shinL + d.torso + (d.R - 1) + 1.9 * d.R;
-    expect(total).toBeGreaterThan(56);
-    expect(total).toBeLessThan(62);
+    // ground to the tip of the tallest hair spike (about 1.5 R above the skull centre after the wave-2 hair cut)
+    const total = d.thighL + d.shinL + d.torso + (d.R - 1) + 1.5 * d.R;
+    expect(total).toBeGreaterThan(50);
+    expect(total).toBeLessThan(58);
   });
 });
 
@@ -219,5 +222,67 @@ describe('palettes and items', () => {
   });
   it('apply() maps bone points', () => {
     expect(apply([1, 0, 0, 1, 5, 6], 1, 2)).toEqual([6, 8]);
+  });
+});
+
+describe.skipIf(!hasChromium)('rendered silhouettes (real canvas in headless Chromium)', () => {
+  afterAll(() => closeSilhouetteBrowser());
+  const mid: Morphology = { armMass: 0.5, chestMass: 0.5, legMass: 0.5, shoulderWidth: 0.5, leanness: 0.5, posture: 0.5 };
+  const mk = (f: 'iron' | 'gale' | 'flow', stage: 0 | 1 | 2 | 3, morph = mid, palette = 'balanced'): HeroLook => look({ archetypeId: f, primaryFamily: f, palette, stage, morphology: morph, aura: 0 });
+  const names = ['iron', 'gale', 'flow'] as const;
+  // Measured (idle / run, same balanced outfit, stage 2, no aura, XOR pixels over the larger silhouette):
+  // iron-gale 0.63 / 0.42, iron-flow 0.66 / 0.21, gale-flow 0.65 / 0.50. Baseline before wave 2: 0.47 / 0.36, 0.49 / 0.09, 0.66 / 0.39.
+  // Thresholds sit at about 60% of the smallest measured value so a regression to the old poses fails.
+  const IDLE_MIN = 0.4, RUN_MIN = 0.15;
+  for (const [clip, min] of [['idle', IDLE_MIN], ['run', RUN_MIN]] as const) {
+    it(`Iron, Gale and Flow differ by body and movement alone in ${clip} (>= ${min} of silhouette pixels per pair)`, async () => {
+      const m = await silhouettes(names.map((f) => ({ look: mk(f, 2), clip, frames: 150 })));
+      for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) expect(silDiff(m[i], m[j]), `${names[i]} vs ${names[j]}`).toBeGreaterThanOrEqual(min);
+    }, 60000);
+  }
+  it('every stage step changes the silhouette: >= 4% for Iron and Gale, >= 6.5% for Flow (measured 4.6-13.5% / 7.3-20.9%)', async () => {
+    for (const f of names) {
+      const m = await silhouettes([0, 1, 2, 3].map((s) => ({ look: mk(f, s as 0, mid, f), clip: 'idle' as const, frames: 150 })));
+      for (let s = 0; s < 3; s++) expect(silDiff(m[s], m[s + 1]), `${f} stage ${s} to ${s + 1}`).toBeGreaterThanOrEqual(f === 'flow' ? 0.065 : 0.04);
+    }
+  }, 60000);
+  it('morphology 0 and 1 (leanness 0) are visibly different bodies: >= 30% of silhouette pixels (measured 39%)', async () => {
+    const e = (v: number): Morphology => ({ armMass: v, chestMass: v, legMass: v, shoulderWidth: v, leanness: 0, posture: v });
+    const m = await silhouettes([0, 1].map((v) => ({ look: mk('flow', 1, e(v), 'flow'), clip: 'idle' as const, frames: 150 })));
+    expect(silDiff(m[0], m[1])).toBeGreaterThanOrEqual(0.3);
+  }, 60000);
+  it('detail 2 renders the same painters at twice the density, still thresholded with an ink outline', async () => {
+    const p = await portraitInfo(mk('iron', 1));
+    expect(p.d2.w).toBe(p.d1.w * 2);
+    expect(p.d2.h).toBe(p.d1.h * 2);
+    expect(p.d2.scale).toBe(0.5);
+    expect(p.d2.partial).toBe(0); // alpha is 0 or 255 after the threshold pass
+    expect(p.d1.partial).toBe(0);
+    expect(p.d2.opaque / p.d1.opaque).toBeGreaterThan(3.2);
+    expect(p.d2.opaque / p.d1.opaque).toBeLessThan(4.8);
+    expect(p.d2.ink).toBeGreaterThan(p.d1.ink * 1.5); // outline plus brow and eye ink: more of it, not just scaled
+  }, 60000);
+});
+
+describe('movement style wave 2', () => {
+  it('Iron sits low and wide, Gale leans and rises onto its toes, Flow stands tall and glides', () => {
+    const s = (f: 'iron' | 'gale' | 'flow') => moveStyleFor(look({ archetypeId: f, primaryFamily: f }));
+    expect(s('iron').sink).toBeGreaterThan(0.4);
+    expect(s('flow').sink).toBeLessThan(0);
+    expect(s('gale').toe).toBeGreaterThan(0.3);
+    expect(s('iron').toe).toBe(0);
+    expect(s('gale').lean).toBeGreaterThan(0.2);
+    expect(s('flow').sway).toBeGreaterThan(0);
+    expect(s('iron').breath).toBeGreaterThan(s('flow').breath);
+  });
+  it('follow-through: hair and cape springs lag a lunge and overshoot, and stay allocation-free state', () => {
+    const r = new HeroRig(look());
+    for (let i = 0; i < 30; i++) r.update(1 / 60);
+    r.play('strikeHeavy');
+    let peak = 0;
+    for (let i = 0; i < 40; i++) { r.update(1 / 60); peak = Math.max(peak, Math.abs((r as unknown as { fx: number }).fx)); }
+    expect(peak).toBeGreaterThan(0.3);
+    for (let i = 0; i < 400; i++) r.update(1 / 60);
+    expect(Math.abs((r as unknown as { fx: number }).fx)).toBeLessThan(0.05);
   });
 });

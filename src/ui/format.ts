@@ -1,4 +1,5 @@
 // Pure UI helpers: formatting, effort mapping, time arithmetic, history grouping. No DOM, no React.
+import { parseIso } from '../core/time';
 import type { ActivityCategory, AttributeId, FamilyId, RewardLine, Stage, Workout, WorkoutReward } from '../core/types';
 import { MUSCLE_GROUPS, type MuscleGroup, type MuscleRecord } from '../core/types';
 
@@ -118,7 +119,8 @@ export function dayLabel(dayKey: string, nowIso: string): string {
   return `${DAYS[dow]} ${d} ${MONTHS[mo - 1]}`;
 }
 
-export function timeOfDay(iso: string): string {
+export function timeOfDay(iso: string): string | null {
+  if (!parseIso(iso)) return null;
   const h = +iso.slice(11, 13);
   const m = iso.slice(14, 16);
   return `${h % 12 === 0 ? 12 : h % 12}:${m} ${h < 12 ? 'am' : 'pm'}`;
@@ -164,11 +166,20 @@ export function rewardLineWords(line: RewardLine): string | null {
   return LINE_WORDS[line.kind] ?? line.label;
 }
 
+// Older saves also accept Date.parse-compatible dates, including date-only workout entries.
+function sessionTime(iso: string): number {
+  return parseIso(iso)?.ms ?? Date.parse(iso);
+}
+
+export function newestWorkoutFirst(a: Workout, b: Workout): number {
+  return sessionTime(b.performedAt) - sessionTime(a.performedAt);
+}
+
 /** Group the ledger by local day (newest first), attaching what each session credited and why. */
 export function groupHistoryByDay(workouts: readonly Workout[], rewards: readonly WorkoutReward[], nowIso: string): HistoryDay[] {
   const byId = new Map(rewards.map((r) => [r.workoutId, r]));
   const days = new Map<string, HistoryDay>();
-  const sorted = [...workouts].sort((a, b) => (a.performedAt < b.performedAt ? 1 : a.performedAt > b.performedAt ? -1 : 0));
+  const sorted = [...workouts].sort(newestWorkoutFirst);
   for (const w of sorted) {
     const key = w.performedAt.slice(0, 10);
     let day = days.get(key);

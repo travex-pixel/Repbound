@@ -81,6 +81,10 @@ describe('history grouping', () => {
   it('shows zero credit for a workout with no reward row', () => {
     expect(groupHistoryByDay([w('x', NOW)], [], NOW)[0].entries[0].xp).toBe(0);
   });
+  it('orders legacy date-only saves alongside timestamped sessions', () => {
+    const days = groupHistoryByDay([w('legacy', '2026-12-09'), w('morning', NOW)], [], NOW);
+    expect(days[0].entries.map(entry => entry.workout.id)).toEqual(['morning', 'legacy']);
+  });
   it('labels days', () => {
     expect(dayLabel('2026-12-09', NOW)).toBe('Today');
     expect(dayLabel('2026-12-08', NOW)).toBe('Yesterday');

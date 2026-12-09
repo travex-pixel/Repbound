@@ -1,0 +1,399 @@
+// The Hearth: the hero's sanctuary, alive with idle behaviours, taps and time of day. Also hosts the
+// title screen, the look preview and the Forge (workout reward) sequence, so moving between them
+// never cuts to black.
+import { Container, Graphics } from 'pixi.js';
+import type { HeroLook, VitalityState } from '../../../core/types';
+import { createHearth, type Hearth, type HearthSpotId, type SanctuaryTier, type TimeOfDay } from '../../env/hearth';
+import type { ClipId } from '../../rig/clips';
+import type { Expression } from '../../rig/painters/env';
+import { planForge, type ForgeBeat, type ForgePlan } from '../../scenes/sequence';
+import type { RewardEvent } from '../../../state/store';
+import { sfx } from '../../../audio/sfx';
+import type { PixiScene, SceneContext } from '../GameCanvas';
+import type { QualityLevel } from '../quality';
+import { EnvView, FxLayer, HeroActor, frameOffset, makeCamera } from '../world';
+import { EMBER_SPEC, FAMILY_FX, drawFloatWord, familyOf } from './common';
+
+export type HearthMode =
+  | { kind: 'hearth'; look: HeroLook; tier: number; trophies: string[]; vitality: VitalityState; mood: 'idle' | 'prepare' | 'inspect' | 'cheer' }
+  | { kind: 'title' }
+  | { kind: 'preview'; look: HeroLook; clip?: string }
+  | { kind: 'forge'; reward: RewardEvent; reducedMotion: boolean; onDone: () => void };
+
+export interface HearthHooks {
+  heroTap(): void;
+  timeOfDay(): TimeOfDay;
+}
+
+interface Behaviour { spot: HearthSpotId; clip: ClipId; expr: Expression | null; min: number; max: number; face?: 1 | -1 }
+
+const B: Record<string, Behaviour> = {
+  fire: { spot: 'hearth', clip: 'sit', expr: 'happy', min: 7, max: 12 },
+  dummy: { spot: 'dummy', clip: 'practise', expr: 'determined', min: 5, max: 8 },
+  rack: { spot: 'rack', clip: 'sharpen', expr: 'neutral', min: 5, max: 8 },
+  stretch: { spot: 'centre', clip: 'stretch', expr: 'neutral', min: 4, max: 6 },
+  trophy: { spot: 'trophy', clip: 'inspect', expr: 'happy', min: 3, max: 5 },
+  window: { spot: 'window', clip: 'inspect', expr: 'neutral', min: 3, max: 5 },
+  idle: { spot: 'centre', clip: 'idle', expr: null, min: 3, max: 5 },
+  sleep: { spot: 'hearth', clip: 'sleep', expr: 'sleep', min: 14, max: 22 },
+};
+
+/** Behaviour weights by vitality; night favours the fire and sleep. Readable, not random noise. */
+function weightsFor(v: VitalityState, night: boolean, hasTrophies: boolean): [keyof typeof B, number][] {
+  let table: [keyof typeof B, number][];
+  switch (v) {
+    case 'energised': table = [['dummy', 4], ['stretch', 2], ['rack', 1], ['fire', 1], ['idle', 1], ['window', 1]]; break;
+    case 'rested': table = [['fire', 2], ['rack', 2], ['stretch', 2], ['dummy', 1], ['idle', 1], ['window', 1]]; break;
+    case 'restless': table = [['window', 3], ['idle', 2], ['stretch', 2], ['fire', 1]]; break;
+    case 'dormant': table = [['sleep', 1]]; break;
+    case 'weary': table = [['fire', 3], ['sleep', 2], ['stretch', 1]]; break;
+    default: table = [['idle', 1]];
+  }
+  if (hasTrophies && v !== 'dormant') table.push(['trophy', 1]);
+  if (night && v !== 'dormant') table = table.map(([k, n]) => [k, k === 'fire' ? n * 3 : k === 'dummy' ? n * 0.5 : n] as [keyof typeof B, number]).concat([['sleep', 1]]);
+  return table;
+}
+
+const WALK_SPEED = 26; // internal px per second
+
+export class HearthScene implements PixiScene {
+  readonly id = 'hearth';
+  private ctx!: SceneContext;
+  private world = new Container({ label: 'world' });
+  private envView: EnvView | null = null;
+  private env: Hearth | null = null;
+  private envKey = '';
+  private hero: HeroActor | null = null;
+  private fx!: FxLayer;
+  private dim = new Graphics();
+  private cam = makeCamera(false);
+  private mode: HearthMode;
+  private behaviour: Behaviour = B.idle!;
+  private behaviourLeft = 2;
+  private walking: { x: number; then: Behaviour } | null = null;
+  private queued: keyof typeof B | null = null;
+  private reactLeft = 0;
+  private rng = 1;
+  // forge
+  private forge: { plan: ForgePlan; t: number; next: number; reward: RewardEvent; onDone: () => void; swapped: boolean; doneCalled: boolean } | null = null;
+
+  constructor(mode: HearthMode, private readonly hooks: HearthHooks) {
+    this.mode = mode;
+  }
+
+  mount(ctx: SceneContext): void {
+    this.ctx = ctx;
+    this.cam = makeCamera(ctx.reducedMotion);
+    ctx.root.addChild(this.world);
+    this.fx = new FxLayer(ctx, 11);
+    this.apply(this.mode, true);
+  }
+
+  /** Same scene, new request: update in place (no fade). Returns false if this scene can't show it. */
+  accept(mode: HearthMode): boolean {
+    if (!this.ctx) {
+      // Not mounted yet (still fading in): replace the request; a superseded forge still completes.
+      if (this.mode.kind === 'forge' && mode !== this.mode) this.mode.onDone();
+      this.mode = mode;
+      return true;
+    }
+    this.apply(mode, false);
+    return true;
+  }
+
+  private apply(mode: HearthMode, first: boolean): void {
+    if (this.forge && mode.kind !== 'forge' && !this.forge.doneCalled) {
+      // A new request while a forge plays: finish it silently so its onDone still fires once.
+      this.finishForge();
+    }
+    this.mode = mode;
+    const tod = mode.kind === 'title' ? 'night' : this.hooks.timeOfDay();
+    const look = mode.kind === 'forge' ? mode.reward.lookBefore : mode.kind === 'title' ? null : mode.look;
+    const tier = (mode.kind === 'hearth' ? mode.tier : mode.kind === 'forge' ? mode.reward.after.sanctuaryTier : 0) as SanctuaryTier;
+    const trophies = mode.kind === 'hearth' ? mode.trophies.map(trophyId) : [];
+    this.ensureEnv(Math.max(0, Math.min(3, tier)) as SanctuaryTier, tod, look ? familyOf(look) : 'ember', trophies);
+    if (look && !this.hero) this.makeHero(look);
+    else if (look && this.hero && this.hero.rig.look !== look) this.hero.rig.setLook(look);
+    if (mode.kind === 'title' && !this.hero) this.makeHero(null);
+    const env = this.env!;
+    const hero = this.hero!;
+    hero.y = env.floorY;
+    this.dim.visible = mode.kind === 'forge';
+    switch (mode.kind) {
+      case 'title':
+        hero.x = env.spots.hearth.x + 14; hero.facing = -1;
+        this.setBehaviour(B.sleep!, 1e9);
+        break;
+      case 'preview':
+        hero.x = env.spots.centre.x; hero.facing = 1; this.walking = null;
+        hero.rig.setExpression(null);
+        hero.rig.play((mode.clip as ClipId) ?? 'idle', { loop: true });
+        this.behaviourLeft = 1e9;
+        break;
+      case 'forge': {
+        hero.x = env.spots.centre.x; hero.facing = 1; this.walking = null;
+        const plan = planForge(mode.reward, { reducedMotion: mode.reducedMotion });
+        this.forge = { plan, t: 0, next: 0, reward: mode.reward, onDone: mode.onDone, swapped: false, doneCalled: false };
+        hero.rig.setLook(mode.reward.lookBefore);
+        hero.rig.play('cast', { loop: true });
+        hero.rig.setExpression('determined');
+        break;
+      }
+      case 'hearth':
+        if (mode.mood === 'prepare') { this.walkTo(B.stretch!, first); }
+        else if (mode.mood === 'cheer') { hero.rig.play('cheer'); this.behaviourLeft = 2; }
+        else if (first) {
+          hero.x = env.spots.centre.x + 12;
+          this.pickBehaviour(true);
+        }
+        break;
+    }
+    this.layout();
+  }
+
+  private ensureEnv(tier: SanctuaryTier, tod: TimeOfDay, palette: string, trophies: string[]): void {
+    const key = `${tier}|${tod}|${palette}|${trophies.join(',')}|${this.ctx.width}x${this.ctx.height}`;
+    if (key === this.envKey) return;
+    this.envKey = key;
+    this.envView?.destroy();
+    this.env = createHearth(this.ctx.width, this.ctx.height, tier, { timeOfDay: tod, palette, trophies });
+    this.envView = new EnvView(this.ctx, this.env);
+    this.world.removeChildren();
+    this.world.addChild(this.envView.back);
+    if (this.hero) this.world.addChild(this.hero.sprite);
+    this.world.addChild(this.envView.front, this.dim, this.fx.sprite);
+    this.dim.clear().rect(0, 0, this.ctx.width, this.ctx.height).fill({ color: 0x0b0806, alpha: 0.45 });
+  }
+
+  private makeHero(look: HeroLook | null): void {
+    const l = look ?? TITLE_LOOK_FALLBACK;
+    if (!l) return;
+    this.hero = new HeroActor(this.ctx, l, 3);
+    this.world.addChildAt(this.hero.sprite, this.world.getChildIndex(this.envView!.back) + 1);
+  }
+
+  private layout(): void {
+    if (!this.env) return;
+    const docked = (this.mode.kind === 'hearth' && this.mode.mood === 'prepare') || this.mode.kind === 'forge';
+    this.world.y = frameOffset(docked ? 'docked' : 'full', this.env.floorY, this.ctx.height);
+  }
+
+  // ── behaviour AI ─────────────────────────────────────────────────────────────────────────
+
+  private rand(): number {
+    this.rng = (this.rng * 1103515245 + 12345) & 0x7fffffff;
+    return this.rng / 0x7fffffff;
+  }
+
+  private pickBehaviour(immediate = false): void {
+    if (this.mode.kind !== 'hearth') return;
+    let key: keyof typeof B;
+    if (this.queued) { key = this.queued; this.queued = null; }
+    else {
+      const table = weightsFor(this.mode.vitality, this.hooks.timeOfDay() === 'night', this.mode.trophies.length > 0);
+      const total = table.reduce((s, [, n]) => s + n, 0);
+      let r = this.rand() * total;
+      key = table[0]![0];
+      for (const [k, n] of table) { r -= n; if (r <= 0) { key = k; break; } }
+      if (B[key] === this.behaviour && table.length > 1) key = table[(table.findIndex(([k]) => k === key) + 1) % table.length]![0];
+    }
+    this.walkTo(B[key]!, immediate);
+  }
+
+  private walkTo(b: Behaviour, immediate: boolean): void {
+    const hero = this.hero;
+    const env = this.env;
+    if (!hero || !env) return;
+    const tx = this.spotX(b);
+    if (immediate || Math.abs(tx - hero.x) < 3) { hero.x = immediate ? tx : hero.x; this.setBehaviour(b); return; }
+    this.walking = { x: tx, then: b };
+    hero.facing = tx > hero.x ? 1 : -1;
+    hero.rig.setExpression(null);
+    hero.rig.play('walk', { loop: true });
+  }
+
+  private spotX(b: Behaviour): number {
+    const env = this.env!;
+    const s = env.spots[b.spot];
+    const off = b.spot === 'hearth' ? 16 : b.spot === 'dummy' ? -14 : b.spot === 'rack' ? 12 : 0;
+    return Math.round(Math.max(14, Math.min(env.w - 14, s.x + off)));
+  }
+
+  private setBehaviour(b: Behaviour, dur?: number): void {
+    const hero = this.hero!;
+    this.behaviour = b;
+    this.behaviourLeft = dur ?? b.min + this.rand() * (b.max - b.min);
+    this.walking = null;
+    const env = this.env!;
+    if (b.spot === 'hearth') hero.facing = env.spots.hearth.x < hero.x ? -1 : 1;
+    else if (b.spot === 'dummy') hero.facing = env.spots.dummy.x > hero.x ? 1 : -1;
+    else if (b.spot === 'window' || b.spot === 'trophy') hero.facing = env.spots[b.spot].x > hero.x ? 1 : -1;
+    hero.rig.setExpression(b.expr);
+    hero.rig.play(b.clip, { loop: true });
+  }
+
+  // ── frame ────────────────────────────────────────────────────────────────────────────────
+
+  update(dt: number, t: number): void {
+    const hero = this.hero;
+    const env = this.env;
+    if (!env || !this.envView) return;
+    if (hero) {
+      if (this.forge) this.updateForge(dt);
+      else if (this.walking) {
+        const dir = Math.sign(this.walking.x - hero.x);
+        hero.x += dir * WALK_SPEED * dt;
+        if (Math.sign(this.walking.x - hero.x) !== dir) { hero.x = this.walking.x; this.setBehaviour(this.walking.then); }
+      } else if (this.reactLeft > 0) {
+        this.reactLeft -= dt;
+        if (this.reactLeft <= 0) this.setBehaviour(this.behaviour, Math.max(2, this.behaviourLeft));
+      } else if (this.mode.kind === 'hearth') {
+        this.behaviourLeft -= dt;
+        if (this.behaviourLeft <= 0) this.pickBehaviour();
+      }
+      hero.update(dt);
+      hero.render();
+    }
+    // the fire breathes embers
+    if (this.ctx.quality.dynamicLayers && Math.floor(t * 6) !== Math.floor((t - dt) * 6)) {
+      const f = env.spots.hearth;
+      this.fx.emit({ ...EMBER_SPEC, count: 1, x: f.x, y: f.y - 10, colors: FAMILY_FX.iron });
+    }
+    this.fx.update(dt);
+    this.fx.render(drawFloatWord);
+    this.cam.update(dt);
+    this.envView.update(t);
+    this.envView.parallax(this.cam.offset.x, this.cam.offset.y);
+    this.world.x = Math.round(this.cam.offset.x);
+  }
+
+  private updateForge(dt: number): void {
+    const f = this.forge!;
+    const hero = this.hero!;
+    f.t += dt;
+    const beats = f.plan.beats;
+    while (f.next < beats.length && beats[f.next]!.at <= f.t) this.playBeat(beats[f.next++]!);
+    if (!f.swapped && f.t >= f.plan.lookSwapAt && f.plan.lookSwapAt > 0) {
+      f.swapped = true;
+      hero.rig.setLook(f.reward.lookAfter);
+      hero.rig.flash(120);
+      this.cam.addTrauma(0.5);
+      this.burst(hero.x, hero.y - 26, 40, FAMILY_FX[familyOf(f.reward.lookAfter)], 70);
+    }
+    if (f.t >= f.plan.total && !f.doneCalled) this.finishForge();
+  }
+
+  private playBeat(b: ForgeBeat): void {
+    const hero = this.hero!;
+    const fam = this.forge ? familyOf(this.forge.reward.lookAfter) : 'hybrid';
+    const cols = FAMILY_FX[fam];
+    switch (b.kind) {
+      case 'gather': {
+        sfx.play('forge_ember');
+        for (let i = 0; i < 3; i++) this.fx.emit({ count: 10, x: hero.x + (i - 1) * 30, y: hero.y - 4, speed: [10, 30], angle: [-Math.PI * 0.8, -Math.PI * 0.2], life: [0.6, 1.1], size: [1, 2], gravity: -20, drag: 0.5, colors: cols, additive: true });
+        break;
+      }
+      case 'xp': sfx.play('forge_gain'); this.burst(hero.x, hero.y - 20, 14, ['#fff1c9', '#e8b75a'], 40); break;
+      case 'attribute': this.burst(hero.x, hero.y - 30, 8, cols, 30); break;
+      case 'level':
+        sfx.play('level_up'); hero.rig.play('cheer'); hero.rig.setExpression('happy');
+        this.burst(hero.x, hero.y - 24, 30, ['#fff1c9', '#e8b75a', '#e2703a'], 60); this.cam.kick(0, -4);
+        break;
+      case 'evolve': sfx.play('stage_evolve'); hero.rig.play('transform'); hero.rig.setExpression('strain'); break;
+      case 'item': sfx.play('item_unlock'); this.burst(hero.x + 8, hero.y - 22, 12, ['#ffffff', '#e8b75a'], 30); break;
+      case 'settle': hero.rig.play('cheer'); hero.rig.setExpression('happy'); break;
+      case 'note': break;
+    }
+  }
+
+  private finishForge(): void {
+    const f = this.forge;
+    if (!f) return;
+    this.forge = null;
+    if (!f.doneCalled) {
+      f.doneCalled = true;
+      this.hero?.rig.setLook(f.reward.lookAfter);
+      this.hero?.rig.setExpression('happy');
+      this.hero?.rig.play('idle', { loop: true });
+      f.onDone();
+    }
+  }
+
+  private burst(x: number, y: number, count: number, colors: readonly string[], speed: number): void {
+    this.fx.emit({ count, x, y, speed: [speed * 0.3, speed], angle: [-Math.PI, Math.PI], life: [0.4, 0.9], size: [1, 2], gravity: 10, drag: 0.4, colors, additive: true });
+  }
+
+  /** Jump the forge to its end. */
+  skip(): void { this.finishForge(); }
+
+  tap(x: number, y: number): void {
+    const env = this.env;
+    const hero = this.hero;
+    if (!env || !hero || this.forge) return;
+    const wy = y - this.world.y;
+    if (hero.contains(x, wy)) {
+      sfx.play('ui_tap');
+      hero.rig.play('cheer');
+      hero.rig.setExpression('happy');
+      this.walking = null;
+      this.reactLeft = 1.2;
+      this.hooks.heroTap();
+      return;
+    }
+    if (this.mode.kind !== 'hearth') return;
+    const near = (id: HearthSpotId, r = 18) => Math.abs(env.spots[id].x - x) < r && wy > env.spots[id].y - 50 && wy < env.floorY + 8;
+    if (near('hearth', 20)) {
+      sfx.play('forge_ember');
+      this.fx.emit({ ...EMBER_SPEC, count: 18, x: env.spots.hearth.x, y: env.spots.hearth.y - 8, speed: [20, 50], colors: FAMILY_FX.iron });
+      this.queueAndGo('fire');
+    } else if (near('dummy')) this.queueAndGo('dummy');
+    else if (near('rack')) this.queueAndGo('rack');
+    else if (this.mode.trophies.length && near('trophy')) this.queueAndGo('trophy');
+    else if (Math.abs(wy - env.floorY) < 30) {
+      // walk over and look around
+      const b: Behaviour = { ...B.idle!, spot: 'centre' };
+      this.walking = { x: Math.max(14, Math.min(env.w - 14, x)), then: b };
+      hero.facing = x > hero.x ? 1 : -1;
+      hero.rig.play('walk', { loop: true });
+    }
+  }
+
+  private queueAndGo(k: keyof typeof B): void {
+    this.queued = k;
+    this.reactLeft = 0;
+    this.pickBehaviour();
+  }
+
+  setQuality(q: QualityLevel): void { this.envView?.setQuality(q); this.fx.setQuality(q); }
+  setReducedMotion(on: boolean): void { this.cam.reduced = on; if (this.hero) this.hero.rig.reducedMotion = on; }
+
+  resize(): void {
+    // Rebuild the environment for the new size; keep the hero and its behaviour.
+    this.envKey = '';
+    const m = this.mode;
+    const look = m.kind === 'forge' ? m.reward.lookAfter : m.kind === 'title' ? null : m.look;
+    const tier = (m.kind === 'hearth' ? m.tier : 0) as SanctuaryTier;
+    this.ensureEnv(tier, m.kind === 'title' ? 'night' : this.hooks.timeOfDay(), look ? familyOf(look) : 'ember', m.kind === 'hearth' ? m.trophies.map(trophyId) : []);
+    if (this.hero && this.env) { this.hero.y = this.env.floorY; this.hero.x = Math.min(this.hero.x, this.env.w - 14); }
+    this.fx.destroy();
+    this.fx = new FxLayer(this.ctx, 11);
+    this.world.addChild(this.fx.sprite);
+    this.layout();
+  }
+
+  destroy(): void {
+    if (this.forge && !this.forge.doneCalled) this.finishForge();
+  }
+}
+
+/** Boss record keys ('anvilheart:1') → trophy art ids. */
+function trophyId(key: string): string {
+  if (key.startsWith('anvilheart:3')) return 'keepbanner';
+  if (key.startsWith('anvilheart:2')) return 'anvilbreaker';
+  if (key.startsWith('anvilheart')) return 'anvilheart-core';
+  return key;
+}
+
+/** The title screen hero before any save exists: set by the director from a default look. */
+export let TITLE_LOOK_FALLBACK: HeroLook | null = null;
+export function setTitleLook(look: HeroLook): void { TITLE_LOOK_FALLBACK = look; }

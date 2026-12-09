@@ -1,0 +1,41 @@
+# REPBOUND mobile UX review
+
+At 390×844 the first-time path reached the Forge, an equipment reveal and a boss victory. A reload brought the same hero back to the Hearth. The most consequential problem appeared earlier: the highlighted tutorial example became a 60-minute strength workout in the real hero’s history and earned 632 XP.
+
+## Playthrough
+
+Reviewed 9 December 2026 with Playwright touch input in system Chromium, a 390×844 CSS viewport, device scale 1 and reduced motion requested. The Vercel preview hostname returned a proxy CONNECT 403. These captures come from the local production build of PR #1 at `6883d4f`, using only player controls. Both phone acoustics and the preview deployment are **NOT VERIFIED**. Each image below is a full viewport capture.
+
+| Player | Actions and outcome |
+|---|---|
+| First visit | Began on the [title](qa/ux-review/title.png), named a hero, changed [hair](qa/ux-review/look.png), continued past the [premise](qa/ux-review/premise.png), selected the [sample](qa/ux-review/first-train.png) and confirmed it. The [Forge](qa/ux-review/forge.png) named the muscle groups and revealed [Ember Wraps](qa/ux-review/equip.png). Entered the [Arena](qa/ux-review/arena.png), used 4× during the [fight](qa/ux-review/battle.png), won and returned to the Hearth. |
+| Returning | After a reload, level 2 and the hero name persisted on the [Hearth](qa/ux-review/return-hearth.png). Opened [Train](qa/ux-review/return-train.png), used Repeat last and confirmed the [populated form](qa/ux-review/repeat.png). Opened [Friends](qa/ux-review/friends.png), which explained local mode and labelled the practice rivals, and opened [Settings](qa/ux-review/settings.png). |
+| Demo and Studio | A separate, fresh browser profile entered the [Iron, Week Two demo](qa/ux-review/demo-hearth.png). The demo banner identified the temporary slot and offered Exit. Opened its [Arena](qa/ux-review/demo-arena.png). Visited [Artist Studio](qa/ux-review/studio.png), paused the model, then inspected a body preset. |
+
+## Fix queue
+
+P1 means trust or progression is at risk. P2 means the experience works but an important step lacks feedback, loses context or takes avoidable effort. P3 means a local clarity issue.
+
+| Task | Severity and evidence | Change and acceptance check |
+|---|---|---|
+| T41 | **P1. Sample becomes a real workout.** “Log a sample session to see how it works” prefilled lifts and weights. Confirming awarded a level, ability and gear. After reload, Repeat last offered those same lifts. [Confirmation](qa/ux-review/sample.png) · [Reward](qa/ux-review/forge.png) | Offer the example through a clearly labelled demo slot. A fresh real hero must still be able to log a session they actually performed. Check that trying the example leaves their ledger, inventory and XP intact. |
+| T42 | **P2. Confirmation taps request an unknown sound.** Begin, Continue, Forge it and Fight declare `data-sfx="confirm"`. The synthesiser and mixer register `ui_confirm`. The cast in the global click listener lets the invalid name through. This source finding is separate from Android audio activation. [Affected button](qa/ux-review/first-train.png) | Map or type-check the declared sound names. A test should exercise a real confirmation action and verify the player receives the registered cue. Audible latency still needs a device. |
+| T43 | **P2. Results list statistics but give little coaching.** The card reported 4,066 damage, zero crits, two dodges and two signatures. It gave no explanation of which events mattered or what to train next. Equip and To your Hearth both used primary styling. [Victory](qa/ux-review/results.png) | Lead with one observation supported by the battle log, followed by one relevant training suggestion. Distinguish reward equip from navigation. Exercise victory, defeat and draw, including fights without a new item. |
+| T44 | **P2. Returning players cannot repeat a session in two taps from Hearth.** The primary Hearth action is Hero. A repeat required Train → Repeat last → Forge it. The form opens in two taps, but saving takes three. [Hearth](qa/ux-review/return-hearth.png) · [Train](qa/ux-review/return-train.png) | Put a route to the populated repeat form on the Hearth when eligible. Retain editable values and explicit confirmation. Two taps should commit one real repeat, and cancelling should commit zero. |
+| T45 | **P2. Two Settings controls miss 44 px.** The Volume input’s layout box measured 358×32 CSS px and the 1× default speed button measured 43.45×44. A tab-only target audit missed these controls. [Settings](qa/ux-review/settings.png) | Give the range control and each speed option a minimum 44×44 hit area, then measure them with the sheet open at the supported phone widths. |
+| T46 | **P2. A physique edit hides its visual result.** Tapping Endurance left the 194 px-high preview at y=−773 while the preset button was at y=400. The sliders changed; the hero was offscreen. [Before scrolling](qa/ux-review/studio.png) · [After selecting](qa/ux-review/studio-preset.png) | Keep a compact live model visible while changing the physique on a phone. Test the selected control and preview together and make sure the final sliders remain reachable. |
+| T47 | **P3. The title does not explain the workout loop.** “Every rep shapes your legend” offers atmosphere. The first explicit explanation of logging real training appears after the player chooses a name and look. [Title](qa/ux-review/title.png) · [Later explanation](qa/ux-review/premise.png) | Add one short promise that connects logging a real workout to growing the hero. Keep Begin as the primary action. Check both lines and both buttons at 360 and 390 px. |
+
+## Patterns studied
+
+In wger’s gym mode, previous logs appear at the point of exercise entry. REPBOUND already retains the data needed to repeat a session. T44 shortens the path to those editable values while keeping confirmation. [wger gym log source](https://github.com/wger-project/flutter/blob/0c0ff53de0c8ad03f8ed72a1bb325033779e7c4f/lib/features/routines/widgets/gym_mode/log_page.dart)
+
+Shattered Pixel Dungeon’s run history separates summary statistics, talents, items and badges, with more score detail available on demand. For REPBOUND, a short result and an actionable takeaway should fit before the detailed numbers. The battle log already supplies the evidence. [Run history source](https://github.com/00-Evan/shattered-pixel-dungeon/blob/0fbf411d7e785c4cd99e2459d5361e2c534d65f6/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndRanking.java)
+
+## Legibility and touch checks
+
+On the solid panel colour (#221a15), the normal text token (#f1e6d2) measures 13.85:1 and the muted token (#b5a48d) measures 7.06:1 using the WCAG relative-luminance formula. These values apply to those flat colour pairs. Texture behind the Hearth copy and reflections outdoors need separate inspection. Browser layout measurements identified the Settings controls in T45.
+
+## Limits
+
+The inspected route completed with reduced motion requested. Motion safety for other animation paths remains unmeasured. No timed first-impression study, physical sunlight reading test, instrumented end-to-end 100 ms audio/visual latency test or real-device accessibility audit was run. These checks remain **NOT VERIFIED**. Live friend linking and network challenges require a configured backend. No production save was touched. The tutorial fight’s win policy remains the owner’s decision.

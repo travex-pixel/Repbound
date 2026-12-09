@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T20:33Z",
+  "updated": "2026-12-09T21:09Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -217,6 +217,70 @@
       "deps": [],
       "owner": "hx-engineer",
       "notes": ""
+    },
+    {
+      "id": "T40",
+      "title": "Mobile UX review: first-time, returning and demo paths at 390×844",
+      "status": "done",
+      "deps": [],
+      "owner": "",
+      "notes": "390×844 local production tour, 19 screenshots and seven source-linked or measured findings in docs/UX_REVIEW.md. Vercel access blocked; on-device checks outstanding."
+    },
+    {
+      "id": "T41",
+      "title": "Keep onboarding sample workouts out of real progression",
+      "status": "todo",
+      "deps": [],
+      "owner": "",
+      "notes": ""
+    },
+    {
+      "id": "T42",
+      "title": "Use a registered confirmation sound for onboarding, Forge and battle",
+      "status": "todo",
+      "deps": [],
+      "owner": "",
+      "notes": ""
+    },
+    {
+      "id": "T43",
+      "title": "Explain the result and next training choice on the battle card",
+      "status": "todo",
+      "deps": [],
+      "owner": "",
+      "notes": ""
+    },
+    {
+      "id": "T44",
+      "title": "Offer a two-tap returning workout path from Hearth",
+      "status": "todo",
+      "deps": [],
+      "owner": "",
+      "notes": ""
+    },
+    {
+      "id": "T45",
+      "title": "Meet 44px Settings targets on the volume and speed controls",
+      "status": "todo",
+      "deps": [],
+      "owner": "",
+      "notes": ""
+    },
+    {
+      "id": "T46",
+      "title": "Keep Artist Studio hero visible while editing physique on a phone",
+      "status": "todo",
+      "deps": [],
+      "owner": "",
+      "notes": ""
+    },
+    {
+      "id": "T47",
+      "title": "Explain the real-workout loop before asking for a name",
+      "status": "todo",
+      "deps": [],
+      "owner": "",
+      "notes": ""
     }
   ],
   "failed": [],
@@ -267,7 +331,7 @@
   "attempts": {},
   "seq": {
     "A": 8,
-    "T": 39,
+    "T": 47,
     "D": 5,
     "R": 0
   },

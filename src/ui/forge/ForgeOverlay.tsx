@@ -87,10 +87,8 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
 
   const toEquip = () => {
     const look = store.getState().derived!.look;
-    // The close-up preview always draws the Camp; once the sanctuary has grown, show the new room instead.
-    director.show(newTier > 0
-      ? { kind: 'hearth', look, tier: newTier, trophies: Object.keys(g.save?.bossesDefeated ?? {}), vitality: g.derived?.vitality.state ?? 'rested', mood: 'cheer' }
-      : { kind: 'preview', look, clip: 'cheer' });
+    // The close-up preview draws the sanctuary tier last shown (the forge room, or the room just revealed).
+    director.show({ kind: 'preview', look, clip: 'cheer' });
     play('item_unlock');
     setPhase('equip');
   };

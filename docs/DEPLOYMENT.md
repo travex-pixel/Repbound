@@ -1,9 +1,11 @@
 # Deployment
 
-**Status: nothing has been deployed from the authoring session.** It had no Vercel access, so no deployment,
-project, domain or environment variable was created there; the owner deploys from the Vercel dashboard. Everything below is a procedure to follow, not a record of a run.
-The production build itself was run locally (`next build --webpack` in the worktree, and plain `next build` (Turbopack) in a clean clone;
-both succeeded), and the PWA offline check ran against `next start` (see "Verification").
+**Status: live at https://repbound.vercel.app.** The owner imported the repository in the Vercel dashboard
+(Git integration, Local Demo Mode, no environment variables). The production branch is the default branch,
+`ccr-0cb96369-b0s4g2`, so **every push to it deploys to production**; pull requests get preview URLs. The
+first production deploy was commit 44174b6 (Vercel commit status "success"), and the live site passed
+`npm run smoke:prod -- https://repbound.vercel.app` on 2026-12-09 (headless Chromium; real phones NOT VERIFIED).
+No Supabase project exists. The Supabase steps below are a procedure to follow, not a record of a run.
 
 ## Vercel
 

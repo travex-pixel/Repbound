@@ -1,6 +1,6 @@
 # REPBOUND
 
-*Every rep shapes your legend.*
+*Every rep shapes your legend.* Play it: **https://repbound.vercel.app**
 
 A mobile-first fantasy RPG where real-world workouts forge a living hero. You log a session; the Forge
 turns it into experience, attributes, gear and a body that changes with how you train. Your hero lives
@@ -69,10 +69,11 @@ tests/          unit/ (Vitest) and e2e/ (Playwright)
 
 Verified in this environment (commands and evidence in `docs/HARNESS_EVIDENCE.md` and `.harness/`):
 clean-clone `npm ci && npm run verify`; the first-two-minutes journey and the stress, visual and
-reduced-motion suites in headless Chromium; RLS against the real migration in PGlite.
+reduced-motion suites in headless Chromium; RLS against the real migration in PGlite; the live Vercel site
+with `npm run smoke:prod`.
 
 Not verified here: Safari/WebKit (browser not installed), real phones and GPU frame rates, a live Supabase
-project, GitHub Actions runs, and a Vercel deployment. `docs/DEFECTS.md` lists these as blocked
+project, and GitHub Actions runs. `docs/DEFECTS.md` lists these as blocked
 verification.
 
 Feature status (completed, partial, planned) and the ordered priorities are in `AGENTS.md` §9–10.

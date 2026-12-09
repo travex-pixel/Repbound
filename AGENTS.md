@@ -18,13 +18,16 @@ npm test                     # Vitest unit suites (about 590 tests)
 npm run verify               # the release gate: typecheck, lint, unit tests, asset validation, production build
 ```
 
-- **Branches:** `ccr-0cb96369-b0s4g2` is the repository's default branch and, so far, its only branch.
-  Do your work on your own branch cut from it, and open a pull request back into it. Merging, pushing
-  straight to the default branch, deploying and publishing are decisions for the repository owner. Do not
-  do them unprompted.
+- **Live site: https://repbound.vercel.app** (Vercel, Local Demo Mode, no environment variables). Vercel is
+  connected to this GitHub repository: **every push to `ccr-0cb96369-b0s4g2` goes live in production**, and
+  every pull request gets its own preview URL (Vercel posts it on the PR).
+- **Branches:** `ccr-0cb96369-b0s4g2` is the repository's default branch, its production branch and, so far,
+  its only branch. Do your work on your own branch cut from it, and open a pull request back into it.
+  Merging, pushing straight to the default branch (that is a production deploy), deploying and publishing
+  are decisions for the repository owner. Do not do them unprompted.
 - **The repository is public.** Everything you commit is world-readable, including history. Never commit
   keys, tokens, personal data or private notes.
-- **Status ledger:** `.harness/state.json` holds the objective, tasks (T1–T37) and acceptance criteria
+- **Status ledger:** `.harness/state.json` holds the objective, tasks (T1–T38) and acceptance criteria
   (A1–A8). Read it with `node .claude/skills/go/hx.mjs status`. It is a zero-dependency Node script, so it
   works outside Claude Code. Section 10 of this file summarises it.
 - **Defects:** `docs/DEFECTS.md`. **Decisions:** `docs/DECISIONS.md`. Add to both when you change behaviour.
@@ -520,6 +523,9 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ### Planned (not started)
 
+- **T38 link preview for Messenger, Messages (iMessage) and WhatsApp.** Today the live page has a title and
+  description only: no `og:image`, no Open Graph or Twitter tags, no `metadataBase` and no apple-touch-icon,
+  so a shared link shows no picture. Spec in section 11.
 - **T34 customisation UI:**
   - character creation and an appearance editor for frame, face features, hairstyle, skin, hair and eye
     colour, build, height and training wear;
@@ -536,23 +542,72 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   (playtest, design, accessibility and security review; fixes).
 - **T16 final executive report.**
 - **Not verified anywhere:** Safari/WebKit (not installed in the authoring environment), real phones and
-  GPU frame rates, a live Supabase project, Deno edge runtime, GitHub Actions runs, a Vercel deployment.
+  GPU frame rates, a live Supabase project, Deno edge runtime, GitHub Actions runs, Vercel's build
+  machines beyond the one production deploy (which passed `npm run smoke:prod` on 2026-12-09).
 
 ---
 
 ## 10. Outstanding priorities (in order)
 
-1. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
+1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
+2. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
    history must be unmistakable in the hero's body. Add a contact-sheet test or e2e screenshot of the six
    builds on both frames, and judge it at real phone scale.
-2. **T33 training wear** on both frames, and the Hearth and inspection views showing it.
-3. **T34 customisation UI** (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
+3. **T33 training wear** on both frames, and the Hearth and inspection views showing it.
+4. **T34 customisation UI** (onboarding and appearance editor, sanctuary-outfit setting, demo and rival
    frames, Studio face and hair pickers).
-4. **T35 physique QA**, including the in-game progressive-change e2e.
-5. **T36 remaining hardening** before any Supabase project is turned on.
-6. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
+5. **T35 physique QA**, including the in-game progressive-change e2e.
+6. **T36 remaining hardening** before any Supabase project is turned on.
+7. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.
-7. **Release readiness:** WebKit run, real-device performance pass, Vercel preview deployment (only with
-   the owner's authorisation), final report (T16).
+8. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
+   (T16).
 
 `node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.
+
+Product decision for the owner, not a defect: the first boss fight is seeded and "never rigged", targeting a
+70–85% win rate for a brand-new hero, so roughly one new player in four or five loses their first fight
+(seen on the live site: `docs/qa/live-defeat-390.png`; "Fight again" retries at once). Do not change this
+without the owner's say.
+
+---
+
+## 11. Link preview spec (T38)
+
+Goal: sharing https://repbound.vercel.app in Messenger, Messages (iMessage) and WhatsApp shows a large,
+crisp preview image of the real game, the title and a one-line description.
+
+- **Tags** (Next.js Metadata API in `app/layout.tsx`, or the file conventions `app/opengraph-image.png`,
+  `app/opengraph-image.alt.txt`, `app/twitter-image.png` and `app/apple-icon.png`, which emit the tags for you):
+  - `metadataBase: new URL('https://repbound.vercel.app')`, so every image URL in the tags is absolute https.
+  - `og:type` website, `og:url`, `og:site_name` REPBOUND, `og:title` "REPBOUND: Every rep shapes your legend",
+    `og:description` one line under about 120 characters (for example "A fantasy RPG where your real workouts
+    forge a living hero."), `og:locale` en_AU, `og:image` with `og:image:width` 1200, `og:image:height` 630,
+    `og:image:type` image/png and `og:image:alt`.
+  - `twitter:card` summary_large_image with the same title, description and image.
+  - `apple-touch-icon`, 180×180, opaque background (Messages falls back to it; it is also the iOS home-screen
+    icon). Make it from `public/icons/icon-512.png`.
+- **The image:** 1200×630 PNG (1.91:1), sRGB, kept small (aim under 300 KB; WhatsApp is widely reported to skip
+  large preview images, so check current behaviour rather than trusting that figure).
+  - Content: the real game, not concept art (`docs/concept/` must not be used) and nothing recreated from
+    another game. For example, the title camp scene at night with the hero by the fire, captured from the
+    running game at a fixed clock and seed, plus the REPBOUND wordmark (Cinzel) and the tagline "Every rep
+    shapes your legend."
+  - Pixel art at integer scale with nearest-neighbour sampling, never blurred by resampling.
+  - Safe area: WhatsApp often shows a small, centre-cropped square thumbnail, while Messages and Messenger
+    show the wide image. Keep the hero and the wordmark inside the central 630×630 square, and make the
+    wordmark readable when the image is about 300 px wide.
+  - Reproducible: a script (for example `npm run og:image`) renders and writes the PNG from a running
+    production build; commit both the script and its output. Add a unit test that the PNG is 1200×630 and
+    under the size budget (read the IHDR chunk; no new dependency needed).
+- **Verify and report honestly:**
+  - `curl -s https://<preview-or-live-url>/ | grep -E 'og:|twitter:|apple-touch'` shows absolute URLs, and the
+    image URL returns 200 `image/png`. Add those checks to `scripts/smoke-prod.mjs`.
+  - Do it on the pull request's Vercel preview URL first, before merging. Note that `og:url` and
+    `metadataBase` point at production by design.
+  - Messenger: the Facebook Sharing Debugger (developers.facebook.com/tools/debug) shows the preview and can
+    re-scrape it. WhatsApp and Messages cache previews per URL, so test with a fresh URL such as
+    `https://repbound.vercel.app/?v=2`.
+  - The checks in the three apps need the owner's phone and a Facebook login. Ask the owner to send the
+    link in all three and report back; until then, mark them NOT VERIFIED.
+

@@ -72,6 +72,16 @@ typecheck, lint and the unit suite after every merge before pushing.
 - Found D-023 (a save can miss IndexedDB on an immediate reload). Not verified: Vercel's own build machines and
   the live URL.
 
+## Live site (2026-12-09)
+
+- The owner deployed https://repbound.vercel.app through Vercel's GitHub integration (commit status "Vercel:
+  success" on 44174b6).
+- `npm run smoke:prod -- https://repbound.vercel.app`: PASS. All steps passed: new player through the first
+  fight, reload, tabs, service worker and offline reload, static files, demo hero and Studio, with no page,
+  console or HTTP errors.
+- That run's first fight was a defeat, which the seeded 70–85% design allows (`docs/qa/live-defeat-390.png`).
+  It also surfaced D-024. `curl` of the live page found no `og:image` or apple-touch-icon; that work is T38.
+
 ## Checkpoints
 
 See `.harness/journal.md` and `git log`.

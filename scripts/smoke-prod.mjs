@@ -91,11 +91,14 @@ try {
     await ctx.setOffline(false);
   });
   await step('static files', async () => {
+    // Loaded through the browser (its network stack and proxy settings) in a fresh context with no
+    // service worker, so each response comes from the server.
     const files = [['/assets/index.json', 'json'], ['/manifest.webmanifest', 'manifest'], ['/serwist/sw.js', 'javascript'], ['/~offline', 'html']];
+    const fresh = await (await browser.newContext()).newPage();
     for (const [path, type] of files) {
-      const r = await page.request.get(root + path);
-      const ct = r.headers()['content-type'] ?? '';
-      if (r.status() !== 200 || !ct.includes(type)) throw new Error(`${path}: ${r.status()} ${ct}`);
+      const r = await fresh.goto(root + path);
+      const ct = r?.headers()['content-type'] ?? '';
+      if (!r || r.status() !== 200 || !ct.includes(type)) throw new Error(`${path}: ${r?.status()} ${ct}`);
     }
   });
   await step('demo hero for a fresh visitor', async () => {

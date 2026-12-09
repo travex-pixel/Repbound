@@ -448,6 +448,8 @@ authoring session deployed nothing.
 
 ### Completed and verified
 
+- **T60 Training Hall art:** the sparring mat has a bound edge, a shaded woven surface and two opposing stance marks. See `docs/qa/training-hall-mat-after-390.png`.
+
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
@@ -564,7 +566,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
    frames, Studio face and hair pickers).
 6. **T35 physique QA**, including the in-game progressive-change e2e.
 7. **T36 remaining hardening** before any Supabase project is turned on.
-8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
+8. **T29 creative review cycle 2 and T15 quality assault;** the Training Hall floor finding is fixed in T60; fix what they find; keep `docs/DEFECTS.md`
    current.
 9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
    (T16).

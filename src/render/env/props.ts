@@ -409,12 +409,39 @@ export function armourStand(c: Ctx, x: number, base: number): void {
   poly(c, [x - 1, base - 58, x + 2, base - 62, x + 5, base - 56, x + 2, base - 57], '#c0392b');
 }
 export function ringMat(c: Ctx, cx: number, cy: number, rx: number, ry: number, seed: number): void {
-  ell(c, cx, cy + 1, rx + 2, ry + 1.5, '#3a2a1a');
-  ell(c, cx, cy, rx, ry, '#b79a62');
-  ell(c, cx, cy, rx - 3, ry - 2, '#cdb07a');
-  for (let i = 0; i < 90; i++) { const a = hash2(i, 1, seed) * 6.28, r = Math.sqrt(hash2(i, 2, seed)); dot(c, cx + Math.cos(a) * r * (rx - 5), cy + Math.sin(a) * r * (ry - 3), hash2(i, 3, seed) < 0.5 ? '#a58a54' : '#dcc490'); }
-  for (let i = 0; i < 56; i++) { const a = (i / 56) * 6.28; dot(c, cx + Math.cos(a) * (rx - 1), cy + Math.sin(a) * (ry - 0.6), i % 2 ? '#7a2a2a' : '#e8dcc0'); }
-  R(c, cx - 1, cy - 1, 3, 3, '#8e2433'); R(c, cx - 8, cy, 17, 1, '#8e2433'); R(c, cx, cy - 3, 1, 7, '#8e2433');
+  // Compressed ellipses put the mat in the same floor plane as the hero's shadow.
+  ell(c, cx, cy + 2, rx + 1, ry, '#302325');
+  ell(c, cx, cy, rx, ry, '#623b36');
+  ell(c, cx, cy - 1, rx - 2, ry - 1, '#a67149');
+  ell(c, cx, cy - 1, rx - 6, ry - 3, '#603a38');
+  ell(c, cx, cy - 1, rx - 8, ry - 4, '#78504b');
+
+  // Broken parallel wefts and yarn binding give the cloth a grain at 2×.
+  for (let row = -ry + 6; row < ry - 5; row += 3) {
+    const span = (rx - 11) * Math.sqrt(1 - (row / (ry - 4)) ** 2);
+    for (let x = -span; x < span - 4; x += 7) {
+      const stitch = hash2(x, row, seed);
+      R(c, cx + x, cy + row - 1, stitch > 0.65 ? 4 : 2, 1, '#876255');
+    }
+  }
+  for (let i = 0; i < 36; i++) {
+    const angle = i * Math.PI / 18;
+    const x = cx + Math.cos(angle) * (rx - 4);
+    const y = cy - 1 + Math.sin(angle) * (ry - 2);
+    line(c, x - 1, y + 1, x + 1, y, '#d2a66c');
+  }
+
+  // A pair of woven stance marks face each other across the sparring circle.
+  for (const side of [-1, 1]) {
+    const heel = cx + side * rx * 0.53;
+    const toe = heel - side * 8;
+    poly(c, [heel, cy - 4, toe, cy - 1, heel, cy + 2,
+      heel + side * 4, cy + 2, toe + side * 5, cy - 1, heel + side * 4, cy - 4], '#d2a66c');
+    line(c, heel + side * 6, cy - 3, heel + side * 9, cy - 3, '#b98761');
+    line(c, heel + side * 6, cy + 1, heel + side * 9, cy + 1, '#b98761');
+  }
+  poly(c, [cx, cy - 4, cx + 8, cy - 1, cx, cy + 2, cx - 8, cy - 1], '#c39569');
+  poly(c, [cx, cy - 2, cx + 3, cy - 1, cx, cy, cx - 3, cy - 1], '#603a38');
 }
 
 export function firewood(c: Ctx, x: number, y: number, rows = 3, seed = 0): void {

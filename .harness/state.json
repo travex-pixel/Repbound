@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T15:20Z",
+  "updated": "2026-12-09T15:30Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -308,8 +308,44 @@
     {
       "id": "T25",
       "title": "Creative review cycle 1: independent reviewers play the build, score 1-10, findings",
+      "status": "done",
+      "deps": [],
+      "owner": "hx-design-reviewer",
+      "notes": "Review cycle 1 (hx-design-reviewer, Opus) played a build at ececa18 in Chromium at 360/390/430/1440: verdict accept with fixes, no P0, 6 P1, 9 P2. Scores: first 2 min 5, appeal 5, evolution 3, hearth 6, combat 3, env 6, UI 6, cohesion 5, return 5. Its build predated 4d0a2b5 (hero in front of boss), 0bdb782 (2x close-ups), the Graphics setting and the numeral fix. P1-3 (light pool boxes) fixed 402afc5. Report shots in scratchpad review1/."
+    },
+    {
+      "id": "T26",
+      "title": "Review fixes R1: combat framing on the pair, boss contact at fist, KO collapse; hero readable under Hearth light; tap hitboxes; sit spot; rivals line-up; title moon; Hut ghost beam",
       "status": "doing",
       "deps": [],
+      "owner": "hx-engineer",
+      "notes": ""
+    },
+    {
+      "id": "T27",
+      "title": "Review fixes R2: forge scene before card, stage/sanctuary reveals; Character sheet shows the hero; results after victory pose; prepare (tactic first); copy fixes (duel loss, daily limit, new-hero vitality); rival ordering; run stepper; banner contrast; credits path",
+      "status": "doing",
+      "deps": [],
+      "owner": "hx-engineer",
+      "notes": ""
+    },
+    {
+      "id": "T28",
+      "title": "Review fixes R3: evolution reads in the body and movement (stage proportions and bearing, family stance and gait) with silhouette tests",
+      "status": "doing",
+      "deps": [],
+      "owner": "hx-engineer",
+      "notes": ""
+    },
+    {
+      "id": "T29",
+      "title": "Creative review cycle 2: independent reviewers play the fixed build, score 1-10, compare with cycle 1",
+      "status": "todo",
+      "deps": [
+        "T26",
+        "T27",
+        "T28"
+      ],
       "owner": "hx-design-reviewer",
       "notes": ""
     }
@@ -348,7 +384,7 @@
   "attempts": {},
   "seq": {
     "A": 6,
-    "T": 25,
+    "T": 29,
     "D": 3,
     "R": 0
   },

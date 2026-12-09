@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Browser icon (T83).** Serve a 16, 32 and 64 px ICO from the existing REPBOUND flame artwork at the conventional root path. Regenerate it from the checkout with `convert public/icons/icon-512.png -define icon:auto-resize=64,32,16 public/favicon.ico`.

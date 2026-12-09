@@ -250,14 +250,21 @@ function buildCamp(w: number, h: number, sY: number, floorY: number, opts: Heart
     }
     for (let i = 0; i < 5; i++) { const px = 30 + hash2(i, 1, 55) * (w - 60), py = floorY + 60 + hash2(i, 2, 55) * (h - floorY - 80); ell(c, px, py + 1, 5, 2, 'rgba(8,4,10,0.4)'); ell(c, px, py, 4, 2.6, '#5a5a62'); ell(c, px - 1, py - 1, 2, 1, '#8a8a94'); }
   };
+  // Foreground trunks frame the camp. At night they are silhouettes; by day they must read as bark,
+  // not as black strips down the screen edges (review cycle 1).
+  const FT = tod === 'day'
+    ? { a: '#2e2016', b: '#3b2a1d', groove: '#1c130d', rim: '#5a4030', leaf: '#16271b', leafHi: '#223a28' }
+    : tod === 'night'
+      ? { a: '#070504', b: '#0e0a08', groove: '#1d140f', rim: '#2a1e16', leaf: '#060d0a', leafHi: '#0a1810' }
+      : { a: '#1a120d', b: '#241912', groove: '#120c08', rim: '#3e2c20', leaf: '#0e1a12', leafHi: '#18291c' };
   const front = (c: Ctx): void => {
     const trunk = (x: number, wd: number, top: number, dir: number): void => {
-      for (let yy = top; yy < h; yy++) { const wob = Math.sin(yy * 0.07 + x) * 1.2; R(c, x + wob * dir, yy, wd, 1, hash2(yy, x, 3) < 0.15 ? '#0e0a08' : '#070504'); }
-      for (let i = 0; i < wd; i += 3) for (let yy = top + (i % 5) * 7; yy < h; yy += 23) R(c, x + i, yy, 1, 7 + (i % 3) * 3, '#1d140f');
-      R(c, x + (dir > 0 ? 0 : wd - 1), top, 1, h - top, '#2a1e16');
+      for (let yy = top; yy < h; yy++) { const wob = Math.sin(yy * 0.07 + x) * 1.2; R(c, x + wob * dir, yy, wd, 1, hash2(yy, x, 3) < 0.15 ? FT.b : FT.a); }
+      for (let i = 0; i < wd; i += 3) for (let yy = top + (i % 5) * 7; yy < h; yy += 23) R(c, x + i, yy, 1, 7 + (i % 3) * 3, FT.groove);
+      R(c, x + (dir > 0 ? wd - 1 : 0), top, 1, h - top, FT.rim);
     };
     trunk(-4, 11, -2, 1); trunk(w - 7, 9, 90, -1);
-    for (let i = 0; i < 7; i++) { const bx = 6 + i * 4, by = 4 + i * 6; poly(c, [bx, by, bx + 30 - i * 2, by + 6 + i, bx + 6, by + 10], '#060d0a'); for (let k = 0; k < 10; k++) R(c, bx + 4 + k * 3, by + 3 + k * 0.4, 1, 4, '#0a1810'); }
+    for (let i = 0; i < 7; i++) { const bx = 6 + i * 4, by = 4 + i * 6; poly(c, [bx, by, bx + 30 - i * 2, by + 6 + i, bx + 6, by + 10], FT.leaf); for (let k = 0; k < 10; k++) R(c, bx + 4 + k * 3, by + 3 + k * 0.4, 1, 4, FT.leafHi); }
   };
   const dynamics: DynamicDef[] = [
     { id: 'sway', depth: 0.4, draw: (c, t) => { clothesLine(c, xf + 4, g - 52, Math.round(w * 0.12) + 6, sY - 40, t); } },

@@ -104,10 +104,13 @@ export class PoolPainter {
         for (let j = 0; j < h; j++) {
           for (let i = 0; i < w; i++) {
             const dx = (i - r) / r, dy = (j - r * sy) / (r * sy), dd = dx * dx + dy * dy, o = (j * w + i) * 4;
-            d[o + 3] = 255;
+            // Colour at full value, strength in alpha; 0 outside the pool. Drawn with 'lighter' this adds
+            // colour·strength on an opaque canvas (Canvas2D) and, on the transparent Pixi live layer, leaves a
+            // premultiplied glow that brightens the scene instead of a black box (review cycle 1, P1-3).
             if (dd >= 1) continue;
             const lv = quantLevel((1 - Math.sqrt(dd)) ** 2 * 1.4, steps, bayer(ox + i, oy + j)) * gain * 255;
-            d[o] = color[0] * lv; d[o + 1] = color[1] * lv; d[o + 2] = color[2] * lv;
+            if (lv <= 0) continue;
+            d[o] = color[0] * 255; d[o + 1] = color[1] * 255; d[o + 2] = color[2] * 255; d[o + 3] = lv;
           }
         }
         L.ctx.putImageData(img, 0, 0);

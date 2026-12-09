@@ -1,4 +1,5 @@
-import type { BoneId, HeroAppearance, Morphology, Stage, ItemDef } from '../../../core/types';
+import type { BoneId, HeroAppearance, HeroDress, Morphology, Physique, Stage, ItemDef } from '../../../core/types';
+import type { FullAppearance } from '../../../core/character/appearance';
 import type { Dims } from '../skeleton';
 import type { Hair, Pal, Skin } from '../palettes';
 
@@ -12,7 +13,13 @@ export interface PaintEnv {
   gust: number;
   stage: Stage;
   appearance: HeroAppearance;
+  /** appearance with every optional field filled (frame, face features, wear): read this one */
+  app: FullAppearance;
   morph: Morphology;
+  /** per-muscle-group size and definition, 0..1 (muscleMorphOf) */
+  phys: Physique;
+  /** base outfit to paint: stage outfit ('gear'), appearance.wear ('training'), reference outfit ('minimal') */
+  dress: HeroDress;
   dims: Dims;
   pal: Pal;
   skin: Skin;

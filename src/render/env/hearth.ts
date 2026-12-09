@@ -221,11 +221,18 @@ function buildCamp(w: number, h: number, sY: number, floorY: number, opts: Heart
     line(c, xb + 2, g - 4, xf + 6, g - 53, '#3a3020');
     R(c, xf - 3, g - 30, 8, 2, '#c8b078'); R(c, xf - 3, g - 12, 8, 2, '#c8b078');
     letter(c, xf + 5, g - 50);
-    ell(c, bedX, g + 1, 22, 5, '#0a1210');
-    R(c, bedX - 20, g - 6, 40, 6, '#5a4a38'); R(c, bedX - 20, g - 6, 40, 1, '#8a7658');
-    poly(c, [bedX - 6, g - 7, bedX + 20, g - 7, bedX + 20, g - 1, bedX - 6, g - 1], '#8e2433'); R(c, bedX - 6, g - 7, 26, 1, '#b64656'); R(c, bedX + 4, g - 7, 2, 6, '#e8b75a');
-    wornPatch(c, bedX + 10, g - 5, 5, 3, '#4a6a4a');
-    ell(c, bedX - 15, g - 7, 6, 3, '#e0d4b8'); ell(c, bedX - 20, g - 3, 3, 3.5, '#6a5a44'); ell(c, bedX - 20, g - 3, 1.6, 1.8, '#3a2e22');
+    // The far hem sits higher in the tent. The warm blanket folds over a curled grey sleeping mat.
+    contact(c, bedX, g + 1, 24, 3);
+    const mat = [bedX - 20, g - 5, bedX - 14, g - 11, bedX + 19, g - 9, bedX + 23, g - 2, bedX + 17, g + 1, bedX - 20, g];
+    bevel(c, mat, '#776345', '#ad956f', '#4c3c2f', '#271d19');
+    bevel(c, [bedX - 6, g - 8, bedX, g - 12, bedX + 17, g - 10, bedX + 21, g - 4, bedX + 16, g, bedX - 7, g - 2],
+      '#913b40', '#c26658', '#602a31', '#4b2927');
+    line(c, bedX - 3, g - 7, bedX + 16, g - 5, '#a74c45');
+    line(c, bedX + 6, g - 3, bedX + 15, g - 2, '#602a31');
+    bevel(c, [bedX - 20, g - 7, bedX - 15, g - 12, bedX - 6, g - 10, bedX - 11, g - 5, bedX - 20, g - 4],
+      '#bba787', '#e0d4b8', '#807560', '#514d40');
+    ell(c, bedX - 19, g - 3, 4, 3, '#75644f');
+    ell(c, bedX - 19, g - 3, 2, 1.5, '#342b25');
     line(c, xf + 7, g + 2, xf + 14, g - 44, '#6a4528'); poly(c, [xf + 12, g - 44, xf + 15, g - 53, xf + 17, g - 43], '#c3cbd8');
     R(c, xf + 11, g - 28, 2, 20, '#c3cbd8'); R(c, xf + 8, g - 10, 8, 2, '#dd9f48'); R(c, xf + 11, g - 8, 2, 7, '#5a2e1c');
     R(c, xf + 20, g - 36, 2, 40, WOODD); R(c, xf + 48, g - 36, 2, 40, WOODD); R(c, xf + 20, g - 36, 1, 40, WOODL);

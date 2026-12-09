@@ -282,7 +282,9 @@ export function replayLedger(workouts: readonly Workout[], opts: ComputeOptions 
     else if (w.category === 'racket') morph.racket += effort;
     else if (w.category === 'sport') morph.sport += effort;
     morph.flow += famGain.flow;
-    physique.add(w, effort, e.ms, e.week);
+    // The physique takes the day-capped effort: the weekly cap paces levelling, while the physique has its own
+    // per-muscle-group weekly recovery cap, so a late-week session still shows in the muscles it trained.
+    physique.add(w, round2(afterDaily), e.ms, e.week);
     for (const a of ATTRIBUTES) attributeXp[a] += attrGain[a];
 
     const xp = Math.floor(effort * RULES.xpPerEffort + 1e-9);

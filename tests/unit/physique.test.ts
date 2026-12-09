@@ -242,3 +242,27 @@ describe('physique model', () => {
     });
   });
 });
+
+describe('physique and the weekly XP cap', () => {
+  it('a late-week session still builds the muscles it trained, even after a big week', () => {
+    const big: Partial<Workout> = { ...CHEST, durationMin: 75, rpe: 8 };
+    const legs: Partial<Workout> = { ...LEGS, durationMin: 60, rpe: 7 };
+    const legsLast: Workout[] = [];
+    const legsFirst: Workout[] = [];
+    for (let wk = 0; wk < 8; wk++) {
+      for (let d = 0; d < 5; d++) legsLast.push(mk(`a${wk}-${d}`, at(wk * 7 + d), big));
+      legsLast.push(mk(`a${wk}-legs`, at(wk * 7 + 5), legs));
+      legsFirst.push(mk(`b${wk}-legs`, at(wk * 7), legs));
+      for (let d = 1; d < 6; d++) legsFirst.push(mk(`b${wk}-${d}`, at(wk * 7 + d), big));
+    }
+    const late = computeProgress(legsLast);
+    const early = computeProgress(legsFirst);
+    // XP is capped for the week, so the Saturday session earns less XP than the Monday one...
+    expect(late.rewards.find((r) => r.workoutId === 'a0-legs')!.xp).toBeLessThan(early.rewards.find((r) => r.workoutId === 'b0-legs')!.xp);
+    // ...but the legs it trained grow about as much as when they are trained first.
+    const lt = muscleMorphOf(late.morphology).size.thighs;
+    const et = muscleMorphOf(early.morphology).size.thighs;
+    expect(lt).toBeGreaterThan(0.15);
+    expect(lt).toBeGreaterThan(0.8 * et);
+  });
+});

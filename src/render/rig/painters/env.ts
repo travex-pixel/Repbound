@@ -23,6 +23,11 @@ export interface PaintEnv {
   expr: Expression;
   /** per-hero phase so ribbons of different heroes do not move in lockstep */
   phase: number;
+  /** 1 = painted at source density; 2 = inspection render at 2x (the same painters, extra half-pixel detail). */
+  detail: number;
+  /** follow-through springs: fx >0 trailing backward, fy >0 flutter up (both about -1..1.5), lag behind body motion */
+  fx: number;
+  fy: number;
 }
 
 export interface PartArgs {

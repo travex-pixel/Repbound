@@ -58,6 +58,9 @@ export function blob(ctx: CanvasRenderingContext2D, x: number, y: number, r: num
   cel(ctx, p, col, shd, ol);
 }
 
+/** Follow-through lift for the ribbons being painted right now (set per paint by the rig; avoids threading a parameter). */
+export const flutter = { lift: 0 };
+
 /**
  * Flowing ribbon from the origin toward -x. Returns the lower edge points. `gust` lengthens and straightens it.
  */
@@ -66,7 +69,7 @@ export function ribbon(ctx: CanvasRenderingContext2D, len: number, w: number, co
   amp *= 1 - gust * 0.5;
   const top: Pt[] = [], bot: Pt[] = [];
   for (let i = 0; i <= seg; i++) {
-    const u = i / seg, x = -u * len, y = Math.sin(t * 5 - u * 5) * amp * u + droop * u * u * len * 0.4, ww = (w * (1 - u * 0.65)) / 2;
+    const u = i / seg, x = -u * len, y = Math.sin(t * 5 - u * 5) * amp * u + (droop - flutter.lift) * u * u * len * 0.4, ww = (w * (1 - u * 0.65)) / 2;
     top.push([x, y - ww]); bot.push([x, y + ww]);
   }
   cel(ctx, top.concat(bot.slice().reverse()), col, shd, ol, 0);

@@ -11,7 +11,7 @@ import type { Pt } from './util';
 export type Bodice = 'tunic' | 'vest' | 'jacket' | 'plate' | 'gi' | 'robe';
 export type Sleeve = 'short' | 'long' | 'wide';
 export type Bracer = 'wrap' | 'leather' | 'steel' | 'silver' | 'flare';
-export type Skirt = 'tunic' | 'tassets' | 'tassetsLong' | 'tails' | 'long';
+export type Skirt = 'tunic' | 'apron' | 'tassets' | 'tassetsLong' | 'tails' | 'long';
 export type Back = 'none' | 'sash' | 'tail' | 'fur' | 'ribbons';
 export type Boots = 'wraps' | 'leather' | 'steel' | 'light' | 'sandal';
 
@@ -65,9 +65,9 @@ export function garbFor(e: PaintEnv): Garb {
   } else if (fam === 'flow') {
     g.pants = '#e3d8bb'; g.pantsS = '#b9ad8a'; g.boots = 'sandal'; g.bootC = pal.leatherShade; g.bootS = shadeOf(pal.leatherShade);
     if (stage === 1) {
-      Object.assign(g, { bodice: 'gi', top: pal.p, topS: pal.ps, trim: pal.s, bracer: 'wrap', belt: pal.s, back: 'sash', backC: pal.s, backS: pal.ss, skirt: 'tunic' });
+      Object.assign(g, { bodice: 'gi', top: pal.p, topS: pal.ps, trim: pal.s, bracer: 'wrap', belt: pal.s, back: 'sash', backC: pal.s, backS: pal.ss, skirt: 'apron', collar: 'high' });
     } else if (stage === 2) {
-      Object.assign(g, { bodice: 'gi', top: pal.p, topS: pal.ps, trim: pal.s, under: pal.a, underS: shadeOf(pal.a), sleeve: 'wide', sleeveC: pal.p, sleeveS: pal.ps, bracer: 'flare', bracerC: pal.p, bracerS: pal.ps, belt: pal.s, wide: true, skirt: 'tails', back: 'sash', backC: pal.s, backS: pal.ss });
+      Object.assign(g, { bodice: 'gi', top: pal.p, topS: pal.ps, trim: pal.s, pauldron: 3, pauldronC: pal.p, pauldronS: pal.ps, under: pal.a, underS: shadeOf(pal.a), sleeve: 'wide', sleeveC: pal.p, sleeveS: pal.ps, bracer: 'flare', bracerC: pal.p, bracerS: pal.ps, belt: pal.s, wide: true, skirt: 'tails', back: 'tail', backC: pal.s, backS: pal.ss });
     } else {
       Object.assign(g, { bodice: 'robe', top: pal.p, topS: pal.ps, trim: pal.s, under: pal.a, underS: shadeOf(pal.a), sleeve: 'wide', sleeveC: pal.p, sleeveS: pal.ps, bracer: 'flare', bracerC: pal.s, bracerS: pal.ss, pauldron: 3, pauldronC: pal.s, pauldronS: pal.ss, belt: pal.s, wide: true, skirt: 'long', back: 'ribbons', backC: pal.s, backS: pal.ss, collar: 'high', halo: true });
     }
@@ -168,6 +168,12 @@ export function paintSkirt(e: PaintEnv, g: Garb): void {
   const sway = Math.sin(t * 2 + phase) * 0.6 - gust * 3;
   switch (g.skirt) {
     case 'tunic': break; // the tunic hem is part of the bodice
+    case 'apron': {
+      // a hanging cloth panel front and back of the hips: reads as a longer shape below the belt
+      cel(ctx, [[-w - 1, 0.2], [w + 1.4, 0.2], [w + 5.6 + sway * 0.4, 13], [-w - 5.2 + sway * 0.4, 13]], g.top, g.topS, INK, 0.3);
+      ctx.fillStyle = g.trim; ctx.fillRect(Math.round(-w - 4.5), 11, Math.round(w * 2 + 9), 1);
+      break;
+    }
     case 'tassets':
     case 'tassetsLong': {
       const L = g.skirt === 'tassets' ? 5.5 : 7.5;
@@ -179,9 +185,10 @@ export function paintSkirt(e: PaintEnv, g: Garb): void {
       break;
     }
     case 'tails': {
-      // coat front flap over the front thigh
-      cel(ctx, [[w * 0.1, 0.4], [w + 3, 0.4], [w + 3.5 + sway * 0.4, 9.5], [w * 0.2 + sway * 0.3, 10]], g.top, g.topS);
-      ctx.fillStyle = g.trim; ctx.fillRect(Math.round(w * 0.2), 8, Math.round(w + 3), 1);
+      // coat front flap over the front thigh, and a back flap
+      cel(ctx, [[-w - 1, 0.4], [-w * 0.2, 0.4], [-w * 0.2 + sway * 0.4, 12], [-w - 3.5 + sway * 0.4, 12.5]], g.top, g.topS);
+      cel(ctx, [[w * 0.1, 0.4], [w + 3, 0.4], [w + 3.5 + sway * 0.4, 11.5], [w * 0.2 + sway * 0.3, 12]], g.top, g.topS);
+      ctx.fillStyle = g.trim; ctx.fillRect(Math.round(w * 0.2), 10, Math.round(w + 3), 1);
       break;
     }
     case 'long': {

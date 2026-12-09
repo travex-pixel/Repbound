@@ -18,9 +18,12 @@ npm test                     # Vitest unit suites (about 590 tests)
 npm run verify               # the release gate: typecheck, lint, unit tests, asset validation, production build
 ```
 
-- **Working branch:** `ccr-0cb96369-b0s4g2`. All work so far is on this branch; it has **not** been merged
-  into the repository's default branch. Merging it, opening pull requests, deploying or publishing are
-  decisions for the repository owner. Do not do them unprompted.
+- **Branches:** `ccr-0cb96369-b0s4g2` is the repository's default branch and, so far, its only branch.
+  Do your work on your own branch cut from it, and open a pull request back into it. Merging, pushing
+  straight to the default branch, deploying and publishing are decisions for the repository owner. Do not
+  do them unprompted.
+- **The repository is public.** Everything you commit is world-readable, including history. Never commit
+  keys, tokens, personal data or private notes.
 - **Status ledger:** `.harness/state.json` holds the objective, tasks (T1–T37) and acceptance criteria
   (A1–A8). Read it with `node .claude/skills/go/hx.mjs status`. It is a zero-dependency Node script, so it
   works outside Claude Code. Section 10 of this file summarises it.

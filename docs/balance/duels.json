@@ -1,0 +1,112 @@
+{
+ "pairs": {
+  "iron|gale": 0.5777777777777777,
+  "gale|iron": 0.4222222222222222,
+  "iron|flow": 0.5083333333333333,
+  "flow|iron": 0.49166666666666664,
+  "iron|gale+iron": 0.44722222222222224,
+  "gale+iron|iron": 0.5527777777777778,
+  "iron|flow+iron": 0.45555555555555555,
+  "flow+iron|iron": 0.5444444444444444,
+  "iron|flow+gale": 0.5194444444444445,
+  "flow+gale|iron": 0.48055555555555557,
+  "iron|balanced": 0.4361111111111111,
+  "balanced|iron": 0.5638888888888889,
+  "gale|flow": 0.4388888888888889,
+  "flow|gale": 0.5611111111111111,
+  "gale|gale+iron": 0.6416666666666667,
+  "gale+iron|gale": 0.35833333333333334,
+  "gale|flow+iron": 0.38055555555555554,
+  "flow+iron|gale": 0.6194444444444445,
+  "gale|flow+gale": 0.46805555555555556,
+  "flow+gale|gale": 0.5319444444444444,
+  "gale|balanced": 0.49444444444444446,
+  "balanced|gale": 0.5055555555555555,
+  "flow|gale+iron": 0.425,
+  "gale+iron|flow": 0.575,
+  "flow|flow+iron": 0.4486111111111111,
+  "flow+iron|flow": 0.5513888888888889,
+  "flow|flow+gale": 0.4847222222222222,
+  "flow+gale|flow": 0.5152777777777777,
+  "flow|balanced": 0.3958333333333333,
+  "balanced|flow": 0.6041666666666666,
+  "gale+iron|flow+iron": 0.5125,
+  "flow+iron|gale+iron": 0.4875,
+  "gale+iron|flow+gale": 0.5375,
+  "flow+gale|gale+iron": 0.4625,
+  "gale+iron|balanced": 0.5388888888888889,
+  "balanced|gale+iron": 0.46111111111111114,
+  "flow+iron|flow+gale": 0.5069444444444444,
+  "flow+gale|flow+iron": 0.4930555555555556,
+  "flow+iron|balanced": 0.4666666666666667,
+  "balanced|flow+iron": 0.5333333333333333,
+  "flow+gale|balanced": 0.4708333333333333,
+  "balanced|flow+gale": 0.5291666666666667
+ },
+ "archetypes": {
+  "iron": 0.49074074074074076,
+  "gale": 0.47430555555555554,
+  "flow": 0.46782407407407406,
+  "gale+iron": 0.5125,
+  "flow+iron": 0.5293981481481481,
+  "flow+gale": 0.49236111111111114,
+  "balanced": 0.5328703703703703
+ },
+ "tactics": {
+  "aggressive": 0.4691326530612245,
+  "measured": 0.4636904761904762,
+  "defensive": 0.5671768707482994
+ },
+ "signatures": {
+  "forge-strike": 0.47346938775510206,
+  "forgefall": 0.5782312925170068,
+  "tempest-rush": 0.5224489795918368,
+  "lotus-cascade": 0.5401360544217687
+ },
+ "rates": {
+  "iron": {
+   "dodge": 0.05117919579008539,
+   "block": 0.32293499491517214,
+   "counter": 0.036505835445285635,
+   "windedFights": 0.33194444444444443
+  },
+  "gale": {
+   "dodge": 0.236328125,
+   "block": 0.12045231780442804,
+   "counter": 0.006277386992619927,
+   "windedFights": 0.024603174603174603
+  },
+  "flow": {
+   "dodge": 0.11395400959254112,
+   "block": 0.1632704289748532,
+   "counter": 0.0649244699448653,
+   "windedFights": 0.5615079365079365
+  },
+  "gale+iron": {
+   "dodge": 0.09897734627831715,
+   "block": 0.16821574973031284,
+   "counter": 0.01161596548004315,
+   "windedFights": 0.7722222222222223
+  },
+  "flow+iron": {
+   "dodge": 0.1067317638296992,
+   "block": 0.2638255616699077,
+   "counter": 0.08493524763126319,
+   "windedFights": 0.2732142857142857
+  },
+  "flow+gale": {
+   "dodge": 0.15022763044324472,
+   "block": 0.14425338907035387,
+   "counter": 0.030742802985428266,
+   "windedFights": 0.3902777777777778
+  },
+  "balanced": {
+   "dodge": 0.09848560281697791,
+   "block": 0.16789622803762005,
+   "counter": 0.017397916232925692,
+   "windedFights": 0.7265873015873016
+  }
+ },
+ "medianSec": 23.1,
+ "critShare": 0.2552404795517626
+}

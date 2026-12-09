@@ -1,0 +1,1305 @@
+{
+ "rows": [
+  {
+   "tier": 1,
+   "hero": "beginner-L2",
+   "level": 2,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.87,
+   "medianSec": 26.775
+  },
+  {
+   "tier": 1,
+   "hero": "beginner-L2",
+   "level": 2,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.75,
+   "medianSec": 28.125
+  },
+  {
+   "tier": 1,
+   "hero": "beginner-L2",
+   "level": 2,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.74,
+   "medianSec": 28.075000000000003
+  },
+  {
+   "tier": 1,
+   "hero": "runner-L2",
+   "level": 2,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.86,
+   "medianSec": 27
+  },
+  {
+   "tier": 1,
+   "hero": "runner-L2",
+   "level": 2,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.79,
+   "medianSec": 27.55
+  },
+  {
+   "tier": 1,
+   "hero": "runner-L2",
+   "level": 2,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.73,
+   "medianSec": 28.575000000000003
+  },
+  {
+   "tier": 1,
+   "hero": "bodyweight-L2",
+   "level": 2,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.81,
+   "medianSec": 27.4
+  },
+  {
+   "tier": 1,
+   "hero": "bodyweight-L2",
+   "level": 2,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.67,
+   "medianSec": 28.625
+  },
+  {
+   "tier": 1,
+   "hero": "bodyweight-L2",
+   "level": 2,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.7,
+   "medianSec": 28.575000000000003
+  },
+  {
+   "tier": 1,
+   "hero": "racket-L2",
+   "level": 2,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.79,
+   "medianSec": 26.275
+  },
+  {
+   "tier": 1,
+   "hero": "racket-L2",
+   "level": 2,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.81,
+   "medianSec": 28.275
+  },
+  {
+   "tier": 1,
+   "hero": "racket-L2",
+   "level": 2,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.81,
+   "medianSec": 28.45
+  },
+  {
+   "tier": 1,
+   "hero": "hybrid-L2",
+   "level": 2,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.83,
+   "medianSec": 27.35
+  },
+  {
+   "tier": 1,
+   "hero": "hybrid-L2",
+   "level": 2,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.72,
+   "medianSec": 28.3
+  },
+  {
+   "tier": 1,
+   "hero": "hybrid-L2",
+   "level": 2,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.77,
+   "medianSec": 28.575000000000003
+  },
+  {
+   "tier": 1,
+   "hero": "athlete-L2",
+   "level": 2,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.78,
+   "medianSec": 27.424999999999997
+  },
+  {
+   "tier": 1,
+   "hero": "athlete-L2",
+   "level": 2,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.7,
+   "medianSec": 28.325000000000003
+  },
+  {
+   "tier": 1,
+   "hero": "athlete-L2",
+   "level": 2,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.74,
+   "medianSec": 28.525
+  },
+  {
+   "tier": 2,
+   "hero": "beginner-L6",
+   "level": 6,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.34,
+   "medianSec": 26.975
+  },
+  {
+   "tier": 2,
+   "hero": "beginner-L6",
+   "level": 6,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.33,
+   "medianSec": 27.325000000000003
+  },
+  {
+   "tier": 2,
+   "hero": "beginner-L6",
+   "level": 6,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.22,
+   "medianSec": 28.2
+  },
+  {
+   "tier": 2,
+   "hero": "beginner-L8",
+   "level": 8,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.64,
+   "medianSec": 28.05
+  },
+  {
+   "tier": 2,
+   "hero": "beginner-L8",
+   "level": 8,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.71,
+   "medianSec": 28.674999999999997
+  },
+  {
+   "tier": 2,
+   "hero": "beginner-L8",
+   "level": 8,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.7,
+   "medianSec": 29.1
+  },
+  {
+   "tier": 2,
+   "hero": "beginner-L10",
+   "level": 10,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.82,
+   "medianSec": 27.275
+  },
+  {
+   "tier": 2,
+   "hero": "beginner-L10",
+   "level": 10,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.75,
+   "medianSec": 28.225
+  },
+  {
+   "tier": 2,
+   "hero": "beginner-L10",
+   "level": 10,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.8,
+   "medianSec": 28.85
+  },
+  {
+   "tier": 2,
+   "hero": "athlete-L6",
+   "level": 6,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.25,
+   "medianSec": 26.95
+  },
+  {
+   "tier": 2,
+   "hero": "athlete-L6",
+   "level": 6,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.32,
+   "medianSec": 27.5
+  },
+  {
+   "tier": 2,
+   "hero": "athlete-L6",
+   "level": 6,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.37,
+   "medianSec": 28.15
+  },
+  {
+   "tier": 2,
+   "hero": "athlete-L8",
+   "level": 8,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.65,
+   "medianSec": 27.9
+  },
+  {
+   "tier": 2,
+   "hero": "athlete-L8",
+   "level": 8,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.63,
+   "medianSec": 28.775
+  },
+  {
+   "tier": 2,
+   "hero": "athlete-L8",
+   "level": 8,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.73,
+   "medianSec": 29.225
+  },
+  {
+   "tier": 2,
+   "hero": "athlete-L10",
+   "level": 10,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.75,
+   "medianSec": 27.3
+  },
+  {
+   "tier": 2,
+   "hero": "athlete-L10",
+   "level": 10,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.85,
+   "medianSec": 27.85
+  },
+  {
+   "tier": 2,
+   "hero": "athlete-L10",
+   "level": 10,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.8,
+   "medianSec": 28.75
+  },
+  {
+   "tier": 2,
+   "hero": "runner-L6",
+   "level": 6,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.36,
+   "medianSec": 27.1
+  },
+  {
+   "tier": 2,
+   "hero": "runner-L6",
+   "level": 6,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.32,
+   "medianSec": 28.025
+  },
+  {
+   "tier": 2,
+   "hero": "runner-L6",
+   "level": 6,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.4,
+   "medianSec": 28.25
+  },
+  {
+   "tier": 2,
+   "hero": "runner-L8",
+   "level": 8,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.61,
+   "medianSec": 27.1
+  },
+  {
+   "tier": 2,
+   "hero": "runner-L8",
+   "level": 8,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.42,
+   "medianSec": 28.075000000000003
+  },
+  {
+   "tier": 2,
+   "hero": "runner-L8",
+   "level": 8,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.61,
+   "medianSec": 27.975
+  },
+  {
+   "tier": 2,
+   "hero": "runner-L10",
+   "level": 10,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.78,
+   "medianSec": 26.875
+  },
+  {
+   "tier": 2,
+   "hero": "runner-L10",
+   "level": 10,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.6,
+   "medianSec": 28.625
+  },
+  {
+   "tier": 2,
+   "hero": "runner-L10",
+   "level": 10,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.62,
+   "medianSec": 28.4
+  },
+  {
+   "tier": 2,
+   "hero": "racket-L6",
+   "level": 6,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.46,
+   "medianSec": 25.95
+  },
+  {
+   "tier": 2,
+   "hero": "racket-L6",
+   "level": 6,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.32,
+   "medianSec": 27.05
+  },
+  {
+   "tier": 2,
+   "hero": "racket-L6",
+   "level": 6,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.44,
+   "medianSec": 27.4
+  },
+  {
+   "tier": 2,
+   "hero": "racket-L8",
+   "level": 8,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.66,
+   "medianSec": 25.4
+  },
+  {
+   "tier": 2,
+   "hero": "racket-L8",
+   "level": 8,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.53,
+   "medianSec": 26.575000000000003
+  },
+  {
+   "tier": 2,
+   "hero": "racket-L8",
+   "level": 8,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.56,
+   "medianSec": 27.1
+  },
+  {
+   "tier": 2,
+   "hero": "racket-L10",
+   "level": 10,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.8,
+   "medianSec": 25.625
+  },
+  {
+   "tier": 2,
+   "hero": "racket-L10",
+   "level": 10,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.72,
+   "medianSec": 26.6
+  },
+  {
+   "tier": 2,
+   "hero": "racket-L10",
+   "level": 10,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.7,
+   "medianSec": 26.1
+  },
+  {
+   "tier": 2,
+   "hero": "bodyweight-L6",
+   "level": 6,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.24,
+   "medianSec": 26.85
+  },
+  {
+   "tier": 2,
+   "hero": "bodyweight-L6",
+   "level": 6,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.2,
+   "medianSec": 27.799999999999997
+  },
+  {
+   "tier": 2,
+   "hero": "bodyweight-L6",
+   "level": 6,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.21,
+   "medianSec": 28.424999999999997
+  },
+  {
+   "tier": 2,
+   "hero": "bodyweight-L8",
+   "level": 8,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.37,
+   "medianSec": 27.275
+  },
+  {
+   "tier": 2,
+   "hero": "bodyweight-L8",
+   "level": 8,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.27,
+   "medianSec": 27.475
+  },
+  {
+   "tier": 2,
+   "hero": "bodyweight-L8",
+   "level": 8,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.36,
+   "medianSec": 28.325000000000003
+  },
+  {
+   "tier": 2,
+   "hero": "bodyweight-L10",
+   "level": 10,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.77,
+   "medianSec": 26.625
+  },
+  {
+   "tier": 2,
+   "hero": "bodyweight-L10",
+   "level": 10,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.43,
+   "medianSec": 27.15
+  },
+  {
+   "tier": 2,
+   "hero": "bodyweight-L10",
+   "level": 10,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.57,
+   "medianSec": 27.975
+  },
+  {
+   "tier": 2,
+   "hero": "hybrid-L6",
+   "level": 6,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.52,
+   "medianSec": 26.549999999999997
+  },
+  {
+   "tier": 2,
+   "hero": "hybrid-L6",
+   "level": 6,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.44,
+   "medianSec": 27.125
+  },
+  {
+   "tier": 2,
+   "hero": "hybrid-L6",
+   "level": 6,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.46,
+   "medianSec": 28.05
+  },
+  {
+   "tier": 2,
+   "hero": "hybrid-L8",
+   "level": 8,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.75,
+   "medianSec": 26.45
+  },
+  {
+   "tier": 2,
+   "hero": "hybrid-L8",
+   "level": 8,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.57,
+   "medianSec": 26.9
+  },
+  {
+   "tier": 2,
+   "hero": "hybrid-L8",
+   "level": 8,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.59,
+   "medianSec": 27.8
+  },
+  {
+   "tier": 2,
+   "hero": "hybrid-L10",
+   "level": 10,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.81,
+   "medianSec": 25.65
+  },
+  {
+   "tier": 2,
+   "hero": "hybrid-L10",
+   "level": 10,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.82,
+   "medianSec": 26.025
+  },
+  {
+   "tier": 2,
+   "hero": "hybrid-L10",
+   "level": 10,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.92,
+   "medianSec": 26.575
+  },
+  {
+   "tier": 3,
+   "hero": "athlete-L15",
+   "level": 15,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.26,
+   "medianSec": 27.475
+  },
+  {
+   "tier": 3,
+   "hero": "athlete-L15",
+   "level": 15,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.19,
+   "medianSec": 27.5
+  },
+  {
+   "tier": 3,
+   "hero": "athlete-L15",
+   "level": 15,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.31,
+   "medianSec": 29.075000000000003
+  },
+  {
+   "tier": 3,
+   "hero": "athlete-L18",
+   "level": 18,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.33,
+   "medianSec": 27.05
+  },
+  {
+   "tier": 3,
+   "hero": "athlete-L18",
+   "level": 18,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.43,
+   "medianSec": 28.825000000000003
+  },
+  {
+   "tier": 3,
+   "hero": "athlete-L18",
+   "level": 18,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.48,
+   "medianSec": 28.8
+  },
+  {
+   "tier": 3,
+   "hero": "athlete-L21",
+   "level": 21,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.61,
+   "medianSec": 27.674999999999997
+  },
+  {
+   "tier": 3,
+   "hero": "athlete-L21",
+   "level": 21,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.58,
+   "medianSec": 28.45
+  },
+  {
+   "tier": 3,
+   "hero": "athlete-L21",
+   "level": 21,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.69,
+   "medianSec": 29.2
+  },
+  {
+   "tier": 3,
+   "hero": "athlete-L24",
+   "level": 24,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.75,
+   "medianSec": 26.525
+  },
+  {
+   "tier": 3,
+   "hero": "athlete-L24",
+   "level": 24,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.72,
+   "medianSec": 27.9
+  },
+  {
+   "tier": 3,
+   "hero": "athlete-L24",
+   "level": 24,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.78,
+   "medianSec": 28.424999999999997
+  },
+  {
+   "tier": 3,
+   "hero": "runner-L15",
+   "level": 15,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.08,
+   "medianSec": 24.225
+  },
+  {
+   "tier": 3,
+   "hero": "runner-L15",
+   "level": 15,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.07,
+   "medianSec": 25.4
+  },
+  {
+   "tier": 3,
+   "hero": "runner-L15",
+   "level": 15,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.15,
+   "medianSec": 27.175
+  },
+  {
+   "tier": 3,
+   "hero": "runner-L18",
+   "level": 18,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.44,
+   "medianSec": 25.85
+  },
+  {
+   "tier": 3,
+   "hero": "runner-L18",
+   "level": 18,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.33,
+   "medianSec": 27.925
+  },
+  {
+   "tier": 3,
+   "hero": "runner-L18",
+   "level": 18,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.36,
+   "medianSec": 27.65
+  },
+  {
+   "tier": 3,
+   "hero": "runner-L21",
+   "level": 21,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.53,
+   "medianSec": 26.4
+  },
+  {
+   "tier": 3,
+   "hero": "runner-L21",
+   "level": 21,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.46,
+   "medianSec": 27.975
+  },
+  {
+   "tier": 3,
+   "hero": "runner-L21",
+   "level": 21,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.58,
+   "medianSec": 27.85
+  },
+  {
+   "tier": 3,
+   "hero": "runner-L24",
+   "level": 24,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.69,
+   "medianSec": 26.45
+  },
+  {
+   "tier": 3,
+   "hero": "runner-L24",
+   "level": 24,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.6,
+   "medianSec": 28.3
+  },
+  {
+   "tier": 3,
+   "hero": "runner-L24",
+   "level": 24,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.78,
+   "medianSec": 28.4
+  },
+  {
+   "tier": 3,
+   "hero": "hybrid-L15",
+   "level": 15,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.41,
+   "medianSec": 25.475
+  },
+  {
+   "tier": 3,
+   "hero": "hybrid-L15",
+   "level": 15,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.35,
+   "medianSec": 25.65
+  },
+  {
+   "tier": 3,
+   "hero": "hybrid-L15",
+   "level": 15,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.4,
+   "medianSec": 26.7
+  },
+  {
+   "tier": 3,
+   "hero": "hybrid-L18",
+   "level": 18,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.59,
+   "medianSec": 25.075000000000003
+  },
+  {
+   "tier": 3,
+   "hero": "hybrid-L18",
+   "level": 18,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.59,
+   "medianSec": 25.625
+  },
+  {
+   "tier": 3,
+   "hero": "hybrid-L18",
+   "level": 18,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.61,
+   "medianSec": 26.075000000000003
+  },
+  {
+   "tier": 3,
+   "hero": "hybrid-L21",
+   "level": 21,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.87,
+   "medianSec": 24.3
+  },
+  {
+   "tier": 3,
+   "hero": "hybrid-L21",
+   "level": 21,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.8,
+   "medianSec": 25.65
+  },
+  {
+   "tier": 3,
+   "hero": "hybrid-L21",
+   "level": 21,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.84,
+   "medianSec": 25.325000000000003
+  },
+  {
+   "tier": 3,
+   "hero": "hybrid-L24",
+   "level": 24,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.93,
+   "medianSec": 23.625
+  },
+  {
+   "tier": 3,
+   "hero": "hybrid-L24",
+   "level": 24,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.94,
+   "medianSec": 24.35
+  },
+  {
+   "tier": 3,
+   "hero": "hybrid-L24",
+   "level": 24,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.94,
+   "medianSec": 24.4
+  },
+  {
+   "tier": 3,
+   "hero": "bodybuilder-L15",
+   "level": 15,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.29,
+   "medianSec": 27.35
+  },
+  {
+   "tier": 3,
+   "hero": "bodybuilder-L15",
+   "level": 15,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.15,
+   "medianSec": 26.674999999999997
+  },
+  {
+   "tier": 3,
+   "hero": "bodybuilder-L15",
+   "level": 15,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.19,
+   "medianSec": 28.25
+  },
+  {
+   "tier": 3,
+   "hero": "bodybuilder-L18",
+   "level": 18,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.4,
+   "medianSec": 27.674999999999997
+  },
+  {
+   "tier": 3,
+   "hero": "bodybuilder-L18",
+   "level": 18,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.44,
+   "medianSec": 28.35
+  },
+  {
+   "tier": 3,
+   "hero": "bodybuilder-L18",
+   "level": 18,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.49,
+   "medianSec": 28.924999999999997
+  },
+  {
+   "tier": 3,
+   "hero": "bodybuilder-L21",
+   "level": 21,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.55,
+   "medianSec": 27.45
+  },
+  {
+   "tier": 3,
+   "hero": "bodybuilder-L21",
+   "level": 21,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.62,
+   "medianSec": 28.375
+  },
+  {
+   "tier": 3,
+   "hero": "bodybuilder-L21",
+   "level": 21,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.46,
+   "medianSec": 29.174999999999997
+  },
+  {
+   "tier": 3,
+   "hero": "bodybuilder-L24",
+   "level": 24,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.63,
+   "medianSec": 26.7
+  },
+  {
+   "tier": 3,
+   "hero": "bodybuilder-L24",
+   "level": 24,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.73,
+   "medianSec": 28.200000000000003
+  },
+  {
+   "tier": 3,
+   "hero": "bodybuilder-L24",
+   "level": 24,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.77,
+   "medianSec": 28.95
+  },
+  {
+   "tier": 3,
+   "hero": "bodyweight-L15",
+   "level": 15,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.24,
+   "medianSec": 23.775
+  },
+  {
+   "tier": 3,
+   "hero": "bodyweight-L15",
+   "level": 15,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.16,
+   "medianSec": 24.85
+  },
+  {
+   "tier": 3,
+   "hero": "bodyweight-L15",
+   "level": 15,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.21,
+   "medianSec": 25.35
+  },
+  {
+   "tier": 3,
+   "hero": "bodyweight-L18",
+   "level": 18,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.51,
+   "medianSec": 24.55
+  },
+  {
+   "tier": 3,
+   "hero": "bodyweight-L18",
+   "level": 18,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.38,
+   "medianSec": 25.65
+  },
+  {
+   "tier": 3,
+   "hero": "bodyweight-L18",
+   "level": 18,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.56,
+   "medianSec": 26
+  },
+  {
+   "tier": 3,
+   "hero": "bodyweight-L21",
+   "level": 21,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.77,
+   "medianSec": 23.6
+  },
+  {
+   "tier": 3,
+   "hero": "bodyweight-L21",
+   "level": 21,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.66,
+   "medianSec": 24.7
+  },
+  {
+   "tier": 3,
+   "hero": "bodyweight-L21",
+   "level": 21,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.68,
+   "medianSec": 24.625
+  },
+  {
+   "tier": 3,
+   "hero": "bodyweight-L24",
+   "level": 24,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.83,
+   "medianSec": 23.200000000000003
+  },
+  {
+   "tier": 3,
+   "hero": "bodyweight-L24",
+   "level": 24,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.81,
+   "medianSec": 24.35
+  },
+  {
+   "tier": 3,
+   "hero": "bodyweight-L24",
+   "level": 24,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.92,
+   "medianSec": 23.8
+  },
+  {
+   "tier": 3,
+   "hero": "racket-L15",
+   "level": 15,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.26,
+   "medianSec": 24.15
+  },
+  {
+   "tier": 3,
+   "hero": "racket-L15",
+   "level": 15,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.24,
+   "medianSec": 24.725
+  },
+  {
+   "tier": 3,
+   "hero": "racket-L15",
+   "level": 15,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.25,
+   "medianSec": 26.2
+  },
+  {
+   "tier": 3,
+   "hero": "racket-L18",
+   "level": 18,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.56,
+   "medianSec": 23.924999999999997
+  },
+  {
+   "tier": 3,
+   "hero": "racket-L18",
+   "level": 18,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.43,
+   "medianSec": 24.825000000000003
+  },
+  {
+   "tier": 3,
+   "hero": "racket-L18",
+   "level": 18,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.5,
+   "medianSec": 25.275
+  },
+  {
+   "tier": 3,
+   "hero": "racket-L21",
+   "level": 21,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.84,
+   "medianSec": 22.25
+  },
+  {
+   "tier": 3,
+   "hero": "racket-L21",
+   "level": 21,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.71,
+   "medianSec": 23.15
+  },
+  {
+   "tier": 3,
+   "hero": "racket-L21",
+   "level": 21,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.79,
+   "medianSec": 23.525
+  },
+  {
+   "tier": 3,
+   "hero": "racket-L24",
+   "level": 24,
+   "tactic": "aggressive",
+   "n": 100,
+   "winRate": 0.88,
+   "medianSec": 20.875
+  },
+  {
+   "tier": 3,
+   "hero": "racket-L24",
+   "level": 24,
+   "tactic": "measured",
+   "n": 100,
+   "winRate": 0.76,
+   "medianSec": 22.9
+  },
+  {
+   "tier": 3,
+   "hero": "racket-L24",
+   "level": 24,
+   "tactic": "defensive",
+   "n": 100,
+   "winRate": 0.93,
+   "medianSec": 22.5
+  }
+ ],
+ "medianSec": {
+  "1": 27.95,
+  "2": 27.4,
+  "3": 26
+ }
+}

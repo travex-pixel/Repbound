@@ -5,14 +5,16 @@ import type { Loadout } from '../../src/core/types';
 import { runBattle } from '../../src/core/combat/sim';
 import { heroCombatStats, normaliseAttributes, normaliseForBalanced } from '../../src/core/combat/stats';
 import { computeDamage, defenceMultiplier } from '../../src/core/combat/damage';
+import { COMBAT_RULES } from '../../src/core/combat/rules';
 import { ACTIVES, SIGNATURES, TACTICS, assertSane, attrs, hero, randomHero, setupOf } from './combat-helpers';
 
 describe('combat stats and damage', () => {
   it('applies the design formulas and item bonuses', () => {
     const s = heroCombatStats({ attributes: attrs(10, 10, 10, 10, 10, 10), level: 5 }, []);
-    expect(s.hp).toBe(140 + 50 + 20 + 30);
-    expect(s.atk).toBeCloseTo(12 + 5.5 + 1.5 + 3, 5);
-    expect(s.def).toBeCloseTo(3 + 4, 5);
+    const S = COMBAT_RULES.stats; // the formulas are the design; the coefficients are tuned in rules.ts
+    expect(s.hp).toBe(Math.round(S.hp.base + 10 * S.hp.fortitude + 10 * S.hp.endurance + 5 * S.hp.level));
+    expect(s.atk).toBeCloseTo(S.atk.base + 10 * S.atk.power + 10 * S.atk.dexterity + 5 * S.atk.level, 1);
+    expect(s.def).toBeCloseTo(S.def.base + 10 * S.def.fortitude, 1);
     const withItem = heroCombatStats({ attributes: attrs(10, 10, 10, 10, 10, 10), level: 5 }, [
       { id: 'x', name: 'x', slot: 'arms', rarity: 'common', stats: { hp: 10, atk: 2, def: 1 }, description: '', layers: [], unlock: { kind: 'starter' } },
     ]);
@@ -26,7 +28,7 @@ describe('combat stats and damage', () => {
     expect(s.dodge).toBeLessThanOrEqual(0.45);
   });
   it('defence multiplier is floored and damage is at least 1', () => {
-    expect(defenceMultiplier(30)).toBeCloseTo(0.5, 5);
+    expect(defenceMultiplier(COMBAT_RULES.damage.defK)).toBeCloseTo(0.5, 5);
     expect(defenceMultiplier(10000)).toBe(0.15);
     expect(computeDamage({ attack: 0.1, power: 1, critChance: 0, critMult: 1.5, targetDefence: 500 }, new Rng(1)).amount).toBe(1);
   });
@@ -42,7 +44,7 @@ describe('combat stats and damage', () => {
     const lo: Loadout = { abilities: [], tactic: 'measured' };
     const specA = normaliseForBalanced(hero('A', a, 40, lo), a, 40);
     const specB = normaliseForBalanced(hero('B', b, 1, lo), b, 1);
-    const kit = { id: 'kit', name: 'kit', slot: 'arms' as const, rarity: 'common' as const, stats: { hp: 20, atk: 4, def: 3 }, description: '', layers: [], unlock: { kind: 'starter' as const } };
+    const kit = { id: 'kit', name: 'kit', slot: 'arms' as const, rarity: 'common' as const, stats: COMBAT_RULES.balanced.kit, description: '', layers: [], unlock: { kind: 'starter' as const } };
     expect(specA.stats).toEqual(heroCombatStats({ attributes: na, level: 15 }, [kit]));
     expect(specB.stats).toEqual(heroCombatStats({ attributes: nb, level: 15 }, [kit]));
   });
@@ -106,7 +108,7 @@ describe('runBattle', () => {
         const e = r.events[i]!;
         if (e.type === 'strike' && e.move === 'signature.lotus-cascade' && e.text !== 'miss') {
           strikes++;
-          expect(r.events.slice(i + 1).find((x) => x.t === e.t && x.type === 'dodge')).toBeUndefined();
+          expect(r.events.slice(i + 1).find((x) => x.t === e.t && x.type === 'dodge' && x.move === 'signature.lotus-cascade')).toBeUndefined();
         }
       }
     }

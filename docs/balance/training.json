@@ -1,0 +1,2495 @@
+{
+ "results": {
+  "beginner": {
+   "id": "beginner",
+   "label": "Beginner 3x45/wk",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 3,
+     "level": 3,
+     "stage": 0,
+     "forgeXp": 1583,
+     "topRating": 4.8,
+     "attributes": {
+      "power": 4.8,
+      "fortitude": 4.3,
+      "agility": 3,
+      "endurance": 3.3,
+      "dexterity": 3.4,
+      "mastery": 4.4
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.05500101784291922,
+      "chestMass": 0.05500101784291922,
+      "legMass": 0.04829484186353783,
+      "shoulderWidth": 0.22297535818049902,
+      "leanness": 0,
+      "posture": 0.016856315365090357
+     },
+     "xpPerSession": 527.6666666666666,
+     "itemUnlocks": 2
+    },
+    "30": {
+     "days": 30,
+     "sessions": 13,
+     "level": 6,
+     "stage": 1,
+     "forgeXp": 7371,
+     "topRating": 10.8,
+     "attributes": {
+      "power": 10.8,
+      "fortitude": 8.9,
+      "agility": 3,
+      "endurance": 4.3,
+      "dexterity": 4.8,
+      "mastery": 8.8
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.23157651551337222,
+      "chestMass": 0.23157651551337222,
+      "legMass": 0.20585363823028835,
+      "shoulderWidth": 0.32892340205417947,
+      "leanness": 0,
+      "posture": 0.07039916997420725
+     },
+     "xpPerSession": 567,
+     "itemUnlocks": 4
+    },
+    "90": {
+     "days": 90,
+     "sessions": 37,
+     "level": 11,
+     "stage": 1,
+     "forgeXp": 20901,
+     "topRating": 22.3,
+     "attributes": {
+      "power": 22.3,
+      "fortitude": 18,
+      "agility": 3,
+      "endurance": 6.7,
+      "dexterity": 7.8,
+      "mastery": 17.6
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 2,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.5261786845579615,
+      "chestMass": 0.5261786845579615,
+      "legMass": 0.4798090769074702,
+      "shoulderWidth": 0.5056811989529699,
+      "leanness": 0,
+      "posture": 0.1837217585743901
+     },
+     "xpPerSession": 564.8918918918919,
+     "itemUnlocks": 7
+    },
+    "365": {
+     "days": 365,
+     "sessions": 148,
+     "level": 26,
+     "stage": 3,
+     "forgeXp": 84299,
+     "topRating": 51.5,
+     "attributes": {
+      "power": 51.5,
+      "fortitude": 44.2,
+      "agility": 3,
+      "endurance": 16.2,
+      "dexterity": 19.9,
+      "mastery": 43
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.9508291136472128,
+      "chestMass": 0.9508291136472128,
+      "legMass": 0.9283453247058955,
+      "shoulderWidth": 0.7604699630904,
+      "leanness": 0,
+      "posture": 0.5542513273350398
+     },
+     "xpPerSession": 569.5878378378378,
+     "itemUnlocks": 8
+    }
+   },
+   "stageDays": {
+    "1": 11,
+    "2": 95,
+    "3": 338
+   },
+   "tierDays": [
+    "iron1@d4",
+    "iron2@d35",
+    "iron3@d126"
+   ],
+   "monotone": true
+  },
+  "athlete": {
+   "id": "athlete",
+   "label": "Strength athlete 6x60/wk",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 6,
+     "level": 4,
+     "stage": 1,
+     "forgeXp": 3396,
+     "topRating": 6.8,
+     "attributes": {
+      "power": 6.8,
+      "fortitude": 5.8,
+      "agility": 3,
+      "endurance": 3.5,
+      "dexterity": 3.8,
+      "mastery": 5.1
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.15623273217004485,
+      "chestMass": 0.15623273217004485,
+      "legMass": 0.061860152558626647,
+      "shoulderWidth": 0.2877399922224434,
+      "leanness": 0,
+      "posture": 0.025664910391250628
+     },
+     "xpPerSession": 566,
+     "itemUnlocks": 3
+    },
+    "30": {
+     "days": 30,
+     "sessions": 26,
+     "level": 9,
+     "stage": 1,
+     "forgeXp": 15203,
+     "topRating": 18.2,
+     "attributes": {
+      "power": 18.2,
+      "fortitude": 14.4,
+      "agility": 3,
+      "endurance": 5.3,
+      "dexterity": 6.6,
+      "mastery": 11.6
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 2,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.5519049930653248,
+      "chestMass": 0.5519049930653248,
+      "legMass": 0.22017636980422306,
+      "shoulderWidth": 0.5259200960389636,
+      "leanness": 0,
+      "posture": 0.10595574249964279
+     },
+     "xpPerSession": 584.7307692307693,
+     "itemUnlocks": 6
+    },
+    "90": {
+     "days": 90,
+     "sessions": 76,
+     "level": 17,
+     "stage": 2,
+     "forgeXp": 43859,
+     "topRating": 36.7,
+     "attributes": {
+      "power": 36.7,
+      "fortitude": 29.9,
+      "agility": 3,
+      "endurance": 9.4,
+      "dexterity": 12.6,
+      "mastery": 24.7
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.8894174366231061,
+      "chestMass": 0.8894174366231061,
+      "legMass": 0.5582450666046077,
+      "shoulderWidth": 0.7277006300816713,
+      "leanness": 0,
+      "posture": 0.2825126771455567
+     },
+     "xpPerSession": 577.0921052631579,
+     "itemUnlocks": 8
+    },
+    "365": {
+     "days": 365,
+     "sessions": 302,
+     "level": 41,
+     "stage": 3,
+     "forgeXp": 175638,
+     "topRating": 69.1,
+     "attributes": {
+      "power": 69.1,
+      "fortitude": 61.8,
+      "agility": 3,
+      "endurance": 24.3,
+      "dexterity": 32.6,
+      "mastery": 54.9
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.9998834303289064,
+      "chestMass": 0.9998834303289064,
+      "legMass": 0.9532431144686674,
+      "shoulderWidth": 0.7943605445073434,
+      "leanness": 0,
+      "posture": 0.7339311050061934
+     },
+     "xpPerSession": 581.5827814569536,
+     "itemUnlocks": 8
+    }
+   },
+   "stageDays": {
+    "1": 4,
+    "2": 44,
+    "3": 162
+   },
+   "tierDays": [
+    "iron1@d2",
+    "iron2@d16",
+    "iron3@d60"
+   ],
+   "monotone": true
+  },
+  "bodybuilder": {
+   "id": "bodybuilder",
+   "label": "Bodybuilder PPL 6x75/wk",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 6,
+     "level": 4,
+     "stage": 1,
+     "forgeXp": 3398,
+     "topRating": 6.9,
+     "attributes": {
+      "power": 6.9,
+      "fortitude": 5.8,
+      "agility": 3,
+      "endurance": 3.5,
+      "dexterity": 3.8,
+      "mastery": 4.9
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.1659579252633786,
+      "chestMass": 0.1659579252633786,
+      "legMass": 0.05229546760823722,
+      "shoulderWidth": 0.29452166536126845,
+      "leanness": 0,
+      "posture": 0.02273751622672293
+     },
+     "xpPerSession": 679.6,
+     "itemUnlocks": 3
+    },
+    "30": {
+     "days": 30,
+     "sessions": 26,
+     "level": 9,
+     "stage": 1,
+     "forgeXp": 15487,
+     "topRating": 18.4,
+     "attributes": {
+      "power": 18.4,
+      "fortitude": 14.6,
+      "agility": 3,
+      "endurance": 5.2,
+      "dexterity": 6.6,
+      "mastery": 10.8
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 2,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.5764205951259256,
+      "chestMass": 0.5764205951259256,
+      "legMass": 0.1949845023421466,
+      "shoulderWidth": 0.5413766521003989,
+      "leanness": 0,
+      "posture": 0.09516258196404048
+     },
+     "xpPerSession": 703.9545454545455,
+     "itemUnlocks": 6
+    },
+    "90": {
+     "days": 90,
+     "sessions": 74,
+     "level": 17,
+     "stage": 2,
+     "forgeXp": 43963,
+     "topRating": 36.8,
+     "attributes": {
+      "power": 36.8,
+      "fortitude": 30,
+      "agility": 3,
+      "endurance": 9.3,
+      "dexterity": 12.6,
+      "mastery": 22.9
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.9035353415531531,
+      "chestMass": 0.9035353415531531,
+      "legMass": 0.5050785668895769,
+      "shoulderWidth": 0.7370088987572115,
+      "leanness": 0,
+      "posture": 0.2562125719798204
+     },
+     "xpPerSession": 686.921875,
+     "itemUnlocks": 8
+    },
+    "365": {
+     "days": 365,
+     "sessions": 282,
+     "level": 41,
+     "stage": 3,
+     "forgeXp": 176794,
+     "topRating": 69.3,
+     "attributes": {
+      "power": 69.3,
+      "fortitude": 61.9,
+      "agility": 3,
+      "endurance": 23.8,
+      "dexterity": 32.7,
+      "mastery": 52.3
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.9999370384108967,
+      "chestMass": 0.9999370384108967,
+      "legMass": 0.9252448744626086,
+      "shoulderWidth": 0.7952737569038516,
+      "leanness": 0,
+      "posture": 0.695474362507881
+     },
+     "xpPerSession": 687.9143968871596,
+     "itemUnlocks": 8
+    }
+   },
+   "stageDays": {
+    "1": 3,
+    "2": 44,
+    "3": 158
+   },
+   "tierDays": [
+    "iron1@d1",
+    "iron2@d16",
+    "iron3@d59"
+   ],
+   "monotone": true
+  },
+  "runner": {
+   "id": "runner",
+   "label": "Distance runner 5x/wk",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 5,
+     "level": 3,
+     "stage": 0,
+     "forgeXp": 2637,
+     "topRating": 6.1,
+     "attributes": {
+      "power": 3.3,
+      "fortitude": 3.6,
+      "agility": 5.2,
+      "endurance": 6.1,
+      "dexterity": 3,
+      "mastery": 4.9
+     },
+     "archetype": "gale",
+     "familyTier": {
+      "iron": 0,
+      "gale": 1,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0,
+      "chestMass": 0,
+      "legMass": 0.0403763114858926,
+      "shoulderWidth": 0.020001516415194483,
+      "leanness": 0.10013272612020352,
+      "posture": 0.02273751622672293
+     },
+     "xpPerSession": 527.4,
+     "itemUnlocks": 3
+    },
+    "30": {
+     "days": 30,
+     "sessions": 21,
+     "level": 8,
+     "stage": 1,
+     "forgeXp": 11257,
+     "topRating": 15,
+     "attributes": {
+      "power": 4.3,
+      "fortitude": 5.7,
+      "agility": 11.7,
+      "endurance": 15,
+      "dexterity": 3,
+      "mastery": 10.5
+     },
+     "archetype": "gale",
+     "familyTier": {
+      "iron": 0,
+      "gale": 2,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0,
+      "chestMass": 0,
+      "legMass": 0.16136236132360648,
+      "shoulderWidth": 0.02000159813905586,
+      "leanness": 0.36269058276380095,
+      "posture": 0.0924439938667273
+     },
+     "xpPerSession": 536.047619047619,
+     "itemUnlocks": 7
+    },
+    "90": {
+     "days": 90,
+     "sessions": 64,
+     "level": 15,
+     "stage": 2,
+     "forgeXp": 35061,
+     "topRating": 32.6,
+     "attributes": {
+      "power": 7.1,
+      "fortitude": 10.8,
+      "agility": 25.8,
+      "endurance": 32.6,
+      "dexterity": 3,
+      "mastery": 22.9
+     },
+     "archetype": "gale",
+     "familyTier": {
+      "iron": 0,
+      "gale": 3,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0,
+      "chestMass": 0,
+      "legMass": 0.4219402980078426,
+      "shoulderWidth": 0.019999543884055324,
+      "leanness": 0.7541613862485398,
+      "posture": 0.2562125719798204
+     },
+     "xpPerSession": 547.828125,
+     "itemUnlocks": 9
+    },
+    "365": {
+     "days": 365,
+     "sessions": 252,
+     "level": 36,
+     "stage": 3,
+     "forgeXp": 148316,
+     "topRating": 66,
+     "attributes": {
+      "power": 18.2,
+      "fortitude": 29.3,
+      "agility": 57.8,
+      "endurance": 66,
+      "dexterity": 3,
+      "mastery": 52
+     },
+     "archetype": "gale",
+     "familyTier": {
+      "iron": 0,
+      "gale": 3,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0,
+      "chestMass": 0,
+      "legMass": 0.9016236340787701,
+      "shoulderWidth": 0.01999835601892465,
+      "leanness": 0.997358805494631,
+      "posture": 0.6902531722967792
+     },
+     "xpPerSession": 588.5555555555555,
+     "itemUnlocks": 9
+    }
+   },
+   "stageDays": {
+    "1": 8,
+    "2": 58,
+    "3": 197
+   },
+   "tierDays": [
+    "gale1@d5",
+    "gale2@d24",
+    "gale3@d76"
+   ],
+   "monotone": true
+  },
+  "racket": {
+   "id": "racket",
+   "label": "Racket player 3x/wk",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 3,
+     "level": 3,
+     "stage": 0,
+     "forgeXp": 2115,
+     "topRating": 5,
+     "attributes": {
+      "power": 3.3,
+      "fortitude": 3,
+      "agility": 5,
+      "endurance": 4,
+      "dexterity": 4.8,
+      "mastery": 4.4
+     },
+     "archetype": "flow+gale",
+     "familyTier": {
+      "iron": 0,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0,
+      "chestMass": 0,
+      "legMass": 0,
+      "shoulderWidth": 0.020015120015120017,
+      "leanness": 0.08116801769936288,
+      "posture": 0.06752692325099163
+     },
+     "xpPerSession": 705,
+     "itemUnlocks": 1
+    },
+    "30": {
+     "days": 30,
+     "sessions": 13,
+     "level": 7,
+     "stage": 1,
+     "forgeXp": 9649,
+     "topRating": 11.5,
+     "attributes": {
+      "power": 4.2,
+      "fortitude": 3,
+      "agility": 11.5,
+      "endurance": 7.5,
+      "dexterity": 10.6,
+      "mastery": 8.8
+     },
+     "archetype": "flow+gale",
+     "familyTier": {
+      "iron": 0,
+      "gale": 1,
+      "flow": 1
+     },
+     "morphology": {
+      "armMass": 0,
+      "chestMass": 0,
+      "legMass": 0,
+      "shoulderWidth": 0.020012842022411406,
+      "leanness": 0.3203844443322813,
+      "posture": 0.26978407433914264
+     },
+     "xpPerSession": 742.2307692307693,
+     "itemUnlocks": 7
+    },
+    "90": {
+     "days": 90,
+     "sessions": 39,
+     "level": 14,
+     "stage": 2,
+     "forgeXp": 29079,
+     "topRating": 24.9,
+     "attributes": {
+      "power": 6.4,
+      "fortitude": 3,
+      "agility": 24.9,
+      "endurance": 15.3,
+      "dexterity": 22.7,
+      "mastery": 18.6
+     },
+     "archetype": "flow+gale",
+     "familyTier": {
+      "iron": 0,
+      "gale": 2,
+      "flow": 2
+     },
+     "morphology": {
+      "armMass": 0,
+      "chestMass": 0,
+      "legMass": 0,
+      "shoulderWidth": 0.020012646221941197,
+      "leanness": 0.6877590145347279,
+      "posture": 0.6126997318095952
+     },
+     "xpPerSession": 745.6153846153846,
+     "itemUnlocks": 11
+    },
+    "365": {
+     "days": 365,
+     "sessions": 154,
+     "level": 31,
+     "stage": 3,
+     "forgeXp": 115258,
+     "topRating": 55,
+     "attributes": {
+      "power": 15.2,
+      "fortitude": 3,
+      "agility": 55,
+      "endurance": 38.5,
+      "dexterity": 51.7,
+      "mastery": 44.7
+     },
+     "archetype": "flow+gale",
+     "familyTier": {
+      "iron": 0,
+      "gale": 3,
+      "flow": 3
+     },
+     "morphology": {
+      "armMass": 0,
+      "chestMass": 0,
+      "legMass": 0,
+      "shoulderWidth": 0.02001248482746662,
+      "leanness": 0.990083904163289,
+      "posture": 0.9764764915903723
+     },
+     "xpPerSession": 748.4285714285714,
+     "itemUnlocks": 13
+    }
+   },
+   "stageDays": {
+    "1": 8,
+    "2": 68,
+    "3": 241
+   },
+   "tierDays": [
+    "gale1@d10",
+    "flow1@d10",
+    "gale2@d57",
+    "flow2@d57",
+    "gale3@d187",
+    "flow3@d187"
+   ],
+   "monotone": true
+  },
+  "bodyweight": {
+   "id": "bodyweight",
+   "label": "Bodyweight athlete 4x/wk",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 4,
+     "level": 3,
+     "stage": 0,
+     "forgeXp": 2214,
+     "topRating": 4.8,
+     "attributes": {
+      "power": 4.3,
+      "fortitude": 4.1,
+      "agility": 3.5,
+      "endurance": 3.5,
+      "dexterity": 4.8,
+      "mastery": 4.7
+     },
+     "archetype": "flow",
+     "familyTier": {
+      "iron": 0,
+      "gale": 0,
+      "flow": 1
+     },
+     "morphology": {
+      "armMass": 0.06129793787842652,
+      "chestMass": 0.06129793787842652,
+      "legMass": 0,
+      "shoulderWidth": 0.13677876272705594,
+      "leanness": 0,
+      "posture": 0.09288858737542749
+     },
+     "xpPerSession": 553.5,
+     "itemUnlocks": 3
+    },
+    "30": {
+     "days": 30,
+     "sessions": 18,
+     "level": 7,
+     "stage": 1,
+     "forgeXp": 10368,
+     "topRating": 11.1,
+     "attributes": {
+      "power": 8.9,
+      "fortitude": 7.8,
+      "agility": 5.5,
+      "endurance": 5.5,
+      "dexterity": 11.1,
+      "mastery": 9.9
+     },
+     "archetype": "flow",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 1
+     },
+     "morphology": {
+      "armMass": 0.2563825611067275,
+      "chestMass": 0.2563825611067275,
+      "legMass": 0,
+      "shoulderWidth": 0.2538295366640365,
+      "leanness": 0,
+      "posture": 0.3629327143344385
+     },
+     "xpPerSession": 576,
+     "itemUnlocks": 6
+    },
+    "90": {
+     "days": 90,
+     "sessions": 50,
+     "level": 13,
+     "stage": 2,
+     "forgeXp": 28998,
+     "topRating": 22.6,
+     "attributes": {
+      "power": 17.9,
+      "fortitude": 15.3,
+      "agility": 9.6,
+      "endurance": 9.6,
+      "dexterity": 22.6,
+      "mastery": 20.5
+     },
+     "archetype": "flow",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 2
+     },
+     "morphology": {
+      "armMass": 0.5633023875300476,
+      "chestMass": 0.5633023875300476,
+      "legMass": 0,
+      "shoulderWidth": 0.43798143251802857,
+      "leanness": 0,
+      "posture": 0.7188677275669014
+     },
+     "xpPerSession": 579.96,
+     "itemUnlocks": 9
+    },
+    "365": {
+     "days": 365,
+     "sessions": 204,
+     "level": 32,
+     "stage": 3,
+     "forgeXp": 118584,
+     "topRating": 52.4,
+     "attributes": {
+      "power": 44.3,
+      "fortitude": 39.1,
+      "agility": 25.2,
+      "endurance": 25.2,
+      "dexterity": 52.4,
+      "mastery": 48.8
+     },
+     "archetype": "flow",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 3
+     },
+     "morphology": {
+      "armMass": 0.966227698196504,
+      "chestMass": 0.966227698196504,
+      "legMass": 0,
+      "shoulderWidth": 0.6797366189179024,
+      "leanness": 0,
+      "posture": 0.9943744693637071
+     },
+     "xpPerSession": 581.2941176470588,
+     "itemUnlocks": 12
+    }
+   },
+   "stageDays": {
+    "1": 7,
+    "2": 70,
+    "3": 239
+   },
+   "tierDays": [
+    "flow1@d4",
+    "iron1@d14",
+    "flow2@d38",
+    "iron2@d92",
+    "flow3@d130",
+    "iron3@d308"
+   ],
+   "monotone": true
+  },
+  "hybrid": {
+   "id": "hybrid",
+   "label": "Balanced hybrid 6x/wk",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 6,
+     "level": 4,
+     "stage": 1,
+     "forgeXp": 2881,
+     "topRating": 5.5,
+     "attributes": {
+      "power": 4.5,
+      "fortitude": 4.5,
+      "agility": 4.1,
+      "endurance": 4.5,
+      "dexterity": 4.3,
+      "mastery": 5.5
+     },
+     "archetype": "balanced",
+     "familyTier": {
+      "iron": 0,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.04125623403182099,
+      "chestMass": 0.04125623403182099,
+      "legMass": 0.05102113364145344,
+      "shoulderWidth": 0.11442901102691941,
+      "leanness": 0.037902998269415344,
+      "posture": 0.06757820785987323
+     },
+     "xpPerSession": 480.1666666666667,
+     "itemUnlocks": 2
+    },
+    "30": {
+     "days": 30,
+     "sessions": 26,
+     "level": 8,
+     "stage": 1,
+     "forgeXp": 12932,
+     "topRating": 12.9,
+     "attributes": {
+      "power": 9.9,
+      "fortitude": 9.6,
+      "agility": 7.4,
+      "endurance": 9.6,
+      "dexterity": 8,
+      "mastery": 12.9
+     },
+     "archetype": "balanced",
+     "familyTier": {
+      "iron": 1,
+      "gale": 1,
+      "flow": 1
+     },
+     "morphology": {
+      "armMass": 0.15285937539999406,
+      "chestMass": 0.15285937539999406,
+      "legMass": 0.24450670709573963,
+      "shoulderWidth": 0.18577889573566425,
+      "leanness": 0.15960226066346994,
+      "posture": 0.24934941364917318
+     },
+     "xpPerSession": 497.38461538461536,
+     "itemUnlocks": 9
+    },
+    "90": {
+     "days": 90,
+     "sessions": 76,
+     "level": 16,
+     "stage": 2,
+     "forgeXp": 37756,
+     "topRating": 27.3,
+     "attributes": {
+      "power": 20.4,
+      "fortitude": 20,
+      "agility": 15,
+      "endurance": 19.8,
+      "dexterity": 16.6,
+      "mastery": 27.3
+     },
+     "archetype": "balanced",
+     "familyTier": {
+      "iron": 2,
+      "gale": 2,
+      "flow": 2
+     },
+     "morphology": {
+      "armMass": 0.4264695711762334,
+      "chestMass": 0.4264695711762334,
+      "legMass": 0.5184538109835316,
+      "shoulderWidth": 0.3485910908356905,
+      "leanness": 0.3972085523272091,
+      "posture": 0.5783163961238108
+     },
+     "xpPerSession": 496.7894736842105,
+     "itemUnlocks": 13
+    },
+    "365": {
+     "days": 365,
+     "sessions": 302,
+     "level": 37,
+     "stage": 3,
+     "forgeXp": 151803,
+     "topRating": 58.4,
+     "attributes": {
+      "power": 48.7,
+      "fortitude": 47.6,
+      "agility": 37.9,
+      "endurance": 47.5,
+      "dexterity": 41.1,
+      "mastery": 58.4
+     },
+     "archetype": "balanced",
+     "familyTier": {
+      "iron": 3,
+      "gale": 3,
+      "flow": 3
+     },
+     "morphology": {
+      "armMass": 0.8856665058911811,
+      "chestMass": 0.8856665058911811,
+      "legMass": 0.9525238654628961,
+      "shoulderWidth": 0.6251278170422429,
+      "leanness": 0.8684804803530036,
+      "posture": 0.9676258495424447
+     },
+     "xpPerSession": 502.658940397351,
+     "itemUnlocks": 16
+    }
+   },
+   "stageDays": {
+    "1": 5,
+    "2": 53,
+    "3": 185
+   },
+   "tierDays": [
+    "iron1@d7",
+    "gale1@d10",
+    "flow1@d11",
+    "iron2@d54",
+    "gale2@d64",
+    "flow2@d86",
+    "iron3@d173",
+    "gale3@d213",
+    "flow3@d284"
+   ],
+   "monotone": true
+  },
+  "gale-iron": {
+   "id": "gale-iron",
+   "label": "Gale+iron hybrid: 3 lifts, 3 runs",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 5,
+     "level": 3,
+     "stage": 0,
+     "forgeXp": 2746,
+     "topRating": 5.1,
+     "attributes": {
+      "power": 4.6,
+      "fortitude": 4.4,
+      "agility": 4.3,
+      "endurance": 5,
+      "dexterity": 3.3,
+      "mastery": 5.1
+     },
+     "archetype": "gale",
+     "familyTier": {
+      "iron": 0,
+      "gale": 1,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.04540134722979505,
+      "chestMass": 0.04540134722979505,
+      "legMass": 0.05870917252002639,
+      "shoulderWidth": 0.12426165152291943,
+      "leanness": 0.0584991235714305,
+      "posture": 0.024690087971667385
+     },
+     "xpPerSession": 549.2,
+     "itemUnlocks": 3
+    },
+    "30": {
+     "days": 30,
+     "sessions": 22,
+     "level": 8,
+     "stage": 1,
+     "forgeXp": 12450,
+     "topRating": 11.5,
+     "attributes": {
+      "power": 10.1,
+      "fortitude": 9.3,
+      "agility": 8.1,
+      "endurance": 11.2,
+      "dexterity": 4.4,
+      "mastery": 11.5
+     },
+     "archetype": "gale+iron",
+     "familyTier": {
+      "iron": 1,
+      "gale": 1,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.17485228248576057,
+      "chestMass": 0.17485228248576057,
+      "legMass": 0.26706742220053237,
+      "shoulderWidth": 0.2070349324562615,
+      "leanness": 0.2259230564020338,
+      "posture": 0.10416586470347178
+     },
+     "xpPerSession": 565.9090909090909,
+     "itemUnlocks": 7
+    },
+    "90": {
+     "days": 90,
+     "sessions": 63,
+     "level": 15,
+     "stage": 2,
+     "forgeXp": 35994,
+     "topRating": 24.1,
+     "attributes": {
+      "power": 21.1,
+      "fortitude": 19,
+      "agility": 16.7,
+      "endurance": 23.4,
+      "dexterity": 7,
+      "mastery": 24.1
+     },
+     "archetype": "gale+iron",
+     "familyTier": {
+      "iron": 2,
+      "gale": 2,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.4670771283733315,
+      "chestMass": 0.4670771283733315,
+      "legMass": 0.560306138039282,
+      "shoulderWidth": 0.3818165217468332,
+      "leanness": 0.5278544630839312,
+      "posture": 0.27312445069366176
+     },
+     "xpPerSession": 571.3333333333334,
+     "itemUnlocks": 10
+    },
+    "365": {
+     "days": 365,
+     "sessions": 254,
+     "level": 36,
+     "stage": 3,
+     "forgeXp": 145202,
+     "topRating": 54.2,
+     "attributes": {
+      "power": 49.9,
+      "fortitude": 46.3,
+      "agility": 41.2,
+      "endurance": 53,
+      "dexterity": 17.6,
+      "mastery": 54.2
+     },
+     "archetype": "gale+iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 3,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.9198495671947166,
+      "chestMass": 0.9198495671947166,
+      "legMass": 0.9664923413546255,
+      "shoulderWidth": 0.6550486951543235,
+      "leanness": 0.9486638450403083,
+      "posture": 0.7230726274129828
+     },
+     "xpPerSession": 571.6614173228346,
+     "itemUnlocks": 12
+    }
+   },
+   "stageDays": {
+    "1": 7,
+    "2": 56,
+    "3": 196
+   },
+   "tierDays": [
+    "gale1@d5",
+    "iron1@d7",
+    "gale2@d43",
+    "iron2@d45",
+    "gale3@d145",
+    "iron3@d154"
+   ],
+   "monotone": true
+  },
+  "flow-iron": {
+   "id": "flow-iron",
+   "label": "Flow+iron hybrid: 3 lifts, 3 calisthenics/yoga",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 6,
+     "level": 4,
+     "stage": 1,
+     "forgeXp": 2902,
+     "topRating": 5.5,
+     "attributes": {
+      "power": 4.9,
+      "fortitude": 4.8,
+      "agility": 3.5,
+      "endurance": 3.6,
+      "dexterity": 5.1,
+      "mastery": 5.5
+     },
+     "archetype": "flow+iron",
+     "familyTier": {
+      "iron": 0,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.0707457136740266,
+      "chestMass": 0.0707457136740266,
+      "legMass": 0.03182628484361205,
+      "shoulderWidth": 0.15404746952246165,
+      "leanness": 0,
+      "posture": 0.09908557167840237
+     },
+     "xpPerSession": 483.6666666666667,
+     "itemUnlocks": 2
+    },
+    "30": {
+     "days": 30,
+     "sessions": 26,
+     "level": 8,
+     "stage": 1,
+     "forgeXp": 13099,
+     "topRating": 12.9,
+     "attributes": {
+      "power": 11.4,
+      "fortitude": 10.8,
+      "agility": 4.9,
+      "endurance": 5.6,
+      "dexterity": 11.6,
+      "mastery": 12.9
+     },
+     "archetype": "flow+iron",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 1
+     },
+     "morphology": {
+      "armMass": 0.26971052746022406,
+      "chestMass": 0.26971052746022406,
+      "legMass": 0.1683709159460557,
+      "shoulderWidth": 0.2780661803874632,
+      "leanness": 0,
+      "posture": 0.3598834437055298
+     },
+     "xpPerSession": 503.8076923076923,
+     "itemUnlocks": 7
+    },
+    "90": {
+     "days": 90,
+     "sessions": 76,
+     "level": 16,
+     "stage": 2,
+     "forgeXp": 37958,
+     "topRating": 27.3,
+     "attributes": {
+      "power": 23.5,
+      "fortitude": 22.6,
+      "agility": 8.4,
+      "endurance": 9.9,
+      "dexterity": 24.9,
+      "mastery": 27.3
+     },
+     "archetype": "flow+iron",
+     "familyTier": {
+      "iron": 2,
+      "gale": 0,
+      "flow": 2
+     },
+     "morphology": {
+      "armMass": 0.6124110856024316,
+      "chestMass": 0.6124110856024316,
+      "legMass": 0.3703162060734142,
+      "shoulderWidth": 0.48057404009767934,
+      "leanness": 0,
+      "posture": 0.7349760288719686
+     },
+     "xpPerSession": 499.44736842105266,
+     "itemUnlocks": 10
+    },
+    "365": {
+     "days": 365,
+     "sessions": 302,
+     "level": 37,
+     "stage": 3,
+     "forgeXp": 152544,
+     "topRating": 58.4,
+     "attributes": {
+      "power": 53.9,
+      "fortitude": 52.1,
+      "agility": 21.3,
+      "endurance": 25.9,
+      "dexterity": 54.8,
+      "mastery": 58.4
+     },
+     "archetype": "flow+iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 3
+     },
+     "morphology": {
+      "armMass": 0.9785430293481462,
+      "chestMass": 0.9785430293481462,
+      "legMass": 0.8587024742414262,
+      "shoulderWidth": 0.7028026885487821,
+      "leanness": 0,
+      "posture": 0.9946244533079946
+     },
+     "xpPerSession": 505.112582781457,
+     "itemUnlocks": 12
+    }
+   },
+   "stageDays": {
+    "1": 5,
+    "2": 53,
+    "3": 184
+   },
+   "tierDays": [
+    "iron1@d7",
+    "flow1@d8",
+    "iron2@d39",
+    "flow2@d43",
+    "iron3@d140",
+    "flow3@d145"
+   ],
+   "monotone": true
+  },
+  "flow-gale": {
+   "id": "flow-gale",
+   "label": "Flow+gale hybrid: 3 runs, 3 yoga/calisthenics",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 6,
+     "level": 4,
+     "stage": 1,
+     "forgeXp": 2935,
+     "topRating": 5.5,
+     "attributes": {
+      "power": 3.9,
+      "fortitude": 4.2,
+      "agility": 4.4,
+      "endurance": 4.7,
+      "dexterity": 4.9,
+      "mastery": 5.5
+     },
+     "archetype": "flow+gale",
+     "familyTier": {
+      "iron": 0,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.034805568275297016,
+      "chestMass": 0.034805568275297016,
+      "legMass": 0.017098999004740212,
+      "shoulderWidth": 0.07059070451492641,
+      "leanness": 0.0431914884743172,
+      "posture": 0.09800382544648689
+     },
+     "xpPerSession": 489.1666666666667,
+     "itemUnlocks": 2
+    },
+    "30": {
+     "days": 30,
+     "sessions": 26,
+     "level": 8,
+     "stage": 1,
+     "forgeXp": 13124,
+     "topRating": 12.9,
+     "attributes": {
+      "power": 6.8,
+      "fortitude": 8.1,
+      "agility": 8.9,
+      "endurance": 10.3,
+      "dexterity": 10.6,
+      "mastery": 12.9
+     },
+     "archetype": "flow+gale",
+     "familyTier": {
+      "iron": 1,
+      "gale": 1,
+      "flow": 1
+     },
+     "morphology": {
+      "armMass": 0.14704994529065696,
+      "chestMass": 0.14704994529065696,
+      "legMass": 0.07785673964390516,
+      "shoulderWidth": 0.13852194631330317,
+      "leanness": 0.18738675822690232,
+      "posture": 0.3584223129010231
+     },
+     "xpPerSession": 504.7692307692308,
+     "itemUnlocks": 9
+    },
+    "90": {
+     "days": 90,
+     "sessions": 76,
+     "level": 16,
+     "stage": 2,
+     "forgeXp": 37944,
+     "topRating": 27.3,
+     "attributes": {
+      "power": 13,
+      "fortitude": 16.7,
+      "agility": 18.1,
+      "endurance": 21.1,
+      "dexterity": 22.8,
+      "mastery": 27.3
+     },
+     "archetype": "flow+gale",
+     "familyTier": {
+      "iron": 1,
+      "gale": 2,
+      "flow": 2
+     },
+     "morphology": {
+      "armMass": 0.3591061449834927,
+      "chestMass": 0.3591061449834927,
+      "legMass": 0.2015286965146743,
+      "shoulderWidth": 0.26406389502991284,
+      "leanness": 0.437938497487273,
+      "posture": 0.7352223865910221
+     },
+     "xpPerSession": 499.2631578947368,
+     "itemUnlocks": 12
+    },
+    "365": {
+     "days": 365,
+     "sessions": 302,
+     "level": 37,
+     "stage": 3,
+     "forgeXp": 152333,
+     "topRating": 58.4,
+     "attributes": {
+      "power": 34.1,
+      "fortitude": 41.2,
+      "agility": 44.6,
+      "endurance": 49.9,
+      "dexterity": 51.5,
+      "mastery": 58.4
+     },
+     "archetype": "flow+gale",
+     "familyTier": {
+      "iron": 2,
+      "gale": 3,
+      "flow": 3
+     },
+     "morphology": {
+      "armMass": 0.8373113687696515,
+      "chestMass": 0.8373113687696515,
+      "legMass": 0.6042392086522805,
+      "shoulderWidth": 0.5518720309203663,
+      "leanness": 0.9067974316251279,
+      "posture": 0.9946584531731166
+     },
+     "xpPerSession": 504.4139072847682,
+     "itemUnlocks": 15
+    }
+   },
+   "stageDays": {
+    "1": 5,
+    "2": 53,
+    "3": 184
+   },
+   "tierDays": [
+    "gale1@d7",
+    "flow1@d8",
+    "iron1@d29",
+    "flow2@d43",
+    "gale2@d56",
+    "flow3@d145",
+    "iron2@d169",
+    "gale3@d185"
+   ],
+   "monotone": true
+  },
+  "returner": {
+   "id": "returner",
+   "label": "Inconsistent returner",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 3,
+     "level": 3,
+     "stage": 0,
+     "forgeXp": 1583,
+     "topRating": 4.8,
+     "attributes": {
+      "power": 4.8,
+      "fortitude": 4.3,
+      "agility": 3,
+      "endurance": 3.3,
+      "dexterity": 3.4,
+      "mastery": 4.4
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.05500101784291922,
+      "chestMass": 0.05500101784291922,
+      "legMass": 0.04829484186353783,
+      "shoulderWidth": 0.22297535818049902,
+      "leanness": 0,
+      "posture": 0.016856315365090357
+     },
+     "xpPerSession": 527.6666666666666,
+     "itemUnlocks": 2
+    },
+    "30": {
+     "days": 30,
+     "sessions": 13,
+     "level": 6,
+     "stage": 1,
+     "forgeXp": 7371,
+     "topRating": 10.8,
+     "attributes": {
+      "power": 10.8,
+      "fortitude": 8.9,
+      "agility": 3,
+      "endurance": 4.3,
+      "dexterity": 4.8,
+      "mastery": 8.8
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.23157651551337222,
+      "chestMass": 0.23157651551337222,
+      "legMass": 0.20585363823028835,
+      "shoulderWidth": 0.32892340205417947,
+      "leanness": 0,
+      "posture": 0.07039916997420725
+     },
+     "xpPerSession": 567,
+     "itemUnlocks": 4
+    },
+    "90": {
+     "days": 90,
+     "sessions": 24,
+     "level": 9,
+     "stage": 1,
+     "forgeXp": 13505,
+     "topRating": 16.4,
+     "attributes": {
+      "power": 16.4,
+      "fortitude": 13.3,
+      "agility": 3,
+      "endurance": 5.4,
+      "dexterity": 6.2,
+      "mastery": 13.3
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 2,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.3828409887026487,
+      "chestMass": 0.3828409887026487,
+      "legMass": 0.34446265131329523,
+      "shoulderWidth": 0.4196789890065138,
+      "leanness": 0,
+      "posture": 0.1271573675112807
+     },
+     "xpPerSession": 562.7083333333334,
+     "itemUnlocks": 6
+    },
+    "365": {
+     "days": 365,
+     "sessions": 72,
+     "level": 17,
+     "stage": 2,
+     "forgeXp": 42199,
+     "topRating": 35.4,
+     "attributes": {
+      "power": 35.4,
+      "fortitude": 29.2,
+      "agility": 3,
+      "endurance": 10.1,
+      "dexterity": 12.3,
+      "mastery": 28.4
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.7786461788769774,
+      "chestMass": 0.7786461788769774,
+      "legMass": 0.7327294265498239,
+      "shoulderWidth": 0.6571629818172293,
+      "leanness": 0,
+      "posture": 0.3350211211775981
+     },
+     "xpPerSession": 586.0972222222222,
+     "itemUnlocks": 8
+    }
+   },
+   "stageDays": {
+    "1": 11,
+    "2": 170
+   },
+   "tierDays": [
+    "iron1@d4",
+    "iron2@d35",
+    "iron3@d284"
+   ],
+   "monotone": true
+  },
+  "recovery": {
+   "id": "recovery",
+   "label": "Recovery weeks 4x60, every 4th rests",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 4,
+     "level": 3,
+     "stage": 0,
+     "forgeXp": 2714,
+     "topRating": 6.1,
+     "attributes": {
+      "power": 6.1,
+      "fortitude": 5.3,
+      "agility": 3,
+      "endurance": 3.5,
+      "dexterity": 3.7,
+      "mastery": 4.7
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.11231267926396671,
+      "chestMass": 0.11231267926396671,
+      "legMass": 0.06333070567761445,
+      "shoulderWidth": 0.25968878264218304,
+      "leanness": 0,
+      "posture": 0.019801326693244747
+     },
+     "xpPerSession": 678.5,
+     "itemUnlocks": 2
+    },
+    "30": {
+     "days": 30,
+     "sessions": 14,
+     "level": 7,
+     "stage": 1,
+     "forgeXp": 10158,
+     "topRating": 13.6,
+     "attributes": {
+      "power": 13.6,
+      "fortitude": 10.9,
+      "agility": 3,
+      "endurance": 4.6,
+      "dexterity": 5.4,
+      "mastery": 8.4
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 2,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.38955983496174706,
+      "chestMass": 0.38955983496174706,
+      "legMass": 0.183953854696564,
+      "shoulderWidth": 0.4273420567003162,
+      "leanness": 0,
+      "posture": 0.06573952642278647
+     },
+     "xpPerSession": 725.5714285714286,
+     "itemUnlocks": 5
+    },
+    "90": {
+     "days": 90,
+     "sessions": 39,
+     "level": 13,
+     "stage": 2,
+     "forgeXp": 28178,
+     "topRating": 27.6,
+     "attributes": {
+      "power": 27.6,
+      "fortitude": 22.2,
+      "agility": 3,
+      "endurance": 7.5,
+      "dexterity": 9.4,
+      "mastery": 17.2
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 2,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.7179561876428144,
+      "chestMass": 0.7179561876428144,
+      "legMass": 0.4803533668286174,
+      "shoulderWidth": 0.62334817719948,
+      "leanness": 0,
+      "posture": 0.17880936668734204
+     },
+     "xpPerSession": 722.5128205128206,
+     "itemUnlocks": 7
+    },
+    "365": {
+     "days": 365,
+     "sessions": 155,
+     "level": 31,
+     "stage": 3,
+     "forgeXp": 111917,
+     "topRating": 58.7,
+     "attributes": {
+      "power": 58.7,
+      "fortitude": 51,
+      "agility": 3,
+      "endurance": 18.6,
+      "dexterity": 24.2,
+      "mastery": 42.2
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.9937891476799997,
+      "chestMass": 0.9937891476799997,
+      "legMass": 0.9221395766896149,
+      "shoulderWidth": 0.7889822144565917,
+      "leanness": 0,
+      "posture": 0.5411353534040455
+     },
+     "xpPerSession": 722.0451612903225,
+     "itemUnlocks": 8
+    }
+   },
+   "stageDays": {
+    "1": 7,
+    "2": 67,
+    "3": 252
+   },
+   "tierDays": [
+    "iron1@d3",
+    "iron2@d28",
+    "iron3@d94"
+   ],
+   "monotone": true
+  },
+  "steady4": {
+   "id": "steady4",
+   "label": "Steady 4x60 every week (control)",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 4,
+     "level": 3,
+     "stage": 0,
+     "forgeXp": 2714,
+     "topRating": 6.1,
+     "attributes": {
+      "power": 6.1,
+      "fortitude": 5.3,
+      "agility": 3,
+      "endurance": 3.5,
+      "dexterity": 3.7,
+      "mastery": 4.7
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.11231267926396671,
+      "chestMass": 0.11231267926396671,
+      "legMass": 0.06333070567761445,
+      "shoulderWidth": 0.25968878264218304,
+      "leanness": 0,
+      "posture": 0.019801326693244747
+     },
+     "xpPerSession": 678.5,
+     "itemUnlocks": 2
+    },
+    "30": {
+     "days": 30,
+     "sessions": 18,
+     "level": 8,
+     "stage": 1,
+     "forgeXp": 12992,
+     "topRating": 16.2,
+     "attributes": {
+      "power": 16.2,
+      "fortitude": 12.9,
+      "agility": 3,
+      "endurance": 5.1,
+      "dexterity": 6.1,
+      "mastery": 9.9
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 2,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.46310544944020937,
+      "chestMass": 0.46310544944020937,
+      "legMass": 0.23522367612458395,
+      "shoulderWidth": 0.4712671239550053,
+      "leanness": 0,
+      "posture": 0.08423912327667438
+     },
+     "xpPerSession": 721.7777777777778,
+     "itemUnlocks": 6
+    },
+    "90": {
+     "days": 90,
+     "sessions": 50,
+     "level": 15,
+     "stage": 2,
+     "forgeXp": 36225,
+     "topRating": 32.5,
+     "attributes": {
+      "power": 32.5,
+      "fortitude": 26.4,
+      "agility": 3,
+      "endurance": 8.7,
+      "dexterity": 11.1,
+      "mastery": 20.5
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.8008378006794232,
+      "chestMass": 0.8008378006794232,
+      "legMass": 0.5740304865734276,
+      "shoulderWidth": 0.6729726156017544,
+      "leanness": 0,
+      "posture": 0.22430819795352397
+     },
+     "xpPerSession": 724.5,
+     "itemUnlocks": 8
+    },
+    "365": {
+     "days": 365,
+     "sessions": 204,
+     "level": 36,
+     "stage": 3,
+     "forgeXp": 147395,
+     "topRating": 65,
+     "attributes": {
+      "power": 65,
+      "fortitude": 57.6,
+      "agility": 3,
+      "endurance": 22.6,
+      "dexterity": 29.1,
+      "mastery": 48.8
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.9986521284649327,
+      "chestMass": 0.9986521284649327,
+      "legMass": 0.9677618985143779,
+      "shoulderWidth": 0.7917438518654365,
+      "leanness": 0,
+      "posture": 0.6429930394308526
+     },
+     "xpPerSession": 722.5245098039215,
+     "itemUnlocks": 8
+    }
+   },
+   "stageDays": {
+    "1": 7,
+    "2": 56,
+    "3": 193
+   },
+   "tierDays": [
+    "iron1@d3",
+    "iron2@d21",
+    "iron3@d74"
+   ],
+   "monotone": true
+  },
+  "steady3": {
+   "id": "steady3",
+   "label": "Steady 3x60 every week (same total volume as recovery weeks)",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 3,
+     "level": 3,
+     "stage": 0,
+     "forgeXp": 2208,
+     "topRating": 5.5,
+     "attributes": {
+      "power": 5.5,
+      "fortitude": 4.8,
+      "agility": 3,
+      "endurance": 3.4,
+      "dexterity": 3.5,
+      "mastery": 4.4
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.09833685825217642,
+      "chestMass": 0.09833685825217642,
+      "legMass": 0.04633588476959016,
+      "shoulderWidth": 0.2521374165271073,
+      "leanness": 0,
+      "posture": 0.016856315365090357
+     },
+     "xpPerSession": 736,
+     "itemUnlocks": 2
+    },
+    "30": {
+     "days": 30,
+     "sessions": 13,
+     "level": 7,
+     "stage": 1,
+     "forgeXp": 10664,
+     "topRating": 14.1,
+     "attributes": {
+      "power": 14.1,
+      "fortitude": 11.3,
+      "agility": 3,
+      "endurance": 4.7,
+      "dexterity": 5.5,
+      "mastery": 8.8
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 2,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.40841928271715344,
+      "chestMass": 0.40841928271715344,
+      "legMass": 0.18731057216432023,
+      "shoulderWidth": 0.4388314470275138,
+      "leanness": 0,
+      "posture": 0.07039916997420725
+     },
+     "xpPerSession": 820.3076923076923,
+     "itemUnlocks": 5
+    },
+    "90": {
+     "days": 90,
+     "sessions": 37,
+     "level": 14,
+     "stage": 2,
+     "forgeXp": 30743,
+     "topRating": 29.3,
+     "attributes": {
+      "power": 29.3,
+      "fortitude": 23.6,
+      "agility": 3,
+      "endurance": 7.7,
+      "dexterity": 9.9,
+      "mastery": 17.6
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.7715152280207995,
+      "chestMass": 0.7715152280207995,
+      "legMass": 0.4676544657474917,
+      "shoulderWidth": 0.6563488283368785,
+      "leanness": 0,
+      "posture": 0.1837217585743901
+     },
+     "xpPerSession": 830.8918918918919,
+     "itemUnlocks": 8
+    },
+    "365": {
+     "days": 365,
+     "sessions": 148,
+     "level": 33,
+     "stage": 3,
+     "forgeXp": 124096,
+     "topRating": 61.2,
+     "attributes": {
+      "power": 61.2,
+      "fortitude": 53.5,
+      "agility": 3,
+      "endurance": 19.7,
+      "dexterity": 26,
+      "mastery": 43
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.9970870613358843,
+      "chestMass": 0.9970870613358843,
+      "legMass": 0.9293823382966961,
+      "shoulderWidth": 0.7914205199803006,
+      "leanness": 0,
+      "posture": 0.5542513273350398
+     },
+     "xpPerSession": 838.4864864864865,
+     "itemUnlocks": 8
+    }
+   },
+   "stageDays": {
+    "1": 7,
+    "2": 67,
+    "3": 228
+   },
+   "tierDays": [
+    "iron1@d4",
+    "iron2@d25",
+    "iron3@d88"
+   ],
+   "monotone": true
+  },
+  "excessive": {
+   "id": "excessive",
+   "label": "Excessive 2x150/day",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 14,
+     "level": 4,
+     "stage": 1,
+     "forgeXp": 3397,
+     "topRating": 6.7,
+     "attributes": {
+      "power": 6.7,
+      "fortitude": 5.8,
+      "agility": 3,
+      "endurance": 3.6,
+      "dexterity": 3.8,
+      "mastery": 4.7
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.09635101571449622,
+      "chestMass": 0.09635101571449622,
+      "legMass": 0.11648764220259655,
+      "shoulderWidth": 0.24616423568597673,
+      "leanness": 0,
+      "posture": 0.019801326693244747
+     },
+     "xpPerSession": 485.2857142857143,
+     "itemUnlocks": 3
+    },
+    "30": {
+     "days": 30,
+     "sessions": 60,
+     "level": 10,
+     "stage": 1,
+     "forgeXp": 16186,
+     "topRating": 18.5,
+     "attributes": {
+      "power": 18.5,
+      "fortitude": 15,
+      "agility": 3,
+      "endurance": 6,
+      "dexterity": 6.8,
+      "mastery": 9.9
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 2,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.3824661712448608,
+      "chestMass": 0.3824661712448608,
+      "legMass": 0.44607791892181214,
+      "shoulderWidth": 0.4178210192251151,
+      "leanness": 0,
+      "posture": 0.08423912327667438
+     },
+     "xpPerSession": 505.8125,
+     "itemUnlocks": 7
+    },
+    "90": {
+     "days": 90,
+     "sessions": 180,
+     "level": 17,
+     "stage": 2,
+     "forgeXp": 44161,
+     "topRating": 36.2,
+     "attributes": {
+      "power": 36.2,
+      "fortitude": 30.1,
+      "agility": 3,
+      "endurance": 10.8,
+      "dexterity": 12.7,
+      "mastery": 20.9
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.7320850539388213,
+      "chestMass": 0.7320850539388213,
+      "legMass": 0.8001223800557039,
+      "shoulderWidth": 0.6276046586205717,
+      "leanness": 0,
+      "posture": 0.22894841419643375
+     },
+     "xpPerSession": 485.2857142857143,
+     "itemUnlocks": 8
+    },
+    "365": {
+     "days": 365,
+     "sessions": 730,
+     "level": 41,
+     "stage": 3,
+     "forgeXp": 177943,
+     "topRating": 68.7,
+     "attributes": {
+      "power": 68.7,
+      "fortitude": 62.1,
+      "agility": 3,
+      "endurance": 28.3,
+      "dexterity": 32.9,
+      "mastery": 49.2
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.9950647051301038,
+      "chestMass": 0.9950647051301038,
+      "legMass": 0.9984720449405118,
+      "shoulderWidth": 0.7853988514649504,
+      "leanness": 0,
+      "posture": 0.6483081806219331
+     },
+     "xpPerSession": 486.1830601092896,
+     "itemUnlocks": 8
+    }
+   },
+   "stageDays": {
+    "1": 2,
+    "2": 43,
+    "3": 156
+   },
+   "tierDays": [
+    "iron1@d1",
+    "iron2@d15",
+    "iron3@d58"
+   ],
+   "monotone": true
+  },
+  "spammer": {
+   "id": "spammer",
+   "label": "Trivial spammer 10x5min/day",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 70,
+     "level": 1,
+     "stage": 0,
+     "forgeXp": 0,
+     "topRating": 3,
+     "attributes": {
+      "power": 3,
+      "fortitude": 3,
+      "agility": 3,
+      "endurance": 3,
+      "dexterity": 3,
+      "mastery": 3
+     },
+     "archetype": "balanced",
+     "familyTier": {
+      "iron": 0,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0,
+      "chestMass": 0,
+      "legMass": 0,
+      "shoulderWidth": 0,
+      "leanness": 0,
+      "posture": 0
+     },
+     "xpPerSession": 0,
+     "itemUnlocks": 0
+    },
+    "30": {
+     "days": 30,
+     "sessions": 300,
+     "level": 1,
+     "stage": 0,
+     "forgeXp": 0,
+     "topRating": 3,
+     "attributes": {
+      "power": 3,
+      "fortitude": 3,
+      "agility": 3,
+      "endurance": 3,
+      "dexterity": 3,
+      "mastery": 3
+     },
+     "archetype": "balanced",
+     "familyTier": {
+      "iron": 0,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0,
+      "chestMass": 0,
+      "legMass": 0,
+      "shoulderWidth": 0,
+      "leanness": 0,
+      "posture": 0
+     },
+     "xpPerSession": 0,
+     "itemUnlocks": 0
+    },
+    "90": {
+     "days": 90,
+     "sessions": 900,
+     "level": 1,
+     "stage": 0,
+     "forgeXp": 0,
+     "topRating": 3,
+     "attributes": {
+      "power": 3,
+      "fortitude": 3,
+      "agility": 3,
+      "endurance": 3,
+      "dexterity": 3,
+      "mastery": 3
+     },
+     "archetype": "balanced",
+     "familyTier": {
+      "iron": 0,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0,
+      "chestMass": 0,
+      "legMass": 0,
+      "shoulderWidth": 0,
+      "leanness": 0,
+      "posture": 0
+     },
+     "xpPerSession": 0,
+     "itemUnlocks": 0
+    },
+    "365": {
+     "days": 365,
+     "sessions": 3650,
+     "level": 1,
+     "stage": 0,
+     "forgeXp": 0,
+     "topRating": 3,
+     "attributes": {
+      "power": 3,
+      "fortitude": 3,
+      "agility": 3,
+      "endurance": 3,
+      "dexterity": 3,
+      "mastery": 3
+     },
+     "archetype": "balanced",
+     "familyTier": {
+      "iron": 0,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0,
+      "chestMass": 0,
+      "legMass": 0,
+      "shoulderWidth": 0,
+      "leanness": 0,
+      "posture": 0
+     },
+     "xpPerSession": 0,
+     "itemUnlocks": 0
+    }
+   },
+   "stageDays": {},
+   "tierDays": [],
+   "monotone": true
+  },
+  "duplicates": {
+   "id": "duplicates",
+   "label": "Athlete, every session logged 3x",
+   "snaps": {
+    "7": {
+     "days": 7,
+     "sessions": 6,
+     "level": 4,
+     "stage": 1,
+     "forgeXp": 3396,
+     "topRating": 6.8,
+     "attributes": {
+      "power": 6.8,
+      "fortitude": 5.8,
+      "agility": 3,
+      "endurance": 3.5,
+      "dexterity": 3.8,
+      "mastery": 5.1
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 1,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.15623273217004485,
+      "chestMass": 0.15623273217004485,
+      "legMass": 0.061860152558626647,
+      "shoulderWidth": 0.2877399922224434,
+      "leanness": 0,
+      "posture": 0.025664910391250628
+     },
+     "xpPerSession": 566,
+     "itemUnlocks": 3
+    },
+    "30": {
+     "days": 30,
+     "sessions": 26,
+     "level": 9,
+     "stage": 1,
+     "forgeXp": 15203,
+     "topRating": 18.2,
+     "attributes": {
+      "power": 18.2,
+      "fortitude": 14.4,
+      "agility": 3,
+      "endurance": 5.3,
+      "dexterity": 6.6,
+      "mastery": 11.6
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 2,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.5519049930653248,
+      "chestMass": 0.5519049930653248,
+      "legMass": 0.22017636980422306,
+      "shoulderWidth": 0.5259200960389636,
+      "leanness": 0,
+      "posture": 0.10595574249964279
+     },
+     "xpPerSession": 584.7307692307693,
+     "itemUnlocks": 6
+    },
+    "90": {
+     "days": 90,
+     "sessions": 76,
+     "level": 17,
+     "stage": 2,
+     "forgeXp": 43859,
+     "topRating": 36.7,
+     "attributes": {
+      "power": 36.7,
+      "fortitude": 29.9,
+      "agility": 3,
+      "endurance": 9.4,
+      "dexterity": 12.6,
+      "mastery": 24.7
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.8894174366231061,
+      "chestMass": 0.8894174366231061,
+      "legMass": 0.5582450666046077,
+      "shoulderWidth": 0.7277006300816713,
+      "leanness": 0,
+      "posture": 0.2825126771455567
+     },
+     "xpPerSession": 577.0921052631579,
+     "itemUnlocks": 8
+    },
+    "365": {
+     "days": 365,
+     "sessions": 302,
+     "level": 41,
+     "stage": 3,
+     "forgeXp": 175638,
+     "topRating": 69.1,
+     "attributes": {
+      "power": 69.1,
+      "fortitude": 61.8,
+      "agility": 3,
+      "endurance": 24.3,
+      "dexterity": 32.6,
+      "mastery": 54.9
+     },
+     "archetype": "iron",
+     "familyTier": {
+      "iron": 3,
+      "gale": 0,
+      "flow": 0
+     },
+     "morphology": {
+      "armMass": 0.9998834303289064,
+      "chestMass": 0.9998834303289064,
+      "legMass": 0.9532431144686674,
+      "shoulderWidth": 0.7943605445073434,
+      "leanness": 0,
+      "posture": 0.7339311050061934
+     },
+     "xpPerSession": 581.5827814569536,
+     "itemUnlocks": 8
+    }
+   },
+   "stageDays": {
+    "1": 4,
+    "2": 44,
+    "3": 162
+   },
+   "tierDays": [
+    "iron1@d2",
+    "iron2@d16",
+    "iron3@d60"
+   ],
+   "monotone": true
+  }
+ },
+ "extras": {
+  "rekindle": {
+   "returns": 2,
+   "bonusLines": 6,
+   "ratio": 1.485323826500297
+  },
+  "duplicates": {
+   "dupLines": 604,
+   "logged": 906,
+   "sameXp": true
+  }
+ }
+}

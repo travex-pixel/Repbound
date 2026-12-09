@@ -1,0 +1,762 @@
+[
+ {
+  "group": "Pacing",
+  "id": "beginner-trained",
+  "label": "Beginner 3x45: Trained (day)",
+  "value": 11,
+  "lo": 10,
+  "hi": 21,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Pacing",
+  "id": "beginner-forged",
+  "label": "Beginner 3x45: Forged (day)",
+  "value": 95,
+  "lo": 75,
+  "hi": 120,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Pacing",
+  "id": "beginner-asc",
+  "label": "Beginner 3x45: Ascendant (day)",
+  "value": 338,
+  "lo": 270,
+  "hi": 365,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Pacing",
+  "id": "athlete-trained",
+  "label": "Athlete 6x60: Trained (day)",
+  "value": 4,
+  "lo": 3,
+  "hi": 10,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Pacing",
+  "id": "athlete-forged",
+  "label": "Athlete 6x60: Forged (day)",
+  "value": 44,
+  "lo": 35,
+  "hi": 60,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Pacing",
+  "id": "athlete-asc",
+  "label": "Athlete 6x60: Ascendant (day)",
+  "value": 162,
+  "lo": 130,
+  "hi": 200,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Anti-abuse",
+  "id": "excessive",
+  "label": "Excessive 2x150/day XP / athlete XP, 90 d",
+  "value": 1.0068857019083883,
+  "lo": 0,
+  "hi": 1.35,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Anti-abuse",
+  "id": "spam",
+  "label": "Trivial spammer (10x5 min/day) XP, 365 d",
+  "value": 0,
+  "lo": 0,
+  "hi": 0,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Anti-abuse",
+  "id": "dup-xp",
+  "label": "Duplicate entries add XP over the single log (athlete), 365 d",
+  "value": 0,
+  "lo": 0,
+  "hi": 0,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Anti-abuse",
+  "id": "dup-lines",
+  "label": "Duplicate logs earn nothing and say so (share of extra logs)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Recovery",
+  "id": "rec-90",
+  "label": "Recovery-weeks XP / same-volume steady 3x60 XP, 90 d",
+  "value": 0.91656637283284,
+  "lo": 0.85,
+  "hi": 1.15,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Recovery",
+  "id": "rec-365",
+  "label": "Recovery-weeks XP / same-volume steady 3x60 XP, 365 d",
+  "value": 0.9018582387828777,
+  "lo": 0.85,
+  "hi": 1.15,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Recovery",
+  "id": "rec-never-loses",
+  "label": "Recovery weeks: XP, level, ratings, family points never fall (weekly checks; 1 = true)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Recovery",
+  "id": "ret-never-loses",
+  "label": "Returner: nothing is ever lost across the months off (1 = true)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Recovery",
+  "id": "rekindle-lines",
+  "label": "Rekindle: bonus on exactly the first 3 sessions after each return (share)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Recovery",
+  "id": "rekindle-ratio",
+  "label": "Rekindle: first 3 sessions back earn this many times the next 3",
+  "value": 1.485323826500297,
+  "lo": 1.3,
+  "hi": 1.7,
+  "unit": "x",
+  "pass": true
+ },
+ {
+  "group": "Ratings",
+  "id": "beginner-top",
+  "label": "Beginner top rating at 365 d",
+  "value": 51.5,
+  "lo": 35,
+  "hi": 55,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Ratings",
+  "id": "athlete-top",
+  "label": "Athlete top rating at 365 d",
+  "value": 69.1,
+  "lo": 60,
+  "hi": 80,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Ratings",
+  "id": "max-top",
+  "label": "Highest rating any profile reaches at 365 d",
+  "value": 69.3,
+  "lo": 0,
+  "hi": 95,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Archetype",
+  "id": "arch-athlete",
+  "label": "Lifter ends as iron (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Archetype",
+  "id": "arch-runner",
+  "label": "Runner ends as gale (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Archetype",
+  "id": "arch-bodyweight",
+  "label": "Bodyweight athlete ends as flow (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Archetype",
+  "id": "arch-racket",
+  "label": "Racket player ends as flow+gale (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Archetype",
+  "id": "arch-hybrid",
+  "label": "Balanced hybrid ends as balanced (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Archetype",
+  "id": "arch-gale-iron",
+  "label": "Gale+iron hybrid ends as gale+iron (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Archetype",
+  "id": "arch-flow-iron",
+  "label": "Flow+iron hybrid ends as flow+iron (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Archetype",
+  "id": "arch-flow-gale",
+  "label": "Flow+gale hybrid ends as flow+gale (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Boss",
+  "id": "boss1-aggressive",
+  "label": "Tier 1 (L2 heroes), aggressive: win rate",
+  "value": 0.8233333333333334,
+  "lo": 0.7,
+  "hi": 0.85,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Boss",
+  "id": "boss1-measured",
+  "label": "Tier 1 (L2 heroes), measured: win rate",
+  "value": 0.7400000000000001,
+  "lo": 0.7,
+  "hi": 0.85,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Boss",
+  "id": "boss1-defensive",
+  "label": "Tier 1 (L2 heroes), defensive: win rate",
+  "value": 0.7483333333333334,
+  "lo": 0.7,
+  "hi": 0.85,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Boss",
+  "id": "boss1-median",
+  "label": "Tier 1: median fight length (s)",
+  "value": 27.95,
+  "lo": 25,
+  "hi": 50,
+  "unit": "s",
+  "pass": true
+ },
+ {
+  "group": "Boss",
+  "id": "boss2-aggressive",
+  "label": "Tier 2 (L6-10 heroes), aggressive: win rate",
+  "value": 0.5877777777777777,
+  "lo": 0.45,
+  "hi": 0.65,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Boss",
+  "id": "boss2-measured",
+  "label": "Tier 2 (L6-10 heroes), measured: win rate",
+  "value": 0.5127777777777778,
+  "lo": 0.45,
+  "hi": 0.65,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Boss",
+  "id": "boss2-defensive",
+  "label": "Tier 2 (L6-10 heroes), defensive: win rate",
+  "value": 0.558888888888889,
+  "lo": 0.45,
+  "hi": 0.65,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Boss",
+  "id": "boss2-median",
+  "label": "Tier 2: median fight length (s)",
+  "value": 27.4,
+  "lo": 25,
+  "hi": 50,
+  "unit": "s",
+  "pass": true
+ },
+ {
+  "group": "Boss",
+  "id": "boss3-aggressive",
+  "label": "Tier 3 (L15-24 heroes), aggressive: win rate",
+  "value": 0.5520833333333334,
+  "lo": 0.4,
+  "hi": 0.6,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Boss",
+  "id": "boss3-measured",
+  "label": "Tier 3 (L15-24 heroes), measured: win rate",
+  "value": 0.5062500000000002,
+  "lo": 0.4,
+  "hi": 0.6,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Boss",
+  "id": "boss3-defensive",
+  "label": "Tier 3 (L15-24 heroes), defensive: win rate",
+  "value": 0.5695833333333334,
+  "lo": 0.4,
+  "hi": 0.6,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Boss",
+  "id": "boss3-median",
+  "label": "Tier 3: median fight length (s)",
+  "value": 26,
+  "lo": 25,
+  "hi": 50,
+  "unit": "s",
+  "pass": true
+ },
+ {
+  "group": "Duels",
+  "id": "pair-min",
+  "label": "Balanced duels: weakest archetype pairing (gale+iron vs gale)",
+  "value": 0.35833333333333334,
+  "lo": 0.35,
+  "hi": 0.65,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Duels",
+  "id": "pair-max",
+  "label": "Balanced duels: strongest archetype pairing (gale vs gale+iron)",
+  "value": 0.6416666666666667,
+  "lo": 0.35,
+  "hi": 0.65,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Duels",
+  "id": "arch-max",
+  "label": "Highest archetype average win rate",
+  "value": 0.5328703703703703,
+  "lo": 0,
+  "hi": 0.6,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Duels",
+  "id": "arch-min",
+  "label": "Lowest archetype average win rate",
+  "value": 0.46782407407407406,
+  "lo": 0.4,
+  "hi": 1,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Duels",
+  "id": "tactic-max",
+  "label": "Highest tactic average win rate",
+  "value": 0.5671768707482994,
+  "lo": 0,
+  "hi": 0.58,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Duels",
+  "id": "tactic-min",
+  "label": "Lowest tactic average win rate",
+  "value": 0.4636904761904762,
+  "lo": 0.42,
+  "hi": 1,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Duels",
+  "id": "sig-max",
+  "label": "Highest signature win rate (no dominant signature)",
+  "value": 0.5782312925170068,
+  "lo": 0,
+  "hi": 0.6,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Duels",
+  "id": "sig-min",
+  "label": "Lowest signature win rate",
+  "value": 0.47346938775510206,
+  "lo": 0.4,
+  "hi": 1,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Duels",
+  "id": "duel-median",
+  "label": "Median balanced duel length (s)",
+  "value": 23.1,
+  "lo": 20,
+  "hi": 45,
+  "unit": "s",
+  "pass": true
+ },
+ {
+  "group": "Duels",
+  "id": "crit-share",
+  "label": "Crit share of damage dealt",
+  "value": 0.2552404795517626,
+  "lo": 0.1,
+  "hi": 0.3,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "gap-10",
+  "label": "Friendly: level 20 hero beats level 10 hero",
+  "value": 0.9638605442176871,
+  "lo": 0.8,
+  "hi": 0.97,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "gap-15",
+  "label": "Friendly: level 25 hero beats level 15 hero",
+  "value": 0.9277210884353742,
+  "lo": 0.8,
+  "hi": 0.97,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "gap-20",
+  "label": "Friendly: level 30 hero beats level 20 hero",
+  "value": 0.9056122448979592,
+  "lo": 0.8,
+  "hi": 0.97,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "mirror-6",
+  "label": "Equal level 6, identical heroes: left-hand seat wins",
+  "value": 0.49603174603174605,
+  "lo": 0.45,
+  "hi": 0.55,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "equal-min-6",
+  "label": "Equal level 6: weakest single profile vs the rest",
+  "value": 0.4583333333333333,
+  "lo": 0.3,
+  "hi": 0.7,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "equal-max-6",
+  "label": "Equal level 6: strongest single profile vs the rest",
+  "value": 0.6319444444444444,
+  "lo": 0.3,
+  "hi": 0.7,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "mirror-10",
+  "label": "Equal level 10, identical heroes: left-hand seat wins",
+  "value": 0.5059523809523809,
+  "lo": 0.45,
+  "hi": 0.55,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "equal-min-10",
+  "label": "Equal level 10: weakest single profile vs the rest",
+  "value": 0.375,
+  "lo": 0.3,
+  "hi": 0.7,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "equal-max-10",
+  "label": "Equal level 10: strongest single profile vs the rest",
+  "value": 0.6736111111111112,
+  "lo": 0.3,
+  "hi": 0.7,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "mirror-15",
+  "label": "Equal level 15, identical heroes: left-hand seat wins",
+  "value": 0.4975198412698413,
+  "lo": 0.45,
+  "hi": 0.55,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "equal-min-15",
+  "label": "Equal level 15: weakest single profile vs the rest",
+  "value": 0.3402777777777778,
+  "lo": 0.3,
+  "hi": 0.7,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "equal-max-15",
+  "label": "Equal level 15: strongest single profile vs the rest",
+  "value": 0.5625,
+  "lo": 0.3,
+  "hi": 0.7,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "mirror-20",
+  "label": "Equal level 20, identical heroes: left-hand seat wins",
+  "value": 0.49007936507936506,
+  "lo": 0.45,
+  "hi": 0.55,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "equal-min-20",
+  "label": "Equal level 20: weakest single profile vs the rest",
+  "value": 0.4097222222222222,
+  "lo": 0.3,
+  "hi": 0.7,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "equal-max-20",
+  "label": "Equal level 20: strongest single profile vs the rest",
+  "value": 0.6180555555555556,
+  "lo": 0.3,
+  "hi": 0.7,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "equal-avg-min",
+  "label": "Equal level (6 to 20): weakest profile's average vs the rest (bodyweight)",
+  "value": 0.4375,
+  "lo": 0.4,
+  "hi": 0.6,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Friendly",
+  "id": "equal-avg-max",
+  "label": "Equal level (6 to 20): strongest profile's average vs the rest (hybrid)",
+  "value": 0.5989583333333333,
+  "lo": 0.4,
+  "hi": 0.6,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Equipment",
+  "id": "gear",
+  "label": "Best-in-slot vs starter kit at equal attributes (level 20)",
+  "value": 0.6678571428571428,
+  "lo": 0.55,
+  "hi": 0.75,
+  "unit": "%",
+  "pass": true
+ },
+ {
+  "group": "Demo",
+  "id": "demo-day1-stage",
+  "label": "day1 stage is Novice (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Demo",
+  "id": "demo-iron-week2-stage",
+  "label": "iron-week2 stage is Trained (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Demo",
+  "id": "demo-iron-week2-arch",
+  "label": "iron-week2 archetype is iron (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Demo",
+  "id": "demo-gale-developed-stage",
+  "label": "gale-developed stage is Forged (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Demo",
+  "id": "demo-gale-developed-arch",
+  "label": "gale-developed archetype is gale (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Demo",
+  "id": "demo-flow-developed-stage",
+  "label": "flow-developed stage is Forged (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Demo",
+  "id": "demo-flow-developed-arch",
+  "label": "flow-developed archetype is flow (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Demo",
+  "id": "demo-hybrid-advanced-stage",
+  "label": "hybrid-advanced stage is Ascendant (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ },
+ {
+  "group": "Demo",
+  "id": "demo-hybrid-advanced-arch",
+  "label": "hybrid-advanced archetype is gale+iron (1 = yes)",
+  "value": 1,
+  "lo": 1,
+  "hi": 1,
+  "unit": "",
+  "pass": true
+ }
+]

@@ -189,7 +189,7 @@ const FRIEND_PROFILES: TrainingProfileId[] = ['athlete', 'runner', 'bodyweight',
 
 export function runFriendly(levels: number[], seeds: number) {
   const gap: { level: number; rate: number; n: number }[] = [];
-  const equal: { level: number; byProfile: Record<string, number>; mean: number; n: number }[] = [];
+  const equal: { level: number; byProfile: Record<string, number>; mean: number; mirror: number; n: number }[] = [];
   for (const L of levels) {
     // equal level: each profile's average result against all the others
     const prof: Record<string, { w: number; n: number }> = {};
@@ -206,9 +206,22 @@ export function runFriendly(levels: number[], seeds: number) {
         }
       }
     }
+    // mirror: identical heroes, so any deviation from 50% is seating bias
+    const mir = { w: 0, n: 0 };
+    for (const P of FRIEND_PROFILES) {
+      const hp = heroAtLevel(P, L);
+      if (!hp) continue;
+      for (const t of TACTICS) {
+        const a = specFor(hp, t, 'a'), b = specFor(hp, t, 'b');
+        for (let i = 0; i < seeds * 12; i++) {
+          const f = run(a, b, hashSeed('mir', P, L, t, i), 'friendly');
+          mir.w += f.winner === 'a' ? 1 : f.winner === 'draw' ? 0.5 : 0; mir.n++;
+        }
+      }
+    }
     const byProfile = Object.fromEntries(Object.entries(prof).map(([k, v]) => [k, v.w / v.n]));
     const vals = Object.values(byProfile);
-    equal.push({ level: L, byProfile, mean: vals.reduce((s, v) => s + v, 0) / (vals.length || 1), n: Object.values(prof).reduce((s, v) => s + v.n, 0) });
+    equal.push({ level: L, byProfile, mean: vals.reduce((s, v) => s + v, 0) / (vals.length || 1), mirror: mir.w / (mir.n || 1), n: Object.values(prof).reduce((s, v) => s + v.n, 0) });
     // gap of 10: higher level (any profile) against lower (any other profile), both seatings
     const agg = { w: 0, n: 0 };
     for (const P of FRIEND_PROFILES) for (const Q of FRIEND_PROFILES) {

@@ -31,9 +31,11 @@ export const bestInSlot = (): ItemDef[] => bestPerSlot(allItems());
 const ACTIVES: Record<FamilyId, string[]> = { iron: ['ember-cleave', 'bulwark'], gale: ['gale-step', 'second-wind'], flow: ['riposte', 'centred-mind'] };
 const SIG: Record<FamilyId, string> = { iron: 'forgefall', gale: 'tempest-rush', flow: 'lotus-cascade' };
 
-/** A sensible loadout for a family order (primary first); `pure` takes both abilities from the primary family. */
+/** A sensible loadout for a family order (primary first). Pure: both abilities from the primary family. Hybrid: the active of each of its two families. */
 export function loadoutFor(order: FamilyId[], pure: boolean, tactic: Tactic): Loadout {
   const [p, s] = order;
+  // Iron+flow takes Riposte and Bulwark: Ember Cleave plus Riposte is two actives with no defence and loses to everything.
+  if (!pure && [p, s].every((f) => f === 'iron' || f === 'flow')) return { abilities: ['riposte', 'bulwark'], signature: SIG.flow, tactic };
   const abilities = pure ? [...ACTIVES[p]] : [ACTIVES[p][0], ACTIVES[s][0]];
   return { abilities, signature: SIG[p], tactic };
 }

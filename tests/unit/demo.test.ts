@@ -90,3 +90,17 @@ describe('demo profiles use catalogue exercises', () => {
     }
   });
 });
+
+import { computeProgress } from '../../src/core/progression';
+describe('demo profiles land on their documented stage and archetype', () => {
+  const want: Record<string, [number, string | null]> = {
+    day1: [0, null], 'iron-week2': [1, 'iron'], 'gale-developed': [2, 'gale'], 'flow-developed': [2, 'flow'], 'hybrid-advanced': [3, 'gale+iron'],
+  };
+  for (const p of generateAllDemoProfiles('2026-12-09T07:30:00+10:00')) {
+    it(p.id, () => {
+      const pr = computeProgress(p.workouts);
+      expect(pr.stage).toBe(want[p.id][0]);
+      if (want[p.id][1]) expect(pr.archetype.id).toBe(want[p.id][1]);
+    });
+  }
+});

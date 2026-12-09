@@ -27,7 +27,7 @@ async function getBundle(): Promise<string> {
 const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); };
 window.__heads = (specs) => specs.map((s) => {
   try {
-    const look = { appearance: Object.assign({ skinTone: 2, hairColor: 0, hairStyle: 0, build: 0.5, eyeColor: 1 }, s.app), morphology: { armMass: .5, chestMass: .5, legMass: .5, shoulderWidth: .5, leanness: .5, posture: .5 }, stage: 1, archetypeId: 'iron', primaryFamily: 'iron', palette: 'iron', layers: s.layers || [], weaponKind: 'fists', aura: 0, dress: 'minimal' };
+    const look = { appearance: Object.assign({ skinTone: 2, hairColor: 0, hairStyle: 0, build: 0.5, eyeColor: 1 }, s.app), morphology: { armMass: .5, chestMass: .5, legMass: .5, shoulderWidth: .5, leanness: .5, posture: .5 }, stage: 1, archetypeId: 'iron', primaryFamily: 'iron', palette: 'iron', layers: s.layers || [], weaponKind: 'fists', aura: 0, dress: 'gear' };
     const r = new HeroRig(look, undefined, 1);
     r.shadow = false; r.rim = 0; r.reducedMotion = true;
     r.setExpression(s.expr || 'neutral');
@@ -249,11 +249,18 @@ describe.skipIf(!hasChromium)('head rendering (real canvas in headless Chromium)
 
   it('the headband stays on every hairstyle of both frames', async () => {
     const shots = await heads(FRAMES.flatMap((frame) => Array.from({ length: 6 }, (_, k): Spec => ({ app: { frame, hairStyle: k, hairColor: 5 } }))));
-    for (const s of shots) {
+    for (const [n, s] of shots.entries()) {
       const px = Buffer.from(s.px, 'base64');
+      // band pixels above the skull centre only (rows 0..25 of the head window), so collar and outfit colours
+      // below the head never count; long hair covers more of the band on some styles, so a few pixels suffice
       let band = 0;
-      for (let i = 0; i < px.length; i += 4) if (px[i + 3] === 255 && [[0xf1, 0xe8, 0xd2], [0xc9, 0xbf, 0x9f]].some(([r, g, b]) => Math.abs(px[i] - r) < 20 && Math.abs(px[i + 1] - g) < 20 && Math.abs(px[i + 2] - b) < 20)) band++;
-      expect(band).toBeGreaterThan(10);
+      for (let y = 0; y < 26; y++) {
+        for (let x = 0; x < s.w; x++) {
+          const i = (y * s.w + x) * 4;
+          if (px[i + 3] === 255 && [[0xf1, 0xe8, 0xd2], [0xc9, 0xbf, 0x9f]].some(([r, g, b]) => Math.abs(px[i] - r) < 20 && Math.abs(px[i + 1] - g) < 20 && Math.abs(px[i + 2] - b) < 20)) band++;
+        }
+      }
+      expect(band, `${FRAMES[Math.floor(n / 6)]} style ${n % 6}`).toBeGreaterThanOrEqual(5);
     }
   });
 });

@@ -1,4 +1,5 @@
-import type { BoneId, Morphology, Stage } from '../../core/types';
+import type { BodyFrame, BoneId, Morphology, MuscleRecord, Stage } from '../../core/types';
+import { muscleMorphOf } from '../../core/character/physique';
 import { CH } from './pose';
 
 /** Affine matrix [a,b,c,d,e,f] as for ctx.setTransform. */
@@ -36,13 +37,19 @@ export function clampMorph(m: Morphology): Morphology {
   };
 }
 
-/** Max width growth from morphology: +60% over the base frame. */
-export const MAX_WIDTH_GROWTH = 0.6;
-/** Width at morphology 0 as a fraction of the base frame, so 0 and 1 are visibly different bodies (0.82x to 1.6x). */
+/**
+ * Width ceiling: the widest region of a fully trained specialist is at most 2x the base frame, and a region at size 0 is
+ * at least MIN_WIDTH of it. Each group has its own range below; these two bound all of them.
+ */
+export const MAX_WIDTH_GROWTH = 1.0;
 export const MIN_WIDTH = 0.82;
-const widthK = (m: number): number => MIN_WIDTH + (1 + MAX_WIDTH_GROWTH - MIN_WIDTH) * m;
+/** Total height physique may add (torso + thigh + shin, size 0 to size 1), px. Head size never changes. */
+export const MAX_PHYSIQUE_HEIGHT = 2;
 
 export interface Dims {
+  frame: BodyFrame;
+  /** Per-group size, clamped 0..1 (the input of every width below). */
+  s: MuscleRecord;
   /** head radius (head is 2R wide) */
   R: number;
   torso: number;
@@ -54,17 +61,34 @@ export interface Dims {
   /** torso half width at the shoulders / waist */
   sw: number;
   waist: number;
-  /** arm and leg thickness (full width at the top of the limb) */
+  /** arms: upper-arm full width at its widest (biceps and triceps included), forearm full width at its widest */
   aw: number;
+  fw: number;
+  /** deltoid cap radius */
+  delt: number;
+  /** x offset of each shoulder joint from the spine: heavier arms stand a little off the torso */
+  armX: number;
+  /** chest: pec projection past the base front edge; bust: extra front curve of the female frame */
+  pec: number;
+  bust: number;
+  /** back: how far the lats flare past the shoulder line at the armpit */
+  lat: number;
+  /** pelvis half width at the waist line, glute projection behind it */
+  hip: number;
+  glute: number;
+  /** thigh full width at its top (quad sweep and hamstring included); calf full width at its peak */
   tw: number;
+  cw: number;
   /** hip x offset of each leg */
   stance: number;
   /** extra forward spine lean at rest (slouch), rad */
   slouch: number;
-  /** width factors actually applied (1..1.6), for sprite scaling */
+  /** width factors actually applied (1 = the frame's own base width), for sprite scaling and the outfit */
   fArm: number;
+  fFore: number;
   fChest: number;
   fLeg: number;
+  fCalf: number;
   /** stage outfit bulk added to the silhouette (px) */
   bulk: number;
 }
@@ -72,7 +96,7 @@ export interface Dims {
 /**
  * Growth in experience by stage (Novice, Trained, Forged, Ascendant): legs and torso lengthen and the arms follow
  * at half the rate, so the head (fixed, it carries the face) shrinks against the body. Not a judgement of build:
- * morphology still decides every width and mass. Feet stay on the ground origin, so only the top of the hero moves.
+ * physique still decides every width and mass. Feet stay on the ground origin, so only the top of the hero moves.
  */
 export const STAGE_LENGTH = [0.88, 0.98, 1.08, 1.2] as const;
 /** Extra forward spine slouch by stage (rad): the Novice stoops a little, the Ascendant stands straight. */
@@ -80,32 +104,87 @@ export const STAGE_SLOUCH = [0.1, 0.045, 0, -0.025] as const;
 /** Hip spacing by stage: a small, careful stance grows into a settled one. */
 const STAGE_STANCE = [0.78, 0.92, 1, 1.06] as const;
 
+/** The male frame at size 0.5, stage 2 lengths. Exported for the width and height tests. */
 export const BASE_DIMS = { R: 11, torso: 12, thighL: 7.8, shinL: 7.8, upperL: 6.6, foreL: 6.2, handR: 2.4, sw: 5.4, waist: 4.4, aw: 3.6, tw: 3.9 };
 
-/** Body dimensions for a morphology. Only widths, offsets and torso depth change; head and face never do. */
-export function dimsFor(morph: Morphology, stage: Stage = 0): Dims {
+/**
+ * One frame's construction numbers. Each frame is its own table: proportions, and for each muscle group the width at
+ * size 0 (lo) and size 1 (hi) as a multiple of the base width. Not derived from each other.
+ */
+interface FrameSpec {
+  torso: number; thighL: number; shinL: number; upperL: number; foreL: number; handR: number;
+  sw: number; waist: number; hip: number; aw: number; fw: number; tw: number; cw: number;
+  /** [size 0, size 1] width multiples */
+  wAw: readonly [number, number]; wFw: readonly [number, number];
+  wSh: readonly [number, number]; wCore: readonly [number, number]; wHip: readonly [number, number];
+  wTw: readonly [number, number]; wCw: readonly [number, number];
+  /** px: pec projection, lat flare, glute projection (size 0, size 1), bust, deltoid radius */
+  pec: readonly [number, number]; lat: readonly [number, number]; glute: readonly [number, number];
+  bust: readonly [number, number]; delt: readonly [number, number];
+  /** extra hip spacing of the legs (px) */
+  stanceAdd: number;
+}
+
+const MALE: FrameSpec = {
+  torso: 12, thighL: 7.8, shinL: 7.8, upperL: 6.6, foreL: 6.2, handR: 2.4,
+  sw: 5.4, waist: 4.4, hip: 4.7, aw: 3.6, fw: 3.2, tw: 3.9, cw: 3.1,
+  wAw: [0.82, 1.95], wFw: [0.84, 1.6], wSh: [0.82, 1.6], wCore: [0.86, 1.2], wHip: [0.92, 1.12],
+  wTw: [0.84, 1.85], wCw: [0.88, 1.62],
+  pec: [0, 3.6], lat: [0, 2.3], glute: [0.3, 2.2], bust: [0, 0], delt: [2.1, 5.2], stanceAdd: 0,
+};
+const FEMALE: FrameSpec = {
+  torso: 11.4, thighL: 8.1, shinL: 8.1, upperL: 6.4, foreL: 6.0, handR: 2.2,
+  sw: 4.6, waist: 3.5, hip: 5.5, aw: 3.0, fw: 2.7, tw: 4.1, cw: 2.8,
+  wAw: [0.84, 1.72], wFw: [0.86, 1.48], wSh: [0.84, 1.38], wCore: [0.9, 1.14], wHip: [0.95, 1.2],
+  wTw: [0.86, 1.8], wCw: [0.9, 1.56],
+  pec: [0, 2.6], lat: [0, 1.7], glute: [0.9, 3.2], bust: [1.5, 2.1], delt: [1.9, 4.3], stanceAdd: 0.5,
+};
+export const FRAME_SPECS: Record<BodyFrame, FrameSpec> = { male: MALE, female: FEMALE };
+
+const rng = (r: readonly [number, number], s: number): number => r[0] + (r[1] - r[0]) * s;
+
+/**
+ * Body dimensions for a morphology, stage, frame and stature (0..1, 0.5 neutral: +-3% length). Widths come from the
+ * per-group physique (muscleMorphOf: the aggregate Morphology still works); head and face never change, and
+ * physique adds at most MAX_PHYSIQUE_HEIGHT px of height.
+ */
+export function dimsFor(morph: Morphology, stage: Stage = 0, frame: BodyFrame = 'male', height = 0.5): Dims {
   const m = clampMorph(morph);
-  const fArm = widthK(m.armMass);
-  const fChest = widthK(0.65 * m.chestMass + 0.35 * m.shoulderWidth);
-  const fLeg = widthK(m.legMass);
-  const lean = 1 - 0.14 * m.leanness;
-  const g = STAGE_LENGTH[stage] ?? 1;
+  const phys = muscleMorphOf(morph);
+  const S = phys.size;
+  const F = FRAME_SPECS[frame] ?? MALE;
+  const g = (STAGE_LENGTH[stage] ?? 1) * (1 + (clamp01(height) - 0.5) * 0.06);
   const ga = 1 + (g - 1) * 0.5;
+  const aw = F.aw * rng(F.wAw, S.arms);
+  const tw = F.tw * rng(F.wTw, S.thighs);
+  const fw = F.fw * rng(F.wFw, S.forearms);
+  const cw = F.cw * rng(F.wCw, S.calves);
+  const sw = F.sw * rng(F.wSh, 0.55 * S.shoulders + 0.2 * S.back + 0.25 * S.chest);
   return {
+    frame, s: S,
     R: BASE_DIMS.R,
-    torso: (BASE_DIMS.torso + m.chestMass * 0.8) * g,
-    thighL: (BASE_DIMS.thighL + m.legMass * 0.4) * g,
-    shinL: (BASE_DIMS.shinL + m.legMass * 0.4) * g,
-    upperL: BASE_DIMS.upperL * ga,
-    foreL: BASE_DIMS.foreL * ga,
-    handR: BASE_DIMS.handR + m.armMass * 0.5,
-    sw: BASE_DIMS.sw * fChest * lean,
-    waist: BASE_DIMS.waist * widthK(m.chestMass * 0.8 + 0.1) * (1 - 0.25 * m.leanness),
-    aw: BASE_DIMS.aw * fArm,
-    tw: BASE_DIMS.tw * fLeg,
-    stance: (1.8 + m.posture * 1.4) * (STAGE_STANCE[stage] ?? 1),
+    torso: (F.torso + 0.6 * S.core + 0.2 * S.chest) * g,
+    thighL: (F.thighL + 0.4 * S.thighs) * g,
+    shinL: (F.shinL + 0.3 * S.calves) * g,
+    upperL: F.upperL * ga,
+    foreL: F.foreL * ga,
+    handR: F.handR + S.arms * 0.5,
+    sw,
+    waist: F.waist * rng(F.wCore, S.core),
+    aw,
+    fw,
+    delt: rng(F.delt, S.shoulders),
+    armX: sw * 0.42 + 0.22 * (aw - F.aw * 0.82),
+    pec: rng(F.pec, S.chest),
+    bust: rng(F.bust, S.chest),
+    lat: rng(F.lat, S.back),
+    hip: F.hip * rng(F.wHip, 0.6 * S.glutes + 0.4 * S.thighs),
+    glute: rng(F.glute, S.glutes),
+    tw,
+    cw,
+    stance: (1.8 + m.posture * 1.4 + S.thighs * 0.9 + F.stanceAdd) * (STAGE_STANCE[stage] ?? 1),
     slouch: (1 - m.posture) * 0.13 + (STAGE_SLOUCH[stage] ?? 0),
-    fArm, fChest, fLeg,
+    fArm: aw / F.aw, fFore: fw / F.fw, fChest: sw / F.sw, fLeg: tw / F.tw, fCalf: cw / F.cw,
     bulk: [0, 0.6, 1.4, 2.4][stage] ?? 0,
   };
 }
@@ -149,7 +228,7 @@ export function solve(bones: Bones, pose: Float32Array, d: Dims, ox: number, oy:
       const l0 = pose[CH[side === 'F' ? 'legF0' : 'legB0']];
       const l1 = pose[CH[side === 'F' ? 'legF1' : 'legB1']];
       const ua = bones[`upperArm${side}` as BoneId];
-      child(ua, bones.chest, f * d.sw * 0.42, 2.6, -a0);
+      child(ua, bones.chest, f * d.armX, 2.6, -a0);
       child(bones[`forearm${side}` as BoneId], ua, 0, d.upperL, -a1);
       child(bones[`hand${side}` as BoneId], bones[`forearm${side}` as BoneId], 0, d.foreL);
       const th = bones[`thigh${side}` as BoneId];

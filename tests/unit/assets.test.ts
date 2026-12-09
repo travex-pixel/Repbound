@@ -171,3 +171,25 @@ describe('asset index (D15)', async () => {
     expect(reg.items().length).toBe(Object.keys(index.json).filter((k) => k.endsWith('/item.json')).length);
   });
 });
+
+describe('frame-specific body parts', () => {
+  const entry = { file: 'c.png', pivot: [5, 0], size: [10, 12] };
+  it('validates <bone>@male and <bone>@female and rejects an unknown frame or bone', () => {
+    expect(validatePartsManifest({ parts: { 'chest@female': entry, 'chest@male': entry, chest: entry } }).ok).toBe(true);
+    const badFrame = validatePartsManifest({ parts: { 'chest@other': entry } });
+    expect(badFrame.ok).toBe(false);
+    expect(badFrame.errors[0]).toContain('names the frame "other"');
+    const badBone = validatePartsManifest({ parts: { 'torso@female': entry } });
+    expect(badBone.errors[0]).toContain('"torso@female" is not a body part');
+  });
+  it('registers chest@female as body:chest@female next to the generic body:chest', () => {
+    const reg = createRegistry(
+      { '/assets/characters/hero/parts.json': { parts: { chest: entry, 'chest@female': { ...entry, file: 'cf.png' } } } },
+      { '/assets/characters/hero/c.png': '/a/c.png', '/assets/characters/hero/cf.png': '/a/cf.png' },
+    );
+    expect(reg.problems()).toEqual([]);
+    expect(reg.spriteMeta('body:chest@female')?.url).toBe('/a/cf.png');
+    expect(reg.spriteMeta('body:chest')?.url).toBe('/a/c.png');
+    expect(reg.spriteMeta('body:chest@male')).toBeNull();
+  });
+});

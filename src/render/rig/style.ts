@@ -1,5 +1,6 @@
 import type { FamilyId, HeroLook } from '../../core/types';
 import { clamp, lerp } from '../engine/math';
+import { muscleMorphOf } from '../../core/character/physique';
 import { CH } from './pose';
 import type { ClipId } from './clips';
 
@@ -103,6 +104,12 @@ export function moveStyleFor(look: HeroLook): MoveStyle {
   s.lean -= (m.posture - 0.5) * 0.08;
   s.stride *= 1 + (m.leanness - 0.5) * 0.12;
   s.breath *= 1 + (m.chestMass - 0.5) * 0.3;
+  // footwork: defined calves and an endurance build land lighter and spring more; the family cadence (gait, tempo) is untouched
+  const lite = clamp(0.5 * muscleMorphOf(m).definition.calves + 0.5 * m.leanness - 0.5, -0.5, 0.5);
+  if (Math.abs(lite) > 1e-6) {
+    s.spring = Math.max(0, s.spring + lite * 0.3);
+    s.stomp = Math.max(0, s.stomp * (1 - lite * 0.3));
+  }
   // stage is bearing, not build: the Novice is unsure (stoops, small stance, fidgets, quick shallow breath), the
   // Ascendant is composed (chin up, wide settled stance, still, slow steady breath)
   const st = look.stage;

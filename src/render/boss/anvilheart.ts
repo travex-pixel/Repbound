@@ -511,9 +511,16 @@ export class AnvilheartRig {
       if (pk < 0.34) {
         B(plate, '#6a5650', '#c8a888', '#2a2020');
         line(ctx, ...P(...(upper([-19, -62]) as [number, number])), ...P(...(upper([19, -62]) as [number, number])), col('#d8a860'));
-        const w1 = upper([0, -56, 6, -50, 0, -44, -6, -50]);
-        poly(ctx, T(w1), col('#0a0810')); const [wx, wy] = P(...(upper([0, -50]) as [number, number]));
-        R(ctx, wx - 1, wy - 1, 2, 2, col(RUNE_D));
+        // A narrow furnace window admits a little light through the closed breastplate.
+        // The opening and its latch leave with the plate when phase two exposes the core.
+        B(upper([-10, -54, -6, -58, 6, -58, 10, -54, 8, -46, 0, -41, -8, -46]),
+          '#373842', '#a38865', '#302825');
+        poly(ctx, T(upper([-6, -54, 6, -54, 5, -49, 0, -46, -5, -49])), col(INK));
+        for (const dx of [-3, 2]) {
+          poly(ctx, T(upper([dx, -53, dx + 2, -53, dx + 2, -49, dx, -50])), col(RUNE_D));
+          poly(ctx, T(upper([dx, -53, dx + 2, -53, dx + 2, -51, dx, -51])), col(RUNE));
+        }
+        poly(ctx, T(upper([-3, -45, 3, -45, 2, -43, -2, -43])), col('#a38865'));
         for (const [rx, ry] of [[-16, -58], [16, -58], [-18, -48], [18, -48]]) { const q = upper([rx, ry]); const [qx, qy] = P(q[0], q[1]); R(ctx, qx, qy, 2, 2, '#3a2a24'); R(ctx, qx, qy, 1, 1, '#c8b09a'); }
         if (this.crack > 0.1) { const a = upper([-10, -60]), b = upper([2, -42]); const [ax, ay] = P(a[0], a[1]), [bx, by] = P(b[0], b[1]); line(ctx, ax, ay, bx, by, '#0a0810'); }
       }

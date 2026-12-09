@@ -38,11 +38,15 @@ export class Camera {
   }
 
   update(dt: number): void {
+    if (this.reduced) {
+      this.reset();
+      return;
+    }
     this.time += dt;
     spring(this.kx, 0, KICK_STIFFNESS, KICK_DAMPING, dt);
     spring(this.ky, 0, KICK_STIFFNESS, KICK_DAMPING, dt);
     this.trauma = Math.max(0, this.trauma - TRAUMA_DECAY * dt);
-    const t2 = this.reduced ? 0 : this.trauma * this.trauma;
+    const t2 = this.trauma * this.trauma;
     this.offset.x = this.kx.x + t2 * SHAKE_PX * noise1(this.time * 28);
     this.offset.y = this.ky.x + t2 * SHAKE_PX * noise1(this.time * 28 + 57.3);
   }

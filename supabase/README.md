@@ -44,3 +44,10 @@ Note: the app is a Next.js app, which inlines `NEXT_PUBLIC_*` variables at build
 - `functions/submit-workouts/`: validate and store workout inputs idempotently, recompute, return the snapshot.
 - `functions/resolve-challenge/`: recompute both sides from ledgers, run the sim with a server seed, store the battle.
 - Realtime is optional and for notifications only (e.g. "a challenge finished"); game state never depends on it.
+
+## Hardening migration (0002, T36 partial)
+
+`migrations/0002_hardening.sql` adds the atomic rate limiter, the quota/cap/backdating/versioned workout write
+functions, friend-request hardening and the `hero_config` shape check. NOT VERIFIED on Supabase (PGlite only:
+`tests/unit/hardening-sql.test.ts`). The edge functions do not use the new functions yet; until they do, the limits
+are not live. Self-reported workouts cannot be verified, so a determined user can still bank training within the limits.

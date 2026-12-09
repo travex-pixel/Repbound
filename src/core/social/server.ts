@@ -5,3 +5,4 @@ export { cardFromLedger } from './card';
 export { validateWorkout } from '../workouts';
 export { RULES_VERSION } from '../progression';
 export { SIM_VERSION } from '../types';
+export { sanitizeHeroConfig, type HeroConfig } from './heroConfig';

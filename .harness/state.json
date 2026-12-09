@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T14:09Z",
+  "updated": "2026-12-09T14:10Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -96,10 +96,10 @@
     {
       "id": "T3",
       "title": "Core: workouts catalogue + progression engine + vitality + archetype/morphology (src/core/workouts, progression, character)",
-      "status": "doing",
+      "status": "done",
       "deps": [],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "merged; 60 tests; pacing faster than design (beginner Ascendant d219) -> balance lab"
     },
     {
       "id": "T4",
@@ -236,10 +236,12 @@
   "measurements": [],
   "git": {
     "branch": "ccr-0cb96369-b0s4g2",
-    "commit": "c13ee1b",
+    "commit": "429c936",
     "base": "8defd7f375ca3366e9234b82b7f1cbf72bad447d"
   },
-  "risks": [],
+  "risks": [
+    "Progression pacing faster than design (beginner Forged d67/Ascendant d219; athlete Ascendant d95); hybrid demo reads as pure iron — balance lab T12 to tune"
+  ],
   "approvals": [],
   "review": {
     "round": 0,

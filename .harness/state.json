@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T15:30Z",
+  "updated": "2026-12-09T15:33Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -20,22 +20,25 @@
       "id": "A1",
       "criterion": "From a clean checkout, typecheck, unit tests, asset validation and production build all pass",
       "verify": "git clone . /tmp/x && cd /tmp/x && npm ci && npm run verify → exit 0",
-      "status": "unverified",
-      "evidence": ""
+      "status": "pass",
+      "evidence": "git clone of HEAD 6584b8a into scratchpad/a1; npm ci exit 0; npm run verify (tsc, eslint, vitest 432 passed, validate:assets PASS, prebuild + next build compiled) exit 0 [2026-12-09 @8eb7491]",
+      "at": "2026-12-09T15:32Z"
     },
     {
       "id": "A2",
       "criterion": "The first-two-minutes journey works in a real browser at 390x844 with no page errors: meet hero → log workout → reward sequence → equip reward → boss battle → reload keeps progress",
       "verify": "npm run test:e2e (journey spec) → exit 0, plus screenshots in docs/qa/",
-      "status": "unverified",
-      "evidence": ""
+      "status": "pass",
+      "evidence": "tests/e2e/journey.spec.ts @critical passed at 390x844 on two fresh production builds today (12.3s and 15.1s): taps only from title to results, then reload; storage backend indexeddb, canvas creations 1, no page or console errors; screenshots docs/qa/e2e-journey-01..12.png [2026-12-09 @8eb7491]",
+      "at": "2026-12-09T15:33Z"
     },
     {
       "id": "A3",
       "criterion": "Progression and combat are deterministic, versioned and idempotent: same inputs give identical rewards and identical battle event logs; replay reproduces a battle; duplicate/edited/deleted workouts recompute transparently",
       "verify": "npm test (progression + combat determinism suites) → exit 0",
-      "status": "unverified",
-      "evidence": ""
+      "status": "pass",
+      "evidence": "npx vitest run on 16 files: 257 passed. progression 'same input gives deep-equal output', 'independent of input order', 'rejects unsupported rules versions', edits/deletes recompute; combat 'is deterministic: same setup, deep-equal result'; store: replay after reload deep-equals the original result (event log included); duplicates refused; SIM_VERSION recorded in each battle setup [2026-12-09 @8eb7491]",
+      "at": "2026-12-09T15:33Z"
     },
     {
       "id": "A4",
@@ -56,8 +59,9 @@
       "id": "A6",
       "criterion": "Reference repositories Harness and Stickman are unchanged from their recorded HEADs and clean",
       "verify": "scripts/check-refs.sh → exit 0",
-      "status": "unverified",
-      "evidence": ""
+      "status": "pass",
+      "evidence": "scripts/check-refs.sh exit 0 on 2026-12-09 15:4x: Harness eb62addd… clean, Stickman 761ee672… clean (same HEADs as recorded at start) [2026-12-09 @6584b8a]",
+      "at": "2026-12-09T15:30Z"
     }
   ],
   "architecture": {

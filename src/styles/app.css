@@ -130,7 +130,7 @@ h1, h2, h3, p { margin: 0; }
 .nav button.on::before { content: ''; position: absolute; top: 5px; width: 18px; height: 3px; border-radius: 2px; background: var(--ember); }
 
 /* ───────── screens (dock panels over the canvas) ───────── */
-.screen-float { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-bottom) + 12px); padding: 0 12px; display: flex; gap: 10px; align-items: flex-end; justify-content: space-between; pointer-events: none; }
+.screen-float { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-bottom) + 12px); padding: 0 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; pointer-events: none; }
 .screen-float > * { pointer-events: auto; }
 /* Dock height and nav offset are mirrored in src/render/pixi/framing.ts (D20): change both together. */
 .dock {

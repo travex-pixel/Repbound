@@ -6,7 +6,7 @@ import { useUi } from '../kit';
 import { useScene } from '../hooks';
 import { vitalityView } from '../format';
 
-export function HearthScreen() {
+export function HearthScreen({ onLog }: { onLog(): void }) {
   const g = useGame();
   const ui = useUi();
   const director = useDirector();
@@ -21,8 +21,15 @@ export function HearthScreen() {
   }, [director, ui]);
   return (
     <div className="screen-float">
-      <button className="btn primary" data-testid="btn-hero" onClick={ui.openCharacter}><IconHero width={20} height={20} />Hero</button>
-      <span className="fine" style={{ textShadow: '0 1px 3px #000', textAlign: 'right' }}>{vitalityView(d.vitality.state, d.vitality.message, g.save!.workouts.length).message}</span>
+      <span className="fine" style={{ textShadow: '0 1px 3px #000' }}>{vitalityView(d.vitality.state, d.vitality.message, g.save!.workouts.length).message}</span>
+      <div className="row">
+        {!g.readOnly && (
+          <button className="btn primary" data-testid="hearth-log" onClick={onLog}>
+            {g.save!.workouts.length ? 'Repeat last workout' : 'Log a workout'}
+          </button>
+        )}
+        <button className="btn" data-testid="btn-hero" onClick={ui.openCharacter}><IconHero width={20} height={20} />Hero</button>
+      </div>
     </div>
   );
 }

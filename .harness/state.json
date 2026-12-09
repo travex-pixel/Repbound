@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T15:57Z",
+  "updated": "2026-12-09T16:21Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -101,141 +101,15 @@
       "date": "2026-12-09",
       "decision": "Adopt directive 2 stack (D12-D17): Next 16 + Pixi 8 composing baked Canvas2D painters; IDB behind StorageLike; public/assets + generated index; Serwist; Tailwind 4",
       "why": "operator mandate; preserves wave-B rig/painters/core by bridging rather than rewriting"
+    },
+    {
+      "id": "D4",
+      "date": "2026-12-09",
+      "decision": "Handoff to another coding agent: AGENTS.md is the single project guide; README and CLAUDE.md point to it",
+      "why": "operator asked for continuation without this conversation"
     }
   ],
   "tasks": [
-    {
-      "id": "T1",
-      "title": "Wave A: ASCEND reuse audits (render/audio + sim/save)",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-researcher",
-      "notes": "Both audits returned; findings in docs/ASCEND_REUSE_AUDIT.md (to write)"
-    },
-    {
-      "id": "T2",
-      "title": "Wave A: three art-direction prototypes A/B/C + selection",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "A/B/C built by 3 Sonnet agents; selection in docs/ART_DIRECTION.md"
-    },
-    {
-      "id": "T3",
-      "title": "Core: workouts catalogue + progression engine + vitality + archetype/morphology (src/core/workouts, progression, character)",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "merged; 60 tests; pacing faster than design (beginner Ascendant d219) -> balance lab"
-    },
-    {
-      "id": "T4",
-      "title": "Core: deterministic combat sim, abilities, boss Anvilheart, balanced normalisation, forecast (src/core/combat, rng)",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "merged; 22 tests; 0.3ms/battle; tier1 L2 81%"
-    },
-    {
-      "id": "T5",
-      "title": "Core: save schema/migrations/store, item+ability catalogue, demo profile histories (src/core/save, items, demo)",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "merged 1815e67; 32 tests re-run by orchestrator pass; boss ids anvilheart:<tier>"
-    },
-    {
-      "id": "T6",
-      "title": "Render: Stage/loop/camera/hitstop/particles + hero rig, clips, part painters (src/render/engine, rig)",
-      "status": "done",
-      "deps": [
-        "T2"
-      ],
-      "owner": "hx-engineer",
-      "notes": "merged 885cd31; 42 rig/engine tests; riglab at /dev/riglab renders under Next with no page errors (docs/qa/riglab-next-390.png). Self-scores: face appeal 5, stage readability 6, identity 8 → elevation packet"
-    },
-    {
-      "id": "T7",
-      "title": "Render: sanctuary tiers, arena environment, Anvilheart boss rig (src/render/env, boss)",
-      "status": "done",
-      "deps": [
-        "T2"
-      ],
-      "owner": "hx-engineer",
-      "notes": "merged 38bc1f0; 4 sanctuary tiers, ring/wilds arena, AnvilheartRig with 17 clips; envlab at /dev/envlab. Self-scores warmth 7.5, handcrafted 6.5, boss 7, arena readability 7. Pixi integration pending (T10)"
-    },
-    {
-      "id": "T8",
-      "title": "Audio: port ASCEND synth to Web Audio buffers + mixer budgets (src/audio)",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "merged; 37 tests; 28 sounds render in ~424ms total"
-    },
-    {
-      "id": "T9",
-      "title": "Assets: manifest schema, registry, validate:assets, PNG tooling, templates",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "merged; 16 tests; validator PASS"
-    },
-    {
-      "id": "T10",
-      "title": "Integration: game store + UI shell, tabs, onboarding, Forge reward sequence, battle scene",
-      "status": "done",
-      "deps": [
-        "T3",
-        "T4",
-        "T5",
-        "T6",
-        "T7"
-      ],
-      "owner": "orchestrator",
-      "notes": "GameRoot → bootRuntime (IndexedDB) + registry items + Pixi director; Hearth/Forge/Arena/Battle/Rivals scenes; played title→hearth→arena→battle in Chromium at 390x844 with no page errors, 60 fps headless software"
-    },
-    {
-      "id": "T11",
-      "title": "Artist Studio /artist-preview + zero-code item pipeline proof",
-      "status": "done",
-      "deps": [
-        "T6",
-        "T9"
-      ],
-      "owner": "hx-engineer",
-      "notes": "merged c4f238f + zero-code 0c7357f (public/assets only); Studio e2e 4 passed at 390/1280 by agent"
-    },
-    {
-      "id": "T12",
-      "title": "Balance lab: simulate:balance, tune, BALANCE_REPORT",
-      "status": "done",
-      "deps": [
-        "T3",
-        "T4"
-      ],
-      "owner": "hx-engineer",
-      "notes": "merged wt/balance (85654f4): 76/76 tolerances pass, smoke 12/12 deterministic; Rook rival schedule adjusted after the weekly cap retune"
-    },
-    {
-      "id": "T13",
-      "title": "Social: simulated rivals, friendly/balanced duels, replays, Friends tab, Supabase contracts",
-      "status": "done",
-      "deps": [
-        "T10"
-      ],
-      "owner": "hx-engineer",
-      "notes": "Social merged 00e4912 (1e92702): simulated rivals labelled 'simulated', friendly/balanced challenges, SocialBackend, local friends (55eddc0), replays via store.replay; Supabase contracts extended by T23. Unit suites in tests/unit (social, challenge)."
-    },
-    {
-      "id": "T14",
-      "title": "E2E journeys, viewport matrix, stress tests, screenshots",
-      "status": "done",
-      "deps": [
-        "T10"
-      ],
-      "owner": "hx-qa",
-      "notes": "merged ed99cc3. Orchestrator re-ran the full suite on a fresh production build after merging: 17 passed, 1 skipped (webkit: not installed), 3 visual failures fully explained by intentional changes after T14's base (taller Exit and dock handle for D-009, battle separation fix 4d0a2b5); baselines regenerated. Journey @critical passed (12.3s); stress 30 trips + 20 battles passed (50.6s); context loss passed."
-    },
     {
       "id": "T15",
       "title": "Independent quality assault: playtest reviewers, design/security review, defect register, fixes",
@@ -259,104 +133,6 @@
       "notes": ""
     },
     {
-      "id": "T17",
-      "title": "UI shell: app, onboarding, HUD, tabs (Hearth, Train logger, Arena, Friends), character sheet, settings, demo banner (src/ui)",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "merged 55eddc0; 7 screens, 32 QA shots, journey driven at 390/360/1024 with no page errors (stub director). Reload persistence NOT VERIFIED in browser"
-    },
-    {
-      "id": "T18",
-      "title": "Social core: simulated rivals, challenges, SocialBackend local impl; Supabase schema/RLS/edge function contracts; MULTIPLAYER.md",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "merged 1e92702; 204 tests pass; Supabase RLS/edge functions NOT VERIFIED live (static checks only)"
-    },
-    {
-      "id": "T19",
-      "title": "Platform: GameCanvasProvider (single Pixi v8 app, scene host, context loss, pause when hidden, quality presets, adaptive DPR)",
-      "status": "done",
-      "deps": [],
-      "owner": "orchestrator",
-      "notes": "GameCanvas (src/render/pixi/GameCanvas.ts): one Pixi app, acquire/release singleton with deferred release for Strict Mode, scene host with cross-fade, TextureOwner per scene, context loss/restore (test hook loseContext), pause when hidden, presets + AdaptiveQuality (tests/unit/pixi-quality.test.ts). Leak/transition stress is verified by T14."
-    },
-    {
-      "id": "T20",
-      "title": "Persistence: IndexedDB StorageLike (mirror, write-behind, flush on hide), outbox, migrations from localStorage",
-      "status": "done",
-      "deps": [],
-      "owner": "orchestrator",
-      "notes": "src/state/persistentStorage.ts, outbox.ts, boot.ts; 9 tests with fake-indexeddb (reopen, batching, migration, fallbacks, SaveStore e2e, outbox order/backoff/conflicts). Real-browser IDB NOT VERIFIED until e2e"
-    },
-    {
-      "id": "T21",
-      "title": "PWA (Serwist): offline shell, versioned caches, never cache authed API, icons",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "PWA via Serwist (app/sw.ts, NetworkOnly for /api, Supabase and Authorization requests; activate deletes only stale repbound-* caches; offline page). pwa.spec passed on webpack and Turbopack production builds; installability errors []. Unit: tests/unit/pwa.test.ts. Merged 9e72eb1."
-    },
-    {
-      "id": "T22",
-      "title": "CI: GitHub Actions (npm ci, validate:assets, typecheck, lint, vitest, sim smoke, next build, critical Playwright), concurrency",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "CI: .github/workflows/ci.yml (PR, dispatch, push main; concurrency) and full.yml (dispatch + weekly), .env.example, docs/DEPLOYMENT.md. YAML parsed locally; workflows NOT run on GitHub. Merged 9e72eb1."
-    },
-    {
-      "id": "T23",
-      "title": "Supabase: SupabaseSocialBackend + RLS tests with PGlite, account linking without silent overwrite",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "Supabase: PGlite RLS suite (22 tests against the unchanged migration), SupabaseSocialBackend, planLink, Account and Online UI, background sync loop. vitest 421 pass. NOT VERIFIED: live Supabase, edge functions in Deno, magic-link email. Download of account ledger and side replacement deliberately not built (needs server reset design)."
-    },
-    {
-      "id": "T24",
-      "title": "Character art wave 2: face appeal, family silhouettes and movement, morphology range, secondary motion, inspection detail render",
-      "status": "done",
-      "deps": [
-        "T6"
-      ],
-      "owner": "hx-engineer",
-      "notes": "merged 95e9116; silhouette tests in Chromium (idle pairs ≥0.63, run ≥0.21, Flow stage steps ≥7%); self-scores face 7, family 8, stage 6.5, identity 8; 3/4 view skipped"
-    },
-    {
-      "id": "T25",
-      "title": "Creative review cycle 1: independent reviewers play the build, score 1-10, findings",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-design-reviewer",
-      "notes": "Review cycle 1 (hx-design-reviewer, Opus) played a build at ececa18 in Chromium at 360/390/430/1440: verdict accept with fixes, no P0, 6 P1, 9 P2. Scores: first 2 min 5, appeal 5, evolution 3, hearth 6, combat 3, env 6, UI 6, cohesion 5, return 5. Its build predated 4d0a2b5 (hero in front of boss), 0bdb782 (2x close-ups), the Graphics setting and the numeral fix. P1-3 (light pool boxes) fixed 402afc5. Report shots in scratchpad review1/."
-    },
-    {
-      "id": "T26",
-      "title": "Review fixes R1: combat framing on the pair, boss contact at fist, KO collapse; hero readable under Hearth light; tap hitboxes; sit spot; rivals line-up; title moon; Hut ghost beam",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "merged wt/rfx 4fbae1a: pair framing 34/34 frames in view at 390/430/desktop (scratch script), KO hold 3.3 s, hero above Hearth light, tap zones, sanctuary reveal at look swap, preview real tier, close-up headroom, idle resume; 544 unit tests; RESULTS_DELAY_MS 250 after onDone"
-    },
-    {
-      "id": "T27",
-      "title": "Review fixes R2: forge scene before card, stage/sanctuary reveals; Character sheet shows the hero; results after victory pose; prepare (tactic first); copy fixes (duel loss, daily limit, new-hero vitality); rival ordering; run stepper; banner contrast; credits path",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "merged wt/uifx 46e7330; tsc, eslint, 463 tests at merge; journey/viewports/reduced-motion e2e 9 passed on the agent's build; render follow-ups 1-4 handed to R1/next render packet"
-    },
-    {
-      "id": "T28",
-      "title": "Review fixes R3: evolution reads in the body and movement (stage proportions and bearing, family stance and gait) with silhouette tests",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "merged (wt/evo a619fe6): stage lengthens legs/torso (0.88..1.2), slouch and stance by stage, family gait (Iron sink/stomp, Gale spring/toe, Flow glide). Silhouette tests: walk family XOR min 0.45 (was 0.10), run 0.38 (was 0.20), stage 0->3 height +12..22%, idle XOR 0.46..0.69. vitest 439 pass after merge. Iron stage growth modest (+12%)."
-    },
-    {
       "id": "T29",
       "title": "Creative review cycle 2: independent reviewers play the fixed build, score 1-10, compare with cycle 1",
       "status": "todo",
@@ -366,30 +142,6 @@
         "T28"
       ],
       "owner": "hx-design-reviewer",
-      "notes": ""
-    },
-    {
-      "id": "T30",
-      "title": "Physique core: exercise-to-muscle map, per-group size and definition from credited effort, compound spread, per-group weekly safeguard, bounded saturation",
-      "status": "done",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": "merged wt/physique 69d4bde + orchestrator change (day-capped effort into the physique, test proves late-week legs grow); 24 physique tests; 487 unit tests pass"
-    },
-    {
-      "id": "T31",
-      "title": "Body rig: male and female frames painted separately, per-group size and definition, reference minimal outfit, dress modes, Studio morphology editor",
-      "status": "doing",
-      "deps": [],
-      "owner": "hx-engineer",
-      "notes": ""
-    },
-    {
-      "id": "T32",
-      "title": "Head rig: male and female faces, face shape, eyes, brows, nose, mouth, facial hair, marks, hairstyles per frame, skin tones",
-      "status": "doing",
-      "deps": [],
-      "owner": "hx-engineer",
       "notes": ""
     },
     {
@@ -429,8 +181,18 @@
     {
       "id": "T36",
       "title": "Server and sync hardening: D-016..D-020 (quotas and backdating, edit/delete ops and 409, rejected ops in Settings, single-writer tabs, block and are_friends RPCs, hero_config validation, CSP and headers, CORS, test-hook build guard)",
-      "status": "doing",
+      "status": "todo",
       "deps": [],
+      "owner": "hx-engineer",
+      "notes": "partial: migration 0002 (rate_take, quotas, backdating, versioned edit/delete, block/are_friends/hero_config) tested in PGlite; edge functions, client edit/delete queue, Settings list, two-tab lock, CSP/CORS/build guard NOT done (DEFECTS D-016..D-020)"
+    },
+    {
+      "id": "T37",
+      "title": "Physique readability pass: arm, chest and endurance builds and the two frames must read at a glance at 390x844 game scale (stronger ceilings, a pose that shows arms and chest, shading), then rerun the physique QA",
+      "status": "todo",
+      "deps": [
+        "T31"
+      ],
       "owner": "hx-engineer",
       "notes": ""
     }
@@ -450,6 +212,13 @@
       "value": "canvas creations 1; textures 10→10→10; heap 10.44→11.60→12.14 MB (single run); p50 frame 6.5–7.6 ms",
       "how": "npx playwright test stress (T14 agent run; relative numbers, not device truth)",
       "commit": "ed99cc3"
+    },
+    {
+      "date": "2026-12-09",
+      "metric": "vitest (final authoring-session code)",
+      "value": "592 passed, 43 files",
+      "how": "npm test",
+      "commit": "7597240"
     }
   ],
   "git": {
@@ -458,7 +227,7 @@
     "base": "8defd7f375ca3366e9234b82b7f1cbf72bad447d"
   },
   "risks": [
-    "Progression pacing faster than design (beginner Forged d67/Ascendant d219; athlete Ascendant d95); hybrid demo reads as pure iron — balance lab T12 to tune"
+    "Physique readability at phone scale is weak (T37): arm, chest and endurance builds and the two frames differ only modestly at 390x844"
   ],
   "approvals": [],
   "review": {
@@ -469,11 +238,11 @@
   "attempts": {},
   "seq": {
     "A": 8,
-    "T": 36,
-    "D": 3,
+    "T": 37,
+    "D": 4,
     "R": 0
   },
-  "next": "Integrate T6 rig + T7 env into the scene director when they land; then Artist Studio (T11) and e2e",
-  "next_manual": false,
+  "next": "Read AGENTS.md. Then T37 physique readability (AGENTS.md §10 order); hx next lists the ledger",
+  "next_manual": true,
   "reviewed": []
 }

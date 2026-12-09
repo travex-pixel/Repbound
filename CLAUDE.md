@@ -1,3 +1,8 @@
+# REPBOUND
+
+Read `AGENTS.md` first: it is the project guide (vision, architecture, constraints, run, test, deploy,
+status and priorities) and applies to every coding agent, Claude included.
+
 <!-- harness:start (managed by the harness installer; remove with install.mjs --uninstall) -->
 ## Harness
 

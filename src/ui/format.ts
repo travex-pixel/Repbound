@@ -40,6 +40,12 @@ export function formatXp(xp: number): string {
   return Math.round(xp).toLocaleString('en-AU');
 }
 
+/** A short name for the battle HUD: drops an epithet after a comma, keeps a tier in brackets ("Anvilheart (Dormant)"). */
+export function hudName(name: string): string {
+  const m = /^([^,(]+),[^(]*(\s\([^)]*\))?\s*$/.exec(name);
+  return m ? `${m[1]!.trim()}${m[2] ?? ''}` : name;
+}
+
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 export function pct(value: number, max: number): number {

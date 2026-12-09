@@ -25,8 +25,15 @@ What the harness and its agents actually did on REPBOUND. Facts only; each line 
 | 17 | T21+T22 PWA (Serwist), CI workflows, deployment notes | hx-engineer (Sonnet) | worktree wt/platform | Done: pwa.spec passed on webpack and Turbopack builds; workflows NOT run on GitHub | merged 9e72eb1 |
 | 18 | T23 Supabase backend, RLS in PGlite, account linking | hx-engineer (Sonnet) | worktree wt/supa | Done: 22 RLS tests against the unchanged migration; live Supabase NOT VERIFIED | merged 158e63b |
 | 19 | T14 e2e journey, viewports, stress, visual, reduced motion | hx-qa (Sonnet) | worktree wt/e2e | Done: 19 passed, WebKit skipped (not installed); found D-009 | merged ed99cc3; `docs/QA_E2E.md`, `docs/qa/e2e-*.png` |
-| 20 | T12 balance lab | hx-engineer (Sonnet) | worktree wt/balance | In progress | — |
-| 21 | T25 creative review cycle 1 (plays the build) | hx-design-reviewer (Opus) | read-only worktree wt/review1 | In progress | — |
+| 20 | T12 balance lab | hx-engineer (Sonnet) | worktree wt/balance | Done: 76/76 tolerances; stats ×4 so gear no longer dominates; `docs/BALANCE_REPORT.md` | merged 20a5f06; fix 1bd9a66 |
+| 21 | T25 creative review cycle 1 (plays the build) | hx-design-reviewer (Opus) | read-only worktree wt/review1 | Done: findings became fix packets T26–T28 | 6584b8a |
+| 22 | T28 evolution in body and gait | hx-engineer | worktree wt/evo | Done | merged c5c8b50 |
+| 23 | T26/T27 review fixes: render (R1) and UI (R2) | hx-engineer ×2 | worktrees wt/rfx, wt/uifx | Done | merged 55ec341, 79dd82e; 9194093, 46e7330 |
+| 24 | T30 physique core: per-muscle-group size and definition | hx-engineer | worktree wt/physique | Done; late-week fix by the orchestrator | merged 63130b1; c94bc14 |
+| 25 | T31/T32 rig: male and female heads and bodies, per-group physique, dress modes | hx-engineer ×2 | worktrees wt/head, wt/body | Done (readability still weak: T37) | merged ff1a64b, e53b098, 5e5475c |
+| 26 | T36 server hardening (SQL side) | hx-engineer | worktree wt/harden | Partial: migration 0002 tested in PGlite; edge functions not wired | merged 7597240 |
+
+Rows 22–26: the model per agent is not recorded in this table.
 
 Model per agent is the `requestedModel` recorded in each agent's transcript. The orchestrator re-ran
 typecheck, lint and the unit suite after every merge before pushing.
@@ -43,6 +50,17 @@ typecheck, lint and the unit suite after every merge before pushing.
   and two controls under 44 px (D-009).
 - T23 found that the migration runs unchanged in PGlite (Postgres in WASM) once pgcrypto is loaded, so RLS
   is tested against the real SQL rather than a mock.
+
+## Handoff verification (2026-12-09, final code of the authoring session)
+
+- `npm run typecheck`, `npm run lint`: clean. `npm test`: 592 passed, 43 files.
+- Visual baselines: the 4 failures after the rig, R1, R2 and balance merges were inspected image by image
+  (new hero rig and dress, pair framing, HP ×4 retune), then regenerated with `--update-snapshots`.
+- The inspection found D-021 (fighters hidden behind the results card) and D-022 (truncated boss name in
+  the battle HUD); both fixed. The journey spec's new hero-below-card check failed with the old framing
+  and passes with the fix.
+- Full Chromium e2e on the final code: 22 passed in 3.4 min (`E2E_PORT=3311 npx playwright test --project=chromium --trace off`); WebKit not installed, so not run.
+- `scripts/check-refs.sh`: Harness eb62addd… and Stickman 761ee672… unchanged and clean.
 
 ## Checkpoints
 

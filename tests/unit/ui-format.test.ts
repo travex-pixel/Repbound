@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EFFORTS, MUSCLE_LABEL, dayLabel, effortForRpe, formatDelta, formatDuration, groupHistoryByDay, nextStageLevel, rewardLineWords,
+  EFFORTS, MUSCLE_LABEL, dayLabel, hudName, effortForRpe, formatDelta, formatDuration, groupHistoryByDay, nextStageLevel, rewardLineWords,
   physiqueGains, rpeForEffort, statText, trialWords, vitalityView, whenToIso,
 } from '../../src/ui/format';
 import type { Workout, WorkoutReward } from '../../src/core/types';
@@ -122,5 +122,16 @@ describe('physiqueGains', () => {
   it('says nothing when no group visibly changed', () => {
     expect(physiqueGains(zero)).toEqual([]);
     expect(physiqueGains({ ...zero, calves: 0.0005 })).toEqual([]);
+  });
+});
+
+describe('hudName', () => {
+  it('drops an epithet and keeps the tier', () => {
+    expect(hudName('Anvilheart, the Hollow Guardian (Dormant)')).toBe('Anvilheart (Dormant)');
+    expect(hudName('Anvilheart, the Hollow Guardian')).toBe('Anvilheart');
+  });
+  it('leaves plain names alone', () => {
+    expect(hudName('Brann')).toBe('Brann');
+    expect(hudName('Mara (rival)')).toBe('Mara (rival)');
   });
 });

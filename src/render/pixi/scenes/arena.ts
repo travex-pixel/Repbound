@@ -464,8 +464,9 @@ export class ArenaScene implements PixiScene {
     bt.doneCalled = true;
     bt.telegraph = null;
     if (!silent) this.pushHud(true);
-    // lift the fighters clear of the results sheet that covers the lower screen
-    this.frameTarget = frameOffset('docked', this.env!.floorY, this.ctx.height, this.ctx.scale);
+    // keep the battle framing: the results card sits at the top, so the winner and the fallen boss
+    // stay in view below it (src/styles/app.css .results-card)
+    this.frameTarget = 0;
     bt.onDone();
   }
 

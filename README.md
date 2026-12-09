@@ -10,6 +10,9 @@ clearly labelled practice rivals in seeded, replayable auto-battles.
 Local-first: it works with no account and keeps everything on the device (IndexedDB). Supabase
 multiplayer is optional and off unless configured.
 
+**Continuing development?** Read [`AGENTS.md`](AGENTS.md) first: vision, architecture, constraints,
+how to run, test and deploy, and what is done, partial and planned.
+
 ## Quick start
 
 Node 20.9 or later.
@@ -53,6 +56,7 @@ tests/          unit/ (Vitest) and e2e/ (Playwright)
 
 ## Documentation
 
+- Start here: `AGENTS.md` (handoff guide for any coding agent or new developer)
 - Design: `docs/GAME_DESIGN.md`, `docs/MISSION.md`, `docs/DIRECTIVE_2.md`
 - Look and feel: `docs/ART_BIBLE.md`, `docs/ART_DIRECTION.md`, `docs/RENDERING.md`
 - Artists: `docs/ARTIST_GUIDE.md` and the Studio at `/artist-preview`
@@ -70,6 +74,8 @@ reduced-motion suites in headless Chromium; RLS against the real migration in PG
 Not verified here: Safari/WebKit (browser not installed), real phones and GPU frame rates, a live Supabase
 project, GitHub Actions runs, and a Vercel deployment. `docs/DEFECTS.md` lists these as blocked
 verification.
+
+Feature status (completed, partial, planned) and the ordered priorities are in `AGENTS.md` §9–10.
 
 ## Credits
 

@@ -71,6 +71,14 @@ test('@critical first two minutes: title to results, then reload keeps progress'
   await page.getByTestId('speed-4').click();
   await snap('09-battle');
   await expect(page.getByTestId('battle-results')).toBeVisible({ timeout: 60_000 });
+  // the results card sits at the top, so the winner stays in view below it and on screen
+  const card = (await page.locator('.results-card').boundingBox())!;
+  type Probe = { viewport: { h: number }; hero: { y0: number; y1: number } | null };
+  const heroBelowCard = async () => {
+    const p = await page.evaluate(() => (window as unknown as { __REPBOUND_RENDER__: { arena(): Probe } }).__REPBOUND_RENDER__.arena());
+    return !!p.hero && p.hero.y0 >= card.y + card.height && p.hero.y1 <= p.viewport.h;
+  };
+  await expect.poll(heroBelowCard, { timeout: 5_000 }).toBe(true);
   await snap('10-results');
   await page.getByTestId('btn-results-done').click();
   await expect(page.getByTestId('tab-hearth')).toBeVisible();

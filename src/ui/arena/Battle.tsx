@@ -6,7 +6,7 @@ import type { BattleHud } from '../../render/director';
 import { Bar } from '../kit';
 import { play, useReducedMotion, useSettings } from '../hooks';
 import { RESULTS_DELAY_MS } from './timing';
-import { pct } from '../format';
+import { hudName, pct } from '../format';
 
 /** Full-screen battle: the canvas plays it, this HUD mirrors it. Calls onDone once, RESULTS_DELAY_MS after the fight ends (finish or Skip), so the KO reads first. */
 export function BattleView(props: { setup: BattleSetup; result: BattleResult; onDone(): void }) {
@@ -47,7 +47,7 @@ export function BattleView(props: { setup: BattleSetup; result: BattleResult; on
     const name = side === 'a' ? setup.a.name : setup.b.name;
     return (
       <div className={`fighter ${side}`} data-testid={`fighter-${side}`}>
-        <div className="fname">{name}</div>
+        <div className="fname" title={name}>{hudName(name)}</div>
         <Bar className={`hp ${side === 'b' ? 'foe' : ''}`} value={pct(hp, maxHp)} label={`${name} health`} />
         <div className="num fine">HP {Math.max(0, Math.round(hp))}/{Math.round(maxHp)}</div>
         {maxSta < 500 && (<>

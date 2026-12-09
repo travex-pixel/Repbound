@@ -7,6 +7,7 @@ import { createHearth, type Hearth, type HearthSpotId, type SanctuaryTier, type 
 import type { ClipId } from '../../rig/clips';
 import type { Expression } from '../../rig/painters/env';
 import { planForge, type ForgeBeat, type ForgePlan } from '../../scenes/sequence';
+import type { SceneRequest } from '../../director';
 import type { RewardEvent } from '../../../state/store';
 import { sfx } from '../../../audio/sfx';
 import type { PixiScene, SceneContext } from '../GameCanvas';
@@ -19,7 +20,7 @@ export type HearthMode =
   | { kind: 'hearth'; look: HeroLook; tier: number; trophies: string[]; vitality: VitalityState; mood: 'idle' | 'prepare' | 'inspect' | 'cheer' }
   | { kind: 'title' }
   | { kind: 'preview'; look: HeroLook; clip?: string; tier?: number }
-  | { kind: 'forge'; reward: RewardEvent; reducedMotion: boolean; onDone: () => void };
+  | Extract<SceneRequest, { kind: 'forge' }>;
 
 export interface HearthProbe {
   scale: number; zoom: number; floorY: number; behaviour: string;
@@ -399,6 +400,7 @@ export class HearthScene implements PixiScene {
     const hero = this.hero!;
     const fam = this.forge ? familyOf(this.forge.reward.lookAfter) : 'hybrid';
     const cols = FAMILY_FX[fam];
+    if (this.mode.kind === 'forge' && (b.kind === 'item' || b.kind === 'level')) this.mode.onMilestone?.(b);
     switch (b.kind) {
       case 'gather': {
         sfx.play('forge_ember');

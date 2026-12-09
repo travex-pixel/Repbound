@@ -31,6 +31,10 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | D-024 | P3 | live smoke test (`npm run smoke:prod` on https://repbound.vercel.app), 390×844 | On a defeat, the hero's knocked-out pose lies partly off the left edge of the screen | Open | `docs/qa/live-defeat-390.png` |
 | D-025 | P1 | owner report, live site on Android | No sound on Android | Open, not reproduced (an emulated Pixel 7 in headless Chromium reaches `running`). Leads: audio unlocks only once, on the first touch `pointerdown`, which Android may not treat as a gesture; nothing resumes the AudioContext after backgrounding (`SfxPlayer.resume()` has no callers). Spec: AGENTS.md section 12 (T39) | Needs the owner's phone: browser, whether it is silent from the start or only after switching apps, media volume |
 
+### Forge reward cues (T53)
+
+A workout that raised a level played its fanfare as soon as the Forge mounted, then repeated it at the level beat. Gear also rang again at the equip prompt. The overlay now follows the scene milestone and supplies skipped cues at the gains or equip step. The Chromium regression in `tests/e2e/forge-milestone.spec.ts` observes the real gear buffer starting and checks its displayed name and count through equip. Physical speakers remain NOT VERIFIED.
+
 ## Verification that is blocked (not defects)
 
 | What | Why | Status |

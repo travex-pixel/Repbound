@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Ringweight Maul (T107).** A leather-wrapped handle carries iron collars on a brass spindle. Iron I earns this practice maul at the same rarity and +4 attack as the Ember Cleaver. Its ID sorts after the Cleaver, so ledger-derived best equipment and combat stats stay stable. Rules v2 reflects the additional progression item. When an artist manifest is unavailable, retain the owned item and its equipment slot until the game can check the unlock rule again.

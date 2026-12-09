@@ -1,4 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { resolve } from 'node:path';
+import { buildAssetIndex } from '../../src/assets/indexer';
+import { registryFromIndex } from '../../src/assets/registry';
+import { bestItems } from '../../src/core/social/card';
 import { ABILITIES, ITEMS } from '../../src/core/items/catalog';
 import {
   availableAbilities, clearRegisteredItems, equipItem, equippedItemDefs, getItem, grantItem, itemUnlocksFor,
@@ -66,6 +70,37 @@ describe('inventory', () => {
     expect(itemUnlocksFor(prog(2))).toEqual(['ember-wraps']);
     expect(itemUnlocksFor(prog(8, tiers(1)))).toContain('ember-cleaver');
     expect(itemUnlocksFor(prog(1, tiers(0, 3)))).toEqual(expect.arrayContaining(['gale-hood', 'galesteel-twinblades']));
+  });
+  it('earns and equips the Ringweight Maul at Iron I, retaining the existing best loadout', () => {
+    const registry = registryFromIndex(buildAssetIndex(resolve(__dirname, '../../public/assets')));
+    const before = prog(5);
+    const earned = prog(5, tiers(1));
+    registerItems(registry.items().filter((item) => item.id !== 'ringweight-maul'));
+    const preferred = bestItems(earned).map((item) => item.id);
+    registerItems(registry.items());
+    expect(itemUnlocksFor(before)).not.toContain('ringweight-maul');
+    expect(bestItems(earned).map((item) => item.id)).toEqual(preferred);
+    const save = syncProgressionItems(newSave('player', hero, NOW), earned, NOW);
+    const equipped = equipItem(save, 'ringweight-maul#1');
+    expect(equipped.equipped.weapon).toBe('ringweight-maul#1');
+    expect(getItem('ringweight-maul')).toMatchObject({ weaponKind: 'hammer', stats: { atk: 4 } });
+    const reverted = syncProgressionItems(equipped, before, NOW);
+    expect(reverted.inventory.map((owned) => owned.itemId)).not.toContain('ringweight-maul');
+    expect(reverted.equipped.weapon).toBe('oak-training-sword#1');
+  });
+  it('keeps owned artist gear equipped while a manifest is unavailable, then reconciles when it returns', () => {
+    const registry = registryFromIndex(buildAssetIndex(resolve(__dirname, '../../public/assets')));
+    registerItems(registry.items());
+    const earned = syncProgressionItems(newSave('player', hero, NOW), prog(5), NOW);
+    const equipped = equipItem(earned, 'dusk-mantle#1');
+    clearRegisteredItems();
+    const offline = syncProgressionItems(equipped, prog(4), NOW);
+    expect(offline.equipped.back).toBe('dusk-mantle#1');
+    expect(offline.inventory).toContainEqual(earned.inventory.find((owned) => owned.itemId === 'dusk-mantle'));
+    registerItems(registry.items());
+    const online = syncProgressionItems(offline, prog(4), NOW);
+    expect(online.inventory.map((owned) => owned.itemId)).not.toContain('dusk-mantle');
+    expect(online.equipped.back).not.toBe('dusk-mantle#1');
   });
   it('sync is idempotent and uids are deterministic', () => {
     const s0 = newSave('player', hero, NOW);

@@ -2,6 +2,8 @@ import { bakeMultiply, bakeMultiplyLayer, type LightSpec } from './light';
 import { makeLayer, type Ctx, type Layer } from './px';
 
 export interface Spot { x: number; y: number }
+/** A rectangle in internal px (x, y = top-left). */
+export interface Rect { x: number; y: number; w: number; h: number }
 
 /**
  * One parallax layer. depth: 0 far ... 1 front. Characters belong between CHAR_DEPTH layers:
@@ -33,6 +35,8 @@ export interface EnvScene {
   drawFront(ctx: Ctx, t: number): void;
   /** Warm-light strength 0..1 at an internal-pixel point (for hero rim light). */
   lightAt(x: number, y: number): number;
+  /** Total light (ambient + pools, vignette) at a point, per channel 0..~1.5: tints a character that stands there. */
+  lightColor?(x: number, y: number): [number, number, number];
 }
 
 export interface StaticDef { id: string; depth: number; paint: (c: Ctx) => void }

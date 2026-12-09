@@ -4,14 +4,15 @@ import { Container } from 'pixi.js';
 import type { BattleEvent, BattleResult, BattleSetup, HeroLook } from '../../../core/types';
 import { SIM_TICK_HZ } from '../../../core/types';
 import { createArena, type Arena } from '../../env/arena';
-import type { BossClip } from '../../boss/anvilheart';
+import { DEATH_SECONDS, type BossClip } from '../../boss/anvilheart';
 import { HitStop, type HitClass } from '../../engine/feel';
 import { EventCursor, calloutFor, hudAt } from '../../scenes/sequence';
 import type { BattleHud } from '../../director';
 import { sfx } from '../../../audio/sfx';
 import type { PixiScene, SceneContext } from '../GameCanvas';
 import type { QualityLevel } from '../quality';
-import { BossActor, EnvView, FxLayer, HeroActor, frameOffset, makeCamera } from '../world';
+import { BossActor, EnvView, FxLayer, HeroActor, frameOffset, makeCamera, overlapPixels } from '../world';
+import { pairLayout, rivalSlots, screenGap } from '../battleFrame';
 import { FAMILY_FX, drawFloatWord, familyOf } from './common';
 
 export type ArenaMode =
@@ -21,6 +22,12 @@ export type ArenaMode =
       kind: 'battle'; setup: BattleSetup; result: BattleResult; speed: 1 | 2 | 4; reducedMotion: boolean;
       onHud: (hud: BattleHud) => void; onDone: () => void;
     };
+
+export interface Rect { x0: number; y0: number; x1: number; y1: number }
+export interface ArenaProbe {
+  viewport: { w: number; h: number }; scale: number; hero: Rect | null; boss: Rect | null;
+  overlapPx: number; heroPx: number; heroX: number; bossX: number; t: number; duration: number; endAt: number; koAt: number; done: boolean; heroSx: number; bossSx: number;
+}
 
 export interface ArenaHooks { rivalTap(id: string): void }
 
@@ -43,7 +50,21 @@ interface Battle {
   calloutUntil: number;
   lastHudAt: number;
   lastHudKey: string;
-  telegraph: { x0: number; x1: number; from: number; until: number } | null;
+  koAt: number;
+  /** lane: sim units ahead of the boss (999 = whole side of the arena). */
+  telegraph: { lane: number; from: number; until: number } | null;
+  /** Boss fight: sim x is shown through pairLayout; a duel through simX. */
+  bossFight: boolean;
+}
+
+/**
+ * Seconds from the sim's 'end' event until the KO and the winner's pose read complete (then the battle is
+ * 'done' and the results can show). A boss falls in DEATH_SECONDS (flare, implode, collapse into rubble); a
+ * hero's defeat and the victory pose take 1.2 and 1.3 s. Reduced motion plays the boss clip at double speed.
+ */
+export function koHold(bossDefeated: boolean, reduced: boolean): number {
+  if (bossDefeated) return (reduced ? DEATH_SECONDS / 2 : DEATH_SECONDS) + 0.3;
+  return reduced ? 0.8 : 2.0;
 }
 
 const BOSS_MOVE: Record<string, string> = { hammerfall: 'Hammerfall', sweep: 'Sweep', runebolt: 'Runebolt', forgequake: 'Forgequake', barrage: 'Barrage' };
@@ -79,6 +100,29 @@ export class ArenaScene implements PixiScene {
     ctx.root.addChild(this.world);
     this.fx = new FxLayer(ctx, 23);
     this.apply(this.mode, true);
+    const w = window as unknown as Record<string, unknown>;
+    if (w.__REPBOUND_TEST__) w.__REPBOUND_RENDER__ = { arena: () => this.probe() };  // replaces any other scene's probe
+  }
+
+  /** Test hook: where both fighters are on screen (CSS px) and how much the hero overlaps the boss. */
+  probe(): ArenaProbe {
+    const s = this.ctx.scale;
+    const ox = this.world.x, oy = this.world.y;
+    const m = (a: { opaque(): ReturnType<HeroActor['opaque']> } | null) => {
+      const o = a?.opaque();
+      return o ? { mask: o, rect: { x0: (o.x0 + ox) * s, y0: (o.y0 + oy) * s, x1: (o.x1 + ox) * s, y1: (o.y1 + oy) * s } } : null;
+    };
+    const h = m(this.heroA && this.heroA.sprite.visible ? this.heroA : null);
+    const bAct = this.heroB ?? this.boss;
+    const b = m(bAct && bAct.sprite.visible ? bAct : null);
+    const hp = h ? (h.mask.alpha.reduce((n, v) => n + v, 0)) : 0;
+    return {
+      viewport: { w: this.ctx.width * s, h: this.ctx.height * s }, scale: s,
+      hero: h?.rect ?? null, boss: b?.rect ?? null,
+      overlapPx: h && b ? overlapPixels(h.mask, b.mask) : 0, heroPx: hp,
+      heroX: this.heroA?.x ?? 0, bossX: this.boss?.x ?? this.heroB?.x ?? 0, t: this.battle?.t ?? 0,
+      heroSx: this.heroA?.sx ?? 0, bossSx: (this.boss ?? this.heroB)?.sx ?? 0, duration: this.battle?.duration ?? 0, endAt: this.battle?.ended ? this.battle.endAt : -1, koAt: this.battle?.koAt ?? -1, done: !!this.battle?.doneCalled,
+    };
   }
 
   accept(mode: ArenaMode): boolean {
@@ -128,12 +172,12 @@ export class ArenaScene implements PixiScene {
       this.dropBoss();
       if (this.heroA) this.heroA.sprite.visible = false;
       const n = Math.min(6, mode.looks.length);
-      const gap = (env.w - 30) / Math.max(1, n);
+      // two rows of three, the back row stepped aside and up so every hero shows its face (each is ~30 px wide)
+      const slots = rivalSlots(n, env.w, env.floorY);
       mode.looks.slice(0, n).forEach((r, i) => {
         const actor = new HeroActor(this.ctx, r.look, 31 + i);
-        const back = i % 2 === 1;
-        actor.x = Math.round(15 + gap * (i + 0.5));
-        actor.y = env.floorY - (back ? 8 : 0);
+        actor.x = slots[i]!.x;
+        actor.y = slots[i]!.y;
         actor.facing = actor.x < env.w / 2 ? 1 : -1;
         actor.rig.play(r.id === mode.selected ? 'cheer' : 'idle', { loop: true });
         actor.sprite.alpha = !mode.selected || r.id === mode.selected ? 1 : 0.72;
@@ -181,6 +225,9 @@ export class ArenaScene implements PixiScene {
 
   // ── battle ───────────────────────────────────────────────────────────────────────────────
 
+  /** Where the tween should go for a sim x: the boss fight tweens in sim units (the layout maps them). */
+  private mapX(x: number): number { return this.battle?.bossFight ? x : this.simX(x); }
+
   private simX(x: number): number {
     const w = this.env!.w;
     const k = w <= 230 ? 1 : Math.min(1.5, w / 195);
@@ -220,14 +267,24 @@ export class ArenaScene implements PixiScene {
       setup: m.setup, result: m.result, cursor: new EventCursor(m.result.events), t: 0,
       duration: m.result.ticks / SIM_TICK_HZ, speed: m.speed, onHud: m.onHud, onDone: m.onDone,
       ended: false, endAt: 0, doneCalled: false, callout: null, calloutUntil: 0, lastHudAt: -1, lastHudKey: '',
-      telegraph: null,
+      telegraph: null, koAt: -1, bossFight: m.setup.b.kind === 'boss',
     };
     // place fighters at their start marks before the first frame
     const start = m.result.events.find((e) => e.type === 'start');
-    a.moveTo(this.simX(start?.x ?? 50), 0);
-    b.moveTo(this.simX(start?.x2 ?? 145), 0);
+    a.moveTo(this.mapX(start?.x ?? 50), 0);
+    b.moveTo(this.mapX(start?.x2 ?? 145), 0);
+    this.layoutPair();
     this.idle(a); this.idle(b);
     this.pushHud(true);
+  }
+
+  /** Boss fight: place the pair on screen from their sim positions (see battleFrame.ts). */
+  private layoutPair(): void {
+    const bt = this.battle;
+    if (!bt?.bossFight || !this.heroA || !this.boss || !this.env) return;
+    const l = pairLayout(this.env.w, this.heroA.x, this.boss.x);
+    this.heroA.shift = l.hero - this.heroA.x;
+    this.boss.shift = l.boss - this.boss.x;
   }
 
   private actor(side: Side): Actor | null {
@@ -258,7 +315,7 @@ export class ArenaScene implements PixiScene {
       case 'start': break;
       case 'move': {
         const dur = Math.max(0.05, (e.dur ?? 4) / SIM_TICK_HZ);
-        me.moveTo(this.simX(e.x2 ?? e.x ?? me.x), dur);
+        me.moveTo(this.mapX(e.x2 ?? e.x ?? me.x), dur);
         if (me instanceof HeroActor) { if (me.rig.currentClip === 'idle' || me.rig.currentClip === 'recover') me.rig.play('run', { loop: true, speed }); }
         else me.rig.play('walk', { speed });
         break;
@@ -277,10 +334,7 @@ export class ArenaScene implements PixiScene {
             // Barrage telegraphs every hit in the sim; the rig plays one wind-up for the whole volley.
             const volley = mv === 'barrage' && (me.rig.clip === 'windupBarrage' || me.rig.clip === 'strikeBarrage');
             if (!volley) me.rig.play(clip, { speed: (authored / Math.max(0.2, simDur)) * speed });
-            const lane = LANE[mv] ?? 50;
-            const x0 = me.x;
-            const x1 = lane >= 999 ? (me.facing < 0 ? 0 : this.env!.w) : me.x + me.facing * lane;
-            bt.telegraph = { x0: Math.min(x0, x1), x1: Math.max(x0, x1), from: bt.t, until: bt.t + simDur };
+            bt.telegraph = { lane: LANE[mv] ?? 50, from: bt.t, until: bt.t + simDur };
             if (mv === 'forgequake') sfx.play('boss_roar');
           }
         }
@@ -297,7 +351,7 @@ export class ArenaScene implements PixiScene {
           else if (mv === 'forgequake') { sfx.play('boss_quake'); this.cam.addTrauma(0.45); }
           bt.telegraph = null;
         }
-        if (e.text === 'miss' && other) this.fx.word('MISS', other.x, other.y - 58, '#c9bba3');
+        if (e.text === 'miss' && other) this.fx.word('MISS', other.sx, other.y - 58, '#c9bba3');
         break;
       }
       case 'hit': {
@@ -309,25 +363,27 @@ export class ArenaScene implements PixiScene {
         this.globalStop = Math.max(this.globalStop, stop.global);
         if (target instanceof HeroActor) { target.rig.play(e.heavy ? 'stagger' : 'hit', { speed }); target.rig.flash(e.crit ? 60 : 40); }
         else { target.rig.play('hit', { speed }); target.rig.flash(e.crit ? 0.06 : 0.04); }
-        const dir = target.x > me.x ? 1 : -1;
+        const dir = target.sx > me.sx ? 1 : -1;
         this.cam.kick(dir * (e.crit ? 5 : e.heavy ? 4 : 2), e.heavy ? 2 : 0);
         if (e.crit || e.heavy) this.cam.addTrauma(e.crit ? 0.25 : 0.18);
         const top = target instanceof BossActor ? target.y - 70 : target.y - 52;
-        const tx = target instanceof BossActor ? target.visX : target.x;
-        this.fx.emit({ count: e.crit ? 18 : 10, x: tx - dir * 6, y: top + 22, speed: [30, 90], angle: dir > 0 ? [-0.9, 0.9] : [Math.PI - 0.9, Math.PI + 0.9], life: [0.15, 0.4], size: [1, 2], gravity: 120, drag: 0.2, colors: e.crit ? ['#ffffff', '#ffe08a', '#e8b75a'] : ['#ffffff', '#ffd08a'], additive: true });
+        const tx = target.sx;
+        // sparks fly from the side facing the attacker; a boss's body is wide, so they leave its near edge
+        const sparkX = target instanceof BossActor ? tx - dir * 34 : tx - dir * 6;
+        this.fx.emit({ count: e.crit ? 18 : 10, x: sparkX, y: top + 22, speed: [30, 90], angle: dir > 0 ? [-0.9, 0.9] : [Math.PI - 0.9, Math.PI + 0.9], life: [0.15, 0.4], size: [1, 2], gravity: 120, drag: 0.2, colors: e.crit ? ['#ffffff', '#ffe08a', '#e8b75a'] : ['#ffffff', '#ffd08a'], additive: true });
         if (e.amount) this.fx.word(String(Math.round(e.amount)), tx, top, e.crit ? '#ffe08a' : '#ffffff', !!e.crit);
         sfx.play(e.crit ? 'crit' : e.heavy ? 'hit_heavy' : 'hit_light');
         break;
       }
       case 'dodge':
         if (me instanceof HeroActor) me.rig.play('dodge', { speed });
-        this.fx.word('DODGE', me.x, me.y - 58, '#3fb8b0');
+        this.fx.word('DODGE', me.sx, me.y - 58, '#3fb8b0');
         sfx.play('dodge');
         break;
       case 'block':
         if (me instanceof HeroActor) me.rig.play('block', { speed });
-        this.fx.word('BLOCK', me.x, me.y - 58, '#c9d3d8');
-        this.fx.emit({ count: 6, x: me.x + me.facing * 8, y: me.y - 30, speed: [20, 60], angle: [-Math.PI, 0], life: [0.2, 0.4], size: [1, 1], gravity: 80, drag: 0.3, colors: ['#c9d3d8', '#ffffff'], additive: false });
+        this.fx.word('BLOCK', me.sx, me.y - 58, '#c9d3d8');
+        this.fx.emit({ count: 6, x: me.sx + me.facing * 8, y: me.y - 30, speed: [20, 60], angle: [-Math.PI, 0], life: [0.2, 0.4], size: [1, 1], gravity: 80, drag: 0.3, colors: ['#c9d3d8', '#ffffff'], additive: false });
         sfx.play('block');
         break;
       case 'counter': sfx.play('counter'); break;
@@ -347,9 +403,10 @@ export class ArenaScene implements PixiScene {
         break;
       }
       case 'ko': {
+        bt.koAt = bt.t;
         const winner = this.actor(e.target as Side);
         if (me instanceof HeroActor) { me.rig.play('defeat'); me.rig.setExpression('hurt'); }
-        else { me.rig.play('death'); sfx.play('boss_death'); }
+        else { me.rig.play('death', { speed: this.ctx.reducedMotion ? 2 : 1 }); sfx.play('boss_death'); }
         if (winner instanceof HeroActor) { winner.rig.play('victory'); winner.rig.setExpression('happy'); }
         this.globalStop = Math.max(this.globalStop, this.hitStop.resolve('kill', this.clock).global);
         this.cam.addTrauma(0.4);
@@ -357,7 +414,7 @@ export class ArenaScene implements PixiScene {
       }
       case 'end': {
         bt.ended = true;
-        bt.endAt = bt.t + (this.ctx.reducedMotion ? 0.8 : 1.8);
+        bt.endAt = bt.t + koHold(bt.setup.b.kind === 'boss' && bt.result.winner === 'a', this.ctx.reducedMotion);
         const won = bt.result.winner === 'a';
         sfx.play(won ? 'victory' : 'defeat');
         break;
@@ -379,7 +436,7 @@ export class ArenaScene implements PixiScene {
   }
 
   private burstAt(a: Actor, colors: readonly string[], count: number): void {
-    this.fx.emit({ count, x: a.x, y: a.y - 26, speed: [20, 60], angle: [-Math.PI, Math.PI], life: [0.3, 0.8], size: [1, 2], gravity: -10, drag: 0.4, colors, additive: true });
+    this.fx.emit({ count, x: a.sx, y: a.y - 26, speed: [20, 60], angle: [-Math.PI, Math.PI], life: [0.3, 0.8], size: [1, 2], gravity: -10, drag: 0.4, colors, additive: true });
   }
 
   private pushHud(force = false): void {
@@ -407,6 +464,8 @@ export class ArenaScene implements PixiScene {
     bt.doneCalled = true;
     bt.telegraph = null;
     if (!silent) this.pushHud(true);
+    // lift the fighters clear of the results sheet that covers the lower screen
+    this.frameTarget = frameOffset('docked', this.env!.floorY, this.ctx.height, this.ctx.scale);
     bt.onDone();
   }
 
@@ -417,8 +476,10 @@ export class ArenaScene implements PixiScene {
     if (e.type === 'phase' && me instanceof BossActor) me.rig.setPhase((e.phase ?? 2) as 2 | 3);
     if (e.type === 'ko') {
       const winner = this.actor(e.target as Side);
-      if (me instanceof HeroActor) me.rig.play('defeat'); else me.rig.play('death');
-      if (winner instanceof HeroActor) winner.rig.play('victory');
+      if (me instanceof HeroActor) { me.rig.play('defeat'); me.rig.setExpression('hurt'); } else me.rig.settle();
+      if (winner instanceof HeroActor) { winner.rig.play('victory'); winner.rig.setExpression('happy'); }
+      // run the poses to their held end: the results sit over these frames
+      for (let i = 0; i < 20; i++) for (const a of [me, winner]) if (a instanceof HeroActor) a.rig.update(0.1);
     }
   }
 
@@ -445,7 +506,9 @@ export class ArenaScene implements PixiScene {
       this.pushHud();
       if (bt.ended && bt.t >= bt.endAt) this.finishBattle(false);
     }
-    for (const a of [this.heroA, this.heroB, this.boss]) if (a && a.sprite.visible) { a.update(sdt); a.render(); }
+    for (const a of [this.heroA, this.heroB, this.boss]) if (a && a.sprite.visible) a.update(sdt);
+    this.layoutPair();
+    for (const a of [this.heroA, this.heroB, this.boss]) if (a && a.sprite.visible) a.render();
     for (const r of this.rivals) { r.actor.update(dt); r.actor.render(); }
     this.drawTelegraph();
     this.fx.update(sdt);
@@ -463,20 +526,26 @@ export class ArenaScene implements PixiScene {
     const env = this.env!;
     if (!bt || !bt.telegraph || bt.t > bt.telegraph.until) { this.fx.under = null; return; }
     const tg = bt.telegraph;
+    const boss = this.boss;
+    if (!boss) { this.fx.under = null; return; }
+    // the lane ends where a hero standing `lane` sim units from the boss is drawn (same mapping as the layout)
+    const bx = boss.sx;
+    const far = tg.lane >= 999 ? (boss.facing < 0 ? 0 : env.w) : bx + boss.facing * screenGap(tg.lane, env.w);
+    const x0 = Math.min(bx, far), x1 = Math.max(bx, far);
     const k = Math.min(1, (bt.t - tg.from) / Math.max(0.1, tg.until - tg.from));
     const pulse = this.ctx.reducedMotion ? 0.5 : 0.35 + 0.25 * Math.sin(bt.t * 18);
     this.fx.under = (c) => {
       const y0 = env.floorBand.y0;
       const h = Math.max(4, env.floorBand.y1 - env.floorBand.y0);
       c.fillStyle = `rgba(217,83,79,${(0.18 + pulse * 0.35).toFixed(3)})`;
-      c.fillRect(Math.round(tg.x0), y0, Math.round(tg.x1 - tg.x0), h);
+      c.fillRect(Math.round(x0), y0, Math.round(x1 - x0), h);
       // the fill sweeps toward the strike so the timing reads
       c.fillStyle = 'rgba(255,214,150,0.55)';
-      const fillW = Math.round((tg.x1 - tg.x0) * k);
-      c.fillRect(Math.round(this.boss && this.boss.facing < 0 ? tg.x1 - fillW : tg.x0), y0 + h - 1, fillW, 1);
+      const fillW = Math.round((x1 - x0) * k);
+      c.fillRect(Math.round(boss.facing < 0 ? x1 - fillW : x0), y0 + h - 1, fillW, 1);
       c.fillStyle = '#e8b75a';
-      c.fillRect(Math.round(tg.x0), y0, 1, h);
-      c.fillRect(Math.round(tg.x1) - 1, y0, 1, h);
+      c.fillRect(Math.round(x0), y0, 1, h);
+      c.fillRect(Math.round(x1) - 1, y0, 1, h);
     };
   }
 
@@ -507,6 +576,7 @@ export class ArenaScene implements PixiScene {
   }
 
   destroy(): void {
+    delete (window as unknown as Record<string, unknown>).__REPBOUND_RENDER__;
     if (this.battle && !this.battle.doneCalled) this.finishBattle(true);
   }
 }

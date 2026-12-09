@@ -65,7 +65,8 @@ function Shell({ host, friends: friendsProp }: { host: React.RefObject<HTMLDivEl
   const g = useGame();
   const reduced = useReducedMotion();
   const settings = useSettings();
-  const [tab, setTab] = useState<TabId>('hearth');
+  const [screen, setScreen] = useState<TabId | 'repeat-workout'>('hearth');
+  const tab = screen === 'repeat-workout' ? 'train' : screen;
   const [character, setCharacter] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [toast, setToast] = useState('');
@@ -106,11 +107,11 @@ function Shell({ host, friends: friendsProp }: { host: React.RefObject<HTMLDivEl
           <>
             <TopHud />
             <DemoBanner />
-            {tab === 'hearth' && <HearthScreen />}
-            {tab === 'train' && <TrainScreen />}
+            {tab === 'hearth' && <HearthScreen onLog={() => setScreen(g.save!.workouts.length ? 'repeat-workout' : 'train')} />}
+            {tab === 'train' && <TrainScreen repeatLast={screen === 'repeat-workout'} />}
             {tab === 'arena' && <ArenaScreen />}
             {tab === 'friends' && <FriendsScreen {...friends} />}
-            <BottomNav tab={tab} onTab={setTab} />
+            <BottomNav tab={tab} onTab={setScreen} />
           </>
         )}
         {ready && <ForgeOverlay />}

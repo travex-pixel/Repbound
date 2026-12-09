@@ -18,10 +18,14 @@ type Mode =
   | { kind: 'edit'; workout: Workout; draft: Draft }
   | null;
 
-export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
+export function TrainScreen({ onboarding, repeatLast = false }: { onboarding?: boolean; repeatLast?: boolean }) {
   const g = useGame();
   const store = useStore();
-  const [mode, setMode] = useState<Mode>(null);
+  const save = g.save!;
+  const last = useMemo(() => [...save.workouts].sort((a, b) => (a.performedAt < b.performedAt ? 1 : -1))[0], [save.workouts]);
+  const [mode, setMode] = useState<Mode>(() =>
+    repeatLast && last ? { kind: 'confirm', draft: draftFromWorkout(last) } : null,
+  );
   const [errors, setErrors] = useState<string[]>([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -30,14 +34,12 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
     trophies: Object.keys(g.save.bossesDefeated), vitality: g.derived.vitality.state, mood: 'prepare',
   } : null, [g.derived?.look]);
 
-  const save = g.save!;
   const templates: WorkoutTemplate[] = [...BUILT_IN_TEMPLATES, ...save.templates];
   const history = useMemo(
     () => groupHistoryByDay(save.workouts, g.derived!.progress.rewards, store.clock()),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [save.workouts, g.derived],
   );
-  const last = useMemo(() => [...save.workouts].sort((a, b) => (a.performedAt < b.performedAt ? 1 : -1))[0], [save.workouts]);
 
   const close = () => { setMode(null); setErrors([]); setConfirmDelete(false); };
 

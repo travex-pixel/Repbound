@@ -9,6 +9,24 @@ import { getItem } from '../items/inventory';
 import { sanitizeAppearance } from '../character/appearance';
 import { BATTLE_HISTORY_CAP, defaultAppearance, defaultLoadout, defaultSettings } from './schema';
 
+/**
+ * Repair an untrusted loadout: at most two distinct ability ids, one optional signature id, a known tactic.
+ * Shared by the save sanitiser and the server (hero_config is sanitised with it before use). Never throws.
+ */
+export function sanitizeLoadout(raw: unknown, fix: (msg: string) => void = () => {}): Loadout {
+  const loadout: Loadout = defaultLoadout();
+  if (isRec(raw)) {
+    const l = raw;
+    if (Array.isArray(l.abilities)) loadout.abilities = [...new Set(l.abilities.filter(isStr))].slice(0, 2);
+    else fix('loadout.abilities invalid: reset');
+    if (isStr(l.signature)) loadout.signature = l.signature;
+    else if (l.signature !== undefined) fix('loadout.signature invalid: reset');
+    if (TACTICS.includes(l.tactic as Tactic)) loadout.tactic = l.tactic as Tactic;
+    else fix('loadout.tactic invalid: reset to measured');
+  } else fix('loadout invalid: reset');
+  return loadout;
+}
+
 export interface SanitizeResult {
   save: SaveData | null;
   repairs: string[];
@@ -104,17 +122,7 @@ export function sanitizeSave(raw: unknown, nowIso: string): SanitizeResult {
     }
   } else if (raw.equipped !== undefined) fix('equipped invalid: reset');
 
-  // loadout
-  const loadout: Loadout = defaultLoadout();
-  if (isRec(raw.loadout)) {
-    const l = raw.loadout;
-    if (Array.isArray(l.abilities)) loadout.abilities = [...new Set(l.abilities.filter(isStr))].slice(0, 2);
-    else fix('loadout.abilities invalid: reset');
-    if (isStr(l.signature)) loadout.signature = l.signature;
-    else if (l.signature !== undefined) fix('loadout.signature invalid: reset');
-    if (TACTICS.includes(l.tactic as Tactic)) loadout.tactic = l.tactic as Tactic;
-    else fix('loadout.tactic invalid: reset to measured');
-  } else fix('loadout invalid: reset');
+  const loadout = sanitizeLoadout(raw.loadout, fix);
 
   // battles (shallow check, newest last, capped)
   let battles: BattleRecord[] = [];

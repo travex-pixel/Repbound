@@ -65,10 +65,12 @@ describe('friends and public cards', () => {
   });
 
   it('add_friend_by_code cannot befriend yourself', async () => {
-    await expect(as(db, { user: alice }, () => db.query(`select public.add_friend_by_code($1)`, [aliceCode]))).rejects.toThrow(/No friend found/);
+    const r = await as(db, { user: alice }, () => db.query<{ add_friend_by_code: string | null }>(`select public.add_friend_by_code($1)`, [aliceCode]));
+    expect(r.rows[0]!.add_friend_by_code).toBeNull();
   });
   it('add_friend_by_code rejects unknown codes and anonymous callers', async () => {
-    await expect(as(db, { user: alice }, () => db.query(`select public.add_friend_by_code('ZZZZZZ')`))).rejects.toThrow(/No friend found/);
+    const r = await as(db, { user: alice }, () => db.query<{ add_friend_by_code: string | null }>(`select public.add_friend_by_code('ZZZZZZ')`));
+    expect(r.rows[0]!.add_friend_by_code).toBeNull();
     await expect(as(db, 'anon', () => db.query(`select public.add_friend_by_code($1)`, [aliceCode]))).rejects.toThrow(/permission denied/);
   });
 

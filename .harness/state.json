@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T15:36Z",
+  "updated": "2026-12-09T15:42Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -62,6 +62,20 @@
       "status": "pass",
       "evidence": "scripts/check-refs.sh exit 0 on 2026-12-09 15:4x: Harness eb62addd… clean, Stickman 761ee672… clean (same HEADs as recorded at start) [2026-12-09 @6584b8a]",
       "at": "2026-12-09T15:30Z"
+    },
+    {
+      "id": "A7",
+      "criterion": "Training history is visible in the physique: same level, class and gear with different histories look noticeably different; novice, arm, chest, leg, endurance and balanced builds on both frames in the same minimal outfit, no weapon or aura, at 390x844 game scale; logging workouts in the running game visibly changes the body",
+      "verify": "tests/unit physique + rig silhouette tests; tests/e2e physique spec screenshots in docs/qa; independent QA report",
+      "status": "unverified",
+      "evidence": ""
+    },
+    {
+      "id": "A8",
+      "criterion": "Male and female playable characters, each painted separately, with hairstyles, skin tones, facial features, physique and training wear options; physique stays visible without armour",
+      "verify": "rig silhouette diff male vs female at equal morphology; studio and onboarding e2e; QA screenshots",
+      "status": "unverified",
+      "evidence": ""
     }
   ],
   "architecture": {
@@ -352,6 +366,64 @@
       ],
       "owner": "hx-design-reviewer",
       "notes": ""
+    },
+    {
+      "id": "T30",
+      "title": "Physique core: exercise-to-muscle map, per-group size and definition from credited effort, compound spread, per-group weekly safeguard, bounded saturation",
+      "status": "doing",
+      "deps": [],
+      "owner": "hx-engineer",
+      "notes": ""
+    },
+    {
+      "id": "T31",
+      "title": "Body rig: male and female frames painted separately, per-group size and definition, reference minimal outfit, dress modes, Studio morphology editor",
+      "status": "doing",
+      "deps": [],
+      "owner": "hx-engineer",
+      "notes": ""
+    },
+    {
+      "id": "T32",
+      "title": "Head rig: male and female faces, face shape, eyes, brows, nose, mouth, facial hair, marks, hairstyles per frame, skin tones",
+      "status": "doing",
+      "deps": [],
+      "owner": "hx-engineer",
+      "notes": ""
+    },
+    {
+      "id": "T33",
+      "title": "Training wear: singlet, tee, sports top, shorts, leggings, trousers on both frames, colours; Hearth and inspection in training wear, combat in gear",
+      "status": "todo",
+      "deps": [
+        "T31"
+      ],
+      "owner": "hx-engineer",
+      "notes": ""
+    },
+    {
+      "id": "T34",
+      "title": "Customisation UI: creation and appearance editor (frame, face, hair, skin, physique, wear), sanctuary outfit setting, demo and rival frames",
+      "status": "todo",
+      "deps": [
+        "T27",
+        "T32",
+        "T33"
+      ],
+      "owner": "hx-engineer",
+      "notes": ""
+    },
+    {
+      "id": "T35",
+      "title": "Independent physique QA: six builds x two frames in minimal outfit at 390x844, history-difference test, in-game progressive change e2e",
+      "status": "todo",
+      "deps": [
+        "T30",
+        "T31",
+        "T32"
+      ],
+      "owner": "hx-qa",
+      "notes": ""
     }
   ],
   "failed": [],
@@ -387,8 +459,8 @@
   },
   "attempts": {},
   "seq": {
-    "A": 6,
-    "T": 29,
+    "A": 8,
+    "T": 35,
     "D": 3,
     "R": 0
   },

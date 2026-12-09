@@ -34,15 +34,25 @@ export function useAccount(): AccountState {
   const client: SupabaseClient | null = useMemo(() => getSupabaseClient(cfg), [cfg]);
   const [email, setEmail] = useState<string | undefined>();
   const [userId, setUserId] = useState<string | undefined>();
-  const [remote, setRemote] = useState<ProgressSummary | null>(null);
+  const [lookup, setLookup] = useState<{ owner: string; summary: ProgressSummary } | null>(null);
+  const remote = lookup && lookup.owner === userId ? lookup.summary : null;
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!client) return;
-    const apply = (u: { id: string; email?: string } | null | undefined) => { setUserId(u?.id); setEmail(u?.email); if (!u) setRemote(null); };
-    void client.auth.getSession().then(({ data }) => apply(data.session?.user));
-    const { data: sub } = client.auth.onAuthStateChange((_e, s) => apply(s?.user));
+    let previousId: string | undefined;
+    // Supabase delivers INITIAL_SESSION through this same subscription.
+    const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
+      const user = session?.user;
+      if (user?.id !== previousId) {
+        previousId = user?.id;
+        setLookup(null);
+        setMessage('');
+      }
+      setUserId(user?.id);
+      setEmail(user?.email);
+    });
     return () => sub.subscription.unsubscribe();
   }, [client]);
 
@@ -51,14 +61,14 @@ export function useAccount(): AccountState {
     let live = true;
     void (async () => {
       const [w, s] = await Promise.all([
-        client.from('workouts').select('id', { count: 'exact', head: true }),
+        client.from('workouts').select('id', { count: 'exact', head: true }).eq('owner_id', userId),
         client.from('hero_snapshots').select('card').eq('owner_id', userId).maybeSingle(),
       ]);
       if (!live) return;
       // A failed lookup must never read as an empty account (that would offer to upload into one with progress).
-      if (w.error || s.error || typeof w.count !== 'number') { setRemote(null); setMessage('Could not read the account right now. Try again when online.'); return; }
+      if (w.error || s.error || typeof w.count !== 'number') { setLookup(null); setMessage('Could not read the account right now. Try again when online.'); return; }
       const level = (s.data as { card?: { level?: number } } | null)?.card?.level ?? 1;
-      setRemote({ slot: null, workouts: w.count, level });
+      setLookup({ owner: userId, summary: { slot: null, workouts: w.count, level } });
     })();
     return () => { live = false; };
   }, [client, userId]);
@@ -92,7 +102,7 @@ export function useAccount(): AccountState {
       if (!b || !g.save) { setMessage('Upload is not available yet in this build.'); return; }
       if (!canUploadSlot(g.slot)) { setMessage('Demo heroes are never uploaded.'); return; }
       const rt = getNetRuntime();
-      if (!rt || !userId) { setMessage('Upload is not available yet in this build.'); return; }
+      if (plan?.action !== 'upload-local' || !rt || !userId) { setMessage('Upload is not available yet in this build.'); return; }
       // Linking this device: from now on new workouts on the player's own save queue automatically (src/net/sync.ts).
       markLinked(rt.storage, userId);
       const n = queueNewWorkouts({ storage: rt.storage, uid: userId, slot: g.slot, workouts: g.save.workouts, enqueue: (w, slot, uid) => b.enqueueWorkout(w, slot, uid) });

@@ -31,6 +31,10 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | D-024 | P3 | live smoke test (`npm run smoke:prod` on https://repbound.vercel.app), 390×844 | On a defeat, the hero's knocked-out pose lies partly off the left edge of the screen | Open | `docs/qa/live-defeat-390.png` |
 | D-025 | P1 | owner report, live site on Android | No sound on Android | Open, not reproduced (an emulated Pixel 7 in headless Chromium reaches `running`). Leads: audio unlocks only once, on the first touch `pointerdown`, which Android may not treat as a gesture; nothing resumes the AudioContext after backgrounding (`SfxPlayer.resume()` has no callers). Spec: AGENTS.md section 12 (T39) | Needs the owner's phone: browser, whether it is silent from the start or only after switching apps, media volume |
 
+### T111 · Stale upload offer after an account switch
+
+P1, related to D-015. With Settings open, changing from an empty account to one with seven workouts showed the new identity alongside the previous account’s empty summary and enabled upload. Reproduced with synthetic local auth and delayed REST responses. The fixed build clears the choice on identity change and offers one again only after the matching lookup. Evidence: `tests/integration/account-switch.mjs` and `docs/qa/account-switch-{before,after}-390.png`.
+
 ## Verification that is blocked (not defects)
 
 | What | Why | Status |

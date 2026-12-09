@@ -29,6 +29,7 @@ export function AccountSection() {
       ) : (
         <>
           <p className="fine" data-testid="account-status">Signed in{a.email ? ` as ${a.email}` : ''}.</p>
+          {!a.remote && !a.message && <p className="fine muted" role="status">Checking account progress…</p>}
           {a.plan && a.local && a.remote && (
             <div className="card stack tight" data-testid="link-sheet">
               <p><b>{a.plan.action === 'choose' ? 'Choose which progress to keep' : a.plan.action === 'upload-local' ? 'Upload this device\'s progress' : 'Use your account\'s progress'}</b></p>

@@ -36,7 +36,7 @@
   adjacent layers of the same kind into one texture: static runs are baked once, dynamic runs are
   repainted per frame (once only on the Saver preset). Multiply light layers stay multiply sprites.
 - Characters: `HeroRig.draw` (shadow, aura, post pass) into a per-actor canvas, uploaded each frame as a
-  texture. The boss likewise. Effects (particles, telegraph lanes, pixel-font words) share one FX canvas.
+  texture. The boss likewise. Particles and pixel-font words share one FX canvas. A Pixi Graphics layer draws the boss wind-up lane between the floor and the fighters.
 - Close-ups use an **integer 2× zoom** of the world (character creation, the Forge), never fractional
   scale at rest; the hero's feet are framed above the UI sheet. Tabs with a dock (Train, Arena, Friends)
   raise the floor line to ~47% of the height.

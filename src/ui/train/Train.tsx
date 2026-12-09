@@ -97,7 +97,7 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
                     <CategoryIcon category={w.category} />
                     <span className="main">
                       <b>{w.title ?? CATEGORY_LABEL[w.category]}</b>
-                      <small>{timeOfDay(w.performedAt)} · {formatDuration(w.durationMin)}{w.distanceKm ? ` · ${formatKm(w.distanceKm)}` : ''}</small>
+                      <small>{[timeOfDay(w.performedAt), formatDuration(w.durationMin), w.distanceKm ? formatKm(w.distanceKm) : null].filter(Boolean).join(' · ')}</small>
                       {notes.map((n) => <span className="note" key={n}>{n}</span>)}
                     </span>
                     <span className="num jade" data-testid="hist-xp">+{xp}</span>

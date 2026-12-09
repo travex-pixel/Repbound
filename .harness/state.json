@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T23:11Z",
+  "updated": "2026-12-09T23:36Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -224,7 +224,7 @@
       "status": "done",
       "deps": [],
       "owner": "ui",
-      "notes": "In a repeated clock hour, the 1:30 am recovery walk at UTC−05 happened 35 minutes after the 1:55 am jog at UTC−04. The previous history and repeat form chose the jog. The updated history and repeat form chose the later walk."
+      "notes": "Verified fall-back ordering and imported date-only display in 2 Chromium cases. Captured date-only-history-{before,after}-390.png; before showed 12: am, after showed only the recorded duration. Typecheck, lint and 593 unit tests passed. Physical phone NOT VERIFIED."
     }
   ],
   "failed": [],

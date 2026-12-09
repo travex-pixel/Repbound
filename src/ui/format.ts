@@ -119,7 +119,8 @@ export function dayLabel(dayKey: string, nowIso: string): string {
   return `${DAYS[dow]} ${d} ${MONTHS[mo - 1]}`;
 }
 
-export function timeOfDay(iso: string): string {
+export function timeOfDay(iso: string): string | null {
+  if (!parseIso(iso)) return null;
   const h = +iso.slice(11, 13);
   const m = iso.slice(14, 16);
   return `${h % 12 === 0 ? 12 : h % 12}:${m} ${h < 12 ? 'am' : 'pm'}`;

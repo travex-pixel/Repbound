@@ -44,3 +44,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 ### T117 · Repeat the most recent workout across clock changes
 
 In a repeated clock hour, the 1:30 am recovery walk at UTC−05 happened 35 minutes after the 1:55 am jog at UTC−04. The previous history and repeat form chose the jog. The updated history and repeat form chose the later walk. Physical phone input remains NOT VERIFIED.
+
+P3. A saved walk with only a calendar date displayed “12: am · 20 min” in Train. The row now displays “20 min”. The date-only import case in `tests/e2e/repeat-clock.spec.ts` exercises the save reader and the visible history row.

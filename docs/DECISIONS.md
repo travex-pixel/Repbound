@@ -112,3 +112,5 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
 ### Repeat the most recent workout across clock changes
 
 Train now compares the actual time of each workout using its stored UTC offset. The history keeps its local-day headings and orders entries within each day by their actual time.
+
+For date-only workouts, Train displays duration and any recorded distance under the day heading. A time of day is shown only when the entry contains a recognised timestamp.

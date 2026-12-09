@@ -108,3 +108,7 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+### Acknowledge workouts after publishing the hero card
+
+A successful submission promises a stored workout and a published card. Return HTTP 503 when card publication fails so the outbox can retry the same operation. Existing workout IDs make replay safe after a partial write.

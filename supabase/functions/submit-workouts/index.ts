@@ -78,7 +78,8 @@ Deno.serve(async (req) => {
     simulated: false, nowIso,
   });
   // The public card is stored for friends; it contains no workouts.
-  await db.from('hero_snapshots').upsert({ owner_id: me, card, rules_version: RULES_VERSION, sim_version: SIM_VERSION, snapshot_at: nowIso });
+  const { error: snapshotError } = await db.from('hero_snapshots').upsert({ owner_id: me, card, rules_version: RULES_VERSION, sim_version: SIM_VERSION, snapshot_at: nowIso });
+  if (snapshotError) return json({ error: 'snapshot unavailable' }, 503);
 
   return json({ accepted, rejected, snapshot: card, rulesVersion: RULES_VERSION, simVersion: SIM_VERSION });
 });

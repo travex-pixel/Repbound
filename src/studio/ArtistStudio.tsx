@@ -86,7 +86,14 @@ export function ArtistStudio() {
   const [bg, setBg] = useState<Background>('plain');
   const [facing, setFacing] = useState<1 | -1>(1);
   const [expression, setExpression] = useState<ExpressionChoice>('auto');
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setPaused(preference.matches);
+    sync();
+    preference.addEventListener('change', sync);
+    return () => preference.removeEventListener('change', sync);
+  }, []);
   const [settings, setSettings] = useState<StudioSettings>({ palette: 'flow', stage: 1, morph: 'neutral', skinTone: 1, equipment: {}, frame: 'male', dress: 'gear', physique: clonePhysique(physiquePreset('balanced')) });
   const [preset, setPreset] = useState('balanced');
   const [pendingEquip, setPendingEquip] = useState<string[]>(params.equip);

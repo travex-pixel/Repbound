@@ -186,6 +186,7 @@ h1, h2, h3, p { margin: 0; }
 .stepper { display: flex; align-items: center; gap: 6px; }
 .stepper .btn { min-width: 48px; padding: 0; }
 .stepper .val { min-width: 84px; text-align: center; font-weight: 700; font-size: 22px; }
+.stepper .val input { width: 3.5ch; min-width: 48px; min-height: 44px; padding: 0 4px; text-align: center; background: var(--ink); border: 1px solid var(--border); border-radius: 8px; }
 .seg { display: flex; gap: 8px; flex-wrap: wrap; }
 .ex-row { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 10px; background: var(--ink); border: 1px solid var(--border); border-radius: var(--radius); }
 .mini-field { display: flex; align-items: center; gap: 6px; }

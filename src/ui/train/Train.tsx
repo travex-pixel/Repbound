@@ -41,6 +41,11 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
 
   const close = () => { setMode(null); setErrors([]); setConfirmDelete(false); };
 
+  const updateDraft = (draft: Draft) => {
+    if (!mode || !('draft' in mode)) return;
+    setErrors([]);
+    setMode({ ...mode, draft });
+  };
   const forge = (d: Draft) => {
     const res = store.logWorkout(draftToWorkout(d, store.clock()));
     if (res.ok) { play('log_stamp'); close(); } else setErrors(res.errors);
@@ -116,7 +121,7 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
           <div className="stack">
             <div className="row"><CategoryIcon category={mode.draft.category} /><b>{mode.draft.title ?? CATEGORY_LABEL[mode.draft.category]}</b></div>
             {mode.sample && <p className="fine gold">Sample session, labelled as such. You can delete it later.</p>}
-            <SessionForm draft={mode.draft} onChange={(draft) => setMode({ ...mode, draft })} />
+            <SessionForm draft={mode.draft} onChange={updateDraft} />
             {errors.map((e) => <p className="err" key={e}>{e}</p>)}
           </div>
         )}
@@ -133,7 +138,7 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
         )}>
         {mode?.kind === 'custom' && (
           <div className="stack">
-            <SessionForm draft={mode.draft} onChange={(draft) => setMode({ ...mode, draft })} />
+            <SessionForm draft={mode.draft} onChange={updateDraft} />
             {errors.map((e) => <p className="err" key={e}>{e}</p>)}
           </div>
         )}
@@ -156,7 +161,7 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
         {mode?.kind === 'edit' && (
           <div className="stack">
             <div className="row"><CategoryIcon category={mode.workout.category} /><b>{mode.workout.title ?? CATEGORY_LABEL[mode.workout.category]}</b></div>
-            <SessionForm hideWhen draft={mode.draft} onChange={(draft) => setMode({ ...mode, draft })} />
+            <SessionForm hideWhen draft={mode.draft} onChange={updateDraft} />
             {errors.map((e) => <p className="err" key={e}>{e}</p>)}
           </div>
         )}

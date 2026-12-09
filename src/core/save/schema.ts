@@ -9,7 +9,7 @@ export const BATTLE_HISTORY_CAP = 50;
 export const PLAYER_SLOT = 'player';
 
 export function defaultSettings(): Settings {
-  return { reducedMotion: 'system', sound: true, soundVolume: 0.7, units: 'metric', skipLongRewards: false, battleSpeed: 1 };
+  return { reducedMotion: 'system', sound: true, soundVolume: 0.7, units: 'metric', skipLongRewards: false, battleSpeed: 1, sanctuaryOutfit: 'training' };
 }
 
 export function defaultLoadout(): Loadout {

@@ -6,6 +6,7 @@ import type {
 } from '../types';
 import { EQUIP_SLOTS, SAVE_SCHEMA } from '../types';
 import { getItem } from '../items/inventory';
+import { sanitizeAppearance } from '../character/appearance';
 import { BATTLE_HISTORY_CAP, defaultAppearance, defaultLoadout, defaultSettings } from './schema';
 
 export interface SanitizeResult {
@@ -37,23 +38,13 @@ export function sanitizeSave(raw: unknown, nowIso: string): SanitizeResult {
   let hero: Hero;
   if (isRec(raw.hero)) {
     const h = raw.hero;
-    const a = isRec(h.appearance) ? h.appearance : {};
-    const d = defaultAppearance();
-    const idx = (k: 'skinTone' | 'hairColor' | 'hairStyle' | 'eyeColor') => {
-      const v = a[k];
-      if (isNum(v) && v >= 0) return Math.floor(v);
-      fix(`hero.appearance.${k} invalid: reset`);
-      return d[k];
-    };
-    let build = d.build;
-    if (isNum(a.build)) build = clamp(a.build, 0, 1);
-    else fix('hero.appearance.build invalid: reset');
+    const appearance = sanitizeAppearance(h.appearance, fix);
     let name = 'Wanderer';
     if (isStr(h.name) && h.name.trim()) name = h.name.trim().slice(0, 24);
     else fix('hero.name invalid: reset to "Wanderer"');
     hero = {
       name,
-      appearance: { skinTone: idx('skinTone'), hairColor: idx('hairColor'), hairStyle: idx('hairStyle'), build, eyeColor: idx('eyeColor') },
+      appearance,
       createdAt: isIso(h.createdAt) ? h.createdAt : createdAt,
     };
   } else {
@@ -153,6 +144,8 @@ export function sanitizeSave(raw: unknown, nowIso: string): SanitizeResult {
     if (typeof s.skipLongRewards === 'boolean') settings.skipLongRewards = s.skipLongRewards; else if (s.skipLongRewards !== undefined) fix('settings.skipLongRewards invalid: reset');
     if (s.battleSpeed === 1 || s.battleSpeed === 2 || s.battleSpeed === 4) settings.battleSpeed = s.battleSpeed;
     else if (s.battleSpeed !== undefined) fix('settings.battleSpeed invalid: reset');
+    if (s.sanctuaryOutfit === 'training' || s.sanctuaryOutfit === 'gear') settings.sanctuaryOutfit = s.sanctuaryOutfit;
+    else if (s.sanctuaryOutfit !== undefined) fix('settings.sanctuaryOutfit invalid: reset');
   } else fix('settings invalid: defaults used');
 
   const save: SaveData = {

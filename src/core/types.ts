@@ -107,6 +107,22 @@ export interface Morphology {
   shoulderWidth: number; // power, upper-body
   leanness: number; // sustained aerobic work: defined, lighter frame
   posture: number; // flow / mastery: upright, balanced, centred stance
+  /**
+   * Per-muscle-group development from exercise-specific history (src/core/character/physique.ts).
+   * Absent on progress computed before the physique model: read it with muscleMorphOf().
+   */
+  muscles?: Physique;
+}
+
+/** Muscle groups the hero's physique tracks. Fictional, bounded game attributes. */
+export const MUSCLE_GROUPS = ['arms', 'forearms', 'shoulders', 'chest', 'back', 'core', 'glutes', 'thighs', 'calves'] as const;
+export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
+export type MuscleRecord = Record<MuscleGroup, number>;
+
+/** Each value 0..1. Size is developed volume; definition is how crisply the stylised shape lines read. */
+export interface Physique {
+  size: MuscleRecord;
+  definition: MuscleRecord;
 }
 
 export type VitalityState =
@@ -251,12 +267,38 @@ export interface Loadout {
 
 // ───────────────────────────── Hero ─────────────────────────────
 
+export type BodyFrame = 'male' | 'female';
+export type TrainingTop = 'singlet' | 'tee' | 'sports-top' | 'none';
+export type TrainingBottom = 'shorts' | 'leggings' | 'trousers';
+
+/** Training clothes worn in the sanctuary and on inspection. Combat always shows equipped gear. */
+export interface TrainingWear {
+  top: TrainingTop;
+  bottom: TrainingBottom;
+  color: number; // index into the wear palette
+}
+
+/**
+ * Player-chosen look. Indices are taken modulo the renderer's option counts, so any non-negative
+ * integer is valid. Fields marked optional are filled by the save sanitiser: read through
+ * appearanceOf() (src/core/character/appearance.ts) rather than directly.
+ */
 export interface HeroAppearance {
   skinTone: number; // index into the skin palette
   hairColor: number; // index into the hair palette
-  hairStyle: number; // index into hair styles
+  hairStyle: number; // index into the frame's hair styles
   build: number; // 0..1 base frame, purely cosmetic and neutral (no build is "better")
   eyeColor: number;
+  frame?: BodyFrame; // body and face construction; each frame is painted separately
+  height?: number; // 0..1, 0.5 neutral; a small, cosmetic stature offset
+  faceShape?: number; // index into the frame's face shapes (jaw, cheek, chin)
+  eyeShape?: number;
+  browStyle?: number;
+  noseStyle?: number;
+  mouthStyle?: number;
+  facialHair?: number; // 0 none; drawn only on the male frame
+  mark?: number; // 0 none; freckles, scar, beauty mark...
+  wear?: TrainingWear;
 }
 
 export interface Hero {
@@ -277,7 +319,16 @@ export interface HeroLook {
   layers: PartLayer[]; // from equipped items only; the renderer adds the stage base outfit from stage + palette
   weaponKind: NonNullable<ItemDef['weaponKind']>;
   aura: number; // 0..1 presence effect strength (stage and mastery)
+  /**
+   * What the hero wears. 'gear' (default when absent): stage outfit plus equipped layers.
+   * 'training': appearance.wear instead of the stage outfit; no item layers, no weapon.
+   * 'minimal': the reference outfit for physique inspection (shorts, plus a sports top on the
+   * female frame); no layers, no weapon, no aura. buildHeroLook applies these rules.
+   */
+  dress?: HeroDress;
 }
+
+export type HeroDress = 'gear' | 'training' | 'minimal';
 
 // ───────────────────────────── Combat ─────────────────────────────
 
@@ -420,6 +471,8 @@ export interface Settings {
   units: 'metric';
   skipLongRewards: boolean;
   battleSpeed: 1 | 2 | 4;
+  /** Sanctuary and inspection outfit. Combat always shows gear. Filled by the sanitiser when absent. */
+  sanctuaryOutfit?: 'training' | 'gear';
 }
 
 export interface SaveData {

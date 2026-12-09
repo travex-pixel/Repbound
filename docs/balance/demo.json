@@ -1,0 +1,62 @@
+[
+ {
+  "id": "day1",
+  "level": 1,
+  "stage": "Novice",
+  "archetype": "iron",
+  "sessions": 1,
+  "share": {
+   "iron": 1,
+   "gale": 0,
+   "flow": 0
+  }
+ },
+ {
+  "id": "iron-week2",
+  "level": 5,
+  "stage": "Trained",
+  "archetype": "iron",
+  "sessions": 6,
+  "share": {
+   "iron": 1,
+   "gale": 0,
+   "flow": 0
+  }
+ },
+ {
+  "id": "gale-developed",
+  "level": 19,
+  "stage": "Forged",
+  "archetype": "gale",
+  "sessions": 92,
+  "share": {
+   "iron": 0.04137725970205742,
+   "gale": 0.8987987137738856,
+   "flow": 0.05982402652405691
+  }
+ },
+ {
+  "id": "flow-developed",
+  "level": 17,
+  "stage": "Forged",
+  "archetype": "flow",
+  "sessions": 91,
+  "share": {
+   "iron": 0.25738888531268506,
+   "gale": 0,
+   "flow": 0.742611114687315
+  }
+ },
+ {
+  "id": "hybrid-advanced",
+  "level": 34,
+  "stage": "Ascendant",
+  "archetype": "gale+iron",
+  "sessions": 228,
+  "share": {
+   "iron": 0.5123865267118413,
+   "gale": 0.4434642029062136,
+   "flow": 0.04414927038194533
+  }
+ }
+]

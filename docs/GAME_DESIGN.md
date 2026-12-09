@@ -39,7 +39,7 @@ Sessions under **8 minutes** earn no XP (line `too-short`) but still count as ac
 
 **Daily limit.** Credited effort per local calendar day: first 100 units full, 100–160 at 50%, beyond 160
 nothing (line `daily-limit`: "Your hero is spent for today; more won't add more. Rest is training too.").
-**Weekly limit** (ISO week): first 550 full, 550–800 at 50%, beyond 800 nothing.
+**Weekly limit** (ISO week): first 260 full, 260–420 at 50%, beyond 420 nothing (balance lab: a 6×60 week is ~430 effort, so extra volume stops paying).
 **Duplicates.** Same category, `performedAt` within 10 min of another entry and duration within ±10% →
 the later entry earns nothing (line `duplicate`). Ids are idempotency keys: re-adding the same id is a no-op.
 **Trivial spam.** The 4th and later sessions on one day are credited at 50%, the 6th+ at 0.
@@ -75,20 +75,20 @@ Strength region tweaks: `lower` moves 0.05 from power to endurance and feeds `le
 **Mastery XP** comes from consistency, not volume: +6 for the first credited session of a day, +12 bonus
 once per ISO week with ≥ 3 active days, +4 per distinct category used in a week (max 3 categories).
 
-**Rating** shown to players (0–100, bounded, concave): `rating = 3 + 97 × x / (x + K)` with `K = 900` per
-attribute (Mastery `K = 400`): every hero starts at 3 and every session's gain is visible. `x` is attribute XP in effort units.
+**Rating** shown to players (0–100, bounded, concave): `rating = 3 + 97 × x / (x + K)` with `K = 4000` per
+attribute (Mastery `K = 2300`): every hero starts at 3 and every session's gain is visible. `x` is attribute XP in effort units.
 Lifting twice as much does not double anything: load only matters through personal bests.
 
 ## Hero level and stages
 
-Cumulative forge XP for level `L`: `XP(L) = 450 × (L − 1)^1.5` (XP already ×10). No level cap.
+Cumulative forge XP for level `L`: `XP(L) = 480 × (L − 1)^1.6` (XP already ×10). No level cap.
 
 | Stage | Level | Typical time (3×45 min/week) |
 |---|---|---|
 | 0 Novice | 1 | day 1 |
-| 1 Trained | 4 | ~2 weeks |
-| 2 Forged | 12 | ~3 months |
-| 3 Ascendant | 25 | ~9–10 months |
+| 1 Trained | 4 | ~2 weeks (day 11) |
+| 2 Forged | 12 | ~3 months (day 95) |
+| 3 Ascendant | 25 | ~11 months (day 338) |
 
 Sanctuary: Camp (L1–3), Hut (L4–11), Training Hall (L12–24), Champion's Keep (L25+).
 
@@ -147,18 +147,22 @@ Loadout: 2 ability slots + 1 signature (tier 3, or Forge Strike as the default s
 ## Combat stats (from attributes A, level L, items)
 
 ```
-hp      = 140 + 5·FOR + 2·END + 6·L + items
-atk     = 12 + 0.55·POW + 0.15·DEX + 0.6·L + items
-def     = 3 + 0.4·FOR + items                       (damage × 30/(30+def), floor 0.15)
-spd     = 1 + 0.006·AGI                            (action timing ÷ spd)
-crit    = min(0.45, 0.05 + 0.0025·DEX + 0.001·MAS)
-critMult= 1.5 + 0.004·DEX
-dodge   = min(0.45, 0.04 + 0.0035·AGI)
-block   = min(0.40, 0.03 + 0.003·FOR)
-counter = min(0.35, 0.02 + 0.002·DEX + 0.001·MAS)
-stamina = 100 + 1.2·END;  regen = 9 + 0.12·END per s
-sigRate = 1 + 0.01·MAS
+hp      = 2760 + 8.0·FOR + 6.0·END + 4·L + items
+atk     = 222 + 0.60·POW + 1.26·DEX + 0.4·L + items
+def     = 90 + 0.98·FOR + items                      (damage × K/(K+def), K = 465, floor 0.15)
+spd     = 1 + 0.0074·AGI                           (action timing ÷ spd)
+crit    = min(0.45, 0.04 + 0.0031·DEX + 0.0006·MAS)
+critMult= 1.5 + 0.0062·DEX
+dodge   = min(0.45, 0.105 + 0.0045·AGI)
+block   = min(0.40, 0.07 + 0.0036·FOR)
+counter = min(0.35, 0.0185 + 0.0017·DEX + 0.0007·MAS)
+stamina = 100 + 0.88·END;  regen = 9 + 0.041·END per s
+sigRate = 1 + 0.017·MAS
 ```
+
+The numbers above are the lab-tuned values (`docs/BALANCE_REPORT.md`, "Changes"); `src/core/combat/rules.ts` is the
+source of truth. They are large because item bonuses are flat: scaling hero stats keeps gear meaningful (about two
+duels in three for best-in-slot) rather than decisive. The boss tier stats there are the lab's too.
 
 **Balanced duels** rescale both fighters' attributes to the same total (240) keeping each hero's
 proportions, set level 15 and use only item rarity-normalised stats, so builds matter and volume does not.
@@ -173,7 +177,7 @@ power 1.0, stamina 8), heavy (windup 0.8 s, power 1.9, stamina 20, staggers), ab
 On a strike's contact tick the defender rolls, in order: **dodge** (needs ≥ 12 stamina, not in windup of a
 heavy; cost 12; hops back 14), **block** (cost 10; damage × 0.35), else **hit**. After a dodge or block,
 **counter** may trigger (fast strike, power 0.8, cannot be countered). Crit rolls on hits and counters.
-Damage = `atk × power × crit? × 30/(30+def) × (0.92..1.08)`, minimum 1, rounded.
+Damage = `atk × power × crit? × 0.57 × K/(K+def) × (0.92..1.08)`, minimum 1, rounded.
 Stamina below 20 → "winded": actions 20% slower, no dodges. Stagger: heavy hits and crits on heavy
 moves stagger for 0.5 s. Signature charges with time (`2/s × sigRate`) and hits dealt (+6) and taken (+4).
 Timeout at 60 s: winner by remaining hp %. Target battle length 20–45 s.

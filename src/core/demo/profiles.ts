@@ -202,7 +202,7 @@ function hybridAdvanced(clock: Clock, rng: () => number): DemoProfile {
     const roll = rng();
     if (roll < 0.07) continue; // life happens
     const progress = (span - d) / span;
-    if (wd === 1 || wd === 3 || wd === 5) {
+    if (wd === 1 || wd === 3 || (wd === 5 && progress < 0.1)) {
       const load = (kg: number) => round25(kg * (1 + 0.35 * progress) * (deload ? 0.85 : 1));
       const day = wd === 1 ? 'Squat day' : wd === 3 ? 'Press day' : 'Pull day';
       const exercises = wd === 1
@@ -214,8 +214,8 @@ function hybridAdvanced(clock: Clock, rng: () => number): DemoProfile {
         category: 'strength', title: day, region: wd === 1 ? 'lower' : 'upper',
         durationMin: deload ? 45 : 60 + Math.floor(rng() * 3) * 5, rpe: deload ? 6 : 7.5, exercises,
       });
-    } else if (wd === 2 || wd === 6) {
-      const km = r1((wd === 6 ? 10 : 6) * (deload ? 0.7 : 1) + rng() * 1.5);
+    } else if (wd === 2 || wd === 6 || wd === 5) {
+      const km = r1((wd === 6 ? 10 : wd === 5 ? 8 : 6) * (deload ? 0.7 : 1) + rng() * 1.5);
       const pace = 5.6 - 0.4 * progress + rng() * 0.3;
       b.add(d, 7, 0, { category: 'run', title: wd === 6 ? 'Long run' : 'Tempo run', distanceKm: km, durationMin: Math.round(km * pace), rpe: wd === 6 ? 6 : 7 });
     } else if (wd === 4 && !deload) {

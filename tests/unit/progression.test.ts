@@ -217,15 +217,17 @@ describe('edits and deletes recompute transparently', () => {
 });
 
 describe('levels, stages, families and unlocks', () => {
-  it('level curve: XP(L) = 450 (L-1)^1.5', () => {
+  it('level curve: XP(L) = base (L-1)^exponent', () => {
+    const { base, exponent } = RULES.level;
+    const xp = (l: number) => base * Math.pow(l - 1, exponent);
     expect(levelForXp(0)).toEqual({ level: 1, progress: 0 });
-    expect(levelForXp(449).level).toBe(1);
-    expect(levelForXp(450).level).toBe(2);
-    expect(levelForXp(450 * Math.pow(3, 1.5)).level).toBe(4);
-    expect(levelForXp(450 * Math.pow(3, 1.5) - 1).level).toBe(3);
-    expect(levelForXp(450 * Math.pow(11, 1.5)).level).toBe(12);
-    expect(levelForXp(450 * Math.pow(24, 1.5)).level).toBe(25);
-    const mid = levelForXp((450 + 450 * Math.pow(2, 1.5)) / 2);
+    expect(levelForXp(xp(2) - 1).level).toBe(1);
+    expect(levelForXp(xp(2)).level).toBe(2);
+    expect(levelForXp(xp(4)).level).toBe(4);
+    expect(levelForXp(xp(4) - 1).level).toBe(3);
+    expect(levelForXp(xp(12)).level).toBe(12);
+    expect(levelForXp(xp(25)).level).toBe(25);
+    const mid = levelForXp((xp(2) + xp(3)) / 2);
     expect(mid.level).toBe(2);
     expect(mid.progress).toBeCloseTo(0.5, 5);
   });

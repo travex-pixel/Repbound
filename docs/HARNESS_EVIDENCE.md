@@ -62,6 +62,16 @@ typecheck, lint and the unit suite after every merge before pushing.
 - Full Chromium e2e on the final code: 22 passed in 3.4 min (`E2E_PORT=3311 npx playwright test --project=chromium --trace off`); WebKit not installed, so not run.
 - `scripts/check-refs.sh`: Harness eb62addd… and Stickman 761ee672… unchanged and clean.
 
+## Deploy readiness (2026-12-09)
+
+- `vercel build --prod` on a fresh clone (Vercel CLI, Next.js defaults, no environment variables): passed. It
+  warned that the open `engines` range would put the site on Node 26.x; the range is now `>=20.9.0 <25`, and the
+  CLI then selects 24.x.
+- Node 24, Turbopack production build: `scripts/smoke-prod.mjs` passed (no page, console or HTTP errors); the full
+  Chromium e2e suite passed against a Turbopack build with test hooks (22 specs).
+- Found D-023 (a save can miss IndexedDB on an immediate reload). Not verified: Vercel's own build machines and
+  the live URL.
+
 ## Checkpoints
 
 See `.harness/journal.md` and `git log`.

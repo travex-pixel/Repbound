@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T16:24Z",
+  "updated": "2026-12-09T20:22Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -107,6 +107,12 @@
       "date": "2026-12-09",
       "decision": "Handoff to another coding agent: AGENTS.md is the single project guide; README and CLAUDE.md point to it",
       "why": "operator asked for continuation without this conversation"
+    },
+    {
+      "id": "D5",
+      "date": "2026-12-09",
+      "decision": "Cap engines.node at <25 so Vercel builds and runs on Node 24.x, the newest tested major",
+      "why": "vercel build warned the open range would select Node 26.x, never tested here"
     }
   ],
   "tasks": [
@@ -219,6 +225,13 @@
       "value": "592 passed, 43 files",
       "how": "npm test",
       "commit": "7597240"
+    },
+    {
+      "date": "2026-12-09",
+      "metric": "deploy readiness (vercel build + Node 24 smoke + Turbopack e2e)",
+      "value": "pass; 22/22 e2e; smoke PASS",
+      "how": "npx vercel build --prod; npm run smoke:prod; E2E_PORT=3313 npx playwright test",
+      "commit": "6f81b8a"
     }
   ],
   "git": {
@@ -239,7 +252,7 @@
   "seq": {
     "A": 8,
     "T": 37,
-    "D": 4,
+    "D": 5,
     "R": 0
   },
   "next": "Read AGENTS.md. Then T37 physique readability (AGENTS.md §10 order); hx next lists the ledger",

@@ -11,7 +11,7 @@ and a linked document disagree, the code and its tests win, then this file.
 ## 0. Start here (5 minutes)
 
 ```bash
-node -v                      # Node 20.9 or later is required (developed on Node 22)
+node -v                      # Node 20.9 to 24 (package.json engines; developed on 22, Vercel runs 24)
 npm ci                       # exact versions; every dependency is pinned
 npm run dev                  # http://localhost:3000, development build with test hooks
 npm test                     # Vitest unit suites (about 590 tests)
@@ -361,6 +361,7 @@ Demo heroes can be entered from Settings or the title screen: `day1`, `iron-week
 | `npm run test:e2e` | Playwright, all specs; builds with `NEXT_PUBLIC_TEST_HOOKS=1` and serves on `E2E_PORT` (default 3301) |
 | `npm run test:e2e:critical` | `@critical` specs only (journey, PWA offline); CI runs these |
 | `npx playwright test <spec> --project=chromium` | one spec; `--update-snapshots` regenerates visual baselines |
+| `npm run smoke:prod -- <url>` | production smoke test of a running build or the live site, taps only (`scripts/smoke-prod.mjs`) |
 
 E2E specs (`tests/e2e/`, details in `docs/QA_E2E.md`):
 
@@ -398,14 +399,18 @@ been observed running on GitHub (NOT VERIFIED).
 
 ### Deploy
 
-Procedure in `docs/DEPLOYMENT.md`. **Nothing has been deployed.**
+Procedure and the pre-deploy check in `docs/DEPLOYMENT.md`. The owner deploys from the Vercel dashboard; the
+authoring session deployed nothing.
 
 - **Vercel:**
-  1. Import the repository; the Next.js preset is detected.
-  2. Use Node 22, `npm ci` and `npm run build`.
+  1. Import the repository; the Next.js preset is detected. Production branch: `ccr-0cb96369-b0s4g2`.
+  2. Leave the install and build commands at their defaults (`npm run build` runs `prebuild`, which generates
+     the asset index). Node comes from `engines` (`>=20.9.0 <25`, so 24.x on Vercel). Keep the upper bound
+     until a newer Node major has been tested.
   3. Set only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (optional).
   4. Never set `SUPABASE_SERVICE_ROLE_KEY` or `NEXT_PUBLIC_TEST_HOOKS` there.
   5. Without Supabase the app runs in Local Demo Mode.
+  6. After each production deploy: `npm run smoke:prod -- https://<project>.vercel.app`.
 - **Supabase (optional):** see `supabase/README.md`.
   1. `supabase db push` applies `0001_init.sql` and `0002_hardening.sql`.
   2. Bundle `src/core/social/server.ts` into `supabase/functions/_shared/core.js` with esbuild.

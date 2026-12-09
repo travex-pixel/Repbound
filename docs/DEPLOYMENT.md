@@ -1,22 +1,42 @@
 # Deployment
 
-**Status: nothing has been deployed.** No authorised Vercel access exists in the authoring session, so no deployment,
-project, domain or environment variable was created. Everything below is a procedure to follow, not a record of a run.
+**Status: nothing has been deployed from the authoring session.** It had no Vercel access, so no deployment,
+project, domain or environment variable was created there; the owner deploys from the Vercel dashboard. Everything below is a procedure to follow, not a record of a run.
 The production build itself was run locally (`next build --webpack` in the worktree, and plain `next build` (Turbopack) in a clean clone;
 both succeeded), and the PWA offline check ran against `next start` (see "Verification").
 
 ## Vercel
 
 1. Import the repository in Vercel. Framework preset: **Next.js** (auto-detected). Root directory: the repository root.
-2. Node.js version: 22.x (Project Settings, General). `engines` requires >= 20.9.
-3. Install command: `npm ci`. Build command: `npm run build` (this runs `prebuild`, which regenerates
-   `public/assets/index.json`, then `next build`). Output directory: leave as the default.
+2. Node.js version: set by `engines` in `package.json` (`>=20.9.0 <25`), which overrides Project Settings, so Vercel
+   builds and runs on **24.x**. Keep the upper bound: with an open range (`>=20.9.0`) Vercel picks its newest Node
+   (26.x when checked), which this project has not been tested on. Raise it only after testing the new major.
+3. Install and build commands: leave Vercel's defaults (it runs `npm install`, then `npm run build`). `npm run build`
+   runs `prebuild`, which generates `public/assets/index.json`; overriding the build command with plain
+   `next build` would ship without artist items. Output directory: leave as the default.
 4. Environment variables (Project Settings, Environment Variables), see `.env.example`:
-   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`: optional (below).
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`: optional (below). For a demo, set nothing.
    - Do **not** set `SUPABASE_SERVICE_ROLE_KEY` on the app project. It belongs only in Supabase edge functions
      (injected there by Supabase).
    - Do **not** set `NEXT_PUBLIC_TEST_HOOKS` in Production (leave it unset or empty).
-5. Deploy from `main`. Preview deployments for pull requests are fine without Supabase.
+5. The production branch is the repository's default branch, `ccr-0cb96369-b0s4g2`. Pull requests get preview
+   deployments; they work without Supabase.
+6. After a deploy, smoke-test the live site: `npm run smoke:prod -- https://<project>.vercel.app` (taps through a new
+   player's first fight, reload, all tabs, offline reload, demo hero and Studio; fails on any page, console or HTTP
+   error; screenshots in `test-results/smoke/`).
+
+### Pre-deploy check (2026-12-09, commit after 6f81b8a)
+
+Run locally on a fresh clone, with Vercel's own builder and no environment variables:
+
+- `vercel build --prod` (Vercel CLI, project settings: framework Next.js, defaults): build completed; static output
+  includes `assets/index.json`; the service worker is prerendered at `/serwist/sw.js`. With the old open `engines`
+  range the CLI warned that Node 26.x would be used; with `<25` it selects 24.x.
+- Node 24: `next start` on the Turbopack production build (no test hooks) passed `scripts/smoke-prod.mjs`, and the
+  full Chromium e2e suite (22 specs, including visual baselines) passed against a Turbopack build with test hooks.
+- Not verified: a build on Vercel's own machines, and the live URL (no Vercel access from the authoring session).
+  npm 11 prints "install scripts not yet covered by allowScripts" for esbuild and @swc/core; the build does not need
+  them (esbuild bundled the service worker in the same run).
 
 ### Without Supabase
 

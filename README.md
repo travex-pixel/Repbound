@@ -15,7 +15,7 @@ how to run, test and deploy, and what is done, partial and planned.
 
 ## Quick start
 
-Node 20.9 or later.
+Node 20.9 to 24 (`engines` in `package.json`; Vercel builds on 24).
 
 ```bash
 npm ci

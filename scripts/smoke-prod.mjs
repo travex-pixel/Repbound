@@ -1,0 +1,120 @@
+// Smoke test of a production deployment, by taps only (test hooks must be off).
+// Usage: node scripts/smoke-prod.mjs <baseUrl> [outDir]
+//   e.g. node scripts/smoke-prod.mjs https://<your-project>.vercel.app
+// Needs Playwright's Chromium (npx playwright install chromium). Writes screenshots to outDir
+// (default test-results/smoke) and exits 1 on any failed step, page error, console error or HTTP error.
+import { mkdirSync } from 'node:fs';
+import { chromium } from '@playwright/test';
+
+const [base, out = 'test-results/smoke'] = process.argv.slice(2);
+if (!base) {
+  console.error('usage: node scripts/smoke-prod.mjs <baseUrl> [outDir]');
+  process.exit(2);
+}
+const root = base.replace(/\/$/, '');
+mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch();
+const problems = [];
+const watch = (page, tag) => {
+  page.on('pageerror', (e) => problems.push(`${tag} pageerror: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') problems.push(`${tag} console: ${m.text()}`); });
+  page.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) problems.push(`${tag} http ${r.status()} ${r.url()}`); });
+};
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+const page = await ctx.newPage();
+watch(page, 'player');
+const tid = (id) => page.getByTestId(id);
+const shot = (name) => page.screenshot({ path: `${out}/${name}.png` });
+const step = async (name, fn) => {
+  const t = Date.now();
+  await fn();
+  console.log(`ok   ${name} (${Date.now() - t} ms)`);
+};
+
+try {
+  await step('title loads with test hooks off', async () => {
+    await page.goto(root + '/');
+    await tid('btn-begin').waitFor({ timeout: 30_000 });
+    const hooks = await page.evaluate(() => typeof window.__REPBOUND_TEST__);
+    if (hooks !== 'undefined') throw new Error('test hooks are present in this build');
+    await page.waitForTimeout(1500);
+    await shot('01-title');
+  });
+  await step('new player: look, premise, sample session, forge', async () => {
+    await tid('btn-begin').click();
+    await tid('input-name').fill('Smoke');
+    await tid('btn-look-next').click();
+    await tid('btn-premise-next').click();
+    await tid('btn-sample-session').click();
+    await tid('btn-forge-it').click();
+    await tid('gain-xp').waitFor({ timeout: 30_000 });
+    await page.waitForTimeout(2500);
+    await shot('02-forge');
+    await tid('btn-forge-continue').click();
+    await tid('btn-equip-done').click();
+  });
+  await step('first boss fight to results', async () => {
+    await tid('btn-enter-arena').click();
+    await tid('btn-fight').click();
+    await tid('battle-overlay').waitFor();
+    await tid('speed-4').click();
+    await tid('battle-results').waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(1200);
+    await shot('03-results');
+    await tid('btn-results-done').click();
+    await tid('tab-hearth').waitFor({ timeout: 30_000 });
+    // saves reach IndexedDB after a short delay (docs/DEFECTS.md D-023): let them land
+    await page.waitForTimeout(1000);
+  });
+  await step('reload keeps progress', async () => {
+    await page.reload();
+    await tid('tab-hearth').waitFor({ timeout: 30_000 });
+    if (await tid('btn-begin').count()) throw new Error('back at the title after a reload');
+  });
+  await step('four tabs', async () => {
+    for (const t of ['train', 'arena', 'friends', 'hearth']) {
+      await tid('tab-' + t).click();
+      await page.waitForTimeout(600);
+    }
+    await shot('04-hearth');
+  });
+  await step('service worker controls the page and an offline reload works', async () => {
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await page.reload();
+    await tid('tab-hearth').waitFor({ timeout: 30_000 });
+    if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) throw new Error('no service worker controller');
+    await ctx.setOffline(true);
+    await page.reload();
+    await tid('tab-hearth').waitFor({ timeout: 30_000 });
+    await shot('05-offline');
+    await ctx.setOffline(false);
+  });
+  await step('static files', async () => {
+    const files = [['/assets/index.json', 'json'], ['/manifest.webmanifest', 'manifest'], ['/serwist/sw.js', 'javascript'], ['/~offline', 'html']];
+    for (const [path, type] of files) {
+      const r = await page.request.get(root + path);
+      const ct = r.headers()['content-type'] ?? '';
+      if (r.status() !== 200 || !ct.includes(type)) throw new Error(`${path}: ${r.status()} ${ct}`);
+    }
+  });
+  await step('demo hero for a fresh visitor', async () => {
+    const demo = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    watch(demo, 'demo');
+    await demo.goto(root + '/');
+    await demo.getByTestId('btn-demo').click();
+    await demo.getByTestId('demo-banner').waitFor({ timeout: 30_000 });
+    await demo.waitForTimeout(1200);
+    await demo.screenshot({ path: `${out}/06-demo.png` });
+  });
+  await step('Artist Studio', async () => {
+    await page.goto(root + '/artist-preview');
+    await page.waitForTimeout(2500);
+    await shot('07-studio');
+  });
+} catch (e) {
+  problems.push(`step failed: ${e instanceof Error ? e.message.split('\n')[0] : String(e)}`);
+}
+await browser.close();
+console.log(problems.length ? `PROBLEMS:\n${problems.join('\n')}` : 'PASS: no page errors, console errors or failed requests');
+process.exit(problems.length ? 1 : 0);

@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T109 · Confirm player-slot imports.** A player may manage backups while browsing a demo. Settings names the selected file and its destination and waits for confirmation before writing. The existing importer still validates and migrates confirmed files and reports repairs.

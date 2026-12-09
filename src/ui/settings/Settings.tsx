@@ -1,11 +1,12 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useDirector, useGame, useStore } from '../../state/react';
 import { readQualityPreset, writeQualityPreset } from '../quality';
 import type { QualityPreset } from '../../render/pixi/quality';
 import { Sheet } from '../kit';
 import { useSettings } from '../hooks';
 import { DEMO_PROFILE_IDS, demoInfo } from './demo';
+import { SaveImport } from './SaveImport';
 import { AccountSection } from './Account';
 
 function Toggle({ on, id, label, set }: { on: boolean; id: string; label: string; set(v: boolean): void }) {
@@ -24,7 +25,6 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
   const [msg, setMsg] = useState('');
   const [reset, setReset] = useState(false);
   const [typed, setTyped] = useState('');
-  const file = useRef<HTMLInputElement>(null);
   const director = useDirector();
   const [quality, setQuality] = useState<QualityPreset>(() => readQualityPreset());
   if (!g.save) return null;
@@ -40,12 +40,6 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     setMsg('Save exported.');
-  };
-  const doImport = async (f: File | undefined) => {
-    if (!f) return;
-    const out = store.importSave(await f.text());
-    setMsg(out.ok ? 'Save imported. Welcome back.' : `Import failed: ${out.error}`);
-    if (out.ok) onClose();
   };
 
   return (
@@ -92,8 +86,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
         <span className="label">Save</span>
         <div className="row wrap">
           <button className="btn grow" data-testid="btn-export" onClick={doExport}>Export save</button>
-          <button className="btn grow" data-testid="btn-import" onClick={() => file.current?.click()}>Import save</button>
-          <input ref={file} type="file" accept="application/json,.json" hidden data-testid="input-import" onChange={(e) => { void doImport(e.target.files?.[0]); e.target.value = ''; }} />
+          <SaveImport onImported={onClose} />
         </div>
         {msg && <p className="fine gold" role="status" data-testid="settings-msg">{msg}</p>}
         {!g.isDemo && (reset ? (

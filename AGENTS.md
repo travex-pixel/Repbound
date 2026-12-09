@@ -453,6 +453,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
   reward sequence (scene, stage-up moment, gains card that names the muscles built, sanctuary reveal,
   equip prompt), persistence across reload in IndexedDB.
+- **Save import (T109).** Settings names the selected file and asks before writing to the player slot, including when a demo hero is on screen. Cancel and closing Settings discard the selection.
 - **Progression engine:** effort, caps, bonuses, XP and levels, stages, attributes, families, archetypes,
   vitality, unlocks. Deterministic, versioned and idempotent.
 - **Physique model:** per-muscle-group size and definition from exercise history, with a weekly recovery
@@ -553,6 +554,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+T15 release checks include the save-import regression in `tests/e2e/import-confirmation.spec.ts`. Local Chromium passed at 390×844. Native mobile file pickers remain NOT VERIFIED.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

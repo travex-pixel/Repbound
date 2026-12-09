@@ -544,6 +544,7 @@ function buildKeep(w: number, h: number, sY: number, floorY: number, opts: Heart
   const seed = 41;
   const glows: TrophyGlow[] = [];
   const hx = w - 42, base = sY + 8, hht = 112;
+  const brazierX = Math.round(w * 0.17), rimY = floorY - 9;
   const win = { x: Math.round(w * 0.05), y: Math.round(h * 0.07), w: Math.round(w * 0.31), h: Math.round(h * 0.29) };
   const panel = { x: Math.round(w * 0.4), y: sY - 112, w: Math.round(w * 0.2), h: 106 };
   const armour = { x: Math.round(w * 0.14), base: sY + 58 };
@@ -613,15 +614,12 @@ function buildKeep(w: number, h: number, sY: number, floorY: number, opts: Heart
     cot(c, cotP.x, cotP.y, cotP.w, seed);
     barrel(c, w - 30, floorY + 26, 20, 26); plant(c, Math.round(w * 0.42), floorY + 46, seed);
     deskCrate(c, Math.round(w * 0.58), floorY + 82, 30);
-    // brazier
-    contact(c, Math.round(w * 0.3), floorY + 74, 10);
-    R(c, Math.round(w * 0.3) - 7, floorY + 56, 14, 3, '#3a3a42'); R(c, Math.round(w * 0.3) - 1, floorY + 59, 2, 14, '#2c2a2e'); R(c, Math.round(w * 0.3) - 5, floorY + 72, 10, 2, '#3a3a42');
+    keepBrazier(c, brazierX, rimY);
   };
   const front = (c: Ctx): void => {
     R(c, 0, 0, 4, h, '#17111d'); R(c, w - 3, 0, 3, h, '#17111d');
     for (let i = 0; i < 4; i++) R(c, Math.round(w * 0.1) + i * 36, 0, 1, 6 + (i % 2) * 4, '#17111d');
   };
-  const bx = Math.round(w * 0.3);
   const dynamics: DynamicDef[] = [
     { id: 'window', depth: 0.1, draw: (c, t) => { if (wi) animateWindow(c, wi, t); } },
     {
@@ -631,8 +629,8 @@ function buildKeep(w: number, h: number, sY: number, floorY: number, opts: Heart
         pp.draw(c, hx - 36, floorY, 128, WARM, 0.5 * f, 0.4);
         flames(c, hx, hs.fireY - 1, 38, 54, tt, 4);
         embers(c, tt, hx, hs.fireY - 36, 24, 24, 90, 4);
-        flames(c, bx, floorY + 57, 10, 12, tt, 7);
-        pp.draw(c, bx, floorY + 52, 30, WARM, 0.5 * flicker(tt, 2));
+        flames(c, brazierX, rimY, 10, 12, tt, 7);
+        pp.draw(c, brazierX, rimY - 5, 30, WARM, 0.5 * flicker(tt, 2));
         pp.draw(c, win.x + win.w / 2, win.y + win.h * 0.7, 40, [1, 0.45, 0.2], 0.3 + 0.08 * Math.sin(tt * 0.8));
         for (const gl of glows) pp.draw(c, gl.x, gl.y, gl.r, gl.rgb, 0.6 + 0.2 * Math.sin(tt * 2));
         motes(c, tt, w, h, 24, 6, (x, y) => lightStrength(sp, x, y), ['#ffd8a0', '#c89070'], 30);
@@ -640,4 +638,23 @@ function buildKeep(w: number, h: number, sY: number, floorY: number, opts: Heart
     },
   ];
   return { floorY, spots, spec: sp, dynamics, objects: { fire: { x: hx - 20, y: hs.fireY - 52, w: 40, h: 56 }, rack: { x: armour.x - 11, y: armour.base - 46, w: 22, h: 48 }, trophy: { x: panel.x, y: panel.y, w: panel.w, h: panel.h } }, sitX: hx - 26, statics: [{ id: 'far', depth: 0, paint: far }, { id: 'mid', depth: 0.35, paint: mid }, { id: 'near', depth: 0.6, paint: near }, { id: 'front', depth: 0.85, paint: front }] };
+}
+
+
+// Blackened iron on splayed feet, with coals and a riveted bronze rim.
+function keepBrazier(c: Ctx, x: number, y: number): void {
+  contact(c, x, y + 16, 11);
+  for (const side of [-1, 1]) {
+    line(c, x + side * 5, y + 6, x + side * 8, y + 15, '#211c23');
+    line(c, x + side * 4, y + 7, x + side * 7, y + 15, '#75685f');
+    R(c, x + side * 8 - 1, y + 15, 4, 2, '#39323a');
+  }
+  poly(c, [x - 12, y, x + 12, y, x + 9, y + 5, x + 5, y + 9, x - 5, y + 9, x - 9, y + 5], '#26232b');
+  poly(c, [x - 9, y + 2, x + 9, y + 2, x + 6, y + 6, x - 5, y + 7], '#65504b');
+  R(c, x - 12, y, 24, 2, '#aa7949');
+  R(c, x - 9, y - 1, 18, 1, '#ed9650');
+  for (const offset of [-7, 0, 7]) {
+    dot(c, x + offset, y + 1, '#e9be7d');
+    R(c, x + offset, y + 3, 1, 2, '#34232b');
+  }
 }

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'; // idb's wrap() checks instanceof against the global IDB classes
 import { IDBFactory } from 'fake-indexeddb';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createMemoryStorage, SaveStore } from '../../src/core/save/store';
 import { BACKOFF, Outbox, type SendResult } from '../../src/state/outbox';
 import { openPersistentStorage } from '../../src/state/persistentStorage';
@@ -43,12 +43,101 @@ describe('IndexedDB storage (D14)', () => {
     const a = await openPersistentStorage({ indexedDB: idb, legacy: null, dbName: 't2', flushDelayMs: 5 });
     for (let i = 0; i < 20; i++) a.setItem('k', String(i));
     expect(a.pending).toBe(1);
-    await new Promise((r) => setTimeout(r, 40));
-    expect(a.pending).toBe(0);
+    await vi.waitFor(() => expect(a.pending).toBe(0), { timeout: 5000 });
     a.close();
     const b = await openPersistentStorage({ indexedDB: idb, legacy: null, dbName: 't2' });
     expect(b.getItem('k')).toBe('19');
     b.close();
+  });
+
+  it('submits the latest save synchronously on hide while another write is committing', async () => {
+    const factory = new IDBFactory();
+    const store = await openPersistentStorage({ indexedDB: factory, legacy: null });
+    const transactions = vi.spyOn(IDBDatabase.prototype, 'transaction');
+    try {
+      store.setItem('player', 'before');
+      const first = store.flush();
+      store.setItem('player', 'after');
+      store.setItem('backup', 'before');
+      const hiding = store.flush();
+      // An unloading page may never run a continuation of the first promise.
+      expect(transactions.mock.calls.filter(([, mode]) => mode === 'readwrite')).toHaveLength(2);
+      await Promise.all([first, hiding]);
+    } finally {
+      transactions.mockRestore();
+      store.close();
+    }
+    const reopened = await openPersistentStorage({ indexedDB: factory, legacy: null });
+    expect(reopened.getItem('player')).toBe('after');
+    expect(reopened.getItem('backup')).toBe('before');
+    reopened.close();
+  });
+
+  it('submits pending deletes and updates before closing the connection', async () => {
+    const factory = new IDBFactory();
+    const store = await openPersistentStorage({ indexedDB: factory, legacy: null });
+    store.setItem('old', 'remove');
+    store.setItem('player', 'before');
+    const first = store.flush();
+    store.removeItem('old');
+    store.setItem('player', 'after');
+    store.close();
+    await first;
+    const reopened = await openPersistentStorage({ indexedDB: factory, legacy: null });
+    expect(reopened.getItem('old')).toBeNull();
+    expect(reopened.getItem('player')).toBe('after');
+    reopened.close();
+  });
+
+  it('keeps all affected keys when a newer overlapping flush fails', async () => {
+    const factory = new IDBFactory();
+    const store = await openPersistentStorage({ indexedDB: factory, legacy: null });
+    store.setItem('player', 'older');
+    store.setItem('backup', 'keep');
+    const older = store.flush();
+    const transactions = vi.spyOn(IDBDatabase.prototype, 'transaction');
+    transactions.mockImplementationOnce(() => { throw new DOMException('full', 'QuotaExceededError'); });
+    try {
+      store.removeItem('player');
+      await store.flush();
+      await older;
+      expect(store.lastError).toContain('out of storage');
+      expect(store.pending).toBe(2);
+      await store.flush();
+      expect(store.lastError).toBeNull();
+    } finally {
+      transactions.mockRestore();
+      store.close();
+    }
+    const reopened = await openPersistentStorage({ indexedDB: factory, legacy: null });
+    expect(reopened.getItem('player')).toBeNull();
+    expect(reopened.getItem('backup')).toBe('keep');
+    reopened.close();
+  });
+
+  it('retains failed writes and retries with the newest mirror contents', async () => {
+    const factory = new IDBFactory();
+    const store = await openPersistentStorage({ indexedDB: factory, legacy: null });
+    const transactions = vi.spyOn(IDBDatabase.prototype, 'transaction');
+    transactions.mockImplementationOnce(() => { throw new DOMException('full', 'QuotaExceededError'); });
+    try {
+      store.setItem('player', 'first');
+      store.setItem('other', 'retain');
+      await store.flush();
+      expect(store.lastError).toContain('out of storage');
+      expect(store.pending).toBe(2);
+      store.setItem('player', 'latest');
+      await store.flush();
+      expect(store.lastError).toBeNull();
+      expect(store.pending).toBe(0);
+    } finally {
+      transactions.mockRestore();
+      store.close();
+    }
+    const reopened = await openPersistentStorage({ indexedDB: factory, legacy: null });
+    expect(reopened.getItem('player')).toBe('latest');
+    expect(reopened.getItem('other')).toBe('retain');
+    reopened.close();
   });
 
   it('migrates legacy localStorage saves once and never deletes the legacy copy', async () => {

@@ -64,8 +64,6 @@ try {
     await shot('03-results');
     await tid('btn-results-done').click();
     await tid('tab-hearth').waitFor({ timeout: 30_000 });
-    // saves reach IndexedDB after a short delay (docs/DEFECTS.md D-023): let them land
-    await page.waitForTimeout(1000);
   });
   await step('reload keeps progress', async () => {
     await page.reload();

@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Save ordering on navigation (D-023).** Coalesce one synchronous action in a microtask. Create each outstanding IndexedDB transaction while the document is active. Each newer batch includes unacknowledged keys and reads their latest mirror values, so an older batch cannot clear a newer error or bring back a deleted key. Explicit retries preserve backup and slot writes together.

@@ -39,7 +39,9 @@ class MirrorStorage implements PersistentStorage {
   private readonly map: Map<string, string>;
   private readonly dirty = new Set<string>();
   private timer: ReturnType<typeof setTimeout> | null = null;
+  private queued = false;
   private inflight: Promise<void> | null = null;
+  private submitted = new Set<string>();
   private error: string | null = null;
   private closed = false;
 
@@ -54,7 +56,7 @@ class MirrorStorage implements PersistentStorage {
   }
 
   get length(): number { return this.map.size; }
-  get pending(): number { return this.dirty.size; }
+  get pending(): number { return new Set([...this.submitted, ...this.dirty]).size; }
   get lastError(): string | null { return this.error; }
 
   getItem(key: string): string | null { return this.map.has(key) ? this.map.get(key)! : null; }
@@ -72,10 +74,12 @@ class MirrorStorage implements PersistentStorage {
 
   flush(): Promise<void> {
     if (this.timer) { clearTimeout(this.timer); this.timer = null; }
-    if (!this.commit || this.closed) { this.dirty.clear(); return Promise.resolve(); }
-    if (this.inflight) return this.inflight.then(() => this.flush());
-    if (this.dirty.size === 0) return Promise.resolve();
-    const keys = [...this.dirty];
+    if (!this.commit || this.closed || this.dirty.size === 0) return this.inflight ?? Promise.resolve();
+    // Start this transaction before returning to pagehide. IndexedDB orders overlapping writes
+    // by transaction creation. Include unacknowledged keys so a failed older batch cannot leave
+    // a missing backup or resurrect a deleted slot.
+    const keys = new Set([...this.submitted, ...this.dirty]);
+    this.submitted = keys;
     this.dirty.clear();
     const puts: [string, string][] = [];
     const dels: string[] = [];
@@ -85,19 +89,26 @@ class MirrorStorage implements PersistentStorage {
       else puts.push([k, v]);
     }
     this.inflight = this.commit(puts, dels)
-      .then(() => { this.error = null; })
+      .then(() => { if (this.submitted === keys) this.error = null; })
       .catch((e: unknown) => {
-        // Keep the keys dirty (unless rewritten meanwhile they still hold the latest value) and retry later.
+        if (this.submitted !== keys) return; // A newer batch owns these keys.
+        // Retain the keys; retries read the newest values from the mirror.
         for (const k of keys) this.dirty.add(k);
         this.error = describe(e);
         this.onError?.(this.error);
         if (!this.closed) this.schedule(Math.max(1000, this.delay * 10));
       })
-      .finally(() => { this.inflight = null; });
+      .finally(() => {
+        if (this.submitted === keys) {
+          this.submitted = new Set();
+          this.inflight = null;
+        }
+      });
     return this.inflight;
   }
 
   close(): void {
+    void this.flush();
     this.closed = true;
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
@@ -110,7 +121,13 @@ class MirrorStorage implements PersistentStorage {
   }
 
   private schedule(ms: number): void {
-    if (this.timer || this.closed) return;
+    if (this.timer || this.queued || this.closed) return;
+    if (ms === 0) {
+      // All changes from the current action land together before the browser can navigate.
+      this.queued = true;
+      queueMicrotask(() => { this.queued = false; void this.flush(); });
+      return;
+    }
     this.timer = setTimeout(() => { this.timer = null; void this.flush(); }, ms);
   }
 }
@@ -173,7 +190,8 @@ function fromLocalStorage(ls: Storage, prefix: string): PersistentStorage {
  */
 export async function openPersistentStorage(opts: OpenOptions = {}): Promise<PersistentStorage> {
   const prefix = opts.prefix ?? 'repbound:';
-  const delay = opts.flushDelayMs ?? 250;
+  // Batch synchronous writes from one action; submit them at the end of that task.
+  const delay = opts.flushDelayMs ?? 0;
   const factory = opts.indexedDB === undefined ? globalThis.indexedDB : opts.indexedDB;
   const legacy = opts.legacy === undefined ? safeLocalStorage() : opts.legacy;
 
@@ -197,9 +215,12 @@ export async function openPersistentStorage(opts: OpenOptions = {}): Promise<Per
       }
       const commit = async (puts: [string, string][], dels: string[]) => {
         const tx = db.transaction(STORE, 'readwrite');
-        for (const [k, v] of puts) void tx.store.put(v, k);
-        for (const k of dels) void tx.store.delete(k);
-        await tx.done;
+        const requests = [
+          ...puts.map(([k, v]) => tx.store.put(v, k)),
+          ...dels.map(k => tx.store.delete(k)),
+        ];
+        tx.commit?.(); // All requests are queued; begin committing even during page teardown.
+        await Promise.all([tx.done, ...requests]);
       };
       const s = new MirrorStorage('indexeddb', initial, commit, delay, opts.onError);
       const close = s.close.bind(s);

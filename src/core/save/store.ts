@@ -144,9 +144,20 @@ export class SaveStore {
     const res = migrate(body, nowIso);
     if (!res.save) return { ok: false, error: res.error ?? 'Save could not be read.' };
     if (res.readOnly) return { ok: false, error: 'This save is from a newer version of the game and cannot be imported.' };
-    const target: SaveData = slot ? { ...res.save, slot } : res.save;
+    let target: SaveData = slot ? { ...res.save, slot } : res.save;
+    const repaired = [...res.repaired];
+    // Demonstration workouts stay demonstrations: a demo save imported into a real slot keeps none of them, so
+    // demo progress can never be uploaded or shown to friends as the player's own.
+    if (!target.slot.startsWith('demo:')) {
+      const kept = target.workouts.filter((w) => w.source.kind !== 'demo');
+      const dropped = target.workouts.length - kept.length;
+      if (dropped) {
+        target = { ...target, workouts: kept };
+        repaired.push(`${dropped} demonstration workout${dropped === 1 ? ' was' : 's were'} not imported into your own hero.`);
+      }
+    }
     const out = this.save(target, nowIso, { forceBackup: true });
     if (!out.ok) return { ok: false, error: out.message };
-    return { ok: true, save: out.save, repaired: res.repaired };
+    return { ok: true, save: out.save, repaired };
   }
 }

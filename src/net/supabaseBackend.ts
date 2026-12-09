@@ -6,13 +6,14 @@
 // kept as the SERVER card (what friends see) in its own storage key. It never overwrites the local save: the local save
 // is the player's own ledger.
 import type { Battle, Challenge, Friend, SocialBackend, SocialMe } from '../core/social/backend';
+import { isUploadableWorkout } from '../core/workouts/validate';
 import { normaliseFriendCode } from '../core/social/backend';
 import type { ChallengeMode } from '../core/social/challenge';
 import type { BattleRecord, PublicHeroCard, Workout } from '../core/types';
 import type { StorageLike } from '../core/save/store';
 import { runBattle } from '../core/combat/sim';
 import type { Outbox, OutboxOp, SendResult } from '../state/outbox';
-import { assertUploadable } from './link';
+import { assertUploadable, DemoUploadError } from './link';
 import { mapErrorToSendResult, messageOf } from './errors';
 
 type Res<T = unknown> = { data: T | null; error: unknown };
@@ -90,9 +91,10 @@ export class SupabaseSocialBackend implements SocialBackend {
 
   // ── workouts via the outbox ──
   /** Queue a workout for the server. Demo saves can never be queued. The caller keeps its local ledger untouched. */
-  enqueueWorkout(workout: Workout, slot: string): OutboxOp {
+  enqueueWorkout(workout: Workout, slot: string, uid?: string): OutboxOp {
     assertUploadable(slot);
-    return this.o.outbox.enqueue(submitOpId(workout.id), 'submit-workouts', { workout }, this.o.now());
+    if (!isUploadableWorkout(workout)) throw new DemoUploadError();
+    return this.o.outbox.enqueue(submitOpId(workout.id), 'submit-workouts', { workout, uid }, this.o.now());
   }
 
   private invokeSubmit(items: { opId: string; workout: Workout }[]) {

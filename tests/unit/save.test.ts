@@ -172,4 +172,22 @@ describe('SaveStore', () => {
     expect(other.importJson('[1,2]', NOW)).toMatchObject({ ok: false });
     expect(store.exportJson('nope', NOW)).toBeNull();
   });
+
+  it('a demo save imported into the player slot keeps none of its demonstration workouts', () => {
+    const { store } = mk();
+    const demoW = { ...workout('d1'), source: { kind: 'demo' as const } };
+    const demo: SaveData = { ...newSave('demo:iron-week2', hero, NOW), workouts: [demoW, workout('own')], onboarded: true };
+    store.save(demo, at(0));
+    const json = store.exportJson('demo:iron-week2', NOW) as string;
+    const other = mk().store;
+    const imp = other.importJson(json, at(5), 'player');
+    expect(imp.ok).toBe(true);
+    const saved = other.load('player', NOW)?.save;
+    expect(saved?.workouts.map((w) => w.id)).toEqual(['own']);
+    expect(imp.ok && imp.repaired.join(' ')).toMatch(/1 demonstration workout was not imported/);
+    // into a demo slot they stay as they are
+    const back = mk().store;
+    expect(back.importJson(json, at(6), 'demo:iron-week2').ok).toBe(true);
+    expect(back.load('demo:iron-week2', NOW)?.save.workouts).toHaveLength(2);
+  });
 });

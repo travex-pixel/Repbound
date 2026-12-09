@@ -15,7 +15,7 @@ export function startNetSync(rt: GameRuntime): () => void {
     subscribe: (fn) => rt.store.subscribe(fn),
     userId: async () => (await client.auth.getSession()).data.session?.user.id ?? null,
     onAuthChange: (fn) => { const { data } = client.auth.onAuthStateChange(() => fn()); return () => data.subscription.unsubscribe(); },
-    enqueue: (w, slot) => backend.enqueueWorkout(w, slot),
+    enqueue: (w, slot, uid) => backend.enqueueWorkout(w, slot, uid),
     send: backend.send,
     online: () => typeof navigator === 'undefined' || navigator.onLine !== false,
     now: () => Date.now(),

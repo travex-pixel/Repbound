@@ -7,6 +7,7 @@ import type { Workout } from '../core/types';
 import { PLAYER_SLOT } from '../core/save/schema';
 import type { Outbox } from '../state/outbox';
 import { canUploadSlot } from './link';
+import { isUploadableWorkout } from '../core/workouts/validate';
 
 export const LINKED_KEY = 'repbound:linked:';
 export const QUEUED_KEY = 'repbound:queued:';
@@ -24,20 +25,26 @@ function readQueued(storage: StorageLike, uid: string): Set<string> {
  */
 export function queueNewWorkouts(opts: {
   storage: StorageLike; uid: string; slot: string; workouts: readonly Workout[];
-  enqueue: (w: Workout, slot: string) => unknown;
+  enqueue: (w: Workout, slot: string, uid: string) => unknown;
 }): number {
   const { storage, uid, slot, workouts, enqueue } = opts;
   if (!canUploadSlot(slot) || !isLinked(storage, uid)) return 0;
   const done = readQueued(storage, uid);
   let n = 0;
   for (const w of workouts) {
-    if (done.has(w.id)) continue;
-    enqueue(w, slot);
+    if (done.has(w.id) || !isUploadableWorkout(w)) continue;
+    enqueue(w, slot, uid);
     done.add(w.id);
     n++;
   }
   if (n) storage.setItem(QUEUED_KEY + uid, JSON.stringify([...done]));
   return n;
+}
+
+/** The account an outbox op was queued for (ops carry it in their payload). */
+export function opAccount(op: { payload: unknown }): string | null {
+  const p = op.payload as { uid?: unknown } | null;
+  return p && typeof p.uid === 'string' ? p.uid : null;
 }
 
 export interface SyncDeps {
@@ -49,7 +56,7 @@ export interface SyncDeps {
   /** Resolves the signed-in user id, or null. */
   userId(): Promise<string | null>;
   onAuthChange(fn: () => void): () => void;
-  enqueue(w: Workout, slot: string): unknown;
+  enqueue(w: Workout, slot: string, uid: string): unknown;
   send: Parameters<Outbox['drain']>[0];
   online(): boolean;
   now(): number;
@@ -66,7 +73,10 @@ export function startSyncLoop(d: SyncDeps): () => void {
     if (cur) queueNewWorkouts({ storage: d.storage, uid, slot: cur.slot, workouts: cur.workouts, enqueue: d.enqueue });
     if (d.online() && d.outbox.size > 0) {
       const t = d.now();
-      await d.outbox.drain(d.send, t, new Date(t).toISOString());
+      // Only this account's ops, and only while this device is linked to it: a second account signing in on the
+      // same device never sends the first account's queued workouts.
+      const me = uid;
+      await d.outbox.drain(d.send, t, new Date(t).toISOString(), (op) => opAccount(op) === me && isLinked(d.storage, me));
     }
   };
   const refreshUser = async () => { uid = await d.userId(); await tick(); };

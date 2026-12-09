@@ -90,3 +90,12 @@ export function validateWorkout(input: unknown): ValidationResult {
   if (w.templateId !== undefined) workout.templateId = w.templateId as string;
   return { ok: true, workout };
 }
+
+/**
+ * Whether a workout may enter an account's authoritative ledger. Demonstration workouts never do,
+ * whatever slot they sit in (an exported demo save imported as the player keeps its demo sources).
+ */
+export function isUploadableWorkout(w: { source?: { kind?: unknown } } | null | undefined): boolean {
+  const kind = w?.source?.kind;
+  return kind === undefined || kind === 'manual';
+}

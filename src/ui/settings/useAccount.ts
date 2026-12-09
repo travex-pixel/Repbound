@@ -55,8 +55,10 @@ export function useAccount(): AccountState {
         client.from('hero_snapshots').select('card').eq('owner_id', userId).maybeSingle(),
       ]);
       if (!live) return;
+      // A failed lookup must never read as an empty account (that would offer to upload into one with progress).
+      if (w.error || s.error || typeof w.count !== 'number') { setRemote(null); setMessage('Could not read the account right now. Try again when online.'); return; }
       const level = (s.data as { card?: { level?: number } } | null)?.card?.level ?? 1;
-      setRemote({ slot: null, workouts: w.count ?? 0, level });
+      setRemote({ slot: null, workouts: w.count, level });
     })();
     return () => { live = false; };
   }, [client, userId]);
@@ -93,7 +95,7 @@ export function useAccount(): AccountState {
       if (!rt || !userId) { setMessage('Upload is not available yet in this build.'); return; }
       // Linking this device: from now on new workouts on the player's own save queue automatically (src/net/sync.ts).
       markLinked(rt.storage, userId);
-      const n = queueNewWorkouts({ storage: rt.storage, uid: userId, slot: g.slot, workouts: g.save.workouts, enqueue: (w, slot) => b.enqueueWorkout(w, slot) });
+      const n = queueNewWorkouts({ storage: rt.storage, uid: userId, slot: g.slot, workouts: g.save.workouts, enqueue: (w, slot, uid) => b.enqueueWorkout(w, slot, uid) });
       setMessage(`${n} workouts queued. They send when you are online, and new workouts will follow.`);
     },
   };

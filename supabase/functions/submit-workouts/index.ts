@@ -41,13 +41,16 @@ Deno.serve(async (req) => {
     const v = validateWorkout(item.workout);
     if (!v.ok) { rejected.push({ opId, errors: v.errors }); continue; }
     const w = v.workout;
+    // Only self-logged workouts enter the ledger. Demo (and, until verified import exists, external) sources are
+    // refused rather than relabelled, so demonstration data can never become authoritative progression.
+    if (w.source.kind !== 'manual') { rejected.push({ opId, errors: ['source not accepted'] }); continue; }
     const at = Date.parse(w.performedAt);
     // Not in the future (1 day of clock skew), not older than the ledger window.
     if (!Number.isFinite(at) || at > nowMs + 86_400_000 || at < nowMs - 5 * 365 * 86_400_000) { rejected.push({ opId, errors: ['performedAt out of range'] }); continue; }
-    // Whatever the client claims, a submitted workout is self-reported and never "verified".
+    // A submitted workout is self-reported and never "verified".
     rows.push({
       owner_id: me, id: w.id, client_op_id: opId, performed_at: new Date(at).toISOString(),
-      data: { ...w, source: { kind: 'manual' } }, self_reported: true, updated_at: new Date(nowMs).toISOString(),
+      data: w, self_reported: true, updated_at: new Date(nowMs).toISOString(),
     });
     accepted.push(opId);
   }

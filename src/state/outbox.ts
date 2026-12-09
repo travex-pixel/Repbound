@@ -90,14 +90,14 @@ export class Outbox {
    * Send due ops in order, one at a time. Ops for the same kind keep their order: a failure stops
    * the drain so later ops never overtake an earlier one. Safe to call concurrently (no-op).
    */
-  async drain(send: (op: OutboxOp) => Promise<SendResult>, nowMs: number, nowIso: string): Promise<DrainReport> {
+  async drain(send: (op: OutboxOp) => Promise<SendResult>, nowMs: number, nowIso: string, accept?: (op: OutboxOp) => boolean): Promise<DrainReport> {
     const report: DrainReport = { sent: 0, retried: 0, conflicts: 0, rejected: 0, remaining: 0 };
     if (this.draining) { report.remaining = this.size; return report; }
     this.draining = true;
     try {
       for (;;) {
         const p = this.read();
-        const op = p.ops[0];
+        const op = accept ? p.ops.find(accept) : p.ops[0];
         if (!op || op.notBefore > nowMs) break;
         let res: SendResult;
         try { res = await send(op); } catch (e) { res = { status: 'retry', error: (e as Error)?.message ?? String(e) }; }

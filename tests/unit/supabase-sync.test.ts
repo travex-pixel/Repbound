@@ -30,6 +30,47 @@ describe('queueNewWorkouts', () => {
     expect(enqueue.mock.calls.map((c) => (c[0] as Workout).id)).toEqual(['a', 'b', 'c']);
     expect(isLinked(storage, 'someone-else')).toBe(false);
   });
+
+  it('never queues demonstration workouts, even in the player slot', () => {
+    const storage = createMemoryStorage(); markLinked(storage, UID);
+    const enqueue = vi.fn();
+    const demo = { ...wk('d'), source: { kind: 'demo' } } as Workout;
+    const own = { ...wk('m'), source: { kind: 'manual' } } as Workout;
+    expect(queueNewWorkouts({ storage, uid: UID, slot: 'player', workouts: [demo, own], enqueue })).toBe(1);
+    expect(enqueue.mock.calls.map((c) => [(c[0] as Workout).id, c[2]])).toEqual([['m', UID]]);
+  });
+});
+
+describe('account isolation', () => {
+  it("a second account on the same device never sends the first account's queued ops", async () => {
+    const storage = createMemoryStorage(); markLinked(storage, 'u-a');
+    const outbox = new Outbox(storage);
+    outbox.enqueue('submit:a1', 'submit-workouts', { workout: wk('a1'), uid: 'u-a' }, '2026-12-09T00:00:00Z');
+    outbox.enqueue('submit:legacy', 'submit-workouts', { workout: wk('x') }, '2026-12-09T00:00:00Z');
+    const sent: string[] = [];
+    const send = vi.fn(async (op: { id: string }) => { sent.push(op.id); return { status: 'ok' as const }; });
+    let user: string | null = 'u-b';
+    let authFn: () => void = () => {};
+    const stop = startSyncLoop({
+      outbox, storage,
+      current: () => null,
+      subscribe: () => () => {},
+      userId: async () => user,
+      onAuthChange: (fn) => { authFn = fn; return () => {}; },
+      enqueue: () => {},
+      send, online: () => true, now: () => 0, intervalMs: 10_000,
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(send).not.toHaveBeenCalled(); // B is signed in (and not even linked): nothing of A's leaves
+    markLinked(storage, 'u-b'); authFn();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(send).not.toHaveBeenCalled(); // B linked: still nothing of A's, nor ops without an account
+    user = 'u-a'; authFn();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(sent).toEqual(['submit:a1']);
+    expect(outbox.size).toBe(1); // the op without an account stays unsent
+    stop();
+  });
 });
 
 describe('startSyncLoop', () => {
@@ -47,7 +88,7 @@ describe('startSyncLoop', () => {
       subscribe: () => () => {},
       userId: async () => user,
       onAuthChange: (fn) => { authFn = fn; return () => {}; },
-      enqueue: (w) => outbox.enqueue(`submit:${w.id}`, 'submit-workouts', { workout: w }, '2026-12-09T00:00:00Z'),
+      enqueue: (w, _slot, uid) => outbox.enqueue(`submit:${w.id}`, 'submit-workouts', { workout: w, uid }, '2026-12-09T00:00:00Z'),
       send, online: () => online, now: () => 0, intervalMs: 10_000,
     });
     await new Promise((r) => setTimeout(r, 0));
@@ -61,5 +102,14 @@ describe('startSyncLoop', () => {
     expect(send).toHaveBeenCalledTimes(1);
     expect(outbox.size).toBe(0);
     stop();
+  });
+});
+
+describe('submit-workouts function (source text; the Deno runtime is not run here)', () => {
+  it('refuses any workout that is not self-logged instead of relabelling it', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('supabase/functions/submit-workouts/index.ts', 'utf8');
+    expect(src).toMatch(/if \(w\.source\.kind !== 'manual'\) \{ rejected\.push/);
+    expect(src).not.toMatch(/source: \{ kind: 'manual' \}/);
   });
 });

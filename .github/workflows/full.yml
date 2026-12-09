@@ -38,8 +38,14 @@ jobs:
           npx next start -p 3202 > next-start.log 2>&1 &
           for i in $(seq 1 60); do curl -fs http://localhost:3202/ >/dev/null && exit 0; sleep 1; done
           cat next-start.log; exit 1
-      - name: Full Playwright suite
-        run: npm run test:e2e
+      - name: WebKit first-workout journey
+        id: webkit
+        run: npm run test:e2e -- --project=webkit --reporter=list,github --output=test-results/webkit
+        env:
+          E2E_PORT: '3202'
+      - name: Full Chromium suite
+        if: ${{ !cancelled() && (steps.webkit.outcome == 'success' || steps.webkit.outcome == 'failure') }}
+        run: npm run test:e2e -- --project=chromium --reporter=list,github --output=test-results/chromium
         env:
           E2E_PORT: '3202'
       - uses: actions/upload-artifact@v4

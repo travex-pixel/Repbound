@@ -25,6 +25,7 @@ import { Onboarding } from './onboarding/Onboarding';
 import { useAppUpdate } from './useAppUpdate';
 
 export interface GameAppProps {
+  temporary?: boolean;
   store?: GameStore;
   director?: Director;
   /** Social module hook-up (rivals and the challenge callback). Empty until the orchestrator connects it. */
@@ -54,12 +55,12 @@ export function GameApp(props: GameAppProps) {
 
   return (
     <GameProvider store={store} director={director}>
-      <Shell host={host} friends={props.friends} />
+      <Shell host={host} friends={props.friends} temporary={props.temporary} />
     </GameProvider>
   );
 }
 
-function Shell({ host, friends: friendsProp }: { host: React.RefObject<HTMLDivElement | null>; friends?: FriendsProps }) {
+function Shell({ host, friends: friendsProp, temporary }: { host: React.RefObject<HTMLDivElement | null>; friends?: FriendsProps; temporary?: boolean }) {
   const local = useLocalFriends();
   const friends = friendsProp ?? local;
   const g = useGame();
@@ -115,7 +116,7 @@ function Shell({ host, friends: friendsProp }: { host: React.RefObject<HTMLDivEl
         )}
         {ready && <ForgeOverlay />}
         {ready && !onboarding && <CharacterSheet open={character} onClose={closeChar} />}
-        {ready && <SettingsSheet open={settingsOpen} onClose={closeSettings} />}
+        {ready && <SettingsSheet open={settingsOpen} onClose={closeSettings} temporary={temporary} />}
         {g.readOnly && <div className="toast" role="status">This save is from a newer version, so it is read-only.</div>}
         {update && !updateLater && ready && !onboarding && tab !== 'arena' && g.rewards.length === 0 && (
           <div className="toast update-toast" role="status" data-testid="update-toast">

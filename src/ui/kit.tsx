@@ -1,6 +1,6 @@
 'use client';
 // Small shared building blocks: sheet, dock grab handle, bars, ring, stepper, UI context.
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
+import { createContext, useCallback, useContext, useEffect, useEffectEvent, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
 import { IconClose, IconMinus, IconPlus } from './icons';
 import { clamp, pct } from './format';
 
@@ -57,26 +57,57 @@ export function Sheet(props: SheetProps) {
 }
 
 function SheetInner(props: SheetProps) {
-  const { open, onClose, title, initial = 'peek', testid, children, footer, tabs, clear } = props;
+  const { onClose, title, initial = 'peek', testid, children, footer, tabs, clear } = props;
   const [snap, setSnap] = useState<'peek' | 'full'>(initial);
   const grab = useGrab({
     onSwipeDown: () => (snap === 'full' ? setSnap('peek') : onClose()),
     onSwipeUp: () => setSnap('full'),
     onTap: () => setSnap((s) => (s === 'peek' ? 'full' : 'peek')),
   });
+  const panel = useRef<HTMLElement>(null);
+  const close = useEffectEvent(onClose);
   useEffect(() => {
-    if (!open) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, [open, onClose]);
+    const sheet = panel.current;
+    if (!sheet) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const controls = () => Array.from(sheet.querySelectorAll<HTMLElement>(
+      'a[href], button, input, select, textarea, [tabindex]',
+    )).filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length > 0);
+    const isTopSheet = () => Array.from(document.querySelectorAll('.sheet')).at(-1) === sheet;
+    const focusFirst = () => (controls()[0] ?? sheet).focus({ preventScroll: true });
+    focusFirst();
+    const onFocus = (event: FocusEvent) => {
+      if (isTopSheet() && event.target instanceof Node && !sheet.contains(event.target)) focusFirst();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (!isTopSheet() || event.defaultPrevented) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+      } else if (event.key === 'Tab') {
+        const list = controls();
+        const edge = event.shiftKey ? list[0] : list.at(-1);
+        if (!edge || edge === document.activeElement) {
+          event.preventDefault();
+          (event.shiftKey ? list.at(-1) : list[0])?.focus();
+        }
+      }
+    };
+    document.addEventListener('focusin', onFocus);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('focusin', onFocus);
+      document.removeEventListener('keydown', onKey);
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, []);
   return (
     <>
       <div className={`backdrop ${clear ? 'clear' : ''}`} data-testid={testid ? `${testid}-backdrop` : undefined} onClick={onClose} />
       <section
         className={`sheet ${snap === 'full' ? 'full' : ''} ${grab.dragging ? 'dragging' : ''}`}
         style={grab.dy > 0 ? { transform: `translateY(${grab.dy}px)` } : undefined}
-        role="dialog" aria-modal="true" data-testid={testid}
+        ref={panel} tabIndex={-1} role="dialog" aria-modal="true" data-testid={testid}
       >
         <div className="sheet-head" {...grab.bind}>
           <div className="grab" aria-hidden="true" />

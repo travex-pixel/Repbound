@@ -173,17 +173,17 @@ const DEFS: RivalDef[] = [
         const prog = (180 - d) / 180;
         const roll = rng.next();
         if (roll < 0.1) continue;
-        if ([1, 5].includes(wd)) {
+        if ([1, 4].includes(wd)) {
           l.add(d, 6, 30, { category: 'strength', title: 'Strength block', region: wd === 3 ? 'upper' : 'full', durationMin: 60, rpe: 7.5,
             exercises: wd === 1
               ? [ex('squat', 5, 5, round25(70 + 25 * prog)), ex('romanian-deadlift', 3, 8, round25(70 + 20 * prog))]
               : wd === 3
                 ? [ex('overhead-press', 5, 5, round25(35 + 15 * prog)), ex('pull-up', 4, 8), ex('dip', 3, 10)]
                 : [ex('deadlift', 4, 5, round25(90 + 30 * prog)), ex('kettlebell-swing', 4, 15, 24), ex('burpee', 3, 12)] });
-        } else if ([2, 3, 4].includes(wd)) {
+        } else if ([2, 3, 5].includes(wd)) {
           const km = r1(6 + 4 * prog + rng.next() * 2);
           l.add(d, 6, 30, { category: 'run', title: 'Intervals and a row', distanceKm: km, durationMin: Math.round(km * 5.4), rpe: 7.5 });
-        } else if (wd === 6 && roll > 0.3) {
+        } else if (wd === 0 && roll > 0.3) {
           l.add(d, 9, 0, { category: 'sport', title: 'Team conditioning class', durationMin: 60, rpe: 8 });
         }
       }

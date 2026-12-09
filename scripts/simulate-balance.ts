@@ -8,7 +8,7 @@ import { COMBAT_RULES } from '../src/core/combat/rules';
 import { SIM_VERSION } from '../src/core/types';
 import { Tolerances, tolerancesTable, mdTable, passes } from './balance/report';
 import { HORIZONS, runTraining } from './balance/training';
-import { Agg, battleCount, median, runBalanced, runBoss, runEquipment, runFriendly, runSignatures, TACTICS } from './balance/combat';
+import { battleCount, median, runBalanced, runBoss, runEquipment, runFriendly, runSignatures, TACTICS } from './balance/combat';
 import { runDemo } from './balance/demo';
 import { CHANGES, FINDINGS } from './balance/changes';
 

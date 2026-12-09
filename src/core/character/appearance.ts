@@ -81,7 +81,10 @@ export function sanitizeAppearance(raw: unknown, fix: (msg: string) => void = ()
   if (isNum(a.build)) out.build = clamp01(a.build);
   else fix(`${path}.build invalid: reset`);
   if (isNum(a.height)) out.height = clamp01(a.height);
-  else if (a.height !== undefined) (fix(`${path}.height invalid: reset`), (out.height = 0.5));
+  else if (a.height !== undefined) {
+    fix(`${path}.height invalid: reset`);
+    out.height = 0.5;
+  }
   if (a.wear !== undefined) {
     const w = (typeof a.wear === 'object' && a.wear !== null ? a.wear : {}) as Record<string, unknown>;
     const d = defaultWear(frame);

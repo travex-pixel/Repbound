@@ -9,20 +9,36 @@ export const BAND = '#f1e8d2';
 export const BAND_SHADE = '#c9bf9f';
 const SHADOW_TINT = '#2a1030';
 
-/** Six diverse skin tones, light to deep. */
-export const SKIN_TONES = ['#f3cfb0', '#e6b68a', '#d39a63', '#b07444', '#8a5530', '#5e3a22'] as const;
-/** Dark hair family only (identity: messy dark-brown spiky hair). Index 0 is the canonical brown. */
-export const HAIR_COLORS = ['#4b2a18', '#2a1a14', '#6b3a1e', '#7a2f1c', '#5a524a', '#1d2236'] as const;
+/**
+ * Eight skin tones. Indices 0-5 are the original six (light to deep); 6 is a very fair tone and 7 the deepest, appended
+ * so saved heroes keep their look.
+ */
+export const SKIN_TONES = ['#f3cfb0', '#e6b68a', '#d39a63', '#b07444', '#8a5530', '#5e3a22', '#fae2d2', '#3c2418'] as const;
+/** Eight hair colours: the original dark family (0-5), then blond (6) and a fantasy silver-white (7). Index 0 is the canonical brown. */
+export const HAIR_COLORS = ['#4b2a18', '#2a1a14', '#6b3a1e', '#7a2f1c', '#5a524a', '#1d2236', '#d1a74c', '#d6dbe8'] as const;
 export const EYE_COLORS = ['#c26a22', '#6b3f22', '#3c8a5a', '#3f6fc0', '#7a8590', '#7a4fb0'] as const;
 
-export interface Skin { base: string; shade: string; blush: string }
+export interface Skin { base: string; shade: string; blush: string; /** rim / highlight tone */ light: string; /** 0 (deepest) .. 1 (lightest) */ lum: number }
 export interface Hair { base: string; shade: string; light: string }
 
 const pick = <T,>(arr: readonly T[], i: number): T => arr[((Math.round(i) % arr.length) + arr.length) % arr.length];
 
+/** Perceived lightness 0..1 of a #rrggbb colour. */
+export function lumOf(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+}
+
 export function skinFor(a: HeroAppearance): Skin {
   const base = pick(SKIN_TONES, a.skinTone);
-  return { base, shade: mix(base, SHADOW_TINT, 0.3), blush: mix(base, '#ff5a5a', 0.38) };
+  const lum = lumOf(base);
+  // Deep tones shade towards a warm dark (not the violet that muddies into the ink) and need a stronger rim to hold their form.
+  const shade = lum < 0.3 ? mix(base, '#1c0c10', 0.3) : mix(base, SHADOW_TINT, 0.3);
+  return {
+    base, shade, lum,
+    blush: lum < 0.3 ? mix(base, '#c4503c', 0.3) : mix(base, '#ff5a5a', 0.38),
+    light: mix(base, '#fff0d8', 0.2 + (1 - lum) * 0.25),
+  };
 }
 export function hairFor(a: HeroAppearance): Hair {
   const base = pick(HAIR_COLORS, a.hairColor);

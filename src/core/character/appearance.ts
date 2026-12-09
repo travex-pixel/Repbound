@@ -21,7 +21,7 @@ export const APPEARANCE_COUNTS = {
   noseStyle: 3,
   mouthStyle: 3,
   facialHair: 4, // male frame only; 0 is none
-  mark: 4, // 0 is none
+  mark: 5, // 0 cheek plaster (the default look), 1 none, 2 freckles, 3 scar, 4 beauty mark
   wearColor: 6,
 };
 

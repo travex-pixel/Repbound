@@ -137,10 +137,10 @@ export class HeroRig {
     this.pal = resolvePalette(look.palette, look.primaryFamily);
     const app = appearanceOf(look.appearance);
     this.dims = dimsFor(look.morphology, look.stage, app.frame, app.height);
-    const { size, definition } = muscleMorphOf(look.morphology);
-    this.runnerStance = clamp((definition.calves - size.calves) * 2, 0, 1);
     this.garb = null;
     this.style = moveStyleFor(look);
+    const { size, definition } = muscleMorphOf(look.morphology);
+    this.runnerStance = clamp((definition.calves - size.calves) * 2, 0, 1);
     this.layers.clear();
     this.covers = { torso: false, legs: false, boots: false, arms: false, back: false };
     // item layers belong to the gear dress; 'training' and 'minimal' paint the body alone

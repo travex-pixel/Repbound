@@ -110,7 +110,7 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
 
       <Sheet open={mode?.kind === 'confirm'} onClose={close} title={mode?.kind === 'confirm' && mode.sample ? 'Sample session' : 'Confirm session'} initial="full" testid="confirm-sheet"
         footer={mode?.kind === 'confirm' && (
-          <button className="btn primary block" data-sfx="confirm" data-testid="btn-forge-it" onClick={() => forge(mode.draft)}>Forge it</button>
+          <button className="btn primary block" data-sfx="ui_confirm" data-testid="btn-forge-it" onClick={() => forge(mode.draft)}>Forge it</button>
         )}>
         {mode?.kind === 'confirm' && (
           <div className="stack">
@@ -129,7 +129,7 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
 
       <Sheet open={mode?.kind === 'custom'} onClose={close} title={mode?.kind === 'custom' ? CATEGORY_LABEL[mode.draft.category] : ''} initial="full" testid="custom-sheet"
         footer={mode?.kind === 'custom' && (
-          <button className="btn primary block" data-sfx="confirm" data-testid="btn-forge-it-custom" onClick={() => forge(mode.draft)}>Forge it</button>
+          <button className="btn primary block" data-sfx="ui_confirm" data-testid="btn-forge-it-custom" onClick={() => forge(mode.draft)}>Forge it</button>
         )}>
         {mode?.kind === 'custom' && (
           <div className="stack">
@@ -149,7 +149,7 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
               ) : (
                 <button className="btn danger" data-testid="btn-delete" aria-label="Delete session" onClick={() => setConfirmDelete(true)}><IconTrash width={20} height={20} /></button>
               )}
-              <button className="btn primary grow" data-sfx="confirm" data-testid="btn-save-edit" onClick={() => saveEdit(mode.workout, mode.draft)}>Save changes</button>
+              <button className="btn primary grow" data-sfx="ui_confirm" data-testid="btn-save-edit" onClick={() => saveEdit(mode.workout, mode.draft)}>Save changes</button>
             </div>
           </div>
         )}>

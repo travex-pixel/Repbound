@@ -450,6 +450,7 @@ authoring session deployed nothing.
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
+- **Confirmation sounds (T70):** onboarding, logging and starting fights use the two-note confirmation cue.
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
   reward sequence (scene, stage-up moment, gains card that names the muscles built, sanctuary reveal,
   equip prompt), persistence across reload in IndexedDB.
@@ -564,7 +565,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
    frames, Studio face and hair pickers).
 6. **T35 physique QA**, including the in-game progressive-change e2e.
 7. **T36 remaining hardening** before any Supabase project is turned on.
-8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
+8. **T29 creative review cycle 2 and T15 quality assault;** T70 covers button confirmation sounds; fix what they find; keep `docs/DEFECTS.md`
    current.
 9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
    (T16).

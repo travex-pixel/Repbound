@@ -97,7 +97,7 @@ export function ArenaScreen({ onboarding, onFinish }: { onboarding?: boolean; on
                 <span className="num muted"> {Object.entries(drop.stats).map(([k, v]) => statText(k, v as number)).join(' ')}</span></p>
             )}
             {onboarding ? (
-              <button className="btn primary block" data-sfx="confirm" data-testid="btn-fight" disabled={locked} onClick={fight}>Fight</button>
+              <button className="btn primary block" data-sfx="ui_confirm" data-testid="btn-fight" disabled={locked} onClick={fight}>Fight</button>
             ) : (
               <button className="btn primary block" data-testid="btn-prepare" disabled={locked} onClick={() => setPrep(true)}>Prepare</button>
             )}
@@ -121,7 +121,7 @@ export function ArenaScreen({ onboarding, onFinish }: { onboarding?: boolean; on
       </Dock>
 
       <Sheet open={prep} onClose={() => setPrep(false)} title="Prepare" initial="peek" testid="loadout-sheet"
-        footer={<button className="btn primary block" data-sfx="confirm" data-testid="btn-fight" onClick={fight}>Fight</button>}>
+        footer={<button className="btn primary block" data-sfx="ui_confirm" data-testid="btn-fight" onClick={fight}>Fight</button>}>
         <div className="stack">
           <LoadoutEditor />
           <div className="stat-grid six" data-testid="key-stats">

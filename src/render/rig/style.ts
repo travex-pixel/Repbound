@@ -48,13 +48,23 @@ export interface MoveStyle {
   flourish: number;
   /** slow side-to-side weight glide in px (calm, fluid) */
   sway: number;
+  /** walk and run cadence multiplier (<1 slower, heavier) */
+  gait: number;
+  /** 0..1 weight dropping into each footfall (torso compresses, the bob flattens) */
+  stomp: number;
+  /** 0..1 springy lift between steps */
+  spring: number;
+  /** 0..1 gliding steps: flat bob, slow side-to-side weight shift */
+  glide: number;
+  /** 0..1 idle fidget (weight shifts, glances, hands busy); high in a Novice, none in an Ascendant */
+  fidget: number;
 }
 
-const ZERO: MoveStyle = { lean: 0, chest: 0, spread: 0, crouch: 0, tempo: 1, bounce: 0, breath: 1, stride: 1, runLean: 0, twoHand: 0, martial: 0, reach: 1, windup: 1, sink: 0, toe: 0, head: 0, flourish: 0, sway: 0 };
+const ZERO: MoveStyle = { lean: 0, chest: 0, spread: 0, crouch: 0, tempo: 1, bounce: 0, breath: 1, stride: 1, runLean: 0, twoHand: 0, martial: 0, reach: 1, windup: 1, sink: 0, toe: 0, head: 0, flourish: 0, sway: 0, gait: 1, stomp: 0, spring: 0, glide: 0, fidget: 0 };
 
-const IRON: MoveStyle = { lean: 0.04, chest: 0.1, spread: 0.62, crouch: 0.9, tempo: 0.55, bounce: 0, breath: 2.2, stride: 0.78, runLean: 0.0, twoHand: 1, martial: 0, reach: 0.78, windup: 1.3, sink: 0.55, toe: 0, head: -0.06, flourish: 0, sway: 0 };
-const GALE: MoveStyle = { lean: 0.24, chest: 0.12, spread: 0.2, crouch: -0.2, tempo: 1.9, bounce: 1.8, breath: 0.8, stride: 1.5, runLean: 0.25, twoHand: 0, martial: 0, reach: 1.5, windup: 0.8, sink: 0.1, toe: 0.5, head: -0.12, flourish: 1, sway: 0 };
-const FLOW: MoveStyle = { lean: -0.1, chest: -0.16, spread: 0.08, crouch: -0.1, tempo: 0.7, bounce: 0.0, breath: 1.3, stride: 1.0, runLean: -0.1, twoHand: 0, martial: 1, reach: 1.0, windup: 1.0, sink: -0.24, toe: 0, head: -0.02, flourish: 0.6, sway: 1.3 };
+const IRON: MoveStyle = { lean: 0.08, chest: 0.16, spread: 0.8, crouch: 1.1, tempo: 0.55, bounce: 0, breath: 2.2, stride: 0.8, runLean: 0.0, twoHand: 1, martial: 0, reach: 0.78, windup: 1.3, sink: 0.95, toe: 0, head: -0.06, flourish: 0, sway: 0, gait: 0.78, stomp: 1, spring: 0, glide: 0, fidget: 0 };
+const GALE: MoveStyle = { lean: 0.3, chest: 0.12, spread: 0.2, crouch: -0.2, tempo: 2.1, bounce: 2.6, breath: 0.8, stride: 1.7, runLean: 0.3, twoHand: 0, martial: 0, reach: 1.5, windup: 0.8, sink: 0.1, toe: 0.75, head: -0.12, flourish: 1, sway: 0, gait: 1.22, stomp: 0, spring: 1, glide: 0, fidget: 0 };
+const FLOW: MoveStyle = { lean: -0.1, chest: -0.16, spread: 0.08, crouch: -0.1, tempo: 0.6, bounce: 0.0, breath: 1.3, stride: 1.0, runLean: -0.1, twoHand: 0, martial: 1, reach: 1.0, windup: 1.0, sink: -0.4, toe: 0, head: -0.02, flourish: 0.6, sway: 3.2, gait: 0.92, stomp: 0, spring: 0, glide: 1, fidget: 0 };
 const FAM: Record<FamilyId, MoveStyle> = { iron: IRON, gale: GALE, flow: FLOW };
 
 const FIELDS = Object.keys(ZERO) as (keyof MoveStyle)[];
@@ -93,6 +103,15 @@ export function moveStyleFor(look: HeroLook): MoveStyle {
   s.lean -= (m.posture - 0.5) * 0.08;
   s.stride *= 1 + (m.leanness - 0.5) * 0.12;
   s.breath *= 1 + (m.chestMass - 0.5) * 0.3;
+  // stage is bearing, not build: the Novice is unsure (stoops, small stance, fidgets, quick shallow breath), the
+  // Ascendant is composed (chin up, wide settled stance, still, slow steady breath)
+  const st = look.stage;
+  s.fidget = [1, 0.45, 0.12, 0][st] ?? 0;
+  s.spread += [-0.12, -0.04, 0.02, 0.06][st] ?? 0;
+  s.head += [0.1, 0.04, -0.01, -0.05][st] ?? 0;
+  s.breath *= [1.25, 1.08, 0.95, 0.82][st] ?? 1;
+  s.tempo *= [1.12, 1.03, 0.97, 0.92][st] ?? 1;
+  s.sink += [-0.04, 0, 0.04, 0.08][st] ?? 0;
   return s;
 }
 
@@ -100,17 +119,38 @@ const STANCE_CLIPS = new Set<ClipId>(['idle', 'windupLight', 'strikeLight', 'win
 const GUARD_CLIPS = new Set<ClipId>(['idle', 'practise', 'recover']);
 
 /** Modifies a sampled target pose in place. `time` drives the secondary idle motion. */
-export function applyStyle(pose: Float32Array, clip: ClipId, s: MoveStyle, time: number, phase: number): void {
+export function applyStyle(pose: Float32Array, clip: ClipId, s: MoveStyle, time: number, phase: number, cycle = 0): void {
   const lying = Math.abs(pose[CH.lean]) > 0.6;
   if (lying) return;
   if (clip === 'run' || clip === 'walk') {
-    const k = clip === 'run' ? 1 : 0.4;
+    const k = clip === 'run' ? 1 : 0.7;
     const a = 1 + (s.stride - 1) * k;
     pose[CH.legF0] *= a; pose[CH.legB0] *= a; pose[CH.legF1] *= a; pose[CH.legB1] *= a;
     pose[CH.armF0] *= 1 + (s.stride - 1) * 0.6 * k; pose[CH.armB0] *= 1 + (s.stride - 1) * 0.6 * k;
-    pose[CH.lean] += s.runLean * k;
-    pose[CH.rootY] += clip === 'run' ? (s.stride - 1) * 2 : 0;
-    pose[CH.toe] += s.toe * 0.5 * k;
+    // carriage: the stance's width, height and lean carry into the gait
+    const g = k * 0.8;
+    pose[CH.legF0] += s.spread * g * 0.5; pose[CH.legB0] -= s.spread * g * 0.5;
+    pose[CH.legF0] += s.sink * g * 0.4; pose[CH.legB0] += s.sink * g * 0.4;
+    pose[CH.legF1] -= s.sink * g * 0.9; pose[CH.legB1] -= s.sink * g * 0.9;
+    pose[CH.squash] += s.crouch * g * 0.5;
+    pose[CH.lean] += s.runLean * k + s.lean * (clip === 'walk' ? 0.8 : 0);
+    pose[CH.chest] += s.chest * 0.5 * k;
+    pose[CH.head] += s.head * 0.7;
+    pose[CH.toe] += s.toe * 0.9 * k;
+    // footfalls land at cycle 0 and 0.5: iron drops its weight into each and rocks over the planted foot, gale
+    // springs off them, flow keeps the head level and glides with a slow shift of weight
+    const w = Math.PI * 4 * cycle;
+    const land = 0.5 + 0.5 * Math.cos(w);
+    pose[CH.rootY] *= 1 - 0.85 * s.stomp - 0.9 * s.glide;
+    pose[CH.rootY] += s.spring * (clip === 'run' ? 2.5 : 1.0) * (1 - land);
+    pose[CH.squash] += s.stomp * 1.3 * land * (clip === 'run' ? 0.7 : 1);
+    pose[CH.lean] += s.stomp * 0.07 * Math.sin(w);
+    pose[CH.rootX] += s.glide * 1.6 * Math.sin(Math.PI * 2 * cycle) + s.stomp * 1.4 * Math.sin(Math.PI * 2 * cycle + 0.6);
+    pose[CH.chest] += s.glide * 0.04 * Math.sin(Math.PI * 2 * cycle - 0.8);
+    if (clip === 'walk') {
+      pose[CH.armF1] += s.glide * 0.3; pose[CH.armB1] += s.glide * 0.3;
+      pose[CH.armF0] *= 1 - 0.3 * s.glide; pose[CH.armB0] *= 1 - 0.3 * s.glide;
+    }
     if (clip === 'run' && s.twoHand > 0) {
       // a heavy weapon is carried with both hands: back arm follows the front, weapon rides high
       pose[CH.armB0] = lerp(pose[CH.armB0], pose[CH.armF0], s.twoHand * 0.6);
@@ -136,6 +176,16 @@ export function applyStyle(pose: Float32Array, clip: ClipId, s: MoveStyle, time:
     pose[CH.squash] -= Math.abs(Math.sin(time * 6 + phase)) * s.bounce * 0.5;
     // gale: back heel up, ready to spring
     pose[CH.legB1] += s.bounce * 0.12;
+    if (s.fidget > 0) {
+      // a nervous idle: weight shifts foot to foot, the eyes dart, the hands do not know where to rest
+      const f = s.fidget;
+      pose[CH.head] += (Math.sin(time * 2.3 + phase) * 0.55 + Math.sin(time * 5.3 + phase * 2) * 0.45) * 0.09 * f;
+      pose[CH.rootX] += Math.sin(time * 1.7 + phase) * 1.1 * f;
+      pose[CH.armF1] += Math.sin(time * 3.1 + phase) * 0.14 * f;
+      pose[CH.armB0] += Math.sin(time * 2.6 + phase * 1.5) * 0.1 * f;
+      pose[CH.legB0] += Math.sin(time * 1.1 + phase) * 0.07 * f;
+      pose[CH.legF0] -= Math.max(0, Math.sin(time * 1.9 + phase)) * 0.06 * f;
+    }
   }
   if (GUARD_CLIPS.has(clip)) {
     if (s.twoHand > 0) {

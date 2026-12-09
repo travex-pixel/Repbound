@@ -193,7 +193,7 @@ export class HeroRig {
     const clip = this.clip;
     const loops = this.loopOverride ?? clip.loop;
     const t0 = this.clipT;
-    this.clipT += dt * this.speed * (clip.id === 'idle' ? this.style.tempo : 1);
+    this.clipT += dt * this.speed * (clip.id === 'idle' ? this.style.tempo : clip.id === 'walk' || clip.id === 'run' ? this.style.gait : 1);
     const evClip = loops ? clip : { ...clip, loop: false };
     const dur = clip.duration;
     if (loops) {
@@ -216,7 +216,7 @@ export class HeroRig {
     const cur = this.clip;
     sampleClip(cur, cur === clip && loops === (this.loopOverride ?? cur.loop) ? this.clipT : this.clipT, this.target);
     if (cur.loop || this.loopOverride) sampleClip({ ...cur, loop: true }, this.clipT, this.target);
-    applyStyle(this.target, cur.id, this.style, this.time, this.phase);
+    applyStyle(this.target, cur.id, this.style, this.time, this.phase, cur.duration > 0 ? (((this.clipT / cur.duration) % 1) + 1) % 1 : 0);
     // procedural breathing and a faint idle sway ride on top of any clip
     const breath = cur.breath * this.style.breath * (this.reducedMotion ? 0.5 : 1);
     this.target[CH.squash] += Math.sin(this.time * 2.3 + this.phase) * 0.35 * breath;

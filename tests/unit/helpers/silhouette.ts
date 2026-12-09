@@ -103,6 +103,11 @@ export function silDiff(a: Mask, b: Mask): number {
   }
   return xor / Math.max(ca, cb, 1);
 }
+/** Height in pixels from the feet origin to the topmost opaque pixel. */
+export function silHeight(a: Mask): number {
+  for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) if (a.bits[y * a.w + x]) return a.oy - y;
+  return 0;
+}
 export function silArea(a: Mask): number {
   let n = 0;
   for (let i = 0; i < a.bits.length; i++) n += a.bits[i];

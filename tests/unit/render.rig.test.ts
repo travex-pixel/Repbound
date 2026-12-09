@@ -1,12 +1,12 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeSilhouetteBrowser, hasChromium, overridePixels, portraitInfo, silDiff, silhouettes } from './helpers/silhouette';
+import { closeSilhouetteBrowser, hasChromium, overridePixels, portraitInfo, silDiff, silHeight, silhouettes } from './helpers/silhouette';
 import type { HeroLook, Morphology } from '../../src/core/types';
 import { CLIP_IDS, CLIPS, eventsBetween, sampleClip } from '../../src/render/rig/clips';
 import { HeroRig } from '../../src/render/rig/HeroRig';
 import { resolveStyle } from '../../src/render/rig/itemStyles';
 import { resolvePalette, SKIN_TONES } from '../../src/render/rig/palettes';
 import { blendPose, CH, N_CHANNELS, newPose } from '../../src/render/rig/pose';
-import { apply, BASE_DIMS, clampMorph, dimsFor, MAX_WIDTH_GROWTH, MIN_WIDTH } from '../../src/render/rig/skeleton';
+import { apply, BASE_DIMS, clampMorph, dimsFor, MAX_WIDTH_GROWTH, MIN_WIDTH, STAGE_LENGTH } from '../../src/render/rig/skeleton';
 import { familyWeights, moveStyleFor } from '../../src/render/rig/style';
 
 const BASE_AW = BASE_DIMS.aw, BASE_TW = BASE_DIMS.tw, BASE_SW = BASE_DIMS.sw;
@@ -130,6 +130,62 @@ describe('morphology', () => {
   });
 });
 
+describe('stage growth and bearing', () => {
+  const stages = [0, 1, 2, 3] as const;
+  it('legs, torso and arms lengthen with stage while the head, and so the face, stays the same', () => {
+    const d = stages.map((s) => dimsFor(M1, s));
+    for (let s = 1; s < 4; s++) {
+      expect(d[s].thighL).toBeGreaterThan(d[s - 1].thighL);
+      expect(d[s].torso).toBeGreaterThan(d[s - 1].torso);
+      expect(d[s].upperL).toBeGreaterThan(d[s - 1].upperL);
+      expect(d[s].R).toBe(d[0].R);
+    }
+    const body = (x: ReturnType<typeof dimsFor>) => x.thighL + x.shinL + x.torso;
+    expect(body(d[3]) / body(d[0])).toBeGreaterThan(1.3);
+    expect(STAGE_LENGTH).toHaveLength(4);
+  });
+  it('stage never touches widths: morphology alone decides build', () => {
+    for (const s of stages) {
+      const a = dimsFor(M0, s), b = dimsFor(M1, s);
+      expect(a.aw).toBe(dimsFor(M0, 0).aw);
+      expect(b.tw).toBe(dimsFor(M1, 0).tw);
+      expect(b.sw).toBeGreaterThan(a.sw * 1.5);
+    }
+  });
+  it('a Novice slouches, fidgets and breathes quickly; an Ascendant stands straight, still and slow', () => {
+    const n = look({ stage: 0 }), a = look({ stage: 3 });
+    expect(dimsFor(n.morphology, 0).slouch).toBeGreaterThan(dimsFor(a.morphology, 3).slouch + 0.1);
+    expect(dimsFor(n.morphology, 0).stance).toBeLessThan(dimsFor(a.morphology, 3).stance);
+    const sn = moveStyleFor(n), sa = moveStyleFor(a);
+    expect(sn.fidget).toBeGreaterThan(0.9);
+    expect(sa.fidget).toBe(0);
+    expect(sn.breath).toBeGreaterThan(sa.breath * 1.3);
+    // the fidget shows in the pose: the head channel wanders more in a Novice's idle than in an Ascendant's
+    const spread = (stage: 0 | 3) => {
+      const r = new HeroRig(look({ stage }));
+      let lo = 9, hi = -9;
+      for (let i = 0; i < 600; i++) { r.update(1 / 60); const h = (r as unknown as { pose: Float32Array }).pose[CH.head]; lo = Math.min(lo, h); hi = Math.max(hi, h); }
+      return hi - lo;
+    };
+    expect(spread(0)).toBeGreaterThan(spread(3) * 1.5);
+  });
+  it('feet stay on the ground origin and the anchors stay ordered at every stage, family and walking clip', () => {
+    for (const stage of stages) for (const f of ['iron', 'gale', 'flow'] as const) for (const clip of ['idle', 'walk', 'run'] as const) {
+      const r = new HeroRig(look({ stage, archetypeId: f, primaryFamily: f, weaponKind: 'sword' }));
+      r.play(clip, { loop: true });
+      for (let i = 0; i < 40; i++) {
+        r.update(1 / 60);
+        const a = r.anchors(50, 80, 1);
+        expect(a.feet).toEqual({ x: 50, y: 80 });
+        expect(a.head.y, `${stage}/${f}/${clip}`).toBeLessThan(a.chest.y);
+        expect(a.aboveHead.y).toBeLessThan(a.head.y);
+        expect(a.chest.y).toBeLessThan(80);
+        for (const p of [a.head, a.aboveHead, a.chest, a.hand, a.weaponTip]) expect(Number.isFinite(p.x) && Number.isFinite(p.y)).toBe(true);
+      }
+    }
+  });
+});
+
 describe('rig', () => {
   it('feet rest on the ground at idle and the root is where we drew it', () => {
     const r = new HeroRig(look());
@@ -230,20 +286,34 @@ describe.skipIf(!hasChromium)('rendered silhouettes (real canvas in headless Chr
   const mid: Morphology = { armMass: 0.5, chestMass: 0.5, legMass: 0.5, shoulderWidth: 0.5, leanness: 0.5, posture: 0.5 };
   const mk = (f: 'iron' | 'gale' | 'flow', stage: 0 | 1 | 2 | 3, morph = mid, palette = 'balanced'): HeroLook => look({ archetypeId: f, primaryFamily: f, palette, stage, morphology: morph, aura: 0 });
   const names = ['iron', 'gale', 'flow'] as const;
-  // Measured (idle / run, same balanced outfit, stage 2, no aura, XOR pixels over the larger silhouette):
-  // iron-gale 0.63 / 0.42, iron-flow 0.66 / 0.21, gale-flow 0.65 / 0.50. Baseline before wave 2: 0.47 / 0.36, 0.49 / 0.09, 0.66 / 0.39.
-  // Thresholds sit at about 60% of the smallest measured value so a regression to the old poses fails.
-  const IDLE_MIN = 0.4, RUN_MIN = 0.15;
-  for (const [clip, min] of [['idle', IDLE_MIN], ['run', RUN_MIN]] as const) {
+  // Measured (idle / walk / run, same balanced outfit, stage 2, no aura, XOR pixels over the larger silhouette,
+  // 150 frames; the pairs are iron-gale, iron-flow, gale-flow):
+  //   before R3: idle 0.52 0.53 0.62, walk 0.21 0.10 0.27, run 0.42 0.21 0.50
+  //   after  R3: idle 0.65 0.54 0.65, walk 0.54 0.49 0.71, run 0.48 0.57 0.74
+  // (the walk and run cadences now differ by family, so the value moves with the frame; over 90/150/230 frames the
+  // minimum was idle 0.52, walk 0.45, run 0.38.) Thresholds sit below the new minimum and above what the old
+  // poses reached, so a regression to them fails.
+  const MIN: Record<'idle' | 'walk' | 'run', number> = { idle: 0.5, walk: 0.35, run: 0.35 };
+  for (const clip of ['idle', 'walk', 'run'] as const) {
+    const min = MIN[clip];
     it(`Iron, Gale and Flow differ by body and movement alone in ${clip} (>= ${min} of silhouette pixels per pair)`, async () => {
       const m = await silhouettes(names.map((f) => ({ look: mk(f, 2), clip, frames: 150 })));
       for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) expect(silDiff(m[i], m[j]), `${names[i]} vs ${names[j]}`).toBeGreaterThanOrEqual(min);
     }, 60000);
   }
-  it('every stage step changes the silhouette: >= 4% for Iron and Gale, >= 6.5% for Flow (measured 4.6-13.5% / 7.3-20.9%)', async () => {
+  it('stage 0 and stage 3 differ in the body: >= 10% taller and >= 35% of idle silhouette pixels, same family, morphology and appearance', async () => {
+    // Measured after R3: height +12% Iron, +22% Gale, +20% Flow; idle XOR 0.46 / 0.69 / 0.54.
+    // Before R3: height +0% / +0% / +3%; idle XOR 0.20 / 0.24 / 0.32.
+    for (const f of names) {
+      const m = await silhouettes([0, 3].map((s) => ({ look: mk(f, s as 0, mid, f), clip: 'idle' as const, frames: 150 })));
+      expect(silHeight(m[1]) / silHeight(m[0]), `${f} height`).toBeGreaterThanOrEqual(1.1);
+      expect(silDiff(m[0], m[1]), `${f} idle`).toBeGreaterThanOrEqual(0.35);
+    }
+  }, 60000);
+  it('every stage step changes the silhouette: >= 15% (measured 19.8-39.5% after R3; 4.6-20.9% before)', async () => {
     for (const f of names) {
       const m = await silhouettes([0, 1, 2, 3].map((s) => ({ look: mk(f, s as 0, mid, f), clip: 'idle' as const, frames: 150 })));
-      for (let s = 0; s < 3; s++) expect(silDiff(m[s], m[s + 1]), `${f} stage ${s} to ${s + 1}`).toBeGreaterThanOrEqual(f === 'flow' ? 0.065 : 0.04);
+      for (let s = 0; s < 3; s++) expect(silDiff(m[s], m[s + 1]), `${f} stage ${s} to ${s + 1}`).toBeGreaterThanOrEqual(0.15);
     }
   }, 60000);
   it('morphology 0 and 1 (leanness 0) are visibly different bodies: >= 30% of silhouette pixels (measured 39%)', async () => {
@@ -274,6 +344,19 @@ describe('movement style wave 2', () => {
     expect(s('gale').lean).toBeGreaterThan(0.2);
     expect(s('flow').sway).toBeGreaterThan(0);
     expect(s('iron').breath).toBeGreaterThan(s('flow').breath);
+  });
+  it('gait: Iron is slow and drops its weight into each step, Gale is quick and springs, Flow glides', () => {
+    const s = (f: 'iron' | 'gale' | 'flow') => moveStyleFor(look({ archetypeId: f, primaryFamily: f }));
+    expect(s('iron').gait).toBeLessThan(s('flow').gait);
+    expect(s('flow').gait).toBeLessThan(s('gale').gait);
+    expect(s('iron').stomp).toBeGreaterThan(0.9);
+    expect(s('gale').spring).toBeGreaterThan(0.9);
+    expect(s('flow').glide).toBeGreaterThan(0.9);
+    expect(s('iron').glide + s('iron').spring).toBe(0);
+    // hybrids blend by weight
+    const h = moveStyleFor(look({ archetypeId: 'gale+iron', primaryFamily: 'gale' }));
+    expect(h.gait).toBeGreaterThan(s('iron').gait);
+    expect(h.gait).toBeLessThan(s('gale').gait);
   });
   it('follow-through: hair and cape springs lag a lunge and overshoot, and stay allocation-free state', () => {
     const r = new HeroRig(look());

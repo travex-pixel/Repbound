@@ -2,8 +2,8 @@
 
 **Status: nothing has been deployed.** No authorised Vercel access exists in the authoring session, so no deployment,
 project, domain or environment variable was created. Everything below is a procedure to follow, not a record of a run.
-The production build itself was run locally (`next build --webpack`, and `next build` with Turbopack in a clean clone;
-see `SPRINT`/report notes), and the PWA offline check ran against `next start` (see "Verification").
+The production build itself was run locally (`next build --webpack` in the worktree, and plain `next build` (Turbopack) in a clean clone;
+both succeeded), and the PWA offline check ran against `next start` (see "Verification").
 
 ## Vercel
 

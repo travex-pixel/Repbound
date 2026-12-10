@@ -170,6 +170,21 @@ export function createArena(w: number, h: number, opts: ArenaOpts = {}): Arena {
     poly(c, [w * 0.44, top + 20, w * 0.44 + 16, top + 20, w * 0.44 + 16, top + 70, w * 0.44 + 9, top + 62, w * 0.44 + 6, top + 76, w * 0.44, top + 60], wilds ? '#5a1a1a' : '#3a2a3a');
     R(c, w * 0.44, top + 20, 16, 2, '#b57a30');
     if (wilds) {
+      // A wall hook on the left jamb holds the smith's tongs by one jaw.
+      const hingeX = ax + 12, hingeY = sY - 16;
+      c.save();
+      c.translate(hingeX, hingeY);
+      R(c, -14, -11, 3, 5, '#47393f');
+      R(c, -12, -10, 6, 2, '#766462');
+      R(c, -7, -12, 2, 3, '#998174');
+      poly(c, [-10, -11, -8, -12, -6, -8, -1, -7, 2, -1, 10, 18, 8, 20, -1, 1, -4, -5, -9, -6], '#6c5556');
+      poly(c, [0, -14, 3, -12, 5, -7, 3, -3, 1, 1, 2, 21, 0, 22, -2, 1, 0, -4, 2, -7], '#88716b');
+      line(c, -9, -10, -7, -7, '#c18361');
+      line(c, 2, -12, 4, -8, '#ba8169');
+      line(c, 2, 3, 9, 18, '#a17361');
+      R(c, -2, -2, 5, 4, '#47393f');
+      R(c, -1, -2, 3, 2, '#b18b69');
+      c.restore();
       // the colossal broken anvil the guardian was forged on, seen through the arch
       const x = w * 0.5, y = sY - 8;
       poly(c, [x - 40, y, x - 34, y - 24, x - 52, y - 30, x - 26, y - 44, x + 40, y - 44, x + 46, y - 30, x + 30, y - 26, x + 26, y], '#1a0a10');

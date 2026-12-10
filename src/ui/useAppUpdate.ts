@@ -5,10 +5,14 @@ import { useEffect, useState } from 'react';
 
 export const SW_UPDATE_EVENT = 'repbound:sw-update';
 
-function applyWaiting(reg: ServiceWorkerRegistration): void {
+export function applyWorkerUpdate(worker: ServiceWorker): void {
   const sw = navigator.serviceWorker;
+  if (sw.controller === worker || worker.state === 'activated' || worker.state === 'redundant') {
+    window.location.reload();
+    return;
+  }
   sw.addEventListener('controllerchange', () => window.location.reload(), { once: true });
-  reg.waiting?.postMessage({ type: 'SKIP_WAITING' });
+  if (worker.state === 'installed') worker.postMessage({ type: 'SKIP_WAITING' });
 }
 
 /** Returns an apply() for a waiting update, or null when there is none. */
@@ -23,7 +27,8 @@ export function useAppUpdate(): (() => void) | null {
     let live = true;
     if ('serviceWorker' in navigator) {
       void navigator.serviceWorker.getRegistration().then((reg) => {
-        if (live && reg?.waiting && navigator.serviceWorker.controller) setApply(() => () => applyWaiting(reg));
+        const waiting = reg?.waiting;
+        if (live && waiting && navigator.serviceWorker.controller) setApply(() => () => applyWorkerUpdate(waiting));
       }).catch(() => { /* no SW: nothing to update */ });
     }
     return () => { live = false; window.removeEventListener(SW_UPDATE_EVENT, onEvent); };

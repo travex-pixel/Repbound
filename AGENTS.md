@@ -448,6 +448,8 @@ authoring session deployed nothing.
 
 ### Completed and verified
 
+- T168 keeps Update actionable when another tab has already activated the new service worker. Each tab reloads when its player accepts.
+
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+Include two open tabs in the release update rehearsal. Accept in each tab separately, then reopen offline and compare the exported save.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

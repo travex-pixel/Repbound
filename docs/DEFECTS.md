@@ -5,6 +5,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 
 | ID | Sev | Found by | What | Status | Evidence |
 |---|---|---|---|---|---|
+| T168 | P2 | Two-tab Chromium release rehearsal | After updating the first tab, tapping Update in the second left the old page and prompt in place. | Fixed on task branch | `tests/unit/app-update.test.ts` and 390 px captures in `docs/qa/tab-update-*-390.png` |
 | D-001 | P2 | orchestrator integration check (demo histories run through the engine) | Demo histories used 5 exercise ids absent from the catalogue, so the engine could not derive body regions | Fixed 2cc317e | `tests/unit/demo.test.ts` "every exerciseId exists in EXERCISES" |
 | D-002 | P1 | Forge sequencing test (`tests/unit/sequence.test.ts`) | First workouts showed **no** attribute gains: the rating floor of 3 clamped a first session's ~2.7 rating, so the core reward moment looked empty | Fixed a27fee1 (floor is now a base: 3 + 97·x/(x+K)) | sequence test "first workout … attribute" passes |
 | D-003 | P2 | orchestrator integration check | "Advanced hybrid" demo derives as pure Iron (Ironclad Titan) | Assigned T12 (balance lab) | — |

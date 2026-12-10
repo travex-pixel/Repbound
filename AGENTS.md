@@ -450,6 +450,7 @@ authoring session deployed nothing.
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
+- **Forge bonus notes (T185):** The scene and receipt use the changed workout’s own bonus and limit explanations. Deleting an older workout still shows the total XP and gear adjustment.
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
   reward sequence (scene, stage-up moment, gains card that names the muscles built, sanctuary reveal,
   equip prompt), persistence across reload in IndexedDB.
@@ -553,6 +554,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+T185 covers Forge explanations when a history correction changes several sessions. The backdating unit regression and mobile deletion journey cover both cases.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

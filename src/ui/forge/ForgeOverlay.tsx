@@ -9,6 +9,7 @@ import type { AttributeId, FamilyId } from '../../core/types';
 import { ATTRIBUTES } from '../../core/types';
 import { getAbility, getItem } from '../../core/items/inventory';
 import { Item } from '../kit';
+import { forgeSessionNotes } from '../../render/scenes/sequence';
 import { useReducedMotion, useSettings, play } from '../hooks';
 import { ATTRIBUTE_INFO, FAMILY_LABEL, MUSCLE_LABEL, SANCTUARY_NAMES, formatDelta, formatXp, physiqueGains, rewardLineWords } from '../format';
 
@@ -81,7 +82,7 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
     [d],
   );
   const built = useMemo(() => physiqueGains(d.muscleDelta), [d]);
-  const notes = (d.reward?.lines ?? []).map(rewardLineWords).filter((s): s is string => !!s);
+  const notes = forgeSessionNotes(reward).map(rewardLineWords).filter((s): s is string => !!s);
   const abilities = d.newUnlocks.filter((u) => u.kind === 'ability').map((u) => getAbility(u.id)?.name ?? u.id);
   const newItems = reward.newItemIds.map((id) => getItem(id)).filter((x) => !!x);
 

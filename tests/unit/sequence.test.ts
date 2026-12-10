@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameStore } from '../../src/state/store';
 import { createMemoryStorage } from '../../src/core/save/store';
-import { planForge, EventCursor, hudAt, calloutFor } from '../../src/render/scenes/sequence';
+import { forgeSessionNotes, planForge, EventCursor, hudAt, calloutFor } from '../../src/render/scenes/sequence';
 
 const T0 = '2026-12-09T07:30:00+10:00';
 function heroStore() {
@@ -42,6 +42,27 @@ describe('Forge plan pacing', () => {
     const reduced = planForge(r.reward, { reducedMotion: true });
     if (!normal.milestone) expect(normal.total).toBeLessThanOrEqual(4.5);
     expect(reduced.total).toBeLessThanOrEqual(normal.total);
+  });
+
+  it('backdated training uses its own reward lines even when later credit changes', () => {
+    const { store } = heroStore();
+    store.logWorkout({ id: 'later', performedAt: T0, category: 'strength', durationMin: 45 });
+    const result = store.logWorkout({
+      id: 'earlier', performedAt: '2026-12-09T04:00:00+10:00', category: 'run', durationMin: 180, rpe: 9,
+    });
+    if (!result.ok) throw new Error('log failed');
+    const event = result.reward;
+    expect(event.diff.reward?.workoutId).toBe('later');
+    const lines = event.after.rewards.find((r) => r.workoutId === 'earlier')!.lines;
+    expect(forgeSessionNotes(event)).toEqual(lines);
+    expect(lines).not.toEqual(event.diff.reward?.lines);
+    const edit = store.editWorkout('earlier', { durationMin: 60 });
+    if (!edit.ok) throw new Error('edit failed');
+    expect(edit.reward.diff.reward?.workoutId).toBe('later');
+    expect(forgeSessionNotes(edit.reward)).toEqual(edit.reward.after.rewards.find((r) => r.workoutId === 'earlier')!.lines);
+    const removed = store.deleteWorkout('earlier')!;
+    expect(removed.diff.reward?.workoutId).toBe('later');
+    expect(forgeSessionNotes(removed)).toEqual([]);
   });
 
   it('a too-short session explains itself in one note instead of celebrating', () => {

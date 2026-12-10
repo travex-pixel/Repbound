@@ -1,5 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
+import { isoWithOffset } from '../../state/clock';
 import { useGame, useStore } from '../../state/react';
 import type { ActivityCategory, Workout, WorkoutTemplate } from '../../core/types';
 import { BUILT_IN_TEMPLATES } from '../../core/workouts';
@@ -15,8 +16,25 @@ type Mode =
   | { kind: 'confirm'; draft: Draft; sample?: boolean }
   | { kind: 'custom-pick' }
   | { kind: 'custom'; draft: Draft }
-  | { kind: 'edit'; workout: Workout; draft: Draft }
+  | { kind: 'edit'; workout: Workout; draft: Draft; time?: string; repeatedTime?: string }
   | null;
+
+// Local dates can skip a time in spring or contain it twice in autumn.
+function workoutTimes(day: string, time: string): string[] {
+  if (!time) return [];
+  const local = `${day}T${time}`;
+  const first = new Date(local);
+  const firstStamp = isoWithOffset(first);
+  if (firstStamp.slice(0, 16) !== local) return [];
+  const tomorrow = new Date(first);
+  tomorrow.setDate(first.getDate() + 1);
+  const offsetChange = tomorrow.getTimezoneOffset() - first.getTimezoneOffset();
+  if (offsetChange > 0) {
+    const second = isoWithOffset(new Date(first.getTime() + offsetChange * 60_000));
+    if (second.slice(0, 16) === local) return [firstStamp, second];
+  }
+  return [firstStamp];
+}
 
 export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
   const g = useGame();
@@ -45,8 +63,21 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
     const res = store.logWorkout(draftToWorkout(d, store.clock()));
     if (res.ok) { play('log_stamp'); close(); } else setErrors(res.errors);
   };
-  const saveEdit = (w: Workout, d: Draft) => {
-    const res = store.editWorkout(w.id, draftToWorkout(d, store.clock(), w.performedAt));
+  const times = mode?.kind === 'edit' && mode.time !== undefined ? workoutTimes(mode.workout.performedAt, mode.time) : [];
+  const saveEdit = (edit: Extract<Mode, { kind: 'edit' }>) => {
+    let patch: Partial<Workout>;
+    if (edit.time !== undefined) {
+      if (!times.length) {
+        setErrors(['Choose a valid local time. A clock change can skip an hour.']);
+        return;
+      }
+      const stamp = times.length === 1 ? times[0] : edit.repeatedTime;
+      if (!stamp || !times.includes(stamp)) return;
+      patch = { performedAt: stamp };
+    } else {
+      patch = draftToWorkout(edit.draft, store.clock(), edit.workout.performedAt);
+    }
+    const res = store.editWorkout(edit.workout.id, patch);
     if (res.ok) close(); else setErrors(res.errors);
   };
   const remove = (w: Workout) => { store.deleteWorkout(w.id); close(); };
@@ -92,7 +123,7 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
               <div className="list">
                 {day.entries.map(({ workout: w, xp, notes }) => (
                   <button key={w.id} className="li" data-testid={`hist-${w.id}`} style={{ alignItems: 'flex-start' }}
-                    onClick={() => setMode({ kind: 'edit', workout: w, draft: draftFromWorkout(w) })}>
+                    onClick={() => setMode({ kind: 'edit', workout: w, draft: draftFromWorkout(w), time: /^\d{4}-\d{2}-\d{2}$/.test(w.performedAt) ? '' : undefined })}>
                     <CategoryIcon category={w.category} />
                     <span className="main">
                       <b>{w.title ?? CATEGORY_LABEL[w.category]}</b>
@@ -149,15 +180,36 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
               ) : (
                 <button className="btn danger" data-testid="btn-delete" aria-label="Delete session" onClick={() => setConfirmDelete(true)}><IconTrash width={20} height={20} /></button>
               )}
-              <button className="btn primary grow" data-sfx="confirm" data-testid="btn-save-edit" onClick={() => saveEdit(mode.workout, mode.draft)}>Save changes</button>
+              <button className="btn primary grow" data-sfx="confirm" data-testid="btn-save-edit" disabled={mode.time === '' || (times.length === 2 && !mode.repeatedTime)} onClick={() => saveEdit(mode)}>{mode.time === undefined ? 'Save changes' : 'Save workout time'}</button>
             </div>
           </div>
         )}>
         {mode?.kind === 'edit' && (
           <div className="stack">
             <div className="row"><CategoryIcon category={mode.workout.category} /><b>{mode.workout.title ?? CATEGORY_LABEL[mode.workout.category]}</b></div>
-            <SessionForm hideWhen draft={mode.draft} onChange={(draft) => setMode({ ...mode, draft })} />
-            {errors.map((e) => <p className="err" key={e}>{e}</p>)}
+            {mode.time !== undefined ? (
+              <div className="stack tight">
+                <label className="label" htmlFor="workout-time">Workout time</label>
+                <p className="fine muted" id="workout-time-hint">This save has only the date, {mode.workout.performedAt}. Enter the time in your device’s time zone to recalculate rewards.</p>
+                <input className="field" id="workout-time" type="time" aria-describedby="workout-time-hint"
+                  value={mode.time} onChange={(e) => { setMode({ ...mode, time: e.target.value, repeatedTime: undefined }); setErrors([]); }} />
+                {times.length === 2 && (
+                  <fieldset className="stack tight">
+                    <legend>This time occurred twice. Which one was it?</legend>
+                    {times.map((stamp, index) => (
+                      <label key={stamp} className="btn">
+                        <input type="radio" name="workout-occurrence" checked={mode.repeatedTime === stamp}
+                          onChange={() => setMode({ ...mode, repeatedTime: stamp })} />
+                        {index === 0 ? 'First' : 'Second'} occurrence (UTC{stamp.slice(-6)})
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+              </div>
+            ) : (
+              <SessionForm hideWhen draft={mode.draft} onChange={(draft) => setMode({ ...mode, draft })} />
+            )}
+            {errors.map((e) => <p role="alert" className="err" key={e}>{e}</p>)}
           </div>
         )}
       </Sheet>

@@ -110,3 +110,5 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
 `framing.ts` names the CSS rule, so a change to one must change both.
 
 **T87** Contain keyboard focus in the active sheet and restore it on close. Compute available controls on each wrap so conditionally displayed Settings controls remain reachable.
+
+The keyboard regression checks the final action among links and buttons. Either can be the last control as Settings gains new destinations.

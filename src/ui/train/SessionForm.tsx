@@ -33,15 +33,14 @@ export function draftFromWorkout(w: Workout): Draft {
     distanceKm: w.distanceKm ?? 0, exercises: (w.exercises ?? []).map((e) => ({ ...e })), templateId: w.templateId,
   };
 }
-/** A usual distance for each cardio category: the form opens here, and the chips jump to the common ones. */
+/** Common distances the player can choose when they measured a session. */
 export const DISTANCE_PRESETS: Partial<Record<ActivityCategory, readonly number[]>> = {
   run: [3, 5, 10, 21.1], walk: [2, 5, 10], cycle: [10, 20, 40], swim: [0.5, 1, 2],
 };
-export const DEFAULT_DISTANCE: Partial<Record<ActivityCategory, number>> = { run: 5, walk: 3, cycle: 15, swim: 1 };
 
 export function blankDraft(category: ActivityCategory): Draft {
   const dur = category === 'mobility' ? 30 : 45;
-  return { category, durationMin: dur, effort: 'moderate', when: 'now', distanceKm: DEFAULT_DISTANCE[category] ?? 0, exercises: [] };
+  return { category, durationMin: dur, effort: 'moderate', when: 'now', distanceKm: 0, exercises: [] };
 }
 
 /** Fields of a store.logWorkout call (the store adds id, loggedAt and source). */
@@ -102,7 +101,7 @@ export function SessionForm(props: { draft: Draft; onChange(d: Draft): void; hid
       {CARDIO.includes(d.category) && (
         <div className="stack tight">
           <div className="row between">
-            <span className="label">Distance</span>
+            <span className="label">Distance (optional)</span>
             <Stepper value={d.distanceKm} min={0} max={300} step={0.5} unit="km" testid="distance" onChange={(v) => set({ distanceKm: Math.round(v * 10) / 10 })} />
           </div>
           <div className="seg" role="group" aria-label="Usual distances">

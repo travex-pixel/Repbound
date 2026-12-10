@@ -51,6 +51,9 @@ describe('catalogue integrity', () => {
       expect(it.description.length).toBeLessThan(120);
     }
   });
+  it('attaches Galesteel Twinblades to the weapon grip and the other hand', () => {
+    expect(getItem('galesteel-twinblades')?.layers.map(layer => layer.bone)).toEqual(['weapon', 'handB']);
+  });
   it('has exactly the specified abilities', () => {
     expect(ABILITIES.map((a) => a.id).sort()).toEqual(
       ['bulwark', 'centred-mind', 'ember-cleave', 'forge-strike', 'forgefall', 'gale-step', 'lotus-cascade', 'riposte', 'second-wind', 'tempest-rush'].sort());

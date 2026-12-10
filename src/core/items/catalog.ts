@@ -86,7 +86,7 @@ export const ITEMS: ItemDef[] = [
   item({ id: 'windrunner-sash', name: 'Windrunner Sash', slot: 'body', family: 'gale', ...r('rare', { hp: 10, dodge: 0.015, spd: 0.02 }), unlock: { kind: 'familyTier', family: 'gale', tier: 2 },
     description: 'Knotted at the hip. It streams behind you like a promise.' }),
   item({ id: 'galesteel-twinblades', name: 'Galesteel Twinblades', slot: 'weapon', family: 'gale', ...r('epic', { atk: 6, crit: 0.02, spd: 0.03 }), unlock: { kind: 'familyTier', family: 'gale', tier: 3 },
-    weaponKind: 'twinblades', description: 'Two edges that sing in opposite keys.' }),
+    weaponKind: 'twinblades', bones: ['weapon', 'handB'], description: 'Two edges that sing in opposite keys.' }),
 
   // Flow family tiers
   item({ id: 'lotus-wraps', name: 'Lotus Wraps', slot: 'arms', family: 'flow', ...r('uncommon', { crit: 0.01, stamina: 3 }), unlock: { kind: 'familyTier', family: 'flow', tier: 1 },

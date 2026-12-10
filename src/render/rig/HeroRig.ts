@@ -145,6 +145,8 @@ export class HeroRig {
       let e = this.layers.get(l.bone);
       if (!e) this.layers.set(l.bone, (e = { behind: [], front: [] }));
       (l.z < 0 ? e.behind : e.front).push(l);
+      // A blade attached to a hand leaves the hero’s sleeves and gloves visible.
+      if (l.sprite.startsWith('proc:weapon.')) continue;
       if (l.bone === 'chest') this.covers.torso = true;
       if (l.bone === 'pelvis' || l.bone.startsWith('thigh')) this.covers.legs = true;
       if (l.bone.startsWith('shin') || l.bone.startsWith('foot')) this.covers.boots = true;

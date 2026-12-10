@@ -154,8 +154,9 @@ function paintWeapon(e: PaintEnv, bone: BoneId, st: ItemStyle): void {
   const shape: ItemShape = st.shape;
   if (bone === 'handB') {
     if (shape !== 'twinblades') return;
-    ctx.rotate(-0.9);
-    blade(e, 12, 2.4, st);
+    // Reverse the off-hand grip so both blades read separately at phone scale.
+    ctx.rotate(1.8);
+    blade(e, 12, 3.4, st);
     cel(ctx, [[-3, 0.8], [3, 0.8], [3, 2.4], [-3, 2.4]], c.trim, shadeOf(c.trim), INK, 0.4);
     return;
   }
@@ -166,7 +167,7 @@ function paintWeapon(e: PaintEnv, bone: BoneId, st: ItemStyle): void {
       cel(ctx, [[-0.9, -3], [0.9, -3], [0.9, 0.6], [-0.9, 0.6]], '#6b4a30', '#4a3220', INK, 0.4);
       break;
     case 'twinblades':
-      blade(e, 12, 2.4, st);
+      blade(e, 12, 3.4, st);
       cel(ctx, [[-3, 0.8], [3, 0.8], [3, 2.4], [-3, 2.4]], c.trim, shadeOf(c.trim), INK, 0.4);
       break;
     case 'hammer':

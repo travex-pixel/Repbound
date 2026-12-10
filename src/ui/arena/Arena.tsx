@@ -121,7 +121,12 @@ export function ArenaScreen({ onboarding, onFinish }: { onboarding?: boolean; on
       </Dock>
 
       <Sheet open={prep} onClose={() => setPrep(false)} title="Prepare" initial="peek" testid="loadout-sheet"
-        footer={<button className="btn primary block" data-sfx="confirm" data-testid="btn-fight" onClick={fight}>Fight</button>}>
+        footer={(
+          <div className="stack tight">
+            {f && <p className="num" role="status">{trialWords(f.winRate)}</p>}
+            <button className="btn primary block" data-sfx="confirm" data-testid="btn-fight" onClick={fight}>Fight</button>
+          </div>
+        )}>
         <div className="stack">
           <LoadoutEditor />
           <div className="stat-grid six" data-testid="key-stats">

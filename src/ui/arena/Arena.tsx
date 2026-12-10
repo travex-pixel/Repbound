@@ -6,7 +6,7 @@ import { BOSS_TIERS } from '../../state/store';
 import type { BattleRecord, BattleResult, BattleSetup } from '../../core/types';
 import { allItems, getItem } from '../../core/items/inventory';
 import { IconCheck, IconLock } from '../icons';
-import { Dock, Item, Sheet } from '../kit';
+import { Dock, Item, ItemBonuses, Sheet } from '../kit';
 import { useScene } from '../hooks';
 import { LoadoutEditor } from '../hearth/Loadout';
 import { BattleView } from './Battle';
@@ -165,7 +165,12 @@ export function Results(props: { view: Extract<View, { kind: 'results' }>; onboa
         </div>
         {reward && (
           <div className={`item-reveal ${reward.rarity}`} data-testid="reward-reveal">
-            <div className="grow"><div className="label">First victory</div><b>{reward.name}</b> <Item rarity={reward.rarity} /><div className="fine">{reward.description}</div></div>
+            <div className="grow">
+              <div className="label">First victory</div>
+              <b>{reward.name}</b> <Item rarity={reward.rarity} />
+              <ItemBonuses stats={reward.stats} />
+              <div className="fine">{reward.description}</div>
+            </div>
             {worn ? <span className="jade">Equipped</span> : (
               <button className="btn primary small" data-sfx="equip" data-testid={`btn-equip-${reward.id}`} disabled={!uid} onClick={() => uid && store.equip(uid)}>Equip</button>
             )}

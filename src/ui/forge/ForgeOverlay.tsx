@@ -8,7 +8,7 @@ import type { RewardEvent } from '../../state/store';
 import type { AttributeId, FamilyId } from '../../core/types';
 import { ATTRIBUTES } from '../../core/types';
 import { getAbility, getItem } from '../../core/items/inventory';
-import { Item } from '../kit';
+import { Item, ItemBonuses } from '../kit';
 import { useReducedMotion, useSettings, play } from '../hooks';
 import { ATTRIBUTE_INFO, FAMILY_LABEL, MUSCLE_LABEL, SANCTUARY_NAMES, formatDelta, formatXp, physiqueGains, rewardLineWords } from '../format';
 
@@ -164,6 +164,7 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
               <div key={it!.id} className={`item-reveal ${it!.rarity}`}>
                 <div className="grow">
                   <b>{it!.name}</b> <Item rarity={it!.rarity} />
+                  <ItemBonuses stats={it!.stats} />
                   <div className="fine">{it!.description}</div>
                 </div>
                 {worn ? <span className="jade">Equipped</span> : (

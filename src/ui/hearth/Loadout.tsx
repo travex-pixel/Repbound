@@ -20,6 +20,7 @@ export function LoadoutEditor() {
   const lo = d.loadout;
   const [showLocked, setShowLocked] = useState(false);
   const avail = new Set(d.abilities.map((a) => a.id));
+  const outgoing = lo.abilities.length === 2 ? d.abilities.find((a) => a.id === lo.abilities[0]) : undefined;
   const toggle = (id: string) => {
     const has = lo.abilities.includes(id);
     const abilities = has ? lo.abilities.filter((x) => x !== id) : [...lo.abilities, id].slice(-2);
@@ -46,8 +47,9 @@ export function LoadoutEditor() {
           const on = lo.abilities.includes(a.id);
           return (
             <button key={a.id} className="li" data-testid={`ability-${a.id}`} aria-pressed={on} onClick={() => toggle(a.id)}>
-              <span className="main"><b>{a.name} <span className="tag">{a.kind}</span></b><small>{a.description}</small></span>
-              <span className={`chip ${on ? 'on' : ''}`} style={{ minHeight: 44 }}>{on ? 'Equipped' : 'Equip'}</span>
+              <span className="main"><b>{a.name} <span className="tag">{a.kind}</span></b><small>{a.description}</small>
+                {!on && outgoing && <small>Replaces {outgoing.name}</small>}</span>
+              <span className={`chip ${on ? 'on' : ''}`} style={{ minHeight: 44 }}>{on ? 'Equipped' : outgoing ? 'Swap' : 'Equip'}</span>
             </button>
           );
         })}

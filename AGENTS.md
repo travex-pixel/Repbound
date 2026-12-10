@@ -448,6 +448,8 @@ authoring session deployed nothing.
 
 ### Completed and verified
 
+- D-023 save ordering: the local store submits same-task writes together and starts a new IndexedDB transaction synchronously when the page hides during a commit. A 390×844 Chromium comparison reproduced loss of the first workout on default. The fix preserved the workout and equipped Ember Wraps across reloads in the two confirmation clicks. The Settings regression also retained Reduced motion → On in three same-click reloads. Confirmed erasure also survived three same-click reloads on the fix. The old storage reopened the erased hero in all three trials. The critical CI suite covers the workout, equipment and erasure checks. See D-023.
+
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+The same-click workout, equip, reduced-motion and confirmed-erasure checks now cover browser reload. Physical-device termination during a save remains unverified. D-023 tracks the immediate-reload path; two-tab conflict handling remains part of T36.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

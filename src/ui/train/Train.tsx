@@ -1,7 +1,9 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useGame, useStore } from '../../state/react';
 import type { ActivityCategory, Workout, WorkoutTemplate } from '../../core/types';
+import { RULES } from '../../core/progression/rules';
+import { trainingWeek } from './trainingWeek';
 import { BUILT_IN_TEMPLATES } from '../../core/workouts';
 import { CategoryIcon, IconRepeat, IconPlus, IconTrash } from '../icons';
 import { Dock, Sheet } from '../kit';
@@ -32,11 +34,15 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
 
   const save = g.save!;
   const templates: WorkoutTemplate[] = [...BUILT_IN_TEMPLATES, ...save.templates];
+  const day = useTrainingDay(store.clock);
+  const rewards = g.derived!.progress.rewards;
   const history = useMemo(
-    () => groupHistoryByDay(save.workouts, g.derived!.progress.rewards, store.clock()),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [save.workouts, g.derived],
+    () => groupHistoryByDay(save.workouts, rewards, day),
+    [save.workouts, rewards, day],
   );
+  const now = store.clock();
+  const week = trainingWeek(save.workouts, rewards, now);
+  const { weeklyBonusDays, firstSessionOfDay, weeklyBonus } = RULES.mastery;
   const last = useMemo(() => [...save.workouts].sort((a, b) => (a.performedAt < b.performedAt ? 1 : -1))[0], [save.workouts]);
 
   const close = () => { setMode(null); setErrors([]); setConfirmDelete(false); };
@@ -74,6 +80,12 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
             <button className="btn ghost" data-testid="btn-custom" onClick={() => setMode({ kind: 'custom-pick' })}><IconPlus width={18} height={18} />Log my own session</button>
           </div>
         )}
+        {!onboarding && <section className="training-week" aria-label="Training consistency">
+          <div className="row"><b>This week</b><span className="num">{Math.min(week.count, weeklyBonusDays)} of {weeklyBonusDays} days</span></div>
+          <p>{week.todayCredited ? 'Today’s training counted.' : `First credited session today: +${firstSessionOfDay} Mastery.`}{' '}
+            {week.count >= weeklyBonusDays ? `Weekly bonus earned: +${weeklyBonus} Mastery.` : `Train on ${weeklyBonusDays} separate days for +${weeklyBonus} Mastery.`}</p>
+          {week.streak > 0 && <span>{week.streak} {week.streak === 1 ? 'week' : 'weeks'} of consistency</span>}
+        </section>}
         <div className="tiles" data-testid="template-grid">
           {templates.map((t) => (
             <button key={t.id} className="tile" data-testid={`tpl-${t.id}`} onClick={() => setMode({ kind: 'confirm', draft: draftFromTemplate(t) })}>
@@ -163,4 +175,29 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
       </Sheet>
     </>
   );
+}
+
+function useTrainingDay(clock: () => string) {
+  const [day, setDay] = useState(() => clock().slice(0, 10));
+  useEffect(() => {
+    let timer: number;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const now = clock();
+      setDay(now.slice(0, 10));
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      timer = window.setTimeout(refresh, midnight.getTime() - Date.parse(now));
+    };
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, [clock]);
+  return day;
 }

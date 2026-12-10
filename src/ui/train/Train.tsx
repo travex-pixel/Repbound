@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useGame, useStore } from '../../state/react';
 import type { ActivityCategory, Workout, WorkoutTemplate } from '../../core/types';
 import { RULES } from '../../core/progression/rules';
@@ -34,13 +34,14 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
 
   const save = g.save!;
   const templates: WorkoutTemplate[] = [...BUILT_IN_TEMPLATES, ...save.templates];
+  const day = useTrainingDay(store.clock);
+  const rewards = g.derived!.progress.rewards;
   const history = useMemo(
-    () => groupHistoryByDay(save.workouts, g.derived!.progress.rewards, store.clock()),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [save.workouts, g.derived],
+    () => groupHistoryByDay(save.workouts, rewards, day),
+    [save.workouts, rewards, day],
   );
   const now = store.clock();
-  const week = trainingWeek(save.workouts, g.derived!.progress.rewards, now);
+  const week = trainingWeek(save.workouts, rewards, now);
   const { weeklyBonusDays, firstSessionOfDay, weeklyBonus } = RULES.mastery;
   const last = useMemo(() => [...save.workouts].sort((a, b) => (a.performedAt < b.performedAt ? 1 : -1))[0], [save.workouts]);
 
@@ -174,4 +175,29 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
       </Sheet>
     </>
   );
+}
+
+function useTrainingDay(clock: () => string) {
+  const [day, setDay] = useState(() => clock().slice(0, 10));
+  useEffect(() => {
+    let timer: number;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const now = clock();
+      setDay(now.slice(0, 10));
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      timer = window.setTimeout(refresh, midnight.getTime() - Date.parse(now));
+    };
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, [clock]);
+  return day;
 }

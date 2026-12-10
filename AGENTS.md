@@ -448,7 +448,7 @@ authoring session deployed nothing.
 
 ### Completed and verified
 
-- **Training rhythm.** Train displays credited training days towards the existing weekly Mastery bonus, plus the consecutive qualifying weeks. Rest days preserve weekly progress.
+- **Training rhythm.** Train displays credited training days towards the existing weekly Mastery bonus, plus the consecutive qualifying weeks. Rest days preserve weekly progress. Train refreshes its goals and history labels when the local day changes.
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
@@ -556,7 +556,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ## 10. Outstanding priorities (in order)
 
-The Train consistency display is tracked separately from balance changes. Physical-device readability is NOT VERIFIED.
+T125 verifies a local Sunday-to-Monday rollover on an open Train screen. The Train consistency display is tracked separately from balance changes. Physical-device readability is NOT VERIFIED.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

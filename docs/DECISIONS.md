@@ -110,3 +110,5 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
 `framing.ts` names the CSS rule, so a change to one must change both.
 
 **Weekly training rhythm.** Train shows the existing first-session and three-day Mastery bonuses. A consistency week counts distinct credited training days in the workout’s local calendar. The current week can be incomplete while a previous weekly streak remains visible. This display issues no rewards and adds no save fields.
+
+**Local calendar rollover (T125).** While Train is visible, schedule a single refresh at the next local midnight. Recheck the calendar when the page becomes visible or is restored. The display reads the existing credited ledger, so opening Train never awards progression.

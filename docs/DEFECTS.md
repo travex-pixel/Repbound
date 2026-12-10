@@ -42,3 +42,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
 
 **Training rhythm.** The daily and weekly Mastery rewards previously appeared only after a workout. Train now shows progress before logging, using the credited workout ledger in the active slot.
+
+**T125 · Train at midnight (P2).** Leaving the tab open from Sunday to Monday kept Sunday’s daily credit and weekly count visible. History still said Today. Train now refreshes the visible date when crossing midnight and when returning to the page. [Before](qa/train-midnight-before-390.png) · [After](qa/train-midnight-after-390.png)

@@ -52,6 +52,32 @@ export function GameApp(props: GameAppProps) {
     return installTapSounds();
   }, [store, director]);
 
+  useEffect(() => {
+    let day = store.clock().slice(0, 10);
+    let timer: number;
+    const checkDay = () => {
+      window.clearTimeout(timer);
+      if (document.visibilityState === 'hidden') return;
+      const now = store.clock();
+      const currentDay = now.slice(0, 10);
+      if (currentDay !== day) {
+        day = currentDay;
+        store.refresh();
+      }
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      timer = window.setTimeout(checkDay, midnight.getTime() - Date.parse(now));
+    };
+    checkDay();
+    document.addEventListener('visibilitychange', checkDay);
+    window.addEventListener('pageshow', checkDay);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', checkDay);
+      window.removeEventListener('pageshow', checkDay);
+    };
+  }, [store]);
+
   return (
     <GameProvider store={store} director={director}>
       <Shell host={host} friends={props.friends} />

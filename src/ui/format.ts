@@ -33,7 +33,7 @@ export function formatDuration(min: number): string {
 }
 
 export function formatKm(km: number): string {
-  return `${Math.round(km * 10) / 10} km`;
+  return `${Number(km.toFixed(3))} km`;
 }
 
 export function formatXp(xp: number): string {

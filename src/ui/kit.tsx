@@ -119,13 +119,13 @@ export function Ring({ progress, children, size = 44 }: { progress: number; chil
   );
 }
 
-export function Stepper(props: { value: number; min: number; max: number; step?: number; unit: string; onChange(v: number): void; testid?: string }) {
-  const { value, min, max, step = 5, unit, onChange, testid } = props;
+export function Stepper(props: { value: number; min: number; max: number; step?: number; unit: string; children?: ReactNode; onChange(v: number): void; testid?: string }) {
+  const { value, min, max, step = 5, unit, children, onChange, testid } = props;
   return (
     <div className="stepper">
       <button className="btn" aria-label={`Less ${unit}`} data-testid={testid ? `${testid}-minus` : undefined}
         onClick={() => onChange(clamp(value - step, min, max))}><IconMinus width={20} height={20} /></button>
-      <span className="val" data-testid={testid ? `${testid}-value` : undefined}>{value}<small className="muted"> {unit}</small></span>
+      <span className="val" data-testid={testid ? `${testid}-value` : undefined}>{children ?? value}<small className="muted"> {unit}</small></span>
       <button className="btn" aria-label={`More ${unit}`} data-testid={testid ? `${testid}-plus` : undefined}
         onClick={() => onChange(clamp(value + step, min, max))}><IconPlus width={20} height={20} /></button>
     </div>

@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T156 — Identify controls by exercise.** In a workout draft, group the fields under the displayed movement name. Include the movement in the removal button’s accessible name so players browsing a list of buttons can select the intended exercise.

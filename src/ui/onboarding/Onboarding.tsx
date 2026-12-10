@@ -16,7 +16,7 @@ import { HAIR_COLORS, HAIR_STYLES, SKIN_TONES } from '../format';
 type Step = 'title' | 'look' | 'premise' | 'log' | 'stirs' | 'arena';
 const INTRO: Step[] = ['look', 'premise'];
 
-export function Onboarding() {
+export function Onboarding({ hidden }: { hidden: boolean }) {
   const g = useGame();
   const store = useStore();
   const [step, setStep] = useState<Step>(() => (!g.save ? 'title' : g.save.workouts.length > 0 ? 'stirs' : 'log'));
@@ -44,7 +44,7 @@ export function Onboarding() {
   };
 
   return (
-    <div data-testid={`ob-${step}`}>
+    <div hidden={hidden} data-testid={`ob-${step}`}>
       {step === 'title' && (
         <div className="ob">
           <div className="ob-top" style={{ paddingTop: 'calc(var(--safe-top) + 64px)' }}>
@@ -106,7 +106,7 @@ export function Onboarding() {
         </>
       )}
 
-      {step === 'arena' && g.save && (<><TopHud /><ArenaScreen onboarding onFinish={() => store.completeOnboarding()} /></>)}
+      {step === 'arena' && g.save && (<><TopHud inspectHero={false} /><ArenaScreen onboarding onFinish={() => store.completeOnboarding()} /></>)}
 
       {(step === 'look' || step === 'premise') && (
         <div className="dots" style={{ position: 'absolute', top: 'calc(var(--safe-top) + 16px)', left: 0, right: 0, zIndex: 9 }} aria-hidden="true">

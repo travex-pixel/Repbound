@@ -26,7 +26,7 @@ export function BottomNav({ tab, onTab }: { tab: TabId; onTab(t: TabId): void })
   );
 }
 
-export function TopHud() {
+export function TopHud({ inspectHero = true }: { inspectHero?: boolean }) {
   const g = useGame();
   const ui = useUi();
   const [pop, setPop] = useState(false);
@@ -34,11 +34,13 @@ export function TopHud() {
   const hero = g.save?.hero;
   if (!d || !hero) return null;
   const p = d.progress;
+  const canInspect = inspectHero && g.rewards.length === 0;
   const vit = vitalityView(d.vitality.state, d.vitality.message, g.save?.workouts.length ?? 0);
   return (
     <>
       <header className="hud" data-testid="hud">
-        <button className="hud-chip hud-hero" data-testid="hud-hero" onClick={ui.openCharacter} aria-label={`${hero.name}, level ${p.level}. Open character`}>
+        <button className="hud-chip hud-hero" data-testid="hud-hero" disabled={!canInspect} onClick={ui.openCharacter}
+          aria-label={`${hero.name}, level ${p.level}${canInspect ? '. Open character' : ''}`}>
           <Ring progress={p.levelProgress}><span data-testid="hud-level">{p.level}</span></Ring>
           <span className="grow">
             <div className="name">{hero.name}</div>

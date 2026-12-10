@@ -446,6 +446,8 @@ authoring session deployed nothing.
 
 ## 9. Status: what is done, partial and planned
 
+Artist Studio waits for the visible preview PNGs before reporting the result of its checks. A failed image links from the header to the file and recovery instructions.
+
 ### Completed and verified
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+T128 covers a delayed preview PNG, a missing image and a successful Rescan. Device and hosted verification remain open.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

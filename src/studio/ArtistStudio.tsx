@@ -19,9 +19,9 @@ const BTN_OFF = 'border-line bg-ink-3 text-parchment-dim';
 const BTN_ON = 'border-gold bg-ink text-gold';
 const SELECT = 'min-h-11 w-full rounded-sm border border-line bg-ink-3 px-2 text-parchment';
 
-function Section({ title, children, testId }: { title: string; children: ReactNode; testId?: string }) {
+function Section({ title, children, testId, id }: { title: string; children: ReactNode; testId?: string; id?: string }) {
   return (
-    <section className="rounded-sm border border-line bg-ink-2 p-3" data-testid={testId}>
+    <section id={id} tabIndex={id ? -1 : undefined} className="rounded-sm border border-line bg-ink-2 p-3" data-testid={testId}>
       <h2 className="font-display text-gold text-base mb-2">{title}</h2>
       {children}
     </section>
@@ -75,8 +75,9 @@ function initialParams() {
 export function ArtistStudio() {
   const [registry, setRegistry] = useState<AssetRegistry | null>(null);
   const [sprites, setSprites] = useState<PreloadedSprites | null>(null);
-  const [spriteErrors, setSpriteErrors] = useState<string[]>([]);
-  const [loadedSprites, setLoadedSprites] = useState(0);
+  const [imageCheck, setImageCheck] = useState<{
+    source: PreloadedSprites; key: string; failed: string[]; loaded: number;
+  } | null>(null);
   const [scanning, setScanning] = useState(false);
   const [scanCount, setScanCount] = useState(0);
 
@@ -143,31 +144,37 @@ export function ArtistStudio() {
 
   // Preload every PNG the visible looks need before they are drawn.
   const bodyIds = registry ? Object.keys(registry.bodyOverrides()).map(bodySpriteId) : [];
-  const neededKey = [...new Set([...pngSpriteIds(look), ...pngSpriteIds(artistLook), ...bodyIds])].sort().join('|');
+  const neededKey = [...new Set([...pngSpriteIds(look), ...pngSpriteIds(artistLook), ...pngSpriteIds(builtinLook), ...bodyIds])].sort().join('|');
   useEffect(() => {
     if (!sprites) return;
     let live = true;
     void sprites.preload(neededKey ? neededKey.split('|') : []).then((failed) => {
       if (!live) return;
-      setSpriteErrors(failed);
-      setLoadedSprites(sprites.loadedCount());
+      setImageCheck({ source: sprites, key: neededKey, failed, loaded: sprites.loadedCount() });
     });
     return () => { live = false; };
   }, [sprites, neededKey]);
 
-  const problems = useMemo(() => [...(registry?.problems() ?? []), ...spriteErrors.map((e) => `Image failed to load: ${e}`)], [registry, spriteErrors]);
+  const currentCheck = imageCheck?.source === sprites && imageCheck.key === neededKey ? imageCheck : null;
+  const ready = !!registry && !scanning && !!currentCheck;
+  const problems = [...(registry?.problems() ?? []), ...(currentCheck?.failed ?? []).map(e => `Image failed to load: ${e}`)];
   const equip = (s: EquipSlot, id: string) => setSettings((cur) => withSlot(cur, s, id || undefined));
   const equippedNow = EQUIP_SLOTS.filter((s) => settings.equipment[s]).map((s) => settings.equipment[s]).join(',');
   const spriteKey = sprites ? scanCount : 0;
   const artistDef = artistId ? getItem(artistId) : undefined;
 
   return (
-    <main className="min-h-dvh bg-ink text-parchment pb-16" data-testid="studio" data-ready={registry && !scanning ? 'true' : 'false'}
-      data-equipped={equippedNow} data-sprites-loaded={loadedSprites} data-artist-items={artistItems.length} data-problems={problems.length}>
+    <main className="min-h-dvh bg-ink text-parchment pb-16" data-testid="studio" data-ready={ready ? 'true' : 'false'}
+      data-equipped={equippedNow} data-sprites-loaded={currentCheck?.loaded ?? 0} data-artist-items={artistItems.length} data-problems={problems.length}>
       <header className="px-3 pt-3 pb-2 flex items-center justify-between gap-2">
         <div>
           <h1 className="font-display text-gold text-xl leading-tight">Artist Studio</h1>
           <p className="text-xs text-parchment-dim">Drop files in public/assets, press Rescan, see them on the hero.</p>
+          {ready && problems.length > 0 && (
+            <a href="#asset-checks" className="inline-flex min-h-11 items-center text-sm text-gold underline">
+              View {problems.length} {problems.length === 1 ? 'problem' : 'problems'}
+            </a>
+          )}
         </div>
         <button type="button" className={`${BTN} ${BTN_OFF}`} onClick={() => void scan(true)} disabled={scanning} data-testid="rescan">
           {scanning ? 'Scanning…' : 'Rescan'}
@@ -313,11 +320,11 @@ export function ArtistStudio() {
             </div>
           </Section>
 
-          <Section title="Checks" testId="validation">
-            <p className="text-sm mb-2" data-testid="validation-summary">
-              {registry ? `${artistItems.length} artist item${artistItems.length === 1 ? '' : 's'} loaded, ${problems.length} problem${problems.length === 1 ? '' : 's'}.` : 'Scanning…'}
+          <Section title="Checks" testId="validation" id="asset-checks">
+            <p className="text-sm mb-2" role="status" data-testid="validation-summary">
+              {ready ? `${artistItems.length} artist item${artistItems.length === 1 ? '' : 's'} loaded, ${problems.length} problem${problems.length === 1 ? '' : 's'}.` : registry && !scanning ? 'Checking preview images…' : 'Scanning…'}
             </p>
-            {registry && problems.length === 0 && <p className="text-sm text-ok">All good. Nothing to fix.</p>}
+            {ready && problems.length === 0 && <p className="text-sm text-ok">All good. Nothing to fix.</p>}
             <ul className="grid gap-2">
               {problems.map((p) => {
                 const x = explainProblem(p);

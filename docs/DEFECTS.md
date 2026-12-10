@@ -40,3 +40,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
+
+**T181 · Onboarding navigation.** The premise had no route back to correct a name or appearance before saving. Both creation steps now offer Back. [Before](qa/creation-back-before-390.png) · [After](qa/creation-back-after-390.png)
+
+**T182 · Onboarding hero HUD.** The first-session HUD offers “Open character”, while GameApp only mounts CharacterSheet after onboarding. Inspect tapping the hero during onboarding and confirm the appropriate behavior during reward and battle screens. Open.

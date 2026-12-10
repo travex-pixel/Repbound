@@ -237,6 +237,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* onboarding */
 .ob { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; }
+.ob-back { position: absolute; z-index: 10; top: calc(var(--safe-top) + 8px); left: 12px; }
 .ob-bottom { margin-top: auto; padding: 16px 16px calc(20px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 12px; background: linear-gradient(to top, rgba(22,17,14,.96) 62%, rgba(22,17,14,0)); }
 .logo { font-family: var(--font-title); font-weight: 700; letter-spacing: .3em; text-transform: uppercase; font-size: 38px; color: var(--text); text-align: center; text-shadow: 0 2px 0 var(--ink), 0 0 24px rgba(226,112,58,.35); padding-left: .3em; }
 .tagline { text-align: center; font-size: 18px; color: var(--muted); }

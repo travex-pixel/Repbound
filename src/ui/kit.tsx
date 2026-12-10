@@ -135,13 +135,23 @@ export function Stepper(props: { value: number; min: number; max: number; step?:
 /** Dock panel: the persistent bottom panel of a tab. Handle toggles tall/short; swipe works too. */
 export function Dock(props: { children: ReactNode; title: ReactNode; right?: ReactNode; testid: string; startTall?: boolean }) {
   const [tall, setTall] = useState(!!props.startTall);
-  const grab = useGrab({ onSwipeDown: () => setTall(false), onSwipeUp: () => setTall(true), onTap: () => setTall((t) => !t) });
+  const tapped = useRef(false);
+  const grab = useGrab({
+    onSwipeDown: () => setTall(false),
+    onSwipeUp: () => setTall(true),
+    onTap: () => { tapped.current = true; },
+  });
   return (
     <section className={`dock ${tall ? 'tall' : ''}`} data-testid={props.testid}>
-      <div className="dock-head" {...grab.bind}>
-        <div className="grab" aria-label={tall ? 'Shrink panel' : 'Expand panel'} aria-expanded={tall} role="button" tabIndex={0}
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTall((t) => !t); } }} />
-        <div className="row between" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="dock-head">
+        <button type="button" className="grab" aria-label={tall ? 'Shrink panel' : 'Expand panel'} aria-expanded={tall}
+          {...grab.bind} onPointerDown={(e) => { tapped.current = false; grab.bind.onPointerDown(e); }}
+          onClick={(e) => {
+            // Resize on click so a touch tap finishes before another control moves under the finger.
+            if (e.detail === 0 || tapped.current) setTall((t) => !t);
+            tapped.current = false;
+          }} />
+        <div className="row between">
           <h2 className="screen-title">{props.title}</h2>
           {props.right}
         </div>

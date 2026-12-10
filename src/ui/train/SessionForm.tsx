@@ -142,7 +142,11 @@ function ExerciseEditor(props: { category: ActivityCategory; items: ExerciseSet[
               <label className="mini-field grow"><input inputMode="numeric" aria-label="Reps" value={e.reps} onChange={(ev) => upd(i, { reps: num(ev.target.value, 1, 100) })} /><span>reps</span></label>
               {category === 'strength' && (<>
                 <span className="muted">×</span>
-                <label className="mini-field grow"><input inputMode="decimal" aria-label="Load in kilograms" value={e.loadKg ?? 0} onChange={(ev) => upd(i, { loadKg: Math.min(500, Math.max(0, Number(ev.target.value) || 0)) })} /><span>kg</span></label>
+                <label className="mini-field grow"><input inputMode="decimal" aria-label="Load in kilograms" value={e.loadKg ?? ''} onChange={(ev) => {
+                  const text = ev.target.value.trim();
+                  const kg = Number(text);
+                  if (Number.isFinite(kg)) upd(i, { loadKg: text ? Math.min(500, Math.max(0, kg)) : undefined });
+                }} /><span>kg</span></label>
               </>)}
             </div>
           </div>
@@ -155,7 +159,7 @@ function ExerciseEditor(props: { category: ActivityCategory; items: ExerciseSet[
           <div className="list">
             {matches.map((m) => (
               <button key={m.id} className="li" data-testid={`pick-${m.id}`} onClick={() => {
-                onChange([...items, { exerciseId: m.id, sets: 3, reps: 10, ...(category === 'strength' ? { loadKg: 20 } : {}) }]);
+                onChange([...items, { exerciseId: m.id, sets: 3, reps: 10 }]);
                 setAdding(false); setQ('');
               }}><span className="main"><b>{m.name}</b><small>{m.region}</small></span></button>
             ))}

@@ -44,3 +44,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 T104 — Audited default 336edb6 against its actual baseline, inspected production-mode and CI evidence, and ranked save, phone, browser and pre-Supabase gates in docs/RELEASE_QUALITY.md. T15 remains open for integrated and device checks. Physical-device check NOT VERIFIED.
 
 T123 also observed a default-build immediate reload reverting Reduced motion from On to System before an update. The settled previous-release save survived the in-game update and offline reload in local Chromium. See [the release rehearsal](RELEASE_QUALITY.md#returning-player-across-a-release-update).
+
+T126 reconciled the two binary reference conflicts in the local combined build. Title, Hearth and frozen battle matched previously reviewed branch references. Arena also needed the split mantle and the new Train glyph. Hosted-run image inspection (T106) is still open. [Evidence](RELEASE_QUALITY.md#resolving-the-image-files)

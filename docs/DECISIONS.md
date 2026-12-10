@@ -114,3 +114,5 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
 Prioritise D-023 as P1 on the shipping branch. Losing a confirmed workout affects the core training ledger. The integration audit distinguishes the same-click browser regression from abrupt device termination.
 
 **Returning-player release evidence (T123).** Compare complete Settings exports from the same browser origin before updating, after accepting the in-game Update prompt and after an offline reload. The old-build export must already contain the actions under test.
+
+**Visual reference conflicts (T126).** For the combined rehearsal, compose pixel changes against the same default image. Inspect residuals against the rendered game before accepting a changed region. The reference files in the release audit document the exact branch combination tested.

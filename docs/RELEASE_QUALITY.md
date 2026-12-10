@@ -62,6 +62,27 @@ The full production-mode Chromium suite passed **49/52 in 6.0 minutes**. All 48 
 
 Typecheck, lint and all 639 unit tests passed in the application rehearsal. The separate build with test hooks disabled passed asset validation, webpack production build and all ten production smoke checks. The owner’s physical S23, messenger cards and the final hosted release candidate remain open. Vercel declined recent builds under its daily deployment quota.
 
+## Combined check through PR 67
+
+The local application rehearsal included the Proving Ring bell from PR 67 (`9399e55`), the rollover of Train goals and history from PR 8 (`f17cde1`), and the save-reload tests from PR 18 (`4ee0fdd`). Typecheck, lint and 639 unit tests passed. The full balance lab passed all 76 tolerances across 60,264 battles. Asset validation, the production webpack build and all ten hooks-off production smoke checks passed. All seven 390×844 smoke captures were inspected.
+
+### Resolving the image files
+
+The first targeted Chromium run used PR 67’s two Arena images and the default title and Hearth images. Both save-reload cases, the midnight rollover and the frozen battle passed. The title, Hearth and Arena exceeded tolerance by reporting 2,511, 6,417 and 1,172 differing pixels respectively.
+
+A second comparison used only image changes already committed on the feature branches. For each file, it copied the pixels that differed from `336edb6` into a common reference. No two branches changed the same pixel to different colours. Title, Hearth and the frozen battle passed. Arena still had 872 differing pixels. Visual inspection found the split Dusk Mantle, the Train glyph and text edge differences. The Arena reference below includes the inspected mantle and glyph regions from the combined build. Remaining pixels use the composed branch references.
+
+| Screen | References for this rehearsal |
+| --- | --- |
+| Title | PR 12, `9dab65f`. |
+| Hearth | Training outfit from PR 15, `4bd4502`, and Hearth shortcut from PR 10, `91021f7`. [Combined reference](qa/release-rehearsal/pr67/hearth.png) |
+| Arena | Furnace vents from PR 49, `5d6e2e3`, and bell from PR 67, `9399e55`. On the 390×844 image, the mantle rectangle starts at (32, 318) and measures 48×45 px. The Train glyph rectangle starts at (133, 784) and measures 26×31 px. [Combined reference](qa/release-rehearsal/pr67/arena.png) · [In-game capture](qa/release-rehearsal/pr67/arena-in-game.png) |
+| Frozen battle | PR 67, `9399e55`. |
+
+With these references in a disposable test checkout, the full production-mode Chromium suite passed **56/56 in 5.1 minutes**. This included all four image comparisons, the 20-battle stress run, offline play, the midnight rollover and both immediate-reload cases. A local WebKit install and its approved retry returned HTTP 403 while downloading the browser. The previously documented hosted WebKit journey ran on a different revision.
+
+These references are available for the owner’s merge review. The live test references in this audit branch still belong to the default revision. The hosted CI artifact inspection tracked by T106 and physical-device checks remain open.
+
 ## Returning player across a release update
 
 A fresh production build of default `336edb6` and the combined application through PR 66 ran behind the same local origin. Both had test hooks disabled. A fresh Chromium profile at 390×844 created a hero, logged the Full body template in the player slot, equipped the Forge reward, completed a boss fight and chose Reduced motion → On. After a settled write and reload, Settings → Export save contained one workout, one battle, equipped gear and the saved motion preference.

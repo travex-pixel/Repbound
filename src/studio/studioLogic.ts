@@ -142,6 +142,7 @@ export function explainProblem(problem: string): ExplainedProblem {
   else if (m(/rarity "/)) { what = 'The rarity is not one the game knows.'; fix = did ? `Change the rarity to "${did[1]}".` : 'Use common, uncommon, rare, epic or legendary.'; }
   else if (m(/stat "/)) { what = 'A stat is unknown or above its allowed limit.'; fix = 'Keep stats small; the guide lists the maximum for each.'; }
   else if (m(/not listed in "sprites"/)) { what = 'A layer points at a PNG that is not described in "sprites".'; fix = 'Add that file with its pivot and size to "sprites".'; }
+  else if (m(/^Image failed to load:/)) { what = 'A preview PNG could not be opened.'; fix = 'Check that the PNG at the path below opens and its name matches the manifest, then press Rescan.'; }
   else if (m(/asset index could not be loaded/)) { what = 'The Studio could not read the list of assets.'; fix = 'Make sure the dev server is running (npm run dev), then press Rescan.'; }
   else if (m(/parts\.json/)) { what = 'A body-part override in parts.json is not usable.'; fix = 'Check the painter id, file name, pivot and size for that part.'; }
   else if (m(/layer \d+/)) { what = 'One of the item\'s layers has a mistake.'; fix = did ? `Apply the suggestion: "${did[1]}".` : 'Compare that layer with the example in the guide.'; }

@@ -1,6 +1,8 @@
 // The Proving Ring: a torchlit ruin at the edge of the Emberwilds (variant 'ring'), and the boss lair
 // of cracked forge ruins with lava seams (variant 'wilds'). Warm torch vs cool rune, a readable floor band
 // for telegraphs, no crowd.
+import { COMBAT_RULES } from '../../core/combat/rules';
+import type { BattleSetup } from '../../core/types';
 import { flicker, lightStrength, PoolPainter, type Light, type LightSpec } from './light';
 import { archRows, bayer, dot, ell, hash2, line, poly, R, rng, shade, vgrad, type Ctx, type RGB } from './px';
 import { embers, flagFloor, flames, stoneWall } from './props';
@@ -8,6 +10,13 @@ import { assemble, type DynamicDef, type EnvScene, type Spot, type StaticDef } f
 import { contact, ditherEll, noiseWash, sootGrad } from './story';
 
 export type ArenaVariant = 'ring' | 'wilds';
+export function battleArenaVariant(setup: BattleSetup): ArenaVariant {
+  if (setup.mode !== 'boss' || setup.b.kind !== 'boss') return 'ring';
+  if (setup.arenaId === 'forge-ruins') return 'wilds';
+  // Earlier saves used 'wilds' for all three tiers and retained the tier-specific boss name.
+  return setup.arenaId === 'wilds' && setup.b.name === COMBAT_RULES.boss.tiers[3].name ? 'wilds' : 'ring';
+}
+
 export interface ArenaOpts { variant?: ArenaVariant }
 export interface Arena extends EnvScene {
   readonly variant: ArenaVariant;

@@ -2,14 +2,14 @@ export const metadata = { title: 'REPBOUND (offline)' };
 
 export default function OfflinePage() {
   return (
-    <main style={{ padding: '2rem', textAlign: 'center' }}>
-      <h1>You are offline</h1>
-      <p>This page is not saved on your device yet. Your hero and workouts are safe; they live on this device.</p>
-      <p>
-        {/* A full navigation on purpose: the precached shell is served by the service worker. */}
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a href="/">Return to the game</a>
-      </p>
+    <main className="mx-auto grid max-w-md gap-4 px-6 py-12">
+      <h1 className="font-display text-2xl font-bold">You are offline</h1>
+      <p className="text-lg leading-snug">This page isn’t saved for offline use. Your hero and workouts are saved on this device.</p>
+      {/* Use a full navigation so the service worker serves the precached game. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a href="/" className="mt-2 inline-flex min-h-12 items-center justify-center rounded-lg bg-ember px-5 font-bold text-ink active:bg-ember-deep">
+        Return to the game
+      </a>
     </main>
   );
 }

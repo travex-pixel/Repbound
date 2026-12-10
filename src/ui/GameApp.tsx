@@ -92,7 +92,7 @@ function Shell({ host, friends: friendsProp }: { host: React.RefObject<HTMLDivEl
   const closeChar = useCallback(() => setCharacter(false), []);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
 
-  const onboarding = g.phase === 'new' || (g.phase === 'ready' && !!g.save && !g.save.onboarded && !g.isDemo);
+  const onboarding = g.phase === 'new' || (g.phase === 'ready' && !!g.save && !g.save.onboarded && !g.isDemo && !g.readOnly);
   const ready = g.phase === 'ready' && !!g.save && !!g.derived;
 
   return (
@@ -116,7 +116,7 @@ function Shell({ host, friends: friendsProp }: { host: React.RefObject<HTMLDivEl
         {ready && <ForgeOverlay />}
         {ready && !onboarding && <CharacterSheet open={character} onClose={closeChar} />}
         {ready && <SettingsSheet open={settingsOpen} onClose={closeSettings} />}
-        {g.readOnly && <div className="toast" role="status">This save is from a newer version, so it is read-only.</div>}
+        {g.readOnly && tab !== 'train' && <div className="toast" role="status">This save is from a newer version, so it is read-only.</div>}
         {update && !updateLater && ready && !onboarding && tab !== 'arena' && g.rewards.length === 0 && (
           <div className="toast update-toast" role="status" data-testid="update-toast">
             <span>A new version of REPBOUND is ready.</span>

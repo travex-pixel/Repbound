@@ -164,6 +164,18 @@ The [390×844 rival comparison](qa/release-rehearsal/rivals/comparison-390.png) 
 
 This was a local rehearsal of the named revisions. Hosted combined visuals, physical-device behaviour and the complete set of 100 final heads remain **NOT VERIFIED**.
 
+## Sharing and audio together
+
+Tested the first two proposed changes together in a detached local checkout of [T38 at 28827a4](https://github.com/travex-pixel/Repbound/pull/1) and [T39 at 6c92a66](https://github.com/travex-pixel/Repbound/pull/2), based on production revision `336edb6`.
+
+**Merge rehearsal.** Git combined the application, assets, tests and defect register automatically. Three files needed reconciliation. In `.harness/state.json`, retain both completed implementation records (T73 and T74), keep the two device-acceptance tasks T38 and T39 open, and preserve the highest allocated task number. In AGENTS.md, keep both partial-status entries and both acceptance steps in section 10, and remove the obsolete planned entries. In docs/DECISIONS.md, keep both decisions. The rehearsal used a detached checkout with no merge commit or deployment.
+
+**Touch and audio.** Chromium used a fresh touch-enabled 390×844 context with autoplay requiring a gesture. A test-only analyser observed PCM samples from the real player's master gain. A tap on the demo button produced a nonzero signal with both the original audio implementation and the combined build. That leaves the owner's first-launch report unresolved.
+
+With Settings open at 70% volume, the probe suspended the real AudioContext and dispatched a persisted pageshow event. The old audio implementation stayed suspended through the event and two subsequent taps, with a measured peak of zero. In the combined build, pageshow restored the running state before the next gesture. The probe observed silence immediately before tapping Test sound and a peak of 0.306 afterward. This exercises recovery from a controlled interruption in desktop Chromium. Actual app switching, locking, speaker output on the Galaxy S23 and sharing in the three native messaging apps remain **NOT VERIFIED**. [Before at 390×844](qa/release-rehearsal/share-audio/before-390.png) · [After at 390×844](qa/release-rehearsal/share-audio/after-390.png)
+
+**Combined production build.** Typecheck, lint, 595 unit tests and `npm run build` passed. `npm run test:e2e -- --project=chromium sound.spec.ts pwa.spec.ts` passed all three cases. `npm run smoke:prod -- http://localhost:3627 /tmp/r112-smoke` passed all ten steps, including a crawler visit without JavaScript and an offline reload. `npm run og:image -- http://localhost:3627` regenerated the 1200×630 card and `cmp` matched the PNG already in PR #1 byte for byte. SHA-256 `06a40ec2add670777b8028aed4177e150146b09d1a3ba0e731d488ee2f79e237`.
+
 ## Release order for unresolved issues
 
 | Priority for review | Default behaviour and impact | Separate PR evidence or remaining gate |

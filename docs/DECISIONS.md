@@ -124,3 +124,5 @@ Prioritise D-023 as P1 on the shipping branch. Losing a confirmed workout affect
 **T161 — Keep the earlier image references for the full browser sweep.** Compare the combined application with the four images from the PR 74 rehearsal. Report comparison failures against those references before accepting any new images.
 
 **T162 — Verify the recap against a saved fight.** Replay the same seeded boss knockout and compare the move name and remaining HP. Check the rival replay record separately so the copy change cannot hide a duplicate result or reward.
+
+**T169 — Measure the sound signal during release checks.** Observe samples at the master gain after Test sound. A running context alone cannot confirm that a cue reached the output graph. Physical speaker playback still needs a device check.

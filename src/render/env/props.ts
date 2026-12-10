@@ -364,9 +364,21 @@ export function hearthStone(c: Ctx, cx: number, base: number, wd: number, ht: nu
 export interface TrophyGlow { x: number; y: number; rgb: [number, number, number]; r: number }
 export function drawTrophy(c: Ctx, id: string, x: number, y: number, glows: TrophyGlow[]): void {
   if (id === 'anvilheart-core') {
-    R(c, x - 5, y - 3, 10, 3, '#4a4256'); R(c, x - 5, y - 3, 10, 1, '#6a6078'); R(c, x - 3, y - 4, 6, 1, '#2a2438');
-    poly(c, [x, y - 15, x + 5, y - 9, x, y - 4, x - 5, y - 9], '#2d8e9a'); poly(c, [x, y - 13, x + 3, y - 9, x, y - 6, x - 3, y - 9], '#7af0e8'); dot(c, x, y - 9, '#ffffff'); dot(c, x + 1, y - 10, '#ffb860');
-    glows.push({ x, y: y - 9, rgb: [0.3, 0.95, 0.9], r: 16 });
+    // A recovered furnace core, held upright by the broken jaws of its iron housing.
+    poly(c, [x - 6, y - 13, x - 3, y - 17, x + 3, y - 17, x + 6, y - 13,
+      x + 6, y - 8, x + 2, y - 4, x - 2, y - 4, x - 6, y - 8], '#20303a');
+    poly(c, [x - 5, y - 12, x - 2, y - 16, x + 2, y - 16, x + 4, y - 13,
+      x + 4, y - 9, x, y - 5, x - 4, y - 9], '#2d8e9a');
+    poly(c, [x - 4, y - 12, x - 2, y - 15, x + 1, y - 15, x - 1, y - 10], '#7af0e8');
+    R(c, x, y - 13, 2, 4, '#ff9a3a'); R(c, x - 1, y - 9, 2, 2, '#ffe08a');
+    for (const side of [-1, 1]) {
+      poly(c, [x + side * 8, y - 13, x + side * 5, y - 11, x + side * 5, y - 8,
+        x + side * 2, y - 5, x + side * 2, y - 3, x + side * 7, y - 6], '#4a5160');
+      dot(c, x + side * 7, y - 12, '#a4afbd');
+    }
+    R(c, x - 5, y - 4, 10, 2, '#6a6078'); R(c, x - 7, y - 2, 14, 2, '#4a4256');
+    R(c, x - 2, y - 2, 4, 1, '#e8b75a');
+    glows.push({ x, y: y - 11, rgb: [0.3, 0.95, 0.9], r: 16 });
   } else if (id === 'anvilbreaker') {
     R(c, x - 1, y - 18, 2, 16, '#5a3a22'); R(c, x - 1, y - 18, 1, 16, '#7d5532');
     poly(c, [x - 7, y - 21, x + 7, y - 21, x + 6, y - 14, x - 6, y - 14], '#4a5160'); R(c, x - 7, y - 21, 14, 1, '#8a94a8'); R(c, x - 6, y - 15, 12, 1, '#2a2f3a');

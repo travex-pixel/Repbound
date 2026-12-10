@@ -448,6 +448,8 @@ authoring session deployed nothing.
 
 ### Completed and verified
 
+- T142 places the newer-save notice alongside Settings save controls when the sheet is open.
+
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+Include a read-only hero in the Settings phone check. T142 covers the 390×844 Chromium layout.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

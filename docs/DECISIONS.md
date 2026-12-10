@@ -110,3 +110,5 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
 `framing.ts` names the CSS rule, so a change to one must change both.
 
 **T155 — Show pending updates between interactions.** Hide the update prompt while a modal sheet or full-screen gameplay overlay is open. The waiting worker and its apply action stay available when the player returns. This keeps reload controls out of unsaved drafts and active fights.
+
+**T171 — Separate closing an editor from discarding an edit in the update test.** Restore the opening effort before dismissing the editor so the test exercises the same action on either side of the draft-protection change. The update can return once the player has finished that interaction.

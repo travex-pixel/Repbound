@@ -41,3 +41,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
+
+T171 — The prior update regression assumed Close discarded a changed effort. In a local build with PR #104, Close correctly offered to keep or discard the edit. The test now restores the opening effort before closing. A separate combined Chromium run covered both choices with a waiting update.
+
+For the real-worker check, serve the combined build, record one workout and export the save. Increase its duration by five minutes. Serve a second build at the same origin and request a registration update. Close the editor, choose Keep editing and check the duration. Close again, discard and accept Update. Export once more and compare both save objects. [Discard decision](qa/pending-worker-keep-390.png) · [Update after discard](qa/pending-worker-discard-390.png)

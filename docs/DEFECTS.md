@@ -44,3 +44,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 ## Mobile UX review, 9 December 2026
 
 [The 390×844 playthrough](UX_REVIEW.md#fix-queue) records seven actionable findings under T41–T47. T41 is the progression-integrity issue. Each entry includes a screenshot and a proposed acceptance check.
+
+T80 follow-up reproduced missing held feedback with touch input on a workout tile. The revised UI passed local checks on a tile, tab and speed choice. [Measurements and captures](UX_REVIEW.md#touch-feedback-retest)

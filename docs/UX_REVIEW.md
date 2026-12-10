@@ -57,3 +57,17 @@ A local production-mode build combined the seven review fixes (#5, #6, #9–#13)
 | ![Title with the workout promise](qa/ux-review/combined/title.png) | ![Victory with the finishing hit, training suggestion and equipment reward](qa/ux-review/combined/results.png) | ![Hearth with Repeat last workout](qa/ux-review/combined/hearth.png) |
 
 These captures are from local Chromium. Physical-device sound, sunlight legibility, human first-impression timing and end-to-end feedback latency remain **NOT VERIFIED**.
+
+## Touch feedback retest
+
+**P2 · Holding a control could give a touch player no visible response.** On the earlier press-feedback implementation, eight Full body tile holds in touch-emulated Chromium produced no gold edge within 500 ms. A mouse press had shown the edge on the same tile. PR #30 now sets the pressed appearance on primary touch and clears it on release or cancellation. The focused regression also checks that cancelling leaves the workout editor closed. [Before at 390×844](https://raw.githubusercontent.com/travex-pixel/Repbound/0d403a0/docs/qa/touch-tile-before-390.png) · [After at 390×844](https://raw.githubusercontent.com/travex-pixel/Repbound/0d403a0/docs/qa/touch-tile-after-390.png)
+
+In a local production build of that fix, the Iron demo hero held each control eight times with reduced motion on. The table measures time from the page receiving pointerdown until an animation-frame callback first observed the gold edge in computed style.
+
+| Control held | Range across eight holds | 390×844 evidence |
+|---|---:|---|
+| Train tab on Hearth | 38–53 ms | [Train held while Hearth remains open](qa/ux-review/held-train-tab.png) |
+| Full body workout tile | 18–25 ms | [Tile held before opening the editor](qa/ux-review/held-full-body.png) |
+| 1× battle speed in Settings | 3–41 ms | [Held speed option](qa/ux-review/held-speed.png) |
+
+All 24 style observations fell within 100 ms in this run. Physical touch-to-display and touch-to-speaker timing and the hosted preview remain **NOT VERIFIED**.

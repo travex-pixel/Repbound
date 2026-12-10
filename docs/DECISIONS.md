@@ -110,3 +110,5 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
 `framing.ts` names the CSS rule, so a change to one must change both.
 
 **Mobile logging review (T40).** Count taps separately for opening the form and saving a workout. Keep confirmation editable and demonstration data isolated even when reducing the returning-player path to two taps. Evidence and acceptance checks are in [the UX review](UX_REVIEW.md).
+
+For the 100 ms feedback target, record the input method, the control and what the timer observes. Chromium computed-style samples cover the UI response. Physical display and speaker timing need separate measurements. [Touch retest](UX_REVIEW.md#touch-feedback-retest)

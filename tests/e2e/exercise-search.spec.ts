@@ -26,3 +26,28 @@ test('exercise search accepts common punctuation and keeps the draft when closed
   await page.getByTestId('pick-mountain-climber').click();
   await expect(page.getByTestId('exercise-1')).toContainText('Mountain climber');
 });
+
+test('Escape closes the exercise list and preserves the workout being edited', async ({ page }, info) => {
+  await bootDemo(page, { fixedClock: true });
+  await gotoTab(page, 'train');
+  await page.getByTestId('tpl-full-body').click();
+  const sheet = page.getByTestId('confirm-sheet');
+  const duration = sheet.getByTestId('duration-value');
+  await sheet.getByTestId('duration-plus').click();
+  const editedDuration = await duration.innerText();
+  const add = sheet.getByTestId('btn-add-exercise');
+  await add.click();
+  await sheet.getByTestId('exercise-search').fill('bench');
+  await sheet.getByTestId('pick-bench-press').focus();
+  await page.keyboard.press('Escape');
+  await page.screenshot({ path: info.outputPath('after-escape-390.png'), animations: 'disabled', style: 'nextjs-portal {display:none}' });
+  await expect(add).toBeFocused();
+  await expect(duration).toHaveText(editedDuration);
+  await add.click();
+  const search = sheet.getByTestId('exercise-search');
+  await expect(search).toHaveValue('');
+  await search.press('Escape');
+  await expect(add).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+});

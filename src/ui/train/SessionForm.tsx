@@ -155,7 +155,11 @@ function ExerciseEditor(props: { category: ActivityCategory; items: ExerciseSet[
         );
       })}
       {adding ? (
-        <div className="stack tight">
+        <div className="stack tight" onKeyDown={(event) => {
+          if (event.key !== 'Escape') return;
+          event.stopPropagation();
+          closeSearch();
+        }}>
           <div className="row"><IconSearch width={22} height={22} className="muted" />
             <input className="field" autoFocus placeholder="Search exercises" aria-label="Search exercises" data-testid="exercise-search" value={q} onChange={(e) => setQ(e.target.value)} />
             <button type="button" className="icon-btn" style={{ flexShrink: 0 }} aria-label="Close exercise search" onClick={closeSearch}><IconClose /></button>

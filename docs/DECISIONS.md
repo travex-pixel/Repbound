@@ -110,3 +110,5 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
 `framing.ts` names the CSS rule, so a change to one must change both.
 
 **Exercise lookup (T121).** Compare names after folding case, spacing, hyphens and apostrophes. Show all matches for the selected category in catalogue order. Selection keeps the canonical exercise ID for existing logs and progression.
+
+Within the exercise picker, Escape dismisses the list and restores focus to Add exercise. The enclosing workout sheet handles Escape once focus returns to the form.

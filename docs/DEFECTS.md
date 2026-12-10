@@ -44,3 +44,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 ### T121 · Custom exercise lookup (P2)
 
 On the production revision, searching for “push up” returned no matches. Browsing also hid every exercise after the eighth entry. The regression now selects Push-up and Mountain climber and checks that closing the picker preserves the draft. [Before](qa/exercise-search-before-390.png) · [After](qa/exercise-search-after-390.png)
+
+At 390×844, pressing Escape on a search result discarded the open Full body draft and returned to Train. The picker now handles Escape from both the query and results. The regression checks the edited duration and restored keyboard focus. [Before](qa/exercise-escape-before-390.png) · [After](qa/exercise-escape-after-390.png)

@@ -109,4 +109,4 @@ fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cos
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
 
-**T136 — Use the optional load field when adding a strength exercise.** The player can record sets and reps alone. An entered positive load participates in personal-best tracking under the existing progression rules.
+**T136 — Use the optional load field when adding a strength exercise.** The player can record sets and reps alone. An empty field means the weight was unspecified, including after a correction. Zero is a valid explicit entry. An entered positive load participates in personal-best tracking under the existing progression rules.

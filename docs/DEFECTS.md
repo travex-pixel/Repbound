@@ -42,3 +42,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
 
 T136 — Picking a strength exercise recorded a 20 kg load even when the player entered none. A fresh-player Chromium check now records an unloaded bench press and a 35 kg squat through Forge and reload. Only the squat establishes a personal best. [Before](qa/custom-strength-before-390.png) · [After](qa/custom-strength-after-390.png)
+
+A follow-up reproduced a cleared weight reappearing as 0 kg. The editor now leaves the field empty. After Forge and reload, the cleared bench entry omitted its load, the row retained its explicit 0 kg and the squat retained 35 kg. [Before clearing fix](qa/clear-load-before-390.png) · [After clearing fix](qa/clear-load-after-390.png)

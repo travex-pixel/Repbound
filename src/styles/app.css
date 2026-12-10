@@ -181,7 +181,7 @@ h1, h2, h3, p { margin: 0; }
 .li .main { flex: 1 1 auto; min-width: 0; }
 .li .main b { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .li .main small { display: block; color: var(--muted); font-size: 14px; }
-.li .note { color: var(--gold); font-size: 14px; line-height: 1.25; }
+.li .note { display: block; color: var(--gold); font-size: 14px; line-height: 1.25; }
 .day-head { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 2px; }
 .stepper { display: flex; align-items: center; gap: 6px; }
 .stepper .btn { min-width: 48px; padding: 0; }

@@ -109,4 +109,4 @@ fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cos
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
 
-**Android audio recovery (T39).** Retry audio on activating gestures and when returning to the page. The Settings playback check uses the shared player and honours the sound and volume preferences. Real-device acceptance is tracked in D-025.
+**Android audio recovery (T39).** Retry audio on activating gestures and when returning to the page. The Settings playback check uses the shared player and honours the sound and volume preferences. At zero in-game volume, Settings disables the playback check and tells the player how to enable it. Real-device acceptance is tracked in D-025.

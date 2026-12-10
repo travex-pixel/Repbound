@@ -510,7 +510,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ### Partial
 
-- **T39 Android audio.** Gesture retries, foreground recovery and a Settings playback check are implemented. Fresh launch and return from background on the owner’s Galaxy S23 in Chrome remain NOT VERIFIED.
+- **T39 Android audio.** Gesture retries, foreground recovery and a Settings playback check are implemented. At zero in-game volume, Settings explains how to enable the playback check. Fresh launch and return from background on the owner’s Galaxy S23 in Chrome remain NOT VERIFIED.
 
 - **T36 server hardening.** The SQL side is done (migration 0002). Not done:
   - the edge functions do not yet call the new SQL functions or `sanitizeHeroConfig`, and
@@ -556,7 +556,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ## 10. Outstanding priorities (in order)
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
-2. **T39 sound on Android** (section 12). Await Galaxy S23 preview checks.
+2. **T39 sound on Android** (section 12). Await Galaxy S23 preview checks at a nonzero in-game volume.
 3. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
    history must be unmistakable in the hero's body. Add a contact-sheet test or e2e screenshot of the six
    builds on both frames, and judge it at real phone scale.

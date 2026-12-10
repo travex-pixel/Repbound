@@ -31,6 +31,8 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | D-024 | P3 | live smoke test (`npm run smoke:prod` on https://repbound.vercel.app), 390×844 | On a defeat, the hero's knocked-out pose lies partly off the left edge of the screen | Open | `docs/qa/live-defeat-390.png` |
 | D-025 | P1 | owner report, live site on Android | No sound on Android | Open, not reproduced (an emulated Pixel 7 in headless Chromium reaches `running`). Leads: audio unlocks only once, on the first touch `pointerdown`, which Android may not treat as a gesture; nothing resumes the AudioContext after backgrounding (`SfxPlayer.resume()` has no callers). Spec: AGENTS.md section 12 (T39) | Needs the owner's phone: browser, whether it is silent from the start or only after switching apps, media volume |
 
+**T184 · P1 · repeat tap deletes a logged workout.** On the edit sheet, two taps at the trash button’s center removed a session without moving the pointer. A six-session history dropped to five. The confirmation now places Keep editing under the original tap and moves deletion to the other side. [Before](qa/workout-delete-before-390.png) · [After](qa/workout-delete-after-390.png)
+
 ## Verification that is blocked (not defects)
 
 | What | Why | Status |

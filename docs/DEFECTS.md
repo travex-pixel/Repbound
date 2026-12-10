@@ -40,3 +40,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
+
+**T179 · Reduced-motion highlight.** With the system allowing motion, the first-session tile continued to run its one-millisecond pulse indefinitely after selecting On in Settings. The app’s reduced-motion CSS now limits animations to one iteration. [Before](qa/motion-loop-before-390.png) · [After](qa/motion-loop-after-390.png). The Chromium regression checks the live animation timeline.

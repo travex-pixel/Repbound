@@ -259,7 +259,7 @@ h1, h2, h3, p { margin: 0; }
 input[type=range] { width: 100%; accent-color: var(--ember); height: 32px; }
 .fine { font-size: 14px; color: var(--muted); line-height: 1.35; }
 
-.rm *, .rm *::before, .rm *::after { animation-duration: 0.001s !important; animation-delay: 0s !important; transition-duration: 0.001s !important; }
+.rm *, .rm *::before, .rm *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.001s !important; }
 @media (min-width: 521px) { .app { border-radius: 0; } }
 @media (max-height: 700px) { .dock { height: 50dvh; } .logo { font-size: 32px; } }
 .app.no-nav { --nav-h: 0px; }

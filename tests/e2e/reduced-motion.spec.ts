@@ -43,3 +43,31 @@ test('reduced motion: a second boss battle from the Arena tab completes', async 
   await page.getByTestId('btn-results-done').click();
   expectClean(errors);
 });
+
+test('Settings can stop and restore the first-session highlight independently of the phone preference', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await openApp(page);
+  await page.getByTestId('btn-begin').click();
+  await page.getByTestId('input-name').fill('Ash');
+  await page.getByTestId('btn-look-next').click();
+  await page.getByTestId('btn-premise-next').click();
+
+  const dock = page.getByTestId('train-dock');
+  await expect(dock).toBeVisible();
+  const loops = () => dock.evaluate(el => el.getAnimations({ subtree: true })
+    .filter(animation => animation.effect?.getTiming().iterations === Infinity).length);
+  const originalLoops = await loops();
+
+  await page.getByTestId('btn-menu').click();
+  await page.getByTestId('set-rm-on').click();
+  await page.getByTestId('settings-sheet-close').click();
+  await expect(page.getByTestId('app')).toHaveClass(/\brm\b/);
+  await page.screenshot({ path: info.outputPath('first-session.png'), style: 'nextjs-portal {display:none}' });
+  await expect.poll(loops).toBe(0);
+
+  await page.getByTestId('btn-menu').click();
+  await page.getByTestId('set-rm-system').click();
+  await page.getByTestId('settings-sheet-close').click();
+  await expect(page.getByTestId('app')).not.toHaveClass(/\brm\b/);
+  await expect.poll(loops).toBe(originalLoops);
+});

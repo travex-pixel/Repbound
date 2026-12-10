@@ -450,6 +450,7 @@ authoring session deployed nothing.
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
+- **Ability unlocks (T186):** Locked abilities in the hero sheet and Arena preparation show their family tier, remaining whole focus points and the corresponding kind of training.
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
   reward sequence (scene, stage-up moment, gains card that names the muscles built, sanctuary reveal,
   equip prompt), persistence across reload in IndexedDB.
@@ -553,6 +554,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+T186 covers ability unlock visibility in both loadouts. The existing family thresholds determine the point targets.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

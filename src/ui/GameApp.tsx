@@ -116,7 +116,7 @@ function Shell({ host, friends: friendsProp }: { host: React.RefObject<HTMLDivEl
         {ready && <ForgeOverlay />}
         {ready && !onboarding && <CharacterSheet open={character} onClose={closeChar} />}
         {ready && <SettingsSheet open={settingsOpen} onClose={closeSettings} />}
-        {g.readOnly && <div className="toast" role="status">This save is from a newer version, so it is read-only.</div>}
+        {g.readOnly && !settingsOpen && <div className="toast" role="status">This save is from a newer version, so it is read-only.</div>}
         {update && !updateLater && ready && !onboarding && tab !== 'arena' && g.rewards.length === 0 && (
           <div className="toast update-toast" role="status" data-testid="update-toast">
             <span>A new version of REPBOUND is ready.</span>

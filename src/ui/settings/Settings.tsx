@@ -90,6 +90,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
 
         <div className="divider" />
         <span className="label">Save</span>
+        {g.readOnly && <p className="fine gold" role="status">Read-only save. Open the newer version of REPBOUND to save changes to this hero.</p>}
         <div className="row wrap">
           <button className="btn grow" data-testid="btn-export" onClick={doExport}>Export save</button>
           <button className="btn grow" data-testid="btn-import" onClick={() => file.current?.click()}>Import save</button>

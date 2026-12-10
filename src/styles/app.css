@@ -194,7 +194,7 @@ h1, h2, h3, p { margin: 0; }
 .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
 /* ───────── character sheet ───────── */
-.tabs { display: flex; gap: 6px; padding: 0 16px 8px; overflow-x: auto; scrollbar-width: none; }
+.tabs { display: flex; flex: none; gap: 6px; padding: 0 16px 8px; overflow-x: auto; scrollbar-width: none; }
 .tabs .chip { flex: 1 0 auto; justify-content: center; }
 .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 76px; padding: 6px 2px; border-radius: var(--radius); background: var(--ink); border: 1px solid var(--border); text-align: center; }

@@ -53,10 +53,26 @@ export function draftToWorkout(d: Draft, nowIso: string, keepTime?: string) {
     rpe: rpeForEffort(d.effort),
   };
   if (d.title) w.title = d.title;
-  if (CARDIO.includes(d.category) && d.distanceKm > 0) w.distanceKm = d.distanceKm;
+  if (CARDIO.includes(d.category)) w.distanceKm = d.distanceKm > 0 ? d.distanceKm : undefined;
   if (hasExercises(d.category) && d.exercises.length) w.exercises = d.exercises;
   if (d.templateId) w.templateId = d.templateId;
   return w;
+}
+
+function DistanceInput({ value, onChange }: { value: number; onChange(km: number): void }) {
+  const [text, setText] = useState<string | null>(null);
+  return (
+    <input className="distance-input" aria-label="Distance in kilometres" inputMode="decimal"
+      value={text ?? value} onFocus={event => event.currentTarget.select()}
+      onChange={event => {
+        const next = event.currentTarget.value;
+        if (!/^\d*(?:[.,]\d*)?$/.test(next)) return;
+        setText(next);
+        onChange(Number(next.replace(',', '.')) || 0);
+      }}
+      onBlur={() => setText(null)}
+      onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
+  );
 }
 
 export function CategoryPicker({ onPick }: { onPick(c: ActivityCategory): void }) {
@@ -103,7 +119,10 @@ export function SessionForm(props: { draft: Draft; onChange(d: Draft): void; hid
         <div className="stack tight">
           <div className="row between">
             <span className="label">Distance</span>
-            <Stepper value={d.distanceKm} min={0} max={300} step={0.5} unit="km" testid="distance" onChange={(v) => set({ distanceKm: Math.round(v * 10) / 10 })} />
+            <Stepper value={d.distanceKm} min={0} max={300} step={0.5} unit="km" testid="distance"
+              onChange={km => set({ distanceKm: Number(km.toFixed(3)) })}>
+              <DistanceInput value={d.distanceKm} onChange={km => set({ distanceKm: km })} />
+            </Stepper>
           </div>
           <div className="seg" role="group" aria-label="Usual distances">
             {(DISTANCE_PRESETS[d.category] ?? []).map((km) => (

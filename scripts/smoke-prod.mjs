@@ -18,7 +18,12 @@ const browser = await chromium.launch();
 const problems = [];
 const watch = (page, tag) => {
   page.on('pageerror', (e) => problems.push(`${tag} pageerror: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') problems.push(`${tag} console: ${m.text()}`); });
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    const { url } = m.location();
+    const path = /^https?:\/\//i.test(url) && URL.canParse(url) ? new URL(url).pathname : '';
+    problems.push(`${tag} console${path ? ' ' + path : ''}: ${m.text()}`);
+  });
   page.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) problems.push(`${tag} http ${r.status()} ${r.url()}`); });
 };
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });

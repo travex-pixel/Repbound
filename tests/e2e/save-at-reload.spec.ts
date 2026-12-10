@@ -28,7 +28,7 @@ async function startPlayer(page: Page) {
   await flushStorage(page); // Only the empty starting hero is flushed explicitly.
 }
 
-test('the workout and equipped reward each survive reloading in their confirmation click', async ({ page }, info) => {
+test('@critical the workout and equipped reward each survive reloading in their confirmation click', async ({ page }, info) => {
   await startPlayer(page);
   await gotoTab(page, 'train');
   await page.getByTestId('tpl-full-body').click();
@@ -73,7 +73,7 @@ test('reduced motion stays on after reloading in the Settings click', async ({ p
   await expect(page.getByTestId('set-rm-on')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('an erased hero stays deleted after reloading in the reset click', async ({ page }, info) => {
+test('@critical an erased hero stays deleted after reloading in the reset click', async ({ page }, info) => {
   await startPlayer(page);
   await page.getByTestId('btn-menu').click();
   await page.getByTestId('btn-reset').click();

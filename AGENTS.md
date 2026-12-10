@@ -448,7 +448,7 @@ authoring session deployed nothing.
 
 ### Completed and verified
 
-- D-023 save ordering: the local store submits same-task writes together and starts a new IndexedDB transaction synchronously when the page hides during a commit. A 390×844 Chromium comparison reproduced loss of the first workout on default. The fix preserved the workout and equipped Ember Wraps across reloads in the two confirmation clicks. The Settings regression also retained Reduced motion → On in three same-click reloads. Confirmed erasure also survived three same-click reloads on the fix. The old storage reopened the erased hero in all three trials. See D-023.
+- D-023 save ordering: the local store submits same-task writes together and starts a new IndexedDB transaction synchronously when the page hides during a commit. A 390×844 Chromium comparison reproduced loss of the first workout on default. The fix preserved the workout and equipped Ember Wraps across reloads in the two confirmation clicks. The Settings regression also retained Reduced motion → On in three same-click reloads. Confirmed erasure also survived three same-click reloads on the fix. The old storage reopened the erased hero in all three trials. The critical CI suite covers the workout, equipment and erasure checks. See D-023.
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 

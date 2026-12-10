@@ -24,6 +24,8 @@ export interface LoadResult {
   repaired: string[];
   readOnly: boolean;
   source: 'primary' | 'backup';
+  /** Original JSON for lossless export when this build can only read a partial view. */
+  readOnlyJson?: string;
 }
 
 export type SaveOutcome =
@@ -60,7 +62,12 @@ export class SaveStore {
     const rawPrimary = this.storage.getItem(SAVE_PREFIX + slot);
     if (rawPrimary !== null) {
       const res = migrate(parse(rawPrimary), nowIso);
-      if (res.save) return { save: res.save, repaired: res.repaired, readOnly: res.readOnly, source: 'primary' };
+      if (res.save) {
+        return {
+          save: res.save, repaired: res.repaired, readOnly: res.readOnly, source: 'primary',
+          readOnlyJson: res.readOnly ? rawPrimary : undefined,
+        };
+      }
     }
     const rawBackup = this.storage.getItem(BACKUP_PREFIX + slot);
     if (rawBackup !== null) {
@@ -131,6 +138,10 @@ export class SaveStore {
   exportJson(slot: string, nowIso: string): string | null {
     const loaded = this.load(slot, nowIso);
     if (!loaded) return null;
+    if (loaded.readOnlyJson !== undefined) {
+      // Keep the validated JSON verbatim, including numeric literals this build cannot represent.
+      return `{"format":"${EXPORT_FORMAT}","schema":${loaded.save.schema},"save":${loaded.readOnlyJson}}`;
+    }
     return JSON.stringify({ format: EXPORT_FORMAT, schema: loaded.save.schema, save: loaded.save }, null, 2);
   }
 

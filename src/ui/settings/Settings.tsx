@@ -39,7 +39,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
     a.download = `repbound-${g.slot.replace(':', '-')}-${store.clock().slice(0, 10)}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    setMsg('Save exported.');
+    setMsg(g.readOnly ? 'Original save exported, including data from the newer version.' : 'Save exported.');
   };
   const doImport = async (f: File | undefined) => {
     if (!f) return;

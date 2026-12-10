@@ -169,9 +169,14 @@ export function ArtistStudio() {
           <h1 className="font-display text-gold text-xl leading-tight">Artist Studio</h1>
           <p className="text-xs text-parchment-dim">Drop files in public/assets, press Rescan, see them on the hero.</p>
         </div>
-        <button type="button" className={`${BTN} ${BTN_OFF}`} onClick={() => void scan(true)} disabled={scanning} data-testid="rescan">
-          {scanning ? 'Scanning…' : 'Rescan'}
-        </button>
+        <div className="flex shrink-0 flex-col items-stretch sm:flex-row sm:gap-2">
+          <button type="button" className={`${BTN} ${BTN_OFF}`} onClick={() => void scan(true)} disabled={scanning} data-testid="rescan">
+            {scanning ? 'Scanning…' : 'Rescan'}
+          </button>
+          {/* Full navigation also opens the precached game shell offline. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/" className="inline-flex min-h-11 items-center justify-center px-2 text-sm text-gold underline">Return to game</a>
+        </div>
       </header>
 
       <div className="px-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start">

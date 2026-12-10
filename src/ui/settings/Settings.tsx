@@ -109,6 +109,9 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
         ) : <button className="btn danger" data-testid="btn-reset" onClick={() => setReset(true)}>Reset hero</button>)}
 
         <div className="divider" />
+        {/* Use the precached Studio document when the device is offline. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a className="btn ghost" href="/artist-preview">Artist Studio</a>
         <p className="fine muted" data-testid="credits">Fonts: Cinzel, Alegreya Sans and Pixelify Sans, SIL Open Font Licence 1.1. Sound effects are synthesised in the app. All art is original to REPBOUND. Thanks to the ASCEND project, whose early ideas about levels and rewards shaped how your hero grows.</p>
       </div>
     </Sheet>

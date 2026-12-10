@@ -446,6 +446,8 @@ authoring session deployed nothing.
 
 ## 9. Status: what is done, partial and planned
 
+Custom exercise search now finds “Push-up” with “push up” or “pushup”. The picker shows the entire category and returns focus to Add exercise when dismissed by its close button or Escape. See the T121 Chromium regression.
+
 ### Completed and verified
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+T121 exercise search passed the touch-control and Escape regressions at 390×844 in Chromium. Physical keyboard and phone use remain NOT VERIFIED.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

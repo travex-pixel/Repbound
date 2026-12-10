@@ -1,6 +1,6 @@
 'use client';
 // The session form shared by logging (template confirm, custom) and editing.
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { ActivityCategory, ExerciseSet, Workout, WorkoutTemplate } from '../../core/types';
 import { ACTIVITY_CATEGORIES, EXERCISES, getExercise } from '../../core/workouts';
 import { CategoryIcon, IconClose, IconPlus, IconSearch } from '../icons';
@@ -121,9 +121,15 @@ function ExerciseEditor(props: { category: ActivityCategory; items: ExerciseSet[
   const { category, items, onChange } = props;
   const [adding, setAdding] = useState(false);
   const [q, setQ] = useState('');
+  const addButton = useRef<HTMLButtonElement>(null);
+  function closeSearch() {
+    setAdding(false);
+    setQ('');
+    requestAnimationFrame(() => addButton.current?.focus());
+  }
   const matches = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return EXERCISES.filter((e) => e.category === category && (!needle || e.name.toLowerCase().includes(needle))).slice(0, 8);
+    const needle = exerciseSearchKey(q);
+    return EXERCISES.filter((e) => e.category === category && exerciseSearchKey(e.name).includes(needle));
   }, [q, category]);
   const upd = (i: number, p: Partial<ExerciseSet>) => onChange(items.map((e, j) => (j === i ? { ...e, ...p } : e)));
   const num = (v: string, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(Number(v) || lo)));
@@ -149,22 +155,32 @@ function ExerciseEditor(props: { category: ActivityCategory; items: ExerciseSet[
         );
       })}
       {adding ? (
-        <div className="stack tight">
+        <div className="stack tight" onKeyDown={(event) => {
+          if (event.key !== 'Escape') return;
+          event.stopPropagation();
+          closeSearch();
+        }}>
           <div className="row"><IconSearch width={22} height={22} className="muted" />
-            <input className="field" autoFocus placeholder="Search exercises" aria-label="Search exercises" data-testid="exercise-search" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+            <input className="field" autoFocus placeholder="Search exercises" aria-label="Search exercises" data-testid="exercise-search" value={q} onChange={(e) => setQ(e.target.value)} />
+            <button type="button" className="icon-btn" style={{ flexShrink: 0 }} aria-label="Close exercise search" onClick={closeSearch}><IconClose /></button>
+          </div>
           <div className="list">
             {matches.map((m) => (
               <button key={m.id} className="li" data-testid={`pick-${m.id}`} onClick={() => {
                 onChange([...items, { exerciseId: m.id, sets: 3, reps: 10, ...(category === 'strength' ? { loadKg: 20 } : {}) }]);
-                setAdding(false); setQ('');
+                closeSearch();
               }}><span className="main"><b>{m.name}</b><small>{m.region}</small></span></button>
             ))}
             {matches.length === 0 && <p className="muted">No match. Try another word.</p>}
           </div>
         </div>
       ) : (
-        <button className="btn ghost" data-testid="btn-add-exercise" onClick={() => setAdding(true)}><IconPlus width={20} height={20} />Add exercise</button>
+        <button ref={addButton} className="btn ghost" data-testid="btn-add-exercise" onClick={() => setAdding(true)}><IconPlus width={20} height={20} />Add exercise</button>
       )}
     </div>
   );
+}
+
+function exerciseSearchKey(text: string) {
+  return text.toLowerCase().replace(/[\s'’‐‑–-]+/g, '');
 }

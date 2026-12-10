@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Stage changes after workout corrections (T153).** Compare the stages before and after recalculation when choosing the Forge presentation. Moving down shows the current stage alongside the XP and level changes. An edit that earns a higher stage still triggers the stage reveal.

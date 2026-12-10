@@ -131,11 +131,11 @@ function ExerciseEditor(props: { category: ActivityCategory; items: ExerciseSet[
     <div className="stack tight">
       <span className="label">Exercises</span>
       {items.map((e, i) => {
-        const def = getExercise(e.exerciseId);
+        const name = getExercise(e.exerciseId)?.name ?? e.exerciseId;
         return (
-          <div className="ex-row" key={i} data-testid={`exercise-${i}`}>
-            <div className="row between"><b>{def?.name ?? e.exerciseId}</b>
-              <button className="icon-btn" aria-label="Remove exercise" onClick={() => onChange(items.filter((_, j) => j !== i))}><IconClose /></button></div>
+          <div className="ex-row" role="group" aria-label={name} key={i} data-testid={`exercise-${i}`}>
+            <div className="row between"><b>{name}</b>
+              <button className="icon-btn" aria-label={`Remove ${name}`} onClick={() => onChange(items.filter((_, j) => j !== i))}><IconClose /></button></div>
             <div className="row" style={{ gap: 6 }}>
               <label className="mini-field grow"><input inputMode="numeric" aria-label="Sets" value={e.sets} onChange={(ev) => upd(i, { sets: num(ev.target.value, 1, 20) })} /><span>sets</span></label>
               <span className="muted">×</span>

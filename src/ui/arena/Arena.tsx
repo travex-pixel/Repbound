@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { useGame, useStore } from '../../state/react';
 import type { BattleOutcome } from '../../state/store';
-import { BOSS_TIERS } from '../../state/store';
+import { BOSS_TIERS, canReplayBattle } from '../../state/store';
 import type { BattleRecord, BattleResult, BattleSetup } from '../../core/types';
 import { allItems, getItem } from '../../core/items/inventory';
 import { IconCheck, IconLock } from '../icons';
@@ -111,7 +111,11 @@ export function ArenaScreen({ onboarding, onFinish }: { onboarding?: boolean; on
                   <div className="li" key={b.id}>
                     <span className="main"><b>{b.opponentName}</b>
                       <small className={b.winner === 'a' ? 'jade' : 'muted'}>{b.winner === 'a' ? 'Victory' : b.winner === 'b' ? 'Defeat' : 'Draw'} · {b.at.slice(0, 10)}</small></span>
-                    <button className="btn small" data-testid={`btn-replay-${b.id}`} onClick={() => replay(b.id)}>Replay</button>
+                    {canReplayBattle(b) ? (
+                      <button className="btn small" data-testid={`btn-replay-${b.id}`} onClick={() => replay(b.id)}>Replay</button>
+                    ) : (
+                      <small className="muted">Different rules version<br />Replay unavailable</small>
+                    )}
                   </div>
                 ))}
               </div>

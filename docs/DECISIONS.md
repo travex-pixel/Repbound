@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T130 — Report browser assertions through GitHub check annotations.** Enable Playwright’s built-in GitHub reporter alongside dot output in Actions so reviewers can inspect a failed assertion from the check page. Local runs keep Playwright’s default reporter.

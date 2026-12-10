@@ -108,3 +108,9 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Battle recap.** Use the simulator's final event and winner to explain a knockout or time decision. Recommend Endurance when the player's replay includes a winded event, Fortitude after another loss, and Power otherwise. Balanced rivals use a shared stat budget, so the next step there is a tactic change. The results card keeps replay statistics behind a disclosure.
+
+**T162 — Use combat names in results.** The recap reads the same boss move names used by the animation system and the same ability names used in the loadout. An unrecognised finishing event falls back to the knockout and remaining health.
+
+**T163 — Give a route to tactics from Friends.** A player can open their hero from the name in the header on Friends, choose Abilities and change tactic before challenging the same rival again. The Balanced duel result describes that route.

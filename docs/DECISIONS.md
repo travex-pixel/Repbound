@@ -110,3 +110,5 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
 `framing.ts` names the CSS rule, so a change to one must change both.
 
 **First encounter policy (proposed, owner decision pending).** Retain a seeded fight and explain the outcome on the results screen. A guaranteed introductory win would need a labelled training encounter and an explicit first-clear reward policy. [Decision brief](FIRST_FIGHT.md)
+
+**T166 — Measure the first fight from the Train form.** Compare the same seeds before and after equipping the first Forge reward. Present results per template because the distribution of player choices is unknown. [Opening encounter measurements](FIRST_FIGHT.md#what-a-fresh-hero-faces)

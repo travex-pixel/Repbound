@@ -115,13 +115,21 @@ export function dayLabel(dayKey: string, nowIso: string): string {
   if (dayKey === shiftWall(`${today}T12:00:00`, -1440).slice(0, 10)) return 'Yesterday';
   const [y, mo, d] = dayKey.split('-').map(Number);
   const dow = new Date(Date.UTC(y, mo - 1, d)).getUTCDay();
-  return `${DAYS[dow]} ${d} ${MONTHS[mo - 1]}`;
+  const label = `${DAYS[dow]} ${d} ${MONTHS[mo - 1]}`;
+  return dayKey.slice(0, 4) === today.slice(0, 4) ? label : `${label} ${y}`;
 }
 
 export function timeOfDay(iso: string): string {
   const h = +iso.slice(11, 13);
   const m = iso.slice(14, 16);
   return `${h % 12 === 0 ? 12 : h % 12}:${m} ${h < 12 ? 'am' : 'pm'}`;
+}
+
+/** Identify a history entry in the wall time recorded by the player, including the year. */
+export function workoutMoment(iso: string): string {
+  const [year, month, day] = iso.slice(0, 10).split('-');
+  const date = `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
+  return iso.length === 10 ? date : `${date} · ${timeOfDay(iso)}`;
 }
 
 // ───────── history ─────────

@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T188 — Show whole XP to the next level on Path.** Use the threshold function from the level engine and round the remaining XP up, since earned XP is awarded in whole points. A hero who has reached the final stage still has a next level.

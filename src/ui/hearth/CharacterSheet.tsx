@@ -4,7 +4,7 @@ import { useDirector, useGame, useStore } from '../../state/react';
 import { getLastScene } from '../hooks';
 import { ATTRIBUTES, EQUIP_SLOTS, FAMILIES, type EquipSlot } from '../../core/types';
 import { ARCHETYPE_TABLE } from '../../core/character/archetype';
-import { RULES } from '../../core/progression';
+import { RULES, xpForLevel } from '../../core/progression';
 import { allItems, getItem } from '../../core/items/inventory';
 import { Bar, Item, Sheet } from '../kit';
 import { ATTRIBUTE_INFO, FAMILY_BLURB, FAMILY_LABEL, FAMILY_TIER_NAMES, STAGE_LEVELS, statText, formatXp } from '../format';
@@ -113,6 +113,8 @@ function PathTab() {
   const p = useGame().derived!.progress;
   const titles = ARCHETYPE_TABLE[p.archetype.id].titles;
   const tiers = RULES.familyTiers;
+  const nextLevel = p.level + 1;
+  const remainingXp = Math.ceil(xpForLevel(nextLevel) - p.forgeXp);
   const nextStage = p.stage < 3 ? STAGE_LEVELS[p.stage + 1] : null;
   // nearest locked rewards
   const next = allItems()
@@ -122,9 +124,15 @@ function PathTab() {
   return (
     <div className="stack" data-testid="path">
       <div className="row between"><span className="title" style={{ fontSize: 15 }}>{p.archetype.className}</span><span className="num gold">Level {p.level}</span></div>
-      <Bar value={p.levelProgress * 100} label="Level progress" />
-      <p className="fine muted">{formatXp(p.forgeXp)} XP forged{nextStage ? ` · next stage at level ${nextStage}` : ' · the summit'}</p>
+      <div className="stack tight">
+        <Bar value={p.levelProgress * 100} label={`Progress to level ${nextLevel}`} />
+        <div className="row between wrap fine">
+          <span>{formatXp(p.forgeXp)} XP forged</span>
+          <b className="gold">{formatXp(remainingXp)} XP to level {nextLevel}</b>
+        </div>
+      </div>
       <div>
+        <p className="label">{nextStage ? `Next stage at level ${nextStage}` : 'Final stage reached'}</p>
         {titles.map((t, i) => (
           <div className="stage-row" key={t} data-testid={`stage-${i}`}>
             <span className={`stage-dot ${i < p.stage ? 'done' : i === p.stage ? 'now' : ''}`} />

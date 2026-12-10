@@ -33,7 +33,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 
 ### T108 — Rival history on Friends
 
-The old comparison showed only wins and losses and required a trip to Arena history for a replay. The sheet now includes draws and opens the latest retained duel with the selected practice rival. The browser regression challenges Mara twice, watches the stored Balanced fight, returns to Friends and compares the complete save before and after replay.
+The old comparison showed only wins and losses and required a trip to Arena history for a replay. The sheet now includes draws and opens the latest retained duel with the selected practice rival. The browser regression challenges Mara twice, watches the stored Balanced fight, returns to Friends and compares the complete save before and after replay. A second case loads mixed-version history. The original button offered an incompatible replay. The corrected sheet explains the rules change and counts both results.
 
 ## Verification that is blocked (not defects)
 

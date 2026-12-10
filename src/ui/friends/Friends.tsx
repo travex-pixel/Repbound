@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { useDirector, useGame } from '../../state/react';
-import { ATTRIBUTES } from '../../core/types';
+import { ATTRIBUTES, SIM_VERSION } from '../../core/types';
 import { Bar, Dock, Sheet } from '../kit';
 import { useScene } from '../hooks';
 import { ATTRIBUTE_INFO } from '../format';
@@ -80,7 +80,7 @@ export function FriendsScreen({ rivals, onChallenge, onReplay }: FriendsProps) {
 function Compare({ rival, onChallenge, onReplay }: { rival: RivalSummary; onChallenge(r: RivalSummary, m: 'friendly' | 'balanced'): void; onReplay(id: string): void }) {
   const g = useGame();
   const me = g.derived!.progress;
-  const latest = rival.latestDuelId;
+  const latest = rival.latestDuel;
   const advice = balancedAdvice(levelGap(me.level, rival.level), rival.name);
   return (
     <div className="stack">
@@ -102,8 +102,9 @@ function Compare({ rival, onChallenge, onReplay }: { rival: RivalSummary; onChal
       </div>
       <div className="row between">
         <p className="fine muted" data-testid="rival-record">Recent duels<br />Wins {rival.record.wins} · Losses {rival.record.losses} · Draws {rival.record.draws}</p>
-        {latest && <button className="btn small" data-testid="btn-replay-rival" onClick={() => onReplay(latest)}>Replay last duel</button>}
+        {latest?.simVersion === SIM_VERSION && <button className="btn small" data-testid="btn-replay-rival" onClick={() => onReplay(latest.id)}>Replay last duel</button>}
       </div>
+      {latest && latest.simVersion !== SIM_VERSION && <p className="fine muted">Last duel used a different rules version.</p>}
       {advice && <p className="card fine" data-testid="balanced-advice">{advice}</p>}
       <div className="row">
         <button className={`btn grow ${advice ? '' : 'primary'}`} data-testid="btn-challenge-friendly" onClick={() => onChallenge(rival, 'friendly')}>Friendly</button>

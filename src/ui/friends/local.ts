@@ -14,10 +14,11 @@ export function useLocalFriends(): FriendsProps {
     const duels = (battles ?? []).filter((b) => b.opponentSimulated && b.setup.mode !== 'boss');
     const rivals: RivalSummary[] = profiles.map(({ card }) => {
       const rec = rivalryRecord(duels, card.combat.id);
+      const latest = duels.findLast((b) => b.setup.b.id === card.combat.id);
       return {
         id: card.playerId, name: card.name, simulated: true, level: card.level, stageTitle: card.archetype.stageTitle,
         className: card.archetype.className, attributes: card.attributes, look: card.look, record: rec,
-        latestDuelId: duels.findLast((b) => b.setup.b.id === card.combat.id)?.id,
+        latestDuel: latest && { id: latest.id, simVersion: latest.setup.simVersion },
       };
     });
     return {

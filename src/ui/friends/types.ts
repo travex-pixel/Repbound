@@ -14,7 +14,7 @@ export interface RivalSummary {
   attributes: Attributes;
   look: HeroLook;
   record: { wins: number; losses: number; draws: number };
-  latestDuelId?: string;
+  latestDuel?: { id: string; simVersion: number };
 }
 
 export type ChallengeMode = 'friendly' | 'balanced';

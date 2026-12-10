@@ -225,6 +225,14 @@
       "deps": [],
       "owner": "art",
       "notes": "Inspected Tier III in-game at 390×844 against default. Both captures in docs/qa/wilds-tongs-*.png. All 592 unit tests passed and asset validation passed."
+    },
+    {
+      "id": "T177",
+      "title": "Use the selected Anvilheart tier for battle scenery",
+      "status": "todo",
+      "deps": [],
+      "owner": "render",
+      "notes": ""
     }
   ],
   "failed": [],
@@ -275,7 +283,7 @@
   "attempts": {},
   "seq": {
     "A": 8,
-    "T": 176,
+    "T": 177,
     "D": 5,
     "R": 0
   },

@@ -4,7 +4,8 @@ import { useGame, useStore } from '../../state/react';
 import type { Tactic } from '../../core/types';
 import { ABILITIES } from '../../core/items/catalog';
 import { IconLock } from '../icons';
-import { FAMILY_LABEL } from '../format';
+import { RULES } from '../../core/progression';
+import { FAMILY_BLURB, FAMILY_LABEL } from '../format';
 
 export const TACTICS: { id: Tactic; label: string; hint: string }[] = [
   { id: 'aggressive', label: 'Aggressive', hint: 'Strike first, hit harder' },
@@ -28,7 +29,6 @@ export function LoadoutEditor() {
   const actives = ABILITIES.filter((a) => a.kind !== 'signature');
   const sigs = ABILITIES.filter((a) => a.kind === 'signature');
   const locked = [...actives, ...sigs].filter((a) => !avail.has(a.id));
-  const lockText = (a: (typeof ABILITIES)[number]) => (a.family === 'core' ? '' : `${FAMILY_LABEL[a.family]} tier ${a.tier}`);
   return (
     <div className="stack" data-testid="loadout">
       <div className="stack tight">
@@ -69,12 +69,22 @@ export function LoadoutEditor() {
           <button className="btn ghost block" data-testid="btn-locked-abilities" aria-expanded={showLocked} onClick={() => setShowLocked((v) => !v)}>
             <IconLock width={16} height={16} />{showLocked ? 'Hide' : 'Show'} {locked.length} locked abilities
           </button>
-          {showLocked && locked.map((a) => (
-            <div key={a.id} className="li muted" data-testid={`${a.kind === 'signature' ? 'signature' : 'ability'}-${a.id}`} aria-disabled="true">
-              <span className="main"><b>{a.name} <span className="tag">{a.kind}</span></b><small>{a.description}</small></span>
-              <span className="row fine"><IconLock width={16} height={16} />{lockText(a)}</span>
-            </div>
-          ))}
+          {showLocked && locked.map((a) => {
+            if (a.family === 'core') return null;
+            const family = FAMILY_LABEL[a.family];
+            const pointsLeft = Math.max(1, Math.ceil(RULES.familyTiers[a.tier - 1] - d.progress.familyPoints[a.family]));
+            return (
+              <div key={a.id} className="li" data-testid={`${a.kind === 'signature' ? 'signature' : 'ability'}-${a.id}`} aria-disabled="true">
+                <IconLock width={16} height={16} />
+                <span className="main">
+                  <b>{a.name} <span className="tag">{a.kind}</span></b>
+                  <small>{a.description}</small>
+                  <small>{family} tier {a.tier} · {pointsLeft} more {family} {pointsLeft === 1 ? 'point' : 'points'}</small>
+                  <small>{FAMILY_BLURB[a.family]}</small>
+                </span>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

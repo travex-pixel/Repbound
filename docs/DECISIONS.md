@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T172 — Check what an imported file can restore before saving it.** Migration can produce a default hero from unrelated JSON. File import now requires a named hero or recoverable progress before it writes to storage. The same migration code can still repair a damaged local slot.

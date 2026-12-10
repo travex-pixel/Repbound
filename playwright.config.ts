@@ -12,6 +12,7 @@ const chromiumArgs = ['--js-flags=--expose-gc', '--enable-precise-memory-info'];
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  reporter: process.env.GITHUB_ACTIONS === 'true' ? [['dot'], ['github']] : undefined,
   timeout: 60_000,
   retries: 0,
   workers: 1, // timing and heap numbers are only comparable when specs do not share the CPU

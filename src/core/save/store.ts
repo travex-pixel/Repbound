@@ -57,6 +57,16 @@ export class SaveStore {
 
   /** Load a slot. Corrupt primary falls back to the backup (with a repair note). Null if nothing usable. */
   load(slot: string, nowIso: string): LoadResult | null {
+    const loaded = this.readSlot(slot, nowIso);
+    if (loaded && slot.startsWith('demo:') && loaded.save.slot !== slot) {
+      // Older files can lack a slot name. Keep their edits and exports inside practice.
+      loaded.save = { ...loaded.save, slot };
+      loaded.repaired.push('Restored the practice slot name from storage.');
+    }
+    return loaded;
+  }
+
+  private readSlot(slot: string, nowIso: string): LoadResult | null {
     const rawPrimary = this.storage.getItem(SAVE_PREFIX + slot);
     if (rawPrimary !== null) {
       const res = migrate(parse(rawPrimary), nowIso);

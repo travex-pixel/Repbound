@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GameStore } from '../../src/state/store';
-import { createMemoryStorage } from '../../src/core/save/store';
+import { createMemoryStorage, SAVE_PREFIX } from '../../src/core/save/store';
 
 const T0 = '2026-12-09T07:30:00+10:00';
 function fixedClock(iso: string) {
@@ -95,6 +95,39 @@ describe('GameStore — first-two-minutes journey (headless)', () => {
     expect(back.isDemo).toBe(false);
     expect(back.save!.hero.name).toBe('Player');
     expect(back.save!.workouts).toHaveLength(0);
+  });
+
+  it('resumes each practice hero with its own training after switching profiles', () => {
+    const storage = createMemoryStorage();
+    const clock = fixedClock(T0);
+    const store = new GameStore(storage, clock);
+    store.createHero({ name: 'Player', appearance: { skinTone: 3, hairColor: 0, hairStyle: 0, build: 0.5, eyeColor: 0 } });
+    const player = store.exportSave();
+    store.enterDemo('iron-week2');
+    expect(store.logWorkout({ id: 'practice-run', performedAt: T0, category: 'run', durationMin: 30 }).ok).toBe(true);
+    const practice = store.getState().save;
+    store.enterDemo('day1');
+    expect(store.getState().save!.workouts.some(w => w.id === 'practice-run')).toBe(false);
+    store.enterDemo('iron-week2');
+    expect(store.getState().save).toEqual(practice);
+    store.exitDemo();
+    expect(store.exportSave()).toBe(player);
+  });
+
+  it('keeps writes to a restored demo in its practice slot if the embedded slot is missing', () => {
+    const storage = createMemoryStorage();
+    const store = new GameStore(storage, fixedClock(T0));
+    store.enterDemo('iron-week2');
+    const key = SAVE_PREFIX + 'demo:iron-week2';
+    const old = { ...store.getState().save!, slot: undefined, hero: { ...store.getState().save!.hero, name: 'Saved practice' } };
+    storage.setItem(key, JSON.stringify(old));
+    store.exitDemo();
+    store.enterDemo('iron-week2');
+    expect(JSON.parse(store.exportSave()!).save.slot).toBe('demo:iron-week2');
+    store.updateSettings({ sound: false });
+    expect(store.getState().save!.hero.name).toBe('Saved practice');
+    expect(JSON.parse(storage.getItem(key)!).slot).toBe('demo:iron-week2');
+    expect(storage.getItem(SAVE_PREFIX + 'player')).toBeNull();
   });
 
   it('invalid workouts are rejected with readable errors', () => {

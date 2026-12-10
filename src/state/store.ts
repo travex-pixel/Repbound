@@ -173,6 +173,7 @@ export class GameStore {
 
   // ───────── demo profiles ─────────
   enterDemo(id: DemoProfileId): void {
+    if (this.loadSlot(`demo:${id}`)) return;
     const now = this.clock();
     const profile = generateDemoProfile(id, now);
     let save = saveFromDemo(profile, now);

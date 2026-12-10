@@ -46,6 +46,25 @@ function jag(c: Ctx, w: number, baseY: number, amp: number, seed: number, col: s
   }
 }
 
+// A suspended round bell stands at the back of the Proving Ring. Keep the yoke and
+// clapper separate in silhouette so the bell reads at native pixel resolution.
+function roundBell(c: Ctx, x: number, y: number): void {
+  contact(c, x, y + 1, 12, 2);
+  R(c, x - 10, y - 25, 3, 25, '#352931');
+  R(c, x - 10, y - 25, 1, 24, '#957354');
+  R(c, x - 10, y - 26, 19, 3, '#74513f');
+  R(c, x - 10, y - 26, 19, 1, '#af8a65');
+  R(c, x + 1, y - 23, 2, 4, '#45414a');
+  R(c, x + 1, y - 9, 2, 3, '#c79966');
+  poly(c, [x - 2, y - 19, x + 5, y - 19, x + 6, y - 14,
+    x + 9, y - 11, x + 9, y - 9, x - 6, y - 9, x - 6, y - 11,
+    x - 3, y - 14], '#8c6549');
+  R(c, x - 2, y - 18, 2, 5, '#c39765');
+  R(c, x - 6, y - 11, 15, 1, '#d0a472');
+  R(c, x - 13, y - 2, 11, 3, '#48404a');
+  R(c, x - 13, y - 2, 10, 1, '#85786e');
+}
+
 export function createArena(w: number, h: number, opts: ArenaOpts = {}): Arena {
   const variant: ArenaVariant = opts.variant ?? 'ring';
   const wilds = variant === 'wilds';
@@ -165,6 +184,7 @@ export function createArena(w: number, h: number, opts: ArenaOpts = {}): Arena {
       const sx = tx[i], sy = ty;
       R(c, sx - 4, sy + 6, 9, 2, '#3a3a44'); R(c, sx - 3, sy + 8, 7, 3, '#2c2a2e'); R(c, sx - 1, sy + 11, 3, 8, '#3a3a44'); R(c, sx - 5, sy + 4, 11, 2, '#6a6a78');
     }
+    if (!wilds) roundBell(c, Math.round(w * 0.38), sY + 10);
     // hanging chains and a tattered banner
     for (const cx of [Math.round(w * 0.3), Math.round(w * 0.74)]) for (let y = top + 28; y < top + 70; y += 3) R(c, cx + ((y >> 2) & 1), y, 2, 2, '#3a3a46');
     poly(c, [w * 0.44, top + 20, w * 0.44 + 16, top + 20, w * 0.44 + 16, top + 70, w * 0.44 + 9, top + 62, w * 0.44 + 6, top + 76, w * 0.44, top + 60], wilds ? '#5a1a1a' : '#3a2a3a');

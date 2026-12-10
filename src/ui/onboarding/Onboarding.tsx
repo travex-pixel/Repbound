@@ -58,6 +58,10 @@ export function Onboarding() {
         </div>
       )}
 
+      {(step === 'look' || step === 'premise') && (
+        <button className="btn small ob-back" data-sfx="ui_back"
+          onClick={() => setStep(step === 'premise' ? 'look' : 'title')}>Back</button>
+      )}
       {step === 'look' && (
         <div className="ob">
           <div className="ob-panel" data-testid="look-panel">

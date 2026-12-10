@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { BUDGETS, MixGate, SFX_CATEGORY, REDUCED_BUDGETS } from '../../src/audio/mix';
+import { BATTLE_OUTCOME_SOUND, BUDGETS, MixGate, SFX_CATEGORY, REDUCED_BUDGETS } from '../../src/audio/mix';
 import { SFX_NAMES } from '../../src/audio/synth';
 
 const req = (key: string, category: keyof typeof BUDGETS, minInterval = 0) => ({ key, category, minInterval });
+
+it('uses a neutral confirmation cue for a drawn fight', () => {
+  expect(BATTLE_OUTCOME_SOUND).toEqual({ a: 'victory', b: 'defeat', draw: 'ui_confirm' });
+});
 
 describe('mix budgets', () => {
   it('lets a category start N voices in its window, blocks the next, then allows again', () => {

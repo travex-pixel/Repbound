@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T187 — Play the outcome cue when the result card opens.** The result callback is common to full playback and Skip. Keep impact and boss-death sounds on their animation beats, and play one victory fanfare, defeat cue or neutral draw chime as the result appears. Cancel the pending result when leaving playback.

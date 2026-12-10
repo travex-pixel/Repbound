@@ -415,8 +415,6 @@ export class ArenaScene implements PixiScene {
       case 'end': {
         bt.ended = true;
         bt.endAt = bt.t + koHold(bt.setup.b.kind === 'boss' && bt.result.winner === 'a', this.ctx.reducedMotion);
-        const won = bt.result.winner === 'a';
-        sfx.play(won ? 'victory' : 'defeat');
         break;
       }
       default:

@@ -40,3 +40,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
+
+**T129 · Artist Studio navigation (P2).** A direct Studio visit had no route to the game. The header now provides Return to game and Settings provides Artist Studio. At 390×844, previewing a mantle and returning to Hearth preserved the player export. [Before](qa/studio-return-before-390.png) · [After](qa/studio-return-after-390.png)

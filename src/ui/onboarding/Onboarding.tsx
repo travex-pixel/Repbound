@@ -45,10 +45,6 @@ export function Onboarding() {
 
   return (
     <div data-testid={`ob-${step}`}>
-      {(step === 'look' || step === 'premise') && (
-        <button className="btn small ob-back" data-sfx="ui_back"
-          onClick={() => setStep(step === 'premise' ? 'look' : 'title')}>Back</button>
-      )}
       {step === 'title' && (
         <div className="ob">
           <div className="ob-top" style={{ paddingTop: 'calc(var(--safe-top) + 64px)' }}>
@@ -62,6 +58,10 @@ export function Onboarding() {
         </div>
       )}
 
+      {(step === 'look' || step === 'premise') && (
+        <button className="btn small ob-back" data-sfx="ui_back"
+          onClick={() => setStep(step === 'premise' ? 'look' : 'title')}>Back</button>
+      )}
       {step === 'look' && (
         <div className="ob">
           <div className="ob-panel" data-testid="look-panel">

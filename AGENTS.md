@@ -556,7 +556,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ## 10. Outstanding priorities (in order)
 
-T181 covers revising a hero during creation. Physical-phone review remains open.
+T181 covers revising a hero during creation. The onboarding component combines cleanly with the T182 first-session hero sheet. Physical-phone review remains open.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

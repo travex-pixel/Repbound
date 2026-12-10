@@ -400,8 +400,8 @@ Gotchas:
 - Headless timings are relative only. No real-phone or GPU numbers exist.
 
 CI: `.github/workflows/ci.yml` runs assets, typecheck, lint, unit tests, balance smoke, build and the
-`@critical` e2e on pull requests. `full.yml` (manual or weekly) runs everything. Neither workflow has
-been observed running on GitHub (NOT VERIFIED).
+`@critical` e2e on Node 24 for pull requests, manual runs and pushes to the Vercel production branch.
+`full.yml` runs the full suite manually or weekly.
 
 ### Deploy
 
@@ -447,6 +447,8 @@ authoring session deployed nothing.
 ## 9. Status: what is done, partial and planned
 
 ### Completed and verified
+
+- T138 aligns the CI push filter with the production branch and runs verification on Node 24.
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+After T138 merges, verify that the merge commit receives a push-triggered CI run.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

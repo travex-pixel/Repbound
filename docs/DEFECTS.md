@@ -38,5 +38,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | WebKit / Safari journey | The WebKit browser is not installed in this environment, and installing browsers is not allowed here | `playwright.config.ts` has a webkit project; it skips with the reason. NOT VERIFIED |
 | Real phones, GPU frame times, battery | No devices available | NOT VERIFIED; SwiftShader numbers in `docs/QA_E2E.md` are relative only |
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
-| GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
+| Production push CI (T138) | The push filter targeted main. Vercel follows ccr-0cb96369-b0s4g2. | Filter corrected. First post-merge run NOT VERIFIED. |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |

@@ -187,7 +187,10 @@ export class GameStore {
   exitDemo(): void {
     if (!this.state.isDemo) return;
     this.set({ save: null, derived: null, rewards: [] });
-    if (!this.loadSlot(PLAYER_SLOT)) this.set({ phase: 'new', slot: PLAYER_SLOT, isDemo: false });
+    if (!this.loadSlot(PLAYER_SLOT)) {
+      this.rememberSlot(PLAYER_SLOT);
+      this.set({ phase: 'new', slot: PLAYER_SLOT, isDemo: false });
+    }
   }
 
   // ───────── workouts ─────────

@@ -96,12 +96,12 @@ function Compare({ rival, onChallenge }: { rival: RivalSummary; onChallenge(r: R
         ))}
       </div>
       <p className="fine muted">Record: {rival.record.wins} wins, {rival.record.losses} losses</p>
+      <p className="fine muted">Friendly uses your current stats and gear. Balanced gives both heroes the same level and stat budget. Your build and tactic still matter.</p>
       {advice && <p className="card fine" data-testid="balanced-advice">{advice}</p>}
       <div className="row">
         <button className={`btn grow ${advice ? '' : 'primary'}`} data-testid="btn-challenge-friendly" onClick={() => onChallenge(rival, 'friendly')}>Friendly</button>
         <button className={`btn grow ${advice ? 'primary' : ''}`} data-testid="btn-challenge-balanced" onClick={() => onChallenge(rival, 'balanced')}>Balanced{advice ? ' (suggested)' : ''}</button>
       </div>
-      <p className="fine muted">Friendly: as you are, gear and all. Balanced: equal footing, skill decides.</p>
     </div>
   );
 }

@@ -158,6 +158,21 @@ describe('SaveStore', () => {
     expect(mem.getItem(SAVE_PREFIX + 'player')).toBe(future);
   });
 
+  it('exports the original newer-schema payload without dropping or rounding unknown fields', () => {
+    const { mem, store } = mk();
+    const base = newSave('player', hero, NOW);
+    const raw = JSON.stringify({ ...base, schema: SAVE_SCHEMA + 1, hero: { ...hero, futureTitle: 'Keeper' } })
+      .replace(/}$/, ',"futureCounter":9007199254740993}');
+    mem.setItem(SAVE_PREFIX + 'player', raw);
+
+    const exported = store.exportJson('player', NOW)!;
+    expect(JSON.parse(exported)).toMatchObject({
+      format: 'repbound-save', schema: SAVE_SCHEMA + 1, save: { hero: { futureTitle: 'Keeper' } },
+    });
+    expect(exported).toContain(raw);
+    expect(mem.getItem(SAVE_PREFIX + 'player')).toBe(raw);
+  });
+
   it('exports and imports round-trip, and rejects bad input', () => {
     const { store } = mk();
     const s: SaveData = { ...newSave('player', hero, NOW), workouts: [workout('w1'), workout('w2')], onboarded: true };

@@ -56,7 +56,7 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
   const [phase, setPhase] = useState<Phase>('scene');
   const d = reward.diff;
   const logged = reward.kind === 'logged';
-  const stageUp = reward.kind !== 'deleted' && d.stageChanged;
+  const stageUp = reward.kind !== 'deleted' && reward.after.stage > reward.before.stage;
   const sanctuary = reward.kind !== 'deleted' && d.newUnlocks.some((u) => u.kind === 'sanctuary');
   const newTier = reward.after.sanctuaryTier;
   const afterScene = () => setPhase((p) => (p === 'scene' ? (stageUp ? 'stage' : 'gains') : p));
@@ -201,7 +201,7 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
           </div>
         )}
         {d.stageChanged && (
-          <div className="gain-row gold"><span>New stage</span><span className="title" style={{ fontSize: 13 }}>{reward.after.archetype.stageTitle}</span></div>
+          <div className={stageUp ? 'gain-row gold' : 'gain-row'}><span>{stageUp ? 'New stage' : 'Current stage'}</span><span className="title" style={{ fontSize: 13 }}>{reward.after.archetype.stageTitle}</span></div>
         )}
         {attrRows.map(({ a, v }) => (
           <div className="gain-row" key={a} data-testid={`gain-${a}`}>

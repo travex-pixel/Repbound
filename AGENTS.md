@@ -524,6 +524,10 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   wear when `settings.sanctuaryOutfit === 'training'` (the default), with combat staying in gear. That
   scene wiring is not done either.
 
+### First-fight design review
+
+The seeded challenge and a guaranteed training win are compared in [the first-fight proposal](docs/FIRST_FIGHT.md). T166 measures each built-in first workout over 1,000 seeds. The owner decides the outcome policy.
+
 ### Planned (not started)
 
 - **T39 sound on Android.** The owner reports no sound on Android on the live site. Not yet reproduced or
@@ -571,10 +575,9 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 `node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.
 
-Product decision for the owner, not a defect: the first boss fight is seeded and "never rigged", targeting a
-70–85% win rate for a brand-new hero, so roughly one new player in four or five loses their first fight
-(seen on the live site: `docs/qa/live-defeat-390.png`; "Fight again" retries at once). Do not change this
-without the owner's say.
+Owner decision pending ([proposal](docs/FIRST_FIGHT.md)). A new hero who logged Full body and equipped
+Ember Wraps won 674 of 1,000 simulated first fights on the production revision. The measured rate varies
+with the template and gear. Keep the seeded fight until the owner chooses the opening encounter policy.
 
 ---
 

@@ -122,3 +122,5 @@ Prioritise D-023 as P1 on the shipping branch. Losing a confirmed workout affect
 **T160 — Test update deferral while vitality changes.** Use a local player, a pending worker notification, an unsaved effort edit and the spring daylight-saving transition in one rehearsal. Compare the entire player save after dismissing the draft.
 
 **T161 — Keep the earlier image references for the full browser sweep.** Compare the combined application with the four images from the PR 74 rehearsal. Report comparison failures against those references before accepting any new images.
+
+**T162 — Verify the recap against a saved fight.** Replay the same seeded boss knockout and compare the move name and remaining HP. Check the rival replay record separately so the copy change cannot hide a duplicate result or reward.

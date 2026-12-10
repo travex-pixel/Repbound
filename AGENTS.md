@@ -548,6 +548,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 - **T29 second creative review** (independent reviewers score the build 1–10) and **T15 quality assault**
   (playtest, design, accessibility and security review; fixes).
 - **T16 final executive report.**
+- **T162 replay check:** The combined Friends and Arena rehearsal shows Forgequake in the recap and preserves a saved rivalry record during replay. See the 390×844 evidence in the release audit.
 - **T161 Chromium sweep:** The complete suite on the overnight rehearsal build is recorded in `docs/RELEASE_QUALITY.md` with the visual references used.
 - **T160 release rehearsal:** See the overnight workout editor comparison in `docs/RELEASE_QUALITY.md` for the interaction between a pending app update and vitality rollover.
 - **Visual merge references:** the T126 rehearsal combines the Hearth outfit and shortcut, then the Arena vents, bell, mantle and Train icon. T134 adds the Hut rope to the reviewed 390×844 Hearth reference in docs/RELEASE_QUALITY.md.
@@ -573,7 +574,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 7. **T36 remaining hardening** before any Supabase project is turned on.
 8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.
-9. **Release readiness:** Repeat the T160 overnight draft check and T161 Chromium suite on the merge candidate. Compare the T126 Arena and T134 Hearth image references on the merged release and repeat T123 on the hosted release and installed mobile PWA. For the remaining gates, use the [T104 quality audit](docs/RELEASE_QUALITY.md) to prioritise the confirmed D-023 workout loss and recheck the merged candidate, physical devices and hosted gates before the T16 report.
+9. **Release readiness:** Repeat the Friends replay and tactic-change checks, the T160 overnight draft check and T161 Chromium suite on the merge candidate. Compare the T126 Arena and T134 Hearth image references on the merged release and repeat T123 on the hosted release and installed mobile PWA. For the remaining gates, use the [T104 quality audit](docs/RELEASE_QUALITY.md) to prioritise the confirmed D-023 workout loss and recheck the merged candidate, physical devices and hosted gates before the T16 report.
 
 `node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.
 

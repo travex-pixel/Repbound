@@ -145,6 +145,25 @@ The complete local Chromium run passed 78 of 78 tests in 6.6 minutes on the same
 
 These are different fights. The captures show the earlier and current results screens. They provide no estimate of the first-fight win rate. Visual review found a move displayed as “forgequake” in the recap. T162 tracks using its display name “Forgequake”.
 
+### Rival selection, tactics and saved replays
+
+A disposable build based on the preceding recap rehearsal combined #13 at `22ac92c`, #46 at `68b9792`, #79 at `c255af7` and #100 at `4867c06`. The comparison sheet kept both the replay-version notice and the explanation of Balanced mode.
+
+A level 1 hero saw that level 3 Pip was two levels ahead. A demo player followed the Balanced result tip to Abilities and used the selected Defensive tactic in the next fight. Replaying a compatible duel preserved the entire save. An older-rules duel retained its record and explained why replay was unavailable. The fixed boss replay showed Forgequake and 335 HP remaining.
+
+| Same knockout before T162 · 390×844 | Combined replay · 390×844 |
+| --- | --- |
+| ![Recap uses the internal move ID](https://raw.githubusercontent.com/travex-pixel/Repbound/c5f57c6fa306d62a0fc7e4e368181aba0548c675/docs/qa/finisher-before-390.png) | ![Recap shows Forgequake](qa/release-rehearsal/rivals/finisher-390.png) |
+
+The [390×844 rival comparison](qa/release-rehearsal/rivals/comparison-390.png) shows the record, replay control and both duel modes together.
+
+- `npm run typecheck`, `npm run lint` and `npm test -- --maxWorkers=1 --testTimeout=120000` passed on the combined source (649 tests in 54 files).
+- `npm run validate:assets` checked two items and two PNGs with zero errors. `npm run build` passed with test hooks enabled and in a separate production build with hooks off.
+- `npm run test:e2e -- --project=chromium result-recap.spec.ts rival-replay.spec.ts rival-level-gap.spec.ts viewports.spec.ts` passed all 13 cases. The four-tab checks recorded zero undersized controls across five viewport sizes.
+- `npm run smoke:prod -- http://localhost:3617 /tmp/r107-smoke` passed all ten steps. It reported zero failed requests, console errors and page errors.
+
+This was a local rehearsal of the named revisions. Hosted combined visuals, physical-device behaviour and the complete set of 100 final heads remain **NOT VERIFIED**.
+
 ## Release order for unresolved issues
 
 | Priority for review | Default behaviour and impact | Separate PR evidence or remaining gate |

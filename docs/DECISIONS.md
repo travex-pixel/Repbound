@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T170 — Confirm dismissal of changed workout fields.** Compare the current draft with its opening values when the player closes the editor. A changed draft offers Keep editing and Discard changes. Returning every field to its opening value allows immediate dismissal.

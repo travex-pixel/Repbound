@@ -22,6 +22,8 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
   const g = useGame();
   const store = useStore();
   const [mode, setMode] = useState<Mode>(null);
+  const [originalDraft, setOriginalDraft] = useState<Draft | null>(null);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -39,7 +41,25 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
   );
   const last = useMemo(() => [...save.workouts].sort((a, b) => (a.performedAt < b.performedAt ? 1 : -1))[0], [save.workouts]);
 
-  const close = () => { setMode(null); setErrors([]); setConfirmDelete(false); };
+  const close = () => {
+    setMode(null);
+    setOriginalDraft(null);
+    setConfirmDiscard(false);
+    setErrors([]);
+    setConfirmDelete(false);
+  };
+  const changeDraft = (draft: Draft) => {
+    if (!mode || mode.kind === 'custom-pick') return;
+    setOriginalDraft(originalDraft ?? mode.draft);
+    setMode({ ...mode, draft });
+  };
+  const dismiss = () => {
+    if (originalDraft && mode && 'draft' in mode && JSON.stringify(mode.draft) !== JSON.stringify(originalDraft)) {
+      setConfirmDiscard(true);
+    } else {
+      close();
+    }
+  };
 
   const forge = (d: Draft) => {
     const res = store.logWorkout(draftToWorkout(d, store.clock()));
@@ -108,7 +128,7 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
         </div>
       </Dock>
 
-      <Sheet open={mode?.kind === 'confirm'} onClose={close} title={mode?.kind === 'confirm' && mode.sample ? 'Sample session' : 'Confirm session'} initial="full" testid="confirm-sheet"
+      <Sheet open={!confirmDiscard && mode?.kind === 'confirm'} onClose={dismiss} title={mode?.kind === 'confirm' && mode.sample ? 'Sample session' : 'Confirm session'} initial="full" testid="confirm-sheet"
         footer={mode?.kind === 'confirm' && (
           <button className="btn primary block" data-sfx="confirm" data-testid="btn-forge-it" onClick={() => forge(mode.draft)}>Forge it</button>
         )}>
@@ -116,7 +136,7 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
           <div className="stack">
             <div className="row"><CategoryIcon category={mode.draft.category} /><b>{mode.draft.title ?? CATEGORY_LABEL[mode.draft.category]}</b></div>
             {mode.sample && <p className="fine gold">Sample session, labelled as such. You can delete it later.</p>}
-            <SessionForm draft={mode.draft} onChange={(draft) => setMode({ ...mode, draft })} />
+            <SessionForm draft={mode.draft} onChange={changeDraft} />
             {errors.map((e) => <p className="err" key={e}>{e}</p>)}
           </div>
         )}
@@ -127,19 +147,19 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
         <CategoryPicker onPick={(c: ActivityCategory) => setMode({ kind: 'custom', draft: blankDraft(c) })} />
       </Sheet>
 
-      <Sheet open={mode?.kind === 'custom'} onClose={close} title={mode?.kind === 'custom' ? CATEGORY_LABEL[mode.draft.category] : ''} initial="full" testid="custom-sheet"
+      <Sheet open={!confirmDiscard && mode?.kind === 'custom'} onClose={dismiss} title={mode?.kind === 'custom' ? CATEGORY_LABEL[mode.draft.category] : ''} initial="full" testid="custom-sheet"
         footer={mode?.kind === 'custom' && (
           <button className="btn primary block" data-sfx="confirm" data-testid="btn-forge-it-custom" onClick={() => forge(mode.draft)}>Forge it</button>
         )}>
         {mode?.kind === 'custom' && (
           <div className="stack">
-            <SessionForm draft={mode.draft} onChange={(draft) => setMode({ ...mode, draft })} />
+            <SessionForm draft={mode.draft} onChange={changeDraft} />
             {errors.map((e) => <p className="err" key={e}>{e}</p>)}
           </div>
         )}
       </Sheet>
 
-      <Sheet open={mode?.kind === 'edit'} onClose={close} title="Edit session" initial="full" testid="edit-sheet"
+      <Sheet open={!confirmDiscard && mode?.kind === 'edit'} onClose={dismiss} title="Edit session" initial="full" testid="edit-sheet"
         footer={mode?.kind === 'edit' && (
           <div className="stack tight">
             <p className="fine muted">Rewards will be recalculated.</p>
@@ -156,10 +176,17 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
         {mode?.kind === 'edit' && (
           <div className="stack">
             <div className="row"><CategoryIcon category={mode.workout.category} /><b>{mode.workout.title ?? CATEGORY_LABEL[mode.workout.category]}</b></div>
-            <SessionForm hideWhen draft={mode.draft} onChange={(draft) => setMode({ ...mode, draft })} />
+            <SessionForm hideWhen draft={mode.draft} onChange={changeDraft} />
             {errors.map((e) => <p className="err" key={e}>{e}</p>)}
           </div>
         )}
+      </Sheet>
+      <Sheet open={confirmDiscard} onClose={() => setConfirmDiscard(false)} title="Discard workout changes?" testid="discard-sheet"
+        footer={<div className="row">
+          <button className="btn danger" onClick={close}>Discard changes</button>
+          <button className="btn primary grow" onClick={() => setConfirmDiscard(false)}>Keep editing</button>
+        </div>}>
+        <p className="muted">Your changes to this workout haven’t been saved.</p>
       </Sheet>
     </>
   );

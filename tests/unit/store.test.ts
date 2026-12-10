@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GameStore } from '../../src/state/store';
-import { createMemoryStorage } from '../../src/core/save/store';
+import { createMemoryStorage, SAVE_PREFIX } from '../../src/core/save/store';
 
 const T0 = '2026-12-09T07:30:00+10:00';
 function fixedClock(iso: string) {
@@ -95,6 +95,23 @@ describe('GameStore — first-two-minutes journey (headless)', () => {
     expect(back.isDemo).toBe(false);
     expect(back.save!.hero.name).toBe('Player');
     expect(back.save!.workouts).toHaveLength(0);
+  });
+
+  it('remembers leaving practice before the player creates a hero', () => {
+    const storage = createMemoryStorage();
+    const clock = fixedClock(T0);
+    const store = new GameStore(storage, clock);
+    store.enterDemo('iron-week2');
+    const demoKey = SAVE_PREFIX + store.getState().slot;
+    const demoSave = storage.getItem(demoKey);
+    expect(demoSave).not.toBeNull();
+    store.exitDemo();
+
+    const reopened = new GameStore(storage, clock);
+    expect(reopened.boot()).toBe('new');
+    expect(reopened.getState().save).toBeNull();
+    expect(reopened.exportSave()).toBeNull();
+    expect(storage.getItem(demoKey)).toBe(demoSave);
   });
 
   it('invalid workouts are rejected with readable errors', () => {

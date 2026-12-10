@@ -28,7 +28,5 @@ export function gapWords(gap: number): string {
 export function balancedAdvice(gap: number, rivalName: string): string | null {
   const n = Math.abs(gap);
   if (n < BIG_GAP_LEVELS) return null;
-  return gap > 0
-    ? `${rivalName} is ${n} levels ahead of you, so Friendly would be a mismatch. Balanced puts you both on equal footing, so skill decides.`
-    : `${rivalName} is ${n} levels behind you, so Friendly would be a mismatch. Balanced puts you both on equal footing, so skill decides.`;
+  return `${rivalName} is ${n} levels ${gap > 0 ? 'ahead of' : 'behind'} you. Choose Balanced to fight on equal footing.`;
 }

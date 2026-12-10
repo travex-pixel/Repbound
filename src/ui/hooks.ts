@@ -29,9 +29,11 @@ export function play(name: UiSound) {
   try { sfx.play(name); } catch { /* sound is never essential */ }
 }
 
-/** Install once: unlock audio on the first tap, tick on buttons (data-sfx overrides the sound, 'none' silences). */
+/** Install once: retry audio on gestures, tick on buttons (data-sfx overrides the sound, 'none' silences). */
 export function installTapSounds(): () => void {
-  const onDown = () => { try { sfx.unlock(); } catch { /* ignore */ } };
+  const gestures = ['pointerup', 'touchend', 'click', 'keydown'];
+  const unlock = () => { void sfx.unlock(); };
+  const resume = () => { if (document.visibilityState === 'visible') void sfx.resume(); };
   const onClick = (e: Event) => {
     const btn = (e.target as HTMLElement | null)?.closest?.('button,[role=button]') as HTMLElement | null;
     if (!btn) return;
@@ -39,9 +41,16 @@ export function installTapSounds(): () => void {
     if (s === 'none') return;
     play((s as UiSound) || 'ui_tap');
   };
-  window.addEventListener('pointerdown', onDown, { once: true });
-  window.addEventListener('click', onClick, true);
-  return () => { window.removeEventListener('pointerdown', onDown); window.removeEventListener('click', onClick, true); };
+  for (const event of gestures) window.addEventListener(event, unlock, { capture: true });
+  window.addEventListener('pageshow', resume);
+  document.addEventListener('visibilitychange', resume);
+  window.addEventListener('click', onClick, { capture: true });
+  return () => {
+    for (const event of gestures) window.removeEventListener(event, unlock, { capture: true });
+    window.removeEventListener('pageshow', resume);
+    document.removeEventListener('visibilitychange', resume);
+    window.removeEventListener('click', onClick, { capture: true });
+  };
 }
 
 import { useDirector } from '../state/react';

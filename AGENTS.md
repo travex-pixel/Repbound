@@ -510,6 +510,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ### Partial
 
+- **T39 Android audio.** Gesture retries, foreground recovery and a Settings playback check are implemented. At zero in-game volume, Settings explains how to enable the playback check. Fresh launch and return from background on the owner’s Galaxy S23 in Chrome remain NOT VERIFIED.
+
 - **T36 server hardening.** The SQL side is done (migration 0002). Not done:
   - the edge functions do not yet call the new SQL functions or `sanitizeHeroConfig`, and
     `_shared/core.js` is not regenerated;
@@ -526,8 +528,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ### Planned (not started)
 
-- **T39 sound on Android.** The owner reports no sound on Android on the live site. Not yet reproduced or
-  diagnosed. Spec and leads in section 12.
+
 - **T38 link preview for Messenger, Messages (iMessage) and WhatsApp.** Today the live page has a title and
   description only: no `og:image`, no Open Graph or Twitter tags, no `metadataBase` and no apple-touch-icon,
   so a shared link shows no picture. Spec in section 11.
@@ -555,7 +556,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ## 10. Outstanding priorities (in order)
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
-2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.
+2. **T39 sound on Android** (section 12). Await Galaxy S23 preview checks at a nonzero in-game volume.
 3. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
    history must be unmistakable in the hero's body. Add a contact-sheet test or e2e screenshot of the six
    builds on both frames, and judge it at real phone scale.
@@ -621,7 +622,7 @@ crisp preview image of the real game, the title and a one-line description.
 
 ## 12. Sound on Android (T39)
 
-**Report (owner, 2026-12-09):** sound does not work on Android on https://repbound.vercel.app. Not yet known:
+**Report (owner, 2026-12-09):** sound does not work on Android on https://repbound.vercel.app. The owner subsequently confirmed Chrome on a Galaxy S23, silent from first launch with media volume up. Original questions included
 which browser (Chrome, Samsung Internet, or the in-app browser of WhatsApp or Messenger), whether it is
 silent from the start or goes silent after switching apps or locking the screen, and whether the phone's
 media volume (not the ringer) was up. Ask the owner these first.

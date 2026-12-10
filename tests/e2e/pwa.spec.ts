@@ -2,16 +2,16 @@ import { test, expect } from '@playwright/test';
 
 // Needs a production build (the service worker is disabled in dev):
 //   npx next build --webpack && npx next start -p 3202   (E2E_PORT matches playwright.config.ts)
-// Skipped automatically against `next dev`.
+// E2E_DEV=1 selects the development server, which disables registration.
 test('@critical the shell opens offline after one online visit', async ({ page, context }) => {
+  test.skip(process.env.E2E_DEV === '1', 'The development build disables service worker registration');
   await page.goto('/');
   await expect(page.getByTestId('app')).toBeVisible();
 
-  const hasSw = await page
-    .waitForFunction(async () => (await navigator.serviceWorker.getRegistration('/'))?.active?.state === 'activated', null, { timeout: 15_000 })
-    .then(() => true)
-    .catch(() => false);
-  test.skip(!hasSw, 'No service worker: run against a production build (next build && next start), not next dev');
+  await expect.poll(
+    () => page.evaluate(async () => (await navigator.serviceWorker.getRegistration('/'))?.active?.state),
+    { timeout: 15_000, message: 'The production service worker must finish activating' },
+  ).toBe('activated');
 
   // The page must be controlled, and the precache must be complete, before going offline.
   await page.reload();

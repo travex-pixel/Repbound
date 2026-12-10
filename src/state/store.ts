@@ -156,7 +156,10 @@ export class GameStore {
 
   /** Recompute "now"-dependent values (vitality) without changing the save. */
   refresh() {
-    if (this.state.save) this.set({ derived: derive(this.state.save, this.clock()) });
+    const { save, derived } = this.state;
+    if (save && derived) {
+      this.set({ derived: { ...derived, vitality: computeVitality(save.workouts, this.clock()) } });
+    }
   }
 
   createHero(hero: Omit<Hero, 'createdAt'>): void {

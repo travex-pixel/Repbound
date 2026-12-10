@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T159 — Refresh vitality across local days.** When the calendar day changes, recalculate vitality from the active workout ledger. Keep the stored hero and ledger intact. A visible game schedules the next local midnight. A hidden game checks the date when the player returns.

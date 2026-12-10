@@ -1,0 +1,31 @@
+import { expect, test } from '@playwright/test';
+import { openApp } from './helpers';
+
+test('workout and first-victory rewards show the item bonuses before equipping', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openApp(page, { fixedClock: true });
+  await page.getByTestId('btn-begin').click();
+  await page.getByTestId('input-name').fill('Ash');
+  await page.getByTestId('btn-look-next').click();
+  await page.getByTestId('btn-premise-next').click();
+  await page.getByTestId('tpl-full-body').click();
+  await page.getByTestId('btn-forge-it').click();
+  await page.getByTestId('btn-forge-continue').click();
+  const gear = page.getByTestId('equip-prompt');
+  await expect(gear).toBeVisible();
+  const shot = (name: string) => page.screenshot({ path: info.outputPath(name), animations: 'disabled', style: 'nextjs-portal {display:none}' });
+  await shot('forge.png');
+  await expect.soft(gear).toContainText('+1 Attack · +3 HP');
+  await gear.getByTestId('btn-equip-ember-wraps').click();
+  await page.getByTestId('btn-equip-done').click();
+  await page.getByTestId('btn-enter-arena').click();
+  await page.getByTestId('btn-fight').click();
+  await page.getByTestId('btn-skip').click();
+  const reward = page.getByTestId('reward-reveal');
+  await expect(reward).toBeVisible();
+  await shot('victory.png');
+  await expect(reward).toContainText('+10 HP · +3 Attack · +2 Defence');
+  await reward.getByRole('button', { name: 'Equip' }).click();
+  await expect(reward).toContainText('Equipped');
+});

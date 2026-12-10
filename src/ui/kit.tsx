@@ -2,7 +2,8 @@
 // Small shared building blocks: sheet, dock grab handle, bars, ring, stepper, UI context.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
 import { IconClose, IconMinus, IconPlus } from './icons';
-import { clamp, pct } from './format';
+import type { StatBonus } from '../core/types';
+import { clamp, pct, statText } from './format';
 
 // ───────── UI context ─────────
 export interface UiApi {
@@ -153,4 +154,11 @@ export function Dock(props: { children: ReactNode; title: ReactNode; right?: Rea
 
 export function Item({ rarity }: { rarity: string }) {
   return <span className={`tag ${rarity}`}>{rarity}</span>;
+}
+
+export function ItemBonuses({ stats }: { stats: StatBonus }) {
+  // Keep each bonus and its unit together when the reward card wraps.
+  const bonuses = Object.entries(stats).map(([key, value]) => statText(key, value).replace(' ', '\u00a0'));
+  if (!bonuses.length) return null;
+  return <div className="fine num">Item bonuses · {bonuses.join(' · ')}</div>;
 }

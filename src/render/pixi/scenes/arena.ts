@@ -3,7 +3,7 @@
 import { Container } from 'pixi.js';
 import type { BattleEvent, BattleResult, BattleSetup, HeroLook } from '../../../core/types';
 import { SIM_TICK_HZ } from '../../../core/types';
-import { createArena, type Arena } from '../../env/arena';
+import { battleArenaVariant, createArena, type Arena } from '../../env/arena';
 import { DEATH_SECONDS, type BossClip } from '../../boss/anvilheart';
 import { HitStop, type HitClass } from '../../engine/feel';
 import { EventCursor, calloutFor, hudAt } from '../../scenes/sequence';
@@ -150,7 +150,7 @@ export class ArenaScene implements PixiScene {
     if (bt && !bt.doneCalled) this.finishBattle(true);
     this.mode = mode;
     const variant = mode.kind === 'arena' && mode.bossTier === 3 ? 'wilds'
-      : mode.kind === 'battle' && mode.setup.b.kind === 'boss' && mode.setup.b.id.endsWith(':3') ? 'wilds' : 'ring';
+      : mode.kind === 'battle' ? battleArenaVariant(mode.setup) : 'ring';
     this.ensureEnv(variant);
     const env = this.env!;
     this.clearRivals();
@@ -245,10 +245,8 @@ export class ArenaScene implements PixiScene {
     if (m.setup.b.kind === 'boss') {
       this.dropHeroB();
       const boss = this.ensureBoss();
-      const tier = Number(m.setup.b.id.split(':')[1] ?? 1);
       boss.rig.reset();
       boss.rig.setPhase(1);
-      void tier;
       a.halo = 'rgba(255,236,200,0.55)';
       b = boss;
     } else {

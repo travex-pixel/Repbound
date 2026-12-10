@@ -448,6 +448,8 @@ authoring session deployed nothing.
 
 ### Completed and verified
 
+- Unbound boss fights use the forge ruins shown during preparation. The battle record carries the arena into replay. [Before](docs/qa/unbound-fight-before-390.png) · [After](docs/qa/unbound-fight-after-390.png)
+
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 - **Core loop:** onboarding, fast workout logger (templates, custom sessions, distance presets), Forge
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+T177 covers the Tier III arena mismatch. Physical-device combat presentation remains open for playtest.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

@@ -269,7 +269,7 @@ export class GameStore {
   bossSetup(tier: 1 | 2 | 3, seed: number): BattleSetup {
     return {
       simVersion: SIM_VERSION, seed, mode: 'boss', a: this.heroSpec('friendly'),
-      b: bossCombatant('anvilheart', tier), arenaId: 'wilds',
+      b: bossCombatant('anvilheart', tier), arenaId: tier === 3 ? 'forge-ruins' : 'proving-ring',
     };
   }
 

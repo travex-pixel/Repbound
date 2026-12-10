@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameStore } from '../../src/state/store';
 import { createMemoryStorage } from '../../src/core/save/store';
+import { battleArenaVariant } from '../../src/render/env/arena';
 
 const T0 = '2026-12-09T07:30:00+10:00';
 function fixedClock(iso: string) {
@@ -11,6 +12,17 @@ function fixedClock(iso: string) {
 }
 
 describe('GameStore — first-two-minutes journey (headless)', () => {
+  it('selects the same arena for a boss fight and for its older saved setup', () => {
+    const store = new GameStore(createMemoryStorage(), fixedClock(T0));
+    store.enterDemo('hybrid-advanced');
+    for (const tier of [1, 2, 3] as const) {
+      const setup = store.bossSetup(tier, 123);
+      const expected = tier === 3 ? 'wilds' : 'ring';
+      expect(battleArenaVariant(setup)).toBe(expected);
+      expect(battleArenaVariant({ ...setup, arenaId: 'wilds' })).toBe(expected);
+    }
+  });
+
   it('create hero → log workout → reward → equip → boss → reload keeps everything', () => {
     const storage = createMemoryStorage();
     const clock = fixedClock(T0);

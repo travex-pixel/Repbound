@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameStore } from '../../src/state/store';
-import { createMemoryStorage } from '../../src/core/save/store';
+import { SIM_VERSION } from '../../src/core/types';
+import { createMemoryStorage, SAVE_PREFIX } from '../../src/core/save/store';
 
 const T0 = '2026-12-09T07:30:00+10:00';
 function fixedClock(iso: string) {
@@ -62,6 +63,22 @@ describe('GameStore — first-two-minutes journey (headless)', () => {
     // Replay reproduces the exact battle.
     const replay = again.replay(fight.record.id)!;
     expect(replay.result).toEqual(fight.result);
+  });
+
+  it('keeps a battle result in history when its simulator version cannot be replayed', () => {
+    const storage = createMemoryStorage();
+    const clock = fixedClock(T0);
+    const store = new GameStore(storage, clock);
+    store.enterDemo('iron-week2');
+    const { record } = store.fightBoss(1);
+    const save = store.getState().save!;
+    const incompatible = { ...record, setup: { ...record.setup, simVersion: SIM_VERSION + 1 } };
+    storage.setItem(SAVE_PREFIX + save.slot, JSON.stringify({ ...save, battles: [incompatible] }));
+
+    const reopened = new GameStore(storage, clock);
+    reopened.boot();
+    expect(reopened.replay(record.id)).toBeNull();
+    expect(reopened.getState().save!.battles).toEqual([incompatible]);
   });
 
   it('logging the same id twice is refused; deleting a workout removes its rewards and items', () => {

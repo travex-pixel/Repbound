@@ -23,6 +23,10 @@ import { forecast } from '../core/combat/forecast';
 import { hashSeed } from '../core/rng';
 import { newId, type Clock } from './clock';
 
+export function canReplayBattle(record: BattleRecord): boolean {
+  return record.setup.simVersion === SIM_VERSION;
+}
+
 export const BOSS_TIERS = [
   { tier: 1 as const, name: 'Dormant', minLevel: 1 },
   { tier: 2 as const, name: 'Awakened', minLevel: 6 },
@@ -322,7 +326,7 @@ export class GameStore {
 
   replay(recordId: string): { record: BattleRecord; result: BattleResult } | null {
     const record = this.state.save?.battles.find((b) => b.id === recordId);
-    return record ? { record, result: runBattle(record.setup) } : null;
+    return record && canReplayBattle(record) ? { record, result: runBattle(record.setup) } : null;
   }
 
   // ───────── settings and onboarding ─────────

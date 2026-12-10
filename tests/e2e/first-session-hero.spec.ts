@@ -1,0 +1,33 @@
+import { expect, test } from '@playwright/test';
+import { openApp } from './helpers';
+
+test('inspect the first hero, return to training and finish onboarding', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openApp(page, { fixedClock: true });
+  await page.getByTestId('btn-begin').click();
+  await page.getByTestId('input-name').fill('Ash');
+  await page.getByTestId('btn-look-next').click();
+  await page.getByTestId('btn-premise-next').click();
+  const hero = page.getByTestId('hud-hero');
+  const sheet = page.getByTestId('character-sheet');
+  await hero.click();
+  await expect(sheet).toBeVisible();
+  await expect(page.getByTestId('tpl-full-body')).toBeHidden();
+  await page.screenshot({ path: info.outputPath('first-tap.png'), animations: 'disabled', style: 'nextjs-portal {display:none}' });
+  await page.getByTestId('ctab-attributes').click();
+  await page.getByTestId('character-sheet-close').click();
+  await page.getByTestId('tpl-full-body').click();
+  await page.getByTestId('btn-forge-it').click();
+  await expect(hero).toBeDisabled();
+  await page.getByTestId('btn-forge-continue').click();
+  await page.getByTestId('btn-equip-done').click();
+  await page.getByTestId('btn-enter-arena').click();
+  await expect(hero).toBeDisabled();
+  await page.getByTestId('btn-fight').click();
+  await page.getByTestId('btn-skip').click();
+  await page.getByTestId('btn-results-done').click();
+  await expect(page.getByTestId('tab-hearth')).toBeVisible();
+  await expect(sheet).toHaveCount(0);
+  await hero.click();
+  await expect(sheet).toBeVisible();
+});

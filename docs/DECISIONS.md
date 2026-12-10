@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T182 — Inspect the hero during the first workout.** The first workout and pre-fight invitation support the same hero inspection as Hearth. Keep the current onboarding step mounted and hide its controls while inspecting, so Close restores the player’s place. Disable inspection during Forge rewards and the tutorial Arena to keep those sequences uninterrupted.

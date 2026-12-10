@@ -481,9 +481,11 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - a failed account lookup never reads as an empty account;
   - SQL hardening migration `0002` (rate limiter, quotas, versioned edit and delete, block and friendship
     RPC fixes, `hero_config` CHECK), tested in PGlite.
-- **Accessibility:** 44 px targets at five viewports, reduced motion, keyboard-operable dock.
-- **E2E on the final code:** 22 of 22 Chromium specs pass. The visual baselines were regenerated
-  after each diff was inspected (`docs/HARNESS_EVIDENCE.md`, "Handoff verification").
+- **Accessibility:** the dock is keyboard-operable and five viewport layouts have tests. The later
+  Settings audit found two controls below 44 px on this default. Reduced-motion and device evidence are
+  scoped in [release quality](docs/RELEASE_QUALITY.md).
+- **E2E:** the historical handoff recorded 22/22 Chromium passes. The fresh default run at
+  `336edb6` had 10/22 passes; 12 failed on missing favicon console responses. See [release quality](docs/RELEASE_QUALITY.md).
 - **Acceptance A1–A6 pass:**
   - clean-clone verify;
   - the first-two-minutes journey;
@@ -546,9 +548,17 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 - **T29 second creative review** (independent reviewers score the build 1–10) and **T15 quality assault**
   (playtest, design, accessibility and security review; fixes).
 - **T16 final executive report.**
-- **Not verified anywhere:** Safari/WebKit (not installed in the authoring environment), real phones and
-  GPU frame rates, a live Supabase project, Deno edge runtime, GitHub Actions runs, Vercel's build
-  machines beyond the one production deploy (which passed `npm run smoke:prod` on 2026-12-09).
+- **T169 sharing and sound rehearsal.** The combined T38/T39 build produced a signal after a suspended context resumed. The first touch produced a signal with both audio implementations. The release audit links the tested three-file resolution and lists the outstanding device checks.
+
+- **T162 replay check:** The combined Friends and Arena rehearsal shows Forgequake in the recap and preserves a saved rivalry record during replay. See the 390×844 evidence in the release audit.
+- **T161 Chromium sweep:** The complete suite on the overnight rehearsal build is recorded in `docs/RELEASE_QUALITY.md` with the visual references used.
+- **T160 release rehearsal:** See the overnight workout editor comparison in `docs/RELEASE_QUALITY.md` for the interaction between a pending app update and vitality rollover.
+- **Visual merge references:** the T126 rehearsal combines the Hearth outfit and shortcut, then the Arena vents, bell, mantle and Train icon. T134 adds the Hut rope to the reviewed 390×844 Hearth reference in docs/RELEASE_QUALITY.md.
+- **Returning-player update:** a local Chromium player retained their complete save when applying the production-mode candidate through PR 66, including an offline reload. See the T123 audit in docs/RELEASE_QUALITY.md.
+- **D-023 on default:** three immediate reloads during the first Forge confirmation lost the workout. The save fix preserved both the workout and equipped reward in three branch trials and three combined trials.
+- **Remaining verification:** physical phones and GPU performance, live Supabase and Deno edge runtime.
+  Hosted PR jobs and Vercel builds have run. A full hosted e2e job failed; Safari and per-browser outcomes
+  on the combined release candidate remain unverified. See [scope and results](docs/RELEASE_QUALITY.md).
 
 ---
 
@@ -566,8 +576,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 7. **T36 remaining hardening** before any Supabase project is turned on.
 8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
    current.
-9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
-   (T16).
+9. **Release readiness:** Preserve both T38/T39 ledger records when combining the first two PRs and repeat the device checks in the release audit. Repeat the Friends replay and tactic-change checks, the T160 overnight draft check and T161 Chromium suite on the merge candidate. Compare the T126 Arena and T134 Hearth image references on the merged release and repeat T123 on the hosted release and installed mobile PWA. For the remaining gates, use the [T104 quality audit](docs/RELEASE_QUALITY.md) to prioritise the confirmed D-023 workout loss and recheck the merged candidate, physical devices and hosted gates before the T16 report.
 
 `node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.
 

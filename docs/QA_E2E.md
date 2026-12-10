@@ -4,7 +4,7 @@ Playwright 1.63, `tests/e2e/`. Headless software rendering (SwiftShader, no GPU)
 numbers are relative to this container, not device truth.
 
 ## Commands
-- `npm run test:e2e` runs everything. `npm run test:e2e:critical` runs the `@critical` journey only.
+- `npm run test:e2e` runs everything. `npm run test:e2e:critical` runs the `@critical` journey and offline-shell cases.
 - The config builds once (`tsx scripts/asset-index.ts && NEXT_PUBLIC_TEST_HOOKS=1 next build --webpack`) and
   serves with `next start -p 3301` (`E2E_PORT` to change). An already-running server on that port is reused,
   so for fast iteration start it yourself and keep it. `E2E_DEV=1` uses `next dev --webpack` instead.
@@ -23,7 +23,8 @@ numbers are relative to this container, not device truth.
 | spec | covers |
 |---|---|
 | `journey.spec.ts` (@critical) | 390x844, taps only: title, name, look, premise, sample session, Forge it, forge gains, equip prompt, Arena, fight (speed 4, played to the end), results, Hearth; then flush and reload: workouts, hero name and equipped item identical; storage backend `indexeddb`; one canvas; page and console errors empty. Screenshots `docs/qa/e2e-journey-*.png`. |
-| `viewports.spec.ts` | 360x800, 390x844, 430x932, 768x1024, 1280x800 x Hearth/Train/Arena/Friends with a demo hero: no horizontal scroll, canvas host fills the app column (the column is capped at 520 CSS px), Pixi canvas fills the host, no errors. Controls under 44x44 CSS px are listed; a `test.fail` tracks them. Screenshots `docs/qa/e2e-viewport-<w>x<h>-<tab>.png`, canvas frozen. |
+| `pwa.spec.ts` (@critical) | Visit the running app online, wait for service-worker control, then reopen the shell offline. |
+| `viewports.spec.ts` | 360x800, 390x844, 430x932, 768x1024, 1280x800 x Hearth/Train/Arena/Friends with a demo hero: no horizontal scroll, canvas host fills the app column (the column is capped at 520 CSS px), Pixi canvas fills the host, no errors. The spec checks the visible controls on the tab screens and reports undersized targets. It does not open the Settings sheet. Screenshots `docs/qa/e2e-viewport-<w>x<h>-<tab>.png`, canvas frozen. |
 | `stress.spec.ts` | 30 Hearth/Arena round trips, 20 boss battles (17 skipped, 3 played at speed 4), canvas creations, textures, scene objects, JS heap, p50/p95; then `loseContext(200)`. |
 | `visual.spec.ts` | `toHaveScreenshot` baselines in `tests/e2e/__screenshots__/visual.spec.ts/`: title, hearth, arena, battle mid-fight (150 steps of 1/60 s). |
 | `reduced-motion.spec.ts` | `prefers-reduced-motion: reduce`: full onboarding forge, equip prompt and a battle; a later boss battle. |

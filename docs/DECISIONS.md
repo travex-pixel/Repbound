@@ -108,3 +108,21 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Release quality and defect triage (T104).** Audited default 336edb6 against its actual baseline, inspected production-mode and CI evidence, and ranked save, phone, browser and pre-Supabase gates in docs/RELEASE_QUALITY.md. T15 remains open for integrated and device checks.
+
+Prioritise D-023 as P1 on the shipping branch. Losing a confirmed workout affects the core training ledger. The integration audit distinguishes the same-click browser regression from abrupt device termination.
+
+**Returning-player release evidence (T123).** Compare complete Settings exports from the same browser origin before updating, after accepting the in-game Update prompt and after an offline reload. The old-build export must already contain the actions under test.
+
+**Visual reference conflicts (T126).** For the combined rehearsal, compose pixel changes against the same default image. Inspect residuals against the rendered game before accepting a changed region. The reference files in the release audit document the exact branch combination tested.
+
+**T134 — Reuse the reviewed Hearth reference for the next rehearsal.** The rope’s 472 changed pixels occupy a region untouched by the previous reference changes. Apply that pixel difference to the PR 67 reference and compare the result with the running combined game.
+
+**T160 — Test update deferral while vitality changes.** Use a local player, a pending worker notification, an unsaved effort edit and the spring daylight-saving transition in one rehearsal. Compare the entire player save after dismissing the draft.
+
+**T161 — Keep the earlier image references for the full browser sweep.** Compare the combined application with the four images from the PR 74 rehearsal. Report comparison failures against those references before accepting any new images.
+
+**T162 — Verify the recap against a saved fight.** Replay the same seeded boss knockout and compare the move name and remaining HP. Check the rival replay record separately so the copy change cannot hide a duplicate result or reward.
+
+**T169 — Measure the sound signal during release checks.** Observe samples at the master gain after Test sound. A running context alone cannot confirm that a cue reached the output graph. Physical speaker playback still needs a device check.

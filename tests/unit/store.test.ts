@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GameStore } from '../../src/state/store';
-import { createMemoryStorage } from '../../src/core/save/store';
+import { SAVE_SCHEMA } from '../../src/core/types';
+import { createMemoryStorage, SAVE_PREFIX } from '../../src/core/save/store';
 
 const T0 = '2026-12-09T07:30:00+10:00';
 function fixedClock(iso: string) {
@@ -78,6 +79,26 @@ describe('GameStore — first-two-minutes journey (headless)', () => {
     expect(del.diff.xpGained).toBe(-xp);
     expect(store.getState().derived!.progress.forgeXp).toBe(0);
     expect(store.getState().save!.inventory.some((i) => i.itemId === 'ember-wraps')).toBe(false);
+  });
+
+  it('refuses workout changes and rewards on a newer-schema save', () => {
+    const storage = createMemoryStorage();
+    const workout = { id: 'saved', category: 'run' as const, durationMin: 30, performedAt: T0 };
+    const raw = JSON.stringify({
+      schema: SAVE_SCHEMA + 1, slot: 'player', hero: { name: 'Ember' }, onboarded: true,
+      workouts: [{ ...workout, loggedAt: T0, source: { kind: 'manual' } }],
+    });
+    storage.setItem(SAVE_PREFIX + 'player', raw);
+    const store = new GameStore(storage, fixedClock(T0));
+    store.boot();
+    const before = store.getState();
+    expect(before.readOnly).toBe(true);
+    expect(before.save?.workouts).toHaveLength(1);
+    expect(store.logWorkout({ ...workout, id: 'new' }).ok).toBe(false);
+    expect(store.editWorkout('saved', { durationMin: 40 }).ok).toBe(false);
+    expect(store.deleteWorkout('saved')).toBeNull();
+    expect(store.getState()).toBe(before);
+    expect(storage.getItem(SAVE_PREFIX + 'player')).toBe(raw);
   });
 
   it('demo profiles live in their own slot and never touch the player save', () => {

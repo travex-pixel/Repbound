@@ -33,6 +33,37 @@ const step = async (name, fn) => {
 };
 
 try {
+  await step('social preview metadata and images', async () => {
+    // Link unfurlers read the initial HTML without running the game or its service worker.
+    const crawler = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block' });
+    const card = await crawler.newPage();
+    await card.goto(root + '/');
+    const tags = await card.locator('head meta').evaluateAll(nodes =>
+      Object.fromEntries(nodes.map(node => [node.getAttribute('property') ?? node.name, node.content])));
+    const origin = 'https://repbound.vercel.app';
+    const expected = {
+      'og:type': 'website', 'og:url': origin, 'og:site_name': 'REPBOUND', 'og:locale': 'en_AU',
+      'og:title': 'REPBOUND: Every rep shapes your legend', 'og:image': origin + '/og-image.png',
+      'og:image:width': '1200', 'og:image:height': '630', 'og:image:type': 'image/png',
+      'twitter:card': 'summary_large_image', 'twitter:title': tags['og:title'],
+      'twitter:description': tags['og:description'], 'twitter:image': tags['og:image'],
+    };
+    for (const [key, value] of Object.entries(expected)) {
+      if (tags[key] !== value) throw new Error(key + ' mismatch: ' + tags[key]);
+    }
+    if (!tags['og:description'] || !tags['og:image:alt']) throw new Error('Missing social description or image alt');
+    const apple = await card.locator('link[rel="apple-touch-icon"][sizes="180x180"]').getAttribute('href');
+    if (!apple) throw new Error('Missing apple-touch-icon URL');
+    for (const image of [tags['og:image'], apple]) {
+      // On a PR, check the asset on that deployment even though metadata is canonical.
+      const path = new URL(image, root).pathname;
+      const asset = await card.goto(root + path);
+      if (asset?.status() !== 200 || asset.headers()['content-type'] !== 'image/png') {
+        throw new Error(path + ': expected an HTTP 200 PNG');
+      }
+    }
+    await crawler.close();
+  });
   await step('title loads with test hooks off', async () => {
     await page.goto(root + '/');
     await tid('btn-begin').waitFor({ timeout: 30_000 });

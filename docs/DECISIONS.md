@@ -114,3 +114,5 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
 D-023 is a P1 because a player can lose the workout they just confirmed. Test the two distinct save points by reloading inside the Forge and Equip clicks. Flush only the initial empty hero so the test exercises normal IndexedDB submission for both player actions.
 
 The Settings regression reloads in the selection click and checks the pressed state after reopening Settings. This covers the user’s saved motion preference independently of the browser’s system motion setting.
+
+For confirmed hero erasure, reload in the confirmation click and check both the title screen and the save store after startup. A title screen alone would miss a recoverable player save left behind.

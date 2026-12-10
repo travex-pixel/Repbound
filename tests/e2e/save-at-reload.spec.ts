@@ -14,7 +14,7 @@ async function clickAndReload(page: Page, id: string) {
     page.waitForEvent('framenavigated', frame => frame === page.mainFrame()),
     page.getByTestId(id).click(),
   ]);
-  await expect(page.getByTestId('app')).toHaveAttribute('data-phase', 'ready');
+  await expect(page.getByTestId('app')).toHaveAttribute('data-phase', /^(ready|new)$/);
   expect(await storageBackend(page)).toBe('indexeddb');
 }
 
@@ -71,4 +71,19 @@ test('reduced motion stays on after reloading in the Settings click', async ({ p
   await page.getByTestId('set-rm-on').scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('motion-reload-390.png'), animations: 'disabled' });
   await expect(page.getByTestId('set-rm-on')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('an erased hero stays deleted after reloading in the reset click', async ({ page }, info) => {
+  await startPlayer(page);
+  await page.getByTestId('btn-menu').click();
+  await page.getByTestId('btn-reset').click();
+  await page.getByTestId('input-reset').fill('RESET');
+  await clickAndReload(page, 'btn-reset-confirm');
+  await page.screenshot({ path: info.outputPath('reset-reload-390.png'), animations: 'disabled' });
+  await expect(page.getByTestId('btn-begin')).toBeVisible();
+  const hasPlayer = await page.evaluate(() => {
+    const { store } = (window as unknown as { __REPBOUND_TEST__: { store: GameStore } }).__REPBOUND_TEST__;
+    return store.hasPlayerSave();
+  });
+  expect(hasPlayer).toBe(false);
 });

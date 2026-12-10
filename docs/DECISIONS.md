@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T168 — Each tab accepts its own update.** The Update action retains the worker that triggered its prompt. If another tab has already activated it, tapping Update reloads the current page immediately. Activation alone leaves an open tab and its in-progress workout undisturbed.

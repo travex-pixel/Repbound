@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { SerwistProvider, useSerwist } from '@serwist/turbopack/react';
 
-import { SW_UPDATE_EVENT } from '../src/ui/useAppUpdate';
+import { applyWorkerUpdate, SW_UPDATE_EVENT } from '../src/ui/useAppUpdate';
 
 /** Window event fired when a new version has installed and is waiting. detail: { apply(): void }. */
 export { SW_UPDATE_EVENT };
@@ -12,12 +12,9 @@ function UpdateSignal() {
   const { serwist } = useSerwist();
   useEffect(() => {
     if (!serwist) return;
-    const onWaiting = () => {
-      const apply = () => {
-        // Reload once the new worker controls the page. Only runs when the UI calls apply().
-        serwist.addEventListener('controlling', () => window.location.reload());
-        serwist.messageSkipWaiting();
-      };
+    const onWaiting = ({ sw }: { sw?: ServiceWorker }) => {
+      if (!sw) return;
+      const apply = () => applyWorkerUpdate(sw);
       window.dispatchEvent(new CustomEvent(SW_UPDATE_EVENT, { detail: { apply } }));
     };
     serwist.addEventListener('waiting', onWaiting);

@@ -40,3 +40,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
+
+### T121 · Custom exercise lookup (P2)
+
+On the production revision, searching for “push up” returned no matches. Browsing also hid every exercise after the eighth entry. The regression now selects Push-up and Mountain climber and checks that closing the picker preserves the draft. [Before](qa/exercise-search-before-390.png) · [After](qa/exercise-search-after-390.png)

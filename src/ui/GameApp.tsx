@@ -101,7 +101,7 @@ function Shell({ host, friends: friendsProp }: { host: React.RefObject<HTMLDivEl
         <div className="canvas-host" ref={host} data-testid="canvas-host" />
         <div className="canvas-shade" />
         {g.phase === 'boot' && <div className="splash"><span className="logo">Repbound</span></div>}
-        {onboarding && g.phase !== 'boot' && <Onboarding />}
+        {onboarding && g.phase !== 'boot' && <Onboarding key={g.phase} />}
         {!onboarding && ready && (
           <>
             <TopHud />
@@ -115,7 +115,7 @@ function Shell({ host, friends: friendsProp }: { host: React.RefObject<HTMLDivEl
         )}
         {ready && <ForgeOverlay />}
         {ready && !onboarding && <CharacterSheet open={character} onClose={closeChar} />}
-        {ready && <SettingsSheet open={settingsOpen} onClose={closeSettings} />}
+        {ready && settingsOpen && <SettingsSheet open onClose={closeSettings} />}
         {g.readOnly && <div className="toast" role="status">This save is from a newer version, so it is read-only.</div>}
         {update && !updateLater && ready && !onboarding && tab !== 'arena' && g.rewards.length === 0 && (
           <div className="toast update-toast" role="status" data-testid="update-toast">

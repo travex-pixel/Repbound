@@ -7,6 +7,13 @@ import type { RewardEvent } from '../../state/store';
 
 // ───────────────────────────── Forge (workout reward) ─────────────────────────────
 
+/** Backdating or removing a session can change rewards for later workouts too. */
+export function forgeSessionNotes(event: RewardEvent) {
+  if (!event.workout || !event.diff.reward) return [];
+  const id = event.workout.id;
+  return event.after.rewards.find((reward) => reward.workoutId === id)?.lines ?? [];
+}
+
 export type ForgeBeat =
   | { kind: 'gather'; at: number; dur: number; family: FamilyId } // embers gather around the hero
   | { kind: 'xp'; at: number; dur: number; amount: number }
@@ -36,9 +43,10 @@ export function planForge(r: RewardEvent, opts: { reducedMotion?: boolean; skipL
   let t = 0;
   const fam = dominantFamily(r);
   const xp = r.diff.xpGained;
+  const notes = forgeSessionNotes(r);
 
   if (xp <= 0 || r.kind === 'deleted') {
-    const lines = r.diff.reward?.lines.filter((l) => l.kind !== 'base').map((l) => l.label) ?? [];
+    const lines = notes.filter((l) => l.kind !== 'base').map((l) => l.label);
     const text = r.kind === 'deleted' ? 'Workout removed. Rewards recalculated.'
       : lines[0] ?? 'Logged. No forge gain this time.';
     beats.push({ kind: 'note', at: 0, dur: 2.2, text });
@@ -59,7 +67,7 @@ export function planForge(r: RewardEvent, opts: { reducedMotion?: boolean; skipL
     beats.push({ kind: 'attribute', at: t, dur: 0.8, id: d.id, delta: d.delta });
     t += fast ? 0.18 : 0.32;
   }
-  for (const line of r.diff.reward?.lines ?? []) {
+  for (const line of notes) {
     if (line.kind === 'personal-best' || line.kind === 'rest-bonus' || line.kind === 'rekindle-bonus' || line.kind === 'daily-limit' || line.kind === 'weekly-limit') {
       beats.push({ kind: 'note', at: t, dur: 1.4, text: line.label });
       t += 0.5;

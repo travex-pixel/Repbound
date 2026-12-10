@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T185 — Distinguish session notes from the total history adjustment.** Backdating a workout can change later rewards. The Forge uses the full history difference for XP, levels and items. For bonus explanations it looks up the logged or edited workout by ID in the recalculated history. Deleting a workout has no surviving session to explain.

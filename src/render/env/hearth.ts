@@ -601,6 +601,19 @@ function buildKeep(w: number, h: number, sY: number, floorY: number, opts: Heart
     R(c, hx - 30, my - 8, 4, 8, '#e8ddc4'); R(c, hx - 29, my - 11, 2, 3, '#ffd27a'); R(c, hx + 20, my - 12, 8, 12, '#4a4a58'); poly(c, [hx + 20, my - 12, hx + 28, my - 12, hx + 24, my - 17], '#8e2433');
     // armour: dented and mended, with a gauntlet on the stand's arm; engraved record tallies beside it
     armourStand(c, armour.x, armour.base);
+    // Cast-iron training weights on the flagstones, with an open grip and a firelit bevel.
+    for (const [offset, radius] of [[16, 5], [28, 7]]) {
+      const x = armour.x + offset;
+      const y = armour.base + 4;
+      contact(c, x, y, radius + 1);
+      const gripY = y - radius * 2 - 3;
+      R(c, x - 3, gripY, 7, 2, '#9a8b80');
+      R(c, x - 4, gripY + 1, 2, 6, '#43404d');
+      R(c, x + 3, gripY + 1, 2, 6, '#827781');
+      ell(c, x, y - radius, radius, radius, '#24232e');
+      ell(c, x + 1, y - radius - 1, radius - 2, radius - 2, '#514e60');
+      R(c, x + 1, y - radius * 2 + 1, 3, 2, '#ae8667');
+    }
     R(c, armour.x - 4, armour.base - 38, 3, 3, '#7a8aa4'); R(c, armour.x + 1, armour.base - 22, 4, 2, '#8a5c34'); dot(c, armour.x + 2, armour.base - 22, '#d8c090');
     R(c, 7, win.y + win.h + 8, 36, 24, '#16110e'); R(c, 8, win.y + win.h + 9, 34, 22, '#2a2630'); tallies(c, 11, win.y + win.h + 12, 6, '#d9b050', seed);
     mapSheet(c, 48, win.y + win.h + 9, 22, 22, seed + 2);

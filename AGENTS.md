@@ -448,7 +448,7 @@ authoring session deployed nothing.
 
 ### Completed and verified
 
-- T173 clears the reset form and its typed confirmation when Settings closes. Confirming a reset during onboarding returns to the title.
+- T173 clears the reset form and its typed confirmation when Settings closes. Confirming a reset during onboarding returns to the title. T174 clears the erased slot’s read-only status and repair notes.
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
@@ -556,7 +556,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ## 10. Outstanding priorities (in order)
 
-During the Settings reset check, type RESET, dismiss Settings and reopen it. A fresh confirmation must be required. Confirm it on a disposable hero and check the title returns.
+During the Settings reset check, type RESET, dismiss Settings and reopen it. A fresh confirmation must be required. Confirm it on a disposable hero and check the title returns. Repeat with a newer-schema fixture and check that its read-only notice disappears only on confirmation.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

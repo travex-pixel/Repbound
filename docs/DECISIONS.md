@@ -110,3 +110,5 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
 `framing.ts` names the CSS rule, so a change to one must change both.
 
 **T173 — Limit reset confirmation to one Settings visit.** Mount Settings when the player opens it. Closing it releases the typed reset phrase and temporary form state. Saved preferences load from the game store on the next visit. Restart onboarding when the game changes between its new-player and ready phases so an erased hero cannot leave the UI on the workout step.
+
+**T174 — Clear slot status on confirmed erasure.** Read-only status, repair notes and storage errors describe the loaded hero. Clear them with the save when the player confirms Erase hero. Cancelling leaves that hero and its status available.

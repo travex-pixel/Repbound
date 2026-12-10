@@ -350,7 +350,10 @@ export class GameStore {
   }
   resetPlayer() {
     this.saves.deleteSlot(PLAYER_SLOT);
-    this.set({ phase: 'new', slot: PLAYER_SLOT, isDemo: false, save: null, derived: null, rewards: [] });
+    this.set({
+      phase: 'new', slot: PLAYER_SLOT, isDemo: false, save: null, derived: null,
+      rewards: [], readOnly: false, repaired: [], storageError: null,
+    });
   }
 
   private requireSave(): SaveData {

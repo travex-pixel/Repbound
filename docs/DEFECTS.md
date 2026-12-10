@@ -50,3 +50,5 @@ T126 reconciled the two binary reference conflicts in the local combined build. 
 T134 extends the local release rehearsal through the Studio, offline and missing-page changes. Hosted combined acceptance, physical-device audio and native share cards remain open. [Release evidence](RELEASE_QUALITY.md#combined-check-through-pr-74)
 
 T160 reproduced the overlap between a pending update and a workout draft held across local midnight on default. The release rehearsal records the combined result and the outstanding real-device check. [Overnight draft evidence](RELEASE_QUALITY.md#overnight-workout-draft-and-pending-update)
+
+T162 — The combined first-fight result rendered “forgequake” in its recap. The fight uses the name “Forgequake”. Track display names for knockout moves in the results PR. [Observed result](qa/release-rehearsal/full99/results-390.png)

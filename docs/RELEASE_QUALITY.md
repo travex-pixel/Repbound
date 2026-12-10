@@ -135,6 +135,16 @@ Chromium simulated local time and the waiting-worker event for the overnight cas
 
 To repeat the interaction, copy the [rehearsal spec](qa/release-rehearsal/overnight/overnight-draft.spec.ts.txt) to `tests/e2e/overnight-draft.spec.ts` in the assembled checkout. Use the repository’s normal Chromium project.
 
+### Complete Chromium sweep on the overnight rehearsal
+
+The complete local Chromium run passed 78 of 78 tests in 6.6 minutes on the same build as the overnight test. All four visual comparisons passed. The four visual references were byte-identical to those in the PR 74 rehearsal. Thirty Hearth/Arena round trips and twenty boss battles kept one canvas, ten live textures and fifteen scene objects when measured back on Hearth. Three battles played through to the end at 4× speed. The WebGL context-loss test recovered and rendered subsequent frames.
+
+| Earlier checked-in journey · 390×844 | Current combined journey · 390×844 |
+|---|---|
+| ![Earlier first-fight victory recap](qa/e2e-journey-10-results.png) | ![Combined defeat recap with recovery advice](qa/release-rehearsal/full99/results-390.png) |
+
+These are different fights. The captures show the earlier and current results screens. They provide no estimate of the first-fight win rate. Visual review found a move displayed as “forgequake” in the recap. T162 tracks using its display name “Forgequake”.
+
 ## Release order for unresolved issues
 
 | Priority for review | Default behaviour and impact | Separate PR evidence or remaining gate |

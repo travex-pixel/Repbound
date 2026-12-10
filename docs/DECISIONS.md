@@ -120,3 +120,5 @@ Prioritise D-023 as P1 on the shipping branch. Losing a confirmed workout affect
 **T134 — Reuse the reviewed Hearth reference for the next rehearsal.** The rope’s 472 changed pixels occupy a region untouched by the previous reference changes. Apply that pixel difference to the PR 67 reference and compare the result with the running combined game.
 
 **T160 — Test update deferral while vitality changes.** Use a local player, a pending worker notification, an unsaved effort edit and the spring daylight-saving transition in one rehearsal. Compare the entire player save after dismissing the draft.
+
+**T161 — Keep the earlier image references for the full browser sweep.** Compare the combined application with the four images from the PR 74 rehearsal. Report comparison failures against those references before accepting any new images.

@@ -40,3 +40,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
+
+T136 — Picking a strength exercise recorded a 20 kg load even when the player entered none. A fresh-player Chromium check now records an unloaded bench press and a 35 kg squat through Forge and reload. Only the squat establishes a personal best. [Before](qa/custom-strength-before-390.png) · [After](qa/custom-strength-after-390.png)

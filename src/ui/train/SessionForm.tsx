@@ -155,7 +155,7 @@ function ExerciseEditor(props: { category: ActivityCategory; items: ExerciseSet[
           <div className="list">
             {matches.map((m) => (
               <button key={m.id} className="li" data-testid={`pick-${m.id}`} onClick={() => {
-                onChange([...items, { exerciseId: m.id, sets: 3, reps: 10, ...(category === 'strength' ? { loadKg: 20 } : {}) }]);
+                onChange([...items, { exerciseId: m.id, sets: 3, reps: 10 }]);
                 setAdding(false); setQ('');
               }}><span className="main"><b>{m.name}</b><small>{m.region}</small></span></button>
             ))}

@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**T133 — Keep missing shared URLs recoverable.** Serve the game’s missing-page message with HTTP 404 so link checkers can detect stale URLs. A native link opens the game from the same origin, including when the shell is cached and connectivity drops.

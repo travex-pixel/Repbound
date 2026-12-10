@@ -24,9 +24,9 @@ import { hashSeed } from '../core/rng';
 import { newId, type Clock } from './clock';
 
 export const BOSS_TIERS = [
-  { tier: 1 as const, name: 'Dormant', minLevel: 1 },
-  { tier: 2 as const, name: 'Awakened', minLevel: 6 },
-  { tier: 3 as const, name: 'Unbound', minLevel: 15 },
+  { tier: 1 as const, name: 'Dormant', trophy: 'Anvilheart Core', minLevel: 1 },
+  { tier: 2 as const, name: 'Awakened', trophy: 'Anvilbreaker', minLevel: 6 },
+  { tier: 3 as const, name: 'Unbound', trophy: 'Keepbanner', minLevel: 15 },
 ];
 
 export interface Derived {

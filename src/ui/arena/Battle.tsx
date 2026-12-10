@@ -9,7 +9,7 @@ import { RESULTS_DELAY_MS } from './timing';
 import { hudName, pct } from '../format';
 
 /** Full-screen battle: the canvas plays it, this HUD mirrors it. Calls onDone once, RESULTS_DELAY_MS after the fight ends (finish or Skip), so the KO reads first. */
-export function BattleView(props: { setup: BattleSetup; result: BattleResult; onDone(): void }) {
+export function BattleView(props: { setup: BattleSetup; result: BattleResult; replay: boolean; onDone(): void }) {
   const { setup, result, onDone } = props;
   const director = useDirector();
   const store = useStore();
@@ -68,7 +68,7 @@ export function BattleView(props: { setup: BattleSetup; result: BattleResult; on
           <button key={s} className={`chip ${speed === s ? 'on' : ''}`} data-sfx="none" data-testid={`speed-${s}`} aria-pressed={speed === s} onClick={() => pick(s)}>{s}×</button>
         ))}
         <span className="grow" />
-        <button className="btn small" data-testid="btn-skip" onClick={() => director.skip()}>Skip</button>
+        <button className="btn small" data-testid="btn-skip" onClick={() => director.skip()}>{props.replay ? 'Skip replay' : 'Skip'}</button>
       </div>
     </div>
   );

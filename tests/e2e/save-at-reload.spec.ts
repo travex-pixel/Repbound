@@ -18,7 +18,7 @@ async function clickAndReload(page: Page, id: string) {
   expect(await storageBackend(page)).toBe('indexeddb');
 }
 
-test('the workout and equipped reward each survive reloading in their confirmation click', async ({ page }, info) => {
+async function startPlayer(page: Page) {
   await openApp(page, { fixedClock: true });
   await page.evaluate(appearance => {
     const { store } = (window as unknown as { __REPBOUND_TEST__: { store: GameStore } }).__REPBOUND_TEST__;
@@ -26,6 +26,10 @@ test('the workout and equipped reward each survive reloading in their confirmati
     store.completeOnboarding();
   }, defaultAppearance());
   await flushStorage(page); // Only the empty starting hero is flushed explicitly.
+}
+
+test('the workout and equipped reward each survive reloading in their confirmation click', async ({ page }, info) => {
+  await startPlayer(page);
   await gotoTab(page, 'train');
   await page.getByTestId('tpl-full-body').click();
   await clickAndReload(page, 'btn-forge-it');
@@ -56,4 +60,15 @@ test('the workout and equipped reward each survive reloading in their confirmati
   expect(saved?.workouts).toHaveLength(1);
   expect(saved?.workouts[0]).toMatchObject({ durationMin: 60, source: { kind: 'manual' } });
   expect(saved?.inventory.filter(item => item.itemId === 'ember-wraps')).toHaveLength(1);
+});
+
+test('reduced motion stays on after reloading in the Settings click', async ({ page }, info) => {
+  await startPlayer(page);
+  await page.getByTestId('btn-menu').click();
+  await expect(page.getByTestId('set-rm-system')).toHaveAttribute('aria-pressed', 'true');
+  await clickAndReload(page, 'set-rm-on');
+  await page.getByTestId('btn-menu').click();
+  await page.getByTestId('set-rm-on').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('motion-reload-390.png'), animations: 'disabled' });
+  await expect(page.getByTestId('set-rm-on')).toHaveAttribute('aria-pressed', 'true');
 });

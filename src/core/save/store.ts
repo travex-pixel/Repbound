@@ -52,6 +52,19 @@ function parse(text: string | null): unknown {
   try { return JSON.parse(text); } catch { return undefined; }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** An import needs something to restore beyond defaults supplied during repair. */
+function hasPlayerData(body: unknown, save: SaveData): boolean {
+  if (!isRecord(body)) return false;
+  const hero = rawSchemaOf(body) === 0 ? body.player : body.hero;
+  return (isRecord(hero) && typeof hero.name === 'string' && hero.name.trim().length > 0)
+    || save.workouts.length > 0 || save.inventory.length > 0 || save.battles.length > 0
+    || save.templates.length > 0 || save.seenUnlocks.length > 0 || Object.keys(save.bossesDefeated).length > 0;
+}
+
 export class SaveStore {
   constructor(private readonly storage: StorageLike) {}
 
@@ -138,9 +151,7 @@ export class SaveStore {
   importJson(text: string, nowIso: string, slot?: string): ImportOutcome {
     const parsed = parse(text);
     if (parsed === undefined) return { ok: false, error: 'Not valid JSON.' };
-    const body = typeof parsed === 'object' && parsed !== null && (parsed as Record<string, unknown>).format === EXPORT_FORMAT
-      ? (parsed as Record<string, unknown>).save
-      : parsed;
+    const body = isRecord(parsed) && parsed.format === EXPORT_FORMAT ? parsed.save : parsed;
     const res = migrate(body, nowIso);
     if (!res.save) return { ok: false, error: res.error ?? 'Save could not be read.' };
     if (res.readOnly) return { ok: false, error: 'This save is from a newer version of the game and cannot be imported.' };
@@ -155,6 +166,9 @@ export class SaveStore {
         target = { ...target, workouts: kept };
         repaired.push(`${dropped} demonstration workout${dropped === 1 ? ' was' : 's were'} not imported into your own hero.`);
       }
+    }
+    if (!hasPlayerData(body, target)) {
+      return { ok: false, error: 'No hero or progress could be restored. Choose a REPBOUND save file.' };
     }
     const out = this.save(target, nowIso, { forceBackup: true });
     if (!out.ok) return { ok: false, error: out.message };

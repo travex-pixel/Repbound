@@ -168,9 +168,33 @@ describe('SaveStore', () => {
     expect(imp.ok).toBe(true);
     expect(other.load('player', NOW)?.save).toEqual({ ...s, updatedAt: at(5) });
     expect(other.importJson('not json', NOW)).toMatchObject({ ok: false });
-    expect(other.importJson('{"hello":1}', NOW)).toMatchObject({ ok: true }); // unversioned objects are repaired, not trusted
     expect(other.importJson('[1,2]', NOW)).toMatchObject({ ok: false });
     expect(store.exportJson('nope', NOW)).toBeNull();
+  });
+
+  it('rejects unrelated files without changing the player or rotating the backup', () => {
+    const { store, mem } = mk();
+    const s = newSave('player', hero, NOW);
+    store.save(s, at(0));
+    store.save({ ...s, workouts: [workout('w1')] }, at(100));
+    const before = mem.dump();
+    const inputs = [
+      {}, { hello: 1 }, { schema: 1 }, { schema: 1, workouts: ['broken'] },
+      { format: 'repbound-save', save: {} },
+      { schema: 1, workouts: [{ ...workout('demo'), source: { kind: 'demo' } }] },
+    ];
+    for (const input of inputs) {
+      expect(store.importJson(JSON.stringify(input), at(200), 'player')).toMatchObject({ ok: false });
+      expect(mem.dump()).toEqual(before);
+    }
+  });
+
+  it('still imports unversioned legacy heroes and recoverable workout-only saves', () => {
+    const { store } = mk();
+    const old = store.importJson(JSON.stringify({ player: { name: 'Legacy' } }), NOW);
+    expect(old).toMatchObject({ ok: true, save: { hero: { name: 'Legacy' } } });
+    const partial = store.importJson(JSON.stringify({ schema: 1, workouts: [workout('kept')] }), NOW);
+    expect(partial).toMatchObject({ ok: true, save: { workouts: [{ id: 'kept' }] } });
   });
 
   it('a demo save imported into the player slot keeps none of its demonstration workouts', () => {

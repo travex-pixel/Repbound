@@ -142,14 +142,19 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
       <Sheet open={mode?.kind === 'edit'} onClose={close} title="Edit session" initial="full" testid="edit-sheet"
         footer={mode?.kind === 'edit' && (
           <div className="stack tight">
-            <p className="fine muted">Rewards will be recalculated.</p>
+            <p className="fine muted" role="status">{confirmDelete ? 'Delete this session and recalculate its rewards?' : 'Rewards will be recalculated.'}</p>
             <div className="row">
               {confirmDelete ? (
-                <button className="btn danger grow" data-testid="btn-delete-confirm" onClick={() => remove(mode.workout)}>Yes, delete</button>
+                <>
+                  <button className="btn grow" onClick={() => setConfirmDelete(false)}>Keep editing</button>
+                  <button className="btn danger grow" data-testid="btn-delete-confirm" onClick={() => remove(mode.workout)}>Delete session</button>
+                </>
               ) : (
-                <button className="btn danger" data-testid="btn-delete" aria-label="Delete session" onClick={() => setConfirmDelete(true)}><IconTrash width={20} height={20} /></button>
+                <>
+                  <button className="btn danger" data-testid="btn-delete" aria-label="Delete session" onClick={() => setConfirmDelete(true)}><IconTrash width={20} height={20} /></button>
+                  <button className="btn primary grow" data-sfx="confirm" data-testid="btn-save-edit" onClick={() => saveEdit(mode.workout, mode.draft)}>Save changes</button>
+                </>
               )}
-              <button className="btn primary grow" data-sfx="confirm" data-testid="btn-save-edit" onClick={() => saveEdit(mode.workout, mode.draft)}>Save changes</button>
             </div>
           </div>
         )}>

@@ -1,0 +1,77 @@
+diff --git a/.harness/state.json b/.harness/state.json
+index d81738c7c7d2e8509af4960df1f231f7f763b2b4..1af77954ad24634c621f9e39ddcc05e3e919ec44 100644
+--- a/.harness/state.json
++++ b/.harness/state.json
+@@ -225,6 +225,14 @@
+       "deps": [],
+       "owner": "",
+       "notes": "PR #1. Two captures and a capture on a fresh production build matched byte for byte. 1200×630, 113848 bytes. Wide and centre-square crops inspected at 390×844. 594 unit tests and Chromium offline spec passed. Messaging-app acceptance remains open in T38."
++    },
++    {
++      "id": "T74",
++      "title": "Implement T39 gesture retries and Settings audio diagnostic",
++      "status": "done",
++      "deps": [],
++      "owner": "",
++      "notes": "PR #2. Both Chromium Settings sound cases passed, including zero-volume guidance and re-enabling at 1%. Typecheck, lint, 593 unit tests and webpack production build passed. T39 remains open for the Galaxy S23."
+     }
+   ],
+   "failed": [],
+@@ -275,7 +283,7 @@
+   "attempts": {},
+   "seq": {
+     "A": 8,
+-    "T": 73,
++    "T": 74,
+     "D": 5,
+     "R": 0
+   },
+diff --git a/AGENTS.md b/AGENTS.md
+index d2cd1097d6902b21f0818e8f5281a9acce7f6f60..9b380d073b1e0902a9e294f267abe92a9dfabed9 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -511,6 +511,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
+ ### Partial
+
+ - **T38 social preview.** The generator captures a fixed title-scene animation frame. Regenerate the wide card with `npm run og:image -- <local-production-url>`. The owner still needs to verify the three messaging apps.
++- **T39 Android audio.** Gesture retries, foreground recovery and a Settings playback check are implemented. At zero in-game volume, Settings explains how to enable the playback check. Fresh launch and return from background on the owner’s Galaxy S23 in Chrome remain NOT VERIFIED.
+
+ - **T36 server hardening.** The SQL side is done (migration 0002). Not done:
+   - the edge functions do not yet call the new SQL functions or `sanitizeHeroConfig`, and
+@@ -528,8 +529,6 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
+
+ ### Planned (not started)
+
+-- **T39 sound on Android.** The owner reports no sound on Android on the live site. Not yet reproduced or
+-  diagnosed. Spec and leads in section 12.
+ - **T34 customisation UI:**
+   - character creation and an appearance editor for frame, face features, hairstyle, skin, hair and eye
+     colour, build, height and training wear;
+@@ -554,7 +553,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
+ ## 10. Outstanding priorities (in order)
+
+ 1. **T38 link preview** (section 11). Check the PR preview and the centre-square crop, then confirm Messenger, Messages and WhatsApp on device.
+-2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.
++2. **T39 sound on Android** (section 12). Await Galaxy S23 preview checks at a nonzero in-game volume.
+ 3. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
+    history must be unmistakable in the hero's body. Add a contact-sheet test or e2e screenshot of the six
+    builds on both frames, and judge it at real phone scale.
+@@ -620,7 +619,7 @@ crisp preview image of the real game, the title and a one-line description.
+
+ ## 12. Sound on Android (T39)
+
+-**Report (owner, 2026-12-09):** sound does not work on Android on https://repbound.vercel.app. Not yet known:
++**Report (owner, 2026-12-09):** sound does not work on Android on https://repbound.vercel.app. The owner subsequently confirmed Chrome on a Galaxy S23, silent from first launch with media volume up. Original questions included
+ which browser (Chrome, Samsung Internet, or the in-app browser of WhatsApp or Messenger), whether it is
+ silent from the start or goes silent after switching apps or locking the screen, and whether the phone's
+ media volume (not the ringer) was up. Ask the owner these first.
+diff --git a/docs/DECISIONS.md b/docs/DECISIONS.md
+index b7dd7631a6d9945e1e6766fb2ca9d51c1f87f268..baad24289c6918f1b6a8f94f05ec7a644e40fce4 100644
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -110,3 +110,5 @@ duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them
+ `framing.ts` names the CSS rule, so a change to one must change both.
+
+ **Social sharing (T38).** The canonical metadata points to production. The smoke check requests the same image path from the deployment under test so a PR can validate its own assets. The card uses the real title scene at integer scale with room for a square crop. The capture script holds animation frames during initial loading, then advances the game by a fixed interval.
++
++**Android audio recovery (T39).** Retry audio on activating gestures and when returning to the page. The Settings playback check uses the shared player and honours the sound and volume preferences. At zero in-game volume, Settings disables the playback check and tells the player how to enable it. Real-device acceptance is tracked in D-025.

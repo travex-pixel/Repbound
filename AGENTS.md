@@ -548,7 +548,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 - **T29 second creative review** (independent reviewers score the build 1–10) and **T15 quality assault**
   (playtest, design, accessibility and security review; fixes).
 - **T16 final executive report.**
-- **T169 sharing and sound rehearsal.** The combined T38/T39 build produced a signal after a suspended context resumed. The first touch produced a signal with both audio implementations. See the release audit for the three documentation conflicts and the outstanding device checks.
+- **T169 sharing and sound rehearsal.** The combined T38/T39 build produced a signal after a suspended context resumed. The first touch produced a signal with both audio implementations. The release audit links the tested three-file resolution and lists the outstanding device checks.
 
 - **T162 replay check:** The combined Friends and Arena rehearsal shows Forgequake in the recap and preserves a saved rivalry record during replay. See the 390×844 evidence in the release audit.
 - **T161 Chromium sweep:** The complete suite on the overnight rehearsal build is recorded in `docs/RELEASE_QUALITY.md` with the visual references used.

@@ -17,11 +17,11 @@ export function orderByCloseness<T extends Pick<RivalSummary, 'level' | 'name'>>
   });
 }
 
-/** Short words for the list: 'Even match', '22 levels ahead', '3 levels behind'. */
+/** The rival list compares levels before the player picks a duel mode. */
 export function gapWords(gap: number): string {
   const n = Math.abs(gap);
-  if (n <= 2) return 'Even match';
-  return `${n} levels ${gap > 0 ? 'ahead' : 'behind'}`;
+  if (n === 0) return 'Same level';
+  return `${n} ${n === 1 ? 'level' : 'levels'} ${gap > 0 ? 'ahead' : 'behind'}`;
 }
 
 /** The advice for the compare sheet, or null when a Friendly duel is a fair fight. */

@@ -109,4 +109,4 @@ fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cos
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
 
-**Social sharing (T38).** The canonical metadata points to production. The smoke check requests the same image path from the deployment under test so a PR can validate its own assets. The card uses the real title scene at integer scale with room for a square crop.
+**Social sharing (T38).** The canonical metadata points to production. The smoke check requests the same image path from the deployment under test so a PR can validate its own assets. The card uses the real title scene at integer scale with room for a square crop. The capture script holds animation frames during initial loading, then advances the game by a fixed interval.

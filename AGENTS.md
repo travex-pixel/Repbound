@@ -510,7 +510,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ### Partial
 
-- **T38 social preview.** Regenerate the wide card with `npm run og:image -- <local-production-url>`. The owner still needs to verify the three messaging apps.
+- **T38 social preview.** The generator captures a fixed title-scene animation frame. Regenerate the wide card with `npm run og:image -- <local-production-url>`. The owner still needs to verify the three messaging apps.
 
 - **T36 server hardening.** The SQL side is done (migration 0002). Not done:
   - the edge functions do not yet call the new SQL functions or `sanitizeHeroConfig`, and
@@ -553,7 +553,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ## 10. Outstanding priorities (in order)
 
-1. **T38 link preview** (section 11). Check the PR preview, then confirm Messenger, Messages and WhatsApp on device.
+1. **T38 link preview** (section 11). Check the PR preview and the centre-square crop, then confirm Messenger, Messages and WhatsApp on device.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.
 3. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
    history must be unmistakable in the hero's body. Add a contact-sheet test or e2e screenshot of the six

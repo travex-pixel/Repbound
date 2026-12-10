@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T21:07Z",
+  "updated": "2026-12-10T02:46Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -224,7 +224,7 @@
       "status": "done",
       "deps": [],
       "owner": "",
-      "notes": "PR #1. Production smoke passed locally, 594 unit tests passed; messaging-app acceptance remains open in T38."
+      "notes": "PR #1. Two captures and a capture on a fresh production build matched byte for byte. 1200×630, 113848 bytes. Wide and centre-square crops inspected at 390×844. 594 unit tests and Chromium offline spec passed. Messaging-app acceptance remains open in T38."
     }
   ],
   "failed": [],

@@ -41,4 +41,4 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
 
-T38 shared links previously lacked a preview image. The PR supplies metadata and PNG assets. Messenger, Messages and WhatsApp previews remain NOT VERIFIED until device checks.
+T38 shared links previously lacked a preview image. The PR supplies metadata and PNG assets. Card generation used to capture different campfire frames on consecutive runs. It now starts animation after the title and fonts load. Messenger, Messages and WhatsApp previews remain NOT VERIFIED until device checks.

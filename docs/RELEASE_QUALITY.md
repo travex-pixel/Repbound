@@ -83,6 +83,18 @@ With these references in a disposable test checkout, the full production-mode Ch
 
 These references are available for the owner’s merge review. The live test references in this audit branch still belong to the default revision. The hosted CI artifact inspection tracked by T106 and physical-device checks remain open.
 
+## Combined check through PR 74
+
+The local rehearsal added the Hut rope, Studio image checks and navigation, browser annotations, and the offline and missing-page changes to the previous application checkout. The [seven PR revisions](qa/release-rehearsal/pr74/heads.tsv) identify the inputs. The release rehearsal combines the application and tests locally. Each PR still needs its documentation and ledger changes reconciled when merged.
+
+The Hut rope changes 472 pixels within a 22×44 px rectangle starting at (104, 324). Those pixels do not overlap the outfit and shortcut changes from the previous release check. The two 390×844 Hearth references show the update. [Before](qa/release-rehearsal/pr67/hearth.png) · [After](qa/release-rehearsal/pr74/hearth.png) · [In-game capture](qa/release-rehearsal/pr74/hearth-in-game.png)
+
+Typecheck, lint, asset validation, 639 unit tests and both production builds passed. The balance lab passed 76/76 tolerances across 60,264 battles. The production smoke command passed all ten checks with test hooks disabled. The hooks-enabled build supplied the deterministic browser journey tests.
+
+The full Chromium run passed 60/61 in 7.1 minutes, including all four visual checks and the 20-battle stress test. The remaining assertion expected Shift+Tab from Close to land on Import save. In the combined Settings screen, the final action was the new Artist Studio link and it correctly received focus. After updating PR 45’s regression to check the last button or link, the targeted test passed on both the combined build and the standalone PR. [Test correction and keyboard screenshots](https://github.com/travex-pixel/Repbound/pull/45/commits/601fa0c)
+
+The local rehearsal used Chromium. Hosted combined behaviour, physical Galaxy S23 sound, native share cards and combined WebKit remain NOT VERIFIED.
+
 ## Returning player across a release update
 
 A fresh production build of default `336edb6` and the combined application through PR 66 ran behind the same local origin. Both had test hooks disabled. A fresh Chromium profile at 390×844 created a hero, logged the Full body template in the player slot, equipped the Forge reward, completed a boss fight and chose Reduced motion → On. After a settled write and reload, Settings → Export save contained one workout, one battle, equipped gear and the saved motion preference.

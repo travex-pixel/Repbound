@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-10T00:41Z",
+  "updated": "2026-12-10T01:17Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -249,6 +249,14 @@
       "deps": [],
       "owner": "qa",
       "notes": "Combined source through PR 67: 639 units, 76/76 balance tolerances, 10/10 hooks-off smoke checks, 56/56 Chromium cases using inspected references in a disposable checkout. Local WebKit download returned HTTP 403."
+    },
+    {
+      "id": "T134",
+      "title": "Rehearse the combined missing-page, offline and Studio changes through PR 74",
+      "status": "done",
+      "deps": [],
+      "owner": "qa",
+      "notes": "Combined production builds, 639 units, 76/76 balance tolerances, assets and 10/10 hooks-off smoke passed. Full Chromium 60/61; the corrected focus regression then passed in combined and standalone Settings. Four visual checks passed with the composed Hut reference."
     }
   ],
   "failed": [],
@@ -299,7 +307,7 @@
   "attempts": {},
   "seq": {
     "A": 8,
-    "T": 126,
+    "T": 134,
     "D": 5,
     "R": 0
   },

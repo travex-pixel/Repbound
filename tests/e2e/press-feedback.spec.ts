@@ -29,3 +29,27 @@ test('nav, session tiles and speed choices show a stationary press cue', async (
   await page.getByTestId('btn-menu').click();
   await press(page, page.getByTestId('set-speed-1'));
 });
+
+test.describe('touch press feedback', () => {
+  test.use({ hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+
+  test('holding a workout highlights it and cancelling restores the tile', async ({ page, context }) => {
+    await page.goto('/');
+    await page.getByTestId('btn-demo').tap();
+    await page.getByTestId('tab-train').tap();
+    const tile = page.getByTestId('tpl-full-body');
+    await tile.scrollIntoViewIfNeeded();
+    const bounds = (await tile.boundingBox())!;
+    const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+    const resting = await tile.evaluate(el => getComputedStyle(el).boxShadow);
+    const input = await context.newCDPSession(page);
+    await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    await expect(tile).not.toHaveCSS('box-shadow', resting);
+    await expect(page.getByTestId('confirm-sheet')).toHaveCount(0);
+    await input.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await expect(tile).toHaveCSS('box-shadow', resting);
+    await expect(page.getByTestId('confirm-sheet')).toHaveCount(0);
+    await tile.tap();
+    await expect(page.getByTestId('confirm-sheet')).toBeVisible();
+  });
+});

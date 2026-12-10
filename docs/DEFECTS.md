@@ -41,4 +41,4 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
 
-**T80 — Press feedback.** Tapping a session tile, choice chip or tab previously gave no visible acknowledgement until release. These controls now have a held state independent of the selected state.
+**T80 — Press feedback.** Tapping a session tile, choice chip or tab previously gave no visible acknowledgement until release. The original mouse check passed, but eight Chromium touch holds produced no gold edge within 500 ms. The touch regression now covers the held tile, cancellation and a subsequent tap. [Before](qa/touch-tile-before-390.png) · [After](qa/touch-tile-after-390.png)

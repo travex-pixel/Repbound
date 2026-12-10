@@ -38,6 +38,31 @@ export function GameApp(props: GameAppProps) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Touch browsers can defer :active until release while deciding whether a gesture scrolls.
+    let held: HTMLButtonElement | null = null;
+    const clear = () => {
+      held?.removeAttribute('data-touch-held');
+      held = null;
+    };
+    const down = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch' || !event.isPrimary) return;
+      clear();
+      held = event.target instanceof Element ? event.target.closest('.app button:enabled') : null;
+      held?.setAttribute('data-touch-held', '');
+    };
+    const end = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' && event.isPrimary) clear();
+    };
+    const controller = new AbortController();
+    const options = { capture: true, passive: true, signal: controller.signal };
+    window.addEventListener('pointerdown', down, options);
+    window.addEventListener('pointerup', end, options);
+    window.addEventListener('pointercancel', end, options);
+    window.addEventListener('blur', clear, options);
+    return () => { controller.abort(); clear(); };
+  }, []);
+
+  useEffect(() => {
     if (!host.current) return;
     director.mount(host.current);
     return () => director.destroy();

@@ -34,7 +34,7 @@ export function FriendsScreen({ rivals, onChallenge }: FriendsProps) {
     if (out) { setSel(null); setView({ kind: 'battle', setup: out.record.setup, result: out.result, outcome: out, record: out.record }); }
   };
   if (view.kind === 'battle') {
-    return <BattleView setup={view.setup} result={view.result}
+    return <BattleView setup={view.setup} result={view.result} replay={view.outcome === null}
       onDone={() => setView({ ...view, kind: 'results' })} />;
   }
   if (view.kind === 'results') return <Results view={view} onboarding={false} onClose={() => setView({ kind: 'idle' })} />;

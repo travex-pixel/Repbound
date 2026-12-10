@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useDirector, useGame, useStore } from '../../state/react';
+import { BOSS_TIERS } from '../../state/store';
 import { getLastScene } from '../hooks';
 import { ATTRIBUTES, EQUIP_SLOTS, FAMILIES, type EquipSlot } from '../../core/types';
 import { ARCHETYPE_TABLE } from '../../core/character/archetype';
@@ -110,7 +111,9 @@ function AttributesTab() {
 }
 
 function PathTab() {
-  const p = useGame().derived!.progress;
+  const g = useGame();
+  const p = g.derived!.progress;
+  const trophies = BOSS_TIERS.filter(({ tier }) => g.save!.bossesDefeated[`anvilheart:${tier}`]);
   const titles = ARCHETYPE_TABLE[p.archetype.id].titles;
   const tiers = RULES.familyTiers;
   const nextStage = p.stage < 3 ? STAGE_LEVELS[p.stage + 1] : null;
@@ -132,6 +135,16 @@ function PathTab() {
           </div>
         ))}
       </div>
+      {trophies.length > 0 && (
+        <section aria-label="Hearth trophies" className="stack tight">
+          <h3 className="label">Hearth trophies</h3>
+          {trophies.map(({ tier, name, trophy }) => (
+            <div className="row between" key={tier}>
+              <b className="gold">{trophy}</b><span className="fine muted">{name} Anvilheart</span>
+            </div>
+          ))}
+        </section>
+      )}
       <span className="label">Focus</span>
       {FAMILIES.map((f) => {
         const tier = p.familyTier[f];

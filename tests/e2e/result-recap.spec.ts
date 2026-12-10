@@ -38,3 +38,30 @@ test('the replay names Forgequake when it ends the fight', async ({ page }, info
   await page.screenshot({ path: info.outputPath('finisher.png'), animations: 'disabled' });
   await expect(recap).toContainText('won with Forgequake');
 });
+
+test('the balanced duel tip leads to tactics and the next duel uses the choice', async ({ page }, info) => {
+  await bootDemo(page, { fixedClock: true });
+  await gotoTab(page, 'friends');
+  const rival = page.getByTestId('rival-list').getByRole('button').first();
+  const challenge = page.getByTestId('btn-challenge-balanced');
+  await rival.click();
+  await challenge.click();
+  await page.getByTestId('btn-skip').click();
+  const tip = page.getByTestId('training-tip');
+  await expect(tip).toBeVisible();
+  await page.screenshot({ path: info.outputPath('duel-tip.png'), animations: 'disabled' });
+  await expect(tip).toContainText('tap your hero’s name and open Abilities');
+  await page.getByTestId('btn-results-done').click();
+  await page.getByTestId('hud-hero').click();
+  await page.getByRole('tab', { name: 'Abilities' }).click();
+  await page.getByRole('button', { name: 'Defensive', exact: true }).click();
+  await page.getByTestId('character-sheet-close').click();
+  await rival.click();
+  await challenge.click();
+  await expect(page.getByTestId('battle-overlay')).toBeVisible();
+  const setup = await page.evaluate(() =>
+    (window as unknown as { __REPBOUND_TEST__: { store: GameStore } }).__REPBOUND_TEST__.store.getState().save?.battles.at(-1)?.setup
+  );
+  expect(setup?.mode).toBe('balanced');
+  expect(setup?.a.loadout.tactic).toBe('defensive');
+});

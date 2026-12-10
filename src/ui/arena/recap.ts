@@ -31,7 +31,7 @@ export function battleRecap(result: BattleResult, setup: BattleSetup) {
 }
 
 export function trainingTip(result: BattleResult, setup: BattleSetup) {
-  if (setup.mode === 'balanced') return 'Balanced rivals share a stat budget. Try a different tactic in Prepare.';
+  if (setup.mode === 'balanced') return 'Balanced rivals share a stat budget. To change tactics, tap your hero’s name and open Abilities.';
   if (result.events.some(event => event.type === 'stamina-low' && event.actor === 'a')) {
     return 'Your hero ran low on stamina. A run or ride builds Endurance for longer fights.';
   }

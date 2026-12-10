@@ -31,6 +31,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | D-024 | P3 | live smoke test (`npm run smoke:prod` on https://repbound.vercel.app), 390×844 | On a defeat, the hero's knocked-out pose lies partly off the left edge of the screen | Open | `docs/qa/live-defeat-390.png` |
 | D-025 | P1 | owner report, live site on Android | No sound on Android | Open, not reproduced (an emulated Pixel 7 in headless Chromium reaches `running`). Leads: audio unlocks only once, on the first touch `pointerdown`, which Android may not treat as a gesture; nothing resumes the AudioContext after backgrounding (`SfxPlayer.resume()` has no callers). Spec: AGENTS.md section 12 (T39) | Needs the owner's phone: browser, whether it is silent from the start or only after switching apps, media volume |
 | T162 | P3 | Combined first-fight result and seeded replay | The recap printed “forgequake” for Forgequake and used lowercase words for named abilities. | Fixed. Boss and ability finishers use their display names. | `tests/unit/battle-recap.test.ts` and `tests/e2e/result-recap.spec.ts` |
+| T163 | P3 | Balanced duel result on Friends | The tip sent players to Prepare, an Arena control absent from Friends. | The tip names the hero header and Abilities tab. | `tests/e2e/result-recap.spec.ts` follows the route and checks the next recorded duel setup. |
 
 ## Verification that is blocked (not defects)
 

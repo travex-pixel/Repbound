@@ -117,10 +117,6 @@ export function SessionForm(props: { draft: Draft; onChange(d: Draft): void; hid
   );
 }
 
-function exerciseSearchKey(text: string) {
-  return text.toLowerCase().replace(/[\s'’‐‑–-]+/g, '');
-}
-
 function ExerciseEditor(props: { category: ActivityCategory; items: ExerciseSet[]; onChange(e: ExerciseSet[]): void }) {
   const { category, items, onChange } = props;
   const [adding, setAdding] = useState(false);
@@ -179,4 +175,8 @@ function ExerciseEditor(props: { category: ActivityCategory; items: ExerciseSet[
       )}
     </div>
   );
+}
+
+function exerciseSearchKey(text: string) {
+  return text.toLowerCase().replace(/[\s'’‐‑–-]+/g, '');
 }

@@ -31,6 +31,10 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | D-024 | P3 | live smoke test (`npm run smoke:prod` on https://repbound.vercel.app), 390×844 | On a defeat, the hero's knocked-out pose lies partly off the left edge of the screen | Open | `docs/qa/live-defeat-390.png` |
 | D-025 | P1 | owner report, live site on Android | No sound on Android | Open, not reproduced (an emulated Pixel 7 in headless Chromium reaches `running`). Leads: audio unlocks only once, on the first touch `pointerdown`, which Android may not treat as a gesture; nothing resumes the AudioContext after backgrounding (`SfxPlayer.resume()` has no callers). Spec: AGENTS.md section 12 (T39) | Needs the owner's phone: browser, whether it is silent from the start or only after switching apps, media volume |
 
+### T108 — Rival history on Friends
+
+The old comparison showed only wins and losses and required a trip to Arena history for a replay. The sheet now includes draws and opens the latest retained duel with the selected practice rival. The browser regression challenges Mara twice, watches the stored Balanced fight, returns to Friends and compares the complete save before and after replay. A second case loads mixed-version history. The original button offered an incompatible replay. The corrected sheet explains the rules change and counts both results.
+
 ## Verification that is blocked (not defects)
 
 | What | Why | Status |

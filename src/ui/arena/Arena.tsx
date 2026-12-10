@@ -63,6 +63,7 @@ export function ArenaScreen({ onboarding, onFinish }: { onboarding?: boolean; on
   const f = forecasts[tier - 1];
   const info = BOSS_TIERS[tier - 1];
   const locked = level < info.minLevel;
+  const tierCleared = defeated(tier);
   const dropId = `anvilheart:${tier}`;
   const drop = allItems().find((i) => i.unlock.kind === 'boss' && i.unlock.bossId === dropId);
   const battles = [...save.battles].reverse().slice(0, 10);
@@ -89,12 +90,13 @@ export function ArenaScreen({ onboarding, onFinish }: { onboarding?: boolean; on
             ) : (
               <>
                 {f && <p data-testid="forecast"><b>{trialWords(f.winRate)}</b> <span className="muted">· {trialMood(f.winRate)}</span></p>}
-                {defeated(tier) && <p className="jade row" data-testid="defeated-badge"><IconCheck width={18} height={18} />Defeated</p>}
+                {tierCleared && <p className="jade row" data-testid="defeated-badge"><IconCheck width={18} height={18} />Defeated</p>}
               </>
             )}
             {drop && (
-              <p className="fine">First victory: <b>{drop.name}</b> <Item rarity={drop.rarity} />
-                <span className="num muted"> {Object.entries(drop.stats).map(([k, v]) => statText(k, v as number)).join(' ')}</span></p>
+              <p className="fine">{tierCleared ? 'Tier reward' : 'First victory'}: <b>{drop.name}</b> <Item rarity={drop.rarity} />
+                <span className="num muted"> {Object.entries(drop.stats).map(([k, v]) => statText(k, v as number)).join(' ')}</span>
+                {tierCleared && <><br />Rematches give no additional gear.</>}</p>
             )}
             {onboarding ? (
               <button className="btn primary block" data-sfx="confirm" data-testid="btn-fight" disabled={locked} onClick={fight}>Fight</button>

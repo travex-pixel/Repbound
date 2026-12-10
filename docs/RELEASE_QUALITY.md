@@ -107,6 +107,34 @@ With the old app still open, the local server switched to the candidate. A brows
 
 Two earlier trials clarify the timing. An immediate reload on default lost the reduced-motion setting before any upgrade. The successful runs allowed 1.5 seconds after changing the setting, then checked the exported value on the old build. In another trial a new tab still served the old Hearth during the 30-second observation window. The successful service-worker trial explicitly tapped Update. Automatic update discovery time, an installed mobile PWA and a hosted rollout remain NOT VERIFIED.
 
+## Overnight workout draft and pending update
+
+This T160 rehearsal applies five feature revisions to the previous local save-and-workout rehearsal checkout. It exercises their interactions on production base `336edb6`. The application and tests were assembled locally. Combining the production smoke runner required retaining both PR 38’s HTTP error check for icons and PR 97’s console resource paths.
+
+| PR | Revision | Change |
+|---|---|---|
+| [#95](https://github.com/travex-pixel/Repbound/pull/95) | [a968c16](https://github.com/travex-pixel/Repbound/commit/a968c169e54d537a4fd97935f1d8536d7385fc78) | Defer update prompts |
+| [#96](https://github.com/travex-pixel/Repbound/pull/96) | [ca2569c](https://github.com/travex-pixel/Repbound/commit/ca2569c111b6e02bc6b0075c62e5037a1a389bad) | Name exercise controls |
+| [#97](https://github.com/travex-pixel/Repbound/pull/97) | [14b4acb](https://github.com/travex-pixel/Repbound/commit/14b4acb709653d5d44437b66da83d228f7b5cf29) | Include resource paths in smoke errors |
+| [#98](https://github.com/travex-pixel/Repbound/pull/98) | [7378328](https://github.com/travex-pixel/Repbound/commit/7378328775e656059172c7435c5bba3668c110d0) | Name the outgoing ability |
+| [#99](https://github.com/travex-pixel/Repbound/pull/99) | [32d938e](https://github.com/travex-pixel/Repbound/commit/32d938e4b8df312dbe608ea39b34e4507a7bdd04) | Refresh vitality when the day changes |
+
+A test player logged a walk on Saturday morning in Los Angeles. On Sunday the player opened the saved workout, selected Easy and left the draft open. The test dispatched the waiting-worker event and advanced Chromium’s clock across the 23-hour spring transition. On default, the update covered the editor and the badge still read Energised. The comparison below uses the same synthetic player and clock on each build.
+
+| Default · 390×844 | Local candidate · 390×844 |
+|---|---|
+| ![Pending update over a workout draft after midnight](qa/release-rehearsal/overnight/before-390.png) | ![Workout draft after midnight with updated vitality](qa/release-rehearsal/overnight/after-390.png) |
+
+On the candidate the badge advanced to Rested, Easy stayed selected and the update waited until the editor closed. Dismissing the pending update left the complete save equal to its initial value. The two inspected screenshots also show the exact-duration and optional-distance controls already present in this rehearsal.
+
+Typecheck, lint and all 644 unit tests passed in the combined checkout. Both production-mode builds passed. The hooks-off smoke completed all ten steps with zero page errors, console errors or failed requests. Nine focused Chromium cases passed across the overnight draft, the Train day boundary, Hearth vitality, loadout swaps, exercise labels, deferred updates, read-only Settings and keyboard focus.
+
+Six additional Chromium cases passed for device writer ownership, temporary play, practice isolation and immediate save persistence.
+
+Chromium simulated local time and the waiting-worker event for the overnight case. A real service worker handled the offline reload in production smoke. Hosted combined behaviour, native overnight suspension and physical phone audio remain NOT VERIFIED.
+
+To repeat the interaction, copy the [rehearsal spec](qa/release-rehearsal/overnight/overnight-draft.spec.ts.txt) to `tests/e2e/overnight-draft.spec.ts` in the assembled checkout. Use the repository’s normal Chromium project.
+
 ## Release order for unresolved issues
 
 | Priority for review | Default behaviour and impact | Separate PR evidence or remaining gate |

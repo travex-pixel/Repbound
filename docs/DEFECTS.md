@@ -48,3 +48,5 @@ T123 also observed a default-build immediate reload reverting Reduced motion fro
 T126 reconciled the two binary reference conflicts in the local combined build. Title, Hearth and frozen battle matched previously reviewed branch references. Arena also needed the split mantle and the new Train glyph. Hosted-run image inspection (T106) is still open. [Evidence](RELEASE_QUALITY.md#resolving-the-image-files)
 
 T134 extends the local release rehearsal through the Studio, offline and missing-page changes. Hosted combined acceptance, physical-device audio and native share cards remain open. [Release evidence](RELEASE_QUALITY.md#combined-check-through-pr-74)
+
+T160 reproduced the overlap between a pending update and a workout draft held across local midnight on default. The release rehearsal records the combined result and the outstanding real-device check. [Overnight draft evidence](RELEASE_QUALITY.md#overnight-workout-draft-and-pending-update)

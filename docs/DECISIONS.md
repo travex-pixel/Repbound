@@ -118,3 +118,5 @@ Prioritise D-023 as P1 on the shipping branch. Losing a confirmed workout affect
 **Visual reference conflicts (T126).** For the combined rehearsal, compose pixel changes against the same default image. Inspect residuals against the rendered game before accepting a changed region. The reference files in the release audit document the exact branch combination tested.
 
 **T134 — Reuse the reviewed Hearth reference for the next rehearsal.** The rope’s 472 changed pixels occupy a region untouched by the previous reference changes. Apply that pixel difference to the PR 67 reference and compare the result with the running combined game.
+
+**T160 — Test update deferral while vitality changes.** Use a local player, a pending worker notification, an unsaved effort edit and the spring daylight-saving transition in one rehearsal. Compare the entire player save after dismissing the draft.

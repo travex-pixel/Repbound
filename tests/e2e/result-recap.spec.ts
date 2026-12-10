@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { bossCombatant } from '../../src/core/combat/stats';
+import type { GameStore } from '../../src/state/store';
+import { attrs, hero, setupOf } from '../unit/combat-helpers';
 import { bootDemo, gotoTab } from './helpers';
 
 test('results explain the outcome and keep battle stats available', async ({ page }) => {
@@ -17,4 +20,21 @@ test('results explain the outcome and keep battle stats available', async ({ pag
   await expect(stats.getByText('Counters')).toBeVisible();
   await card.getByTestId('btn-results-done').click();
   await expect(card).toHaveCount(0);
+});
+
+test('the replay names Forgequake when it ends the fight', async ({ page }, info) => {
+  await bootDemo(page, { fixedClock: true });
+  const fighter = hero('Rowan', attrs(8, 6, 4, 4, 4, 4), 2, { abilities: [], tactic: 'measured' });
+  const fight = setupOf(fighter, bossCombatant('anvilheart', 1), 5, 'boss');
+  const id = await page.evaluate(setup => {
+    const { store } = (window as unknown as { __REPBOUND_TEST__: { store: GameStore } }).__REPBOUND_TEST__;
+    return store.fightOpponent(setup, setup.b.name, true).record.id;
+  }, fight);
+  await gotoTab(page, 'arena');
+  await page.getByTestId(`btn-replay-${id}`).click();
+  await page.getByTestId('btn-skip').click();
+  const recap = page.getByTestId('battle-recap');
+  await expect(recap).toBeVisible();
+  await page.screenshot({ path: info.outputPath('finisher.png'), animations: 'disabled' });
+  await expect(recap).toContainText('won with Forgequake');
 });

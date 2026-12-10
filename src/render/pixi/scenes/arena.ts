@@ -2,6 +2,7 @@
 // Battles are played from the simulator's event log; the canvas never decides an outcome.
 import { Container } from 'pixi.js';
 import type { BattleEvent, BattleResult, BattleSetup, HeroLook } from '../../../core/types';
+import { BOSS_MOVE_NAMES } from '../../../core/combat/boss';
 import { SIM_TICK_HZ } from '../../../core/types';
 import { createArena, type Arena } from '../../env/arena';
 import { DEATH_SECONDS, type BossClip } from '../../boss/anvilheart';
@@ -67,7 +68,6 @@ export function koHold(bossDefeated: boolean, reduced: boolean): number {
   return reduced ? 0.8 : 2.0;
 }
 
-const BOSS_MOVE: Record<string, string> = { hammerfall: 'Hammerfall', sweep: 'Sweep', runebolt: 'Runebolt', forgequake: 'Forgequake', barrage: 'Barrage' };
 const LANE: Record<string, number> = { hammerfall: 46, sweep: 64, runebolt: 999, forgequake: 999, barrage: 54 };
 
 export class ArenaScene implements PixiScene {
@@ -299,7 +299,7 @@ export class ArenaScene implements PixiScene {
 
   private bossMove(e: BattleEvent): string | null {
     const m = (e.move ?? '').replace(/^boss\./, '');
-    return BOSS_MOVE[m] ? m : null;
+    return BOSS_MOVE_NAMES.has(m) ? m : null;
   }
 
   private handle(e: BattleEvent): void {
@@ -329,7 +329,7 @@ export class ArenaScene implements PixiScene {
           if (mv) {
             const strike = this.findNext(e, 'strike');
             const simDur = strike ? (strike.t - e.t) / SIM_TICK_HZ : 1;
-            const clip = `windup${BOSS_MOVE[mv]}` as BossClip;
+            const clip = `windup${BOSS_MOVE_NAMES.get(mv)}` as BossClip;
             const authored = me.rig.durationOf(clip);
             // Barrage telegraphs every hit in the sim; the rig plays one wind-up for the whole volley.
             const volley = mv === 'barrage' && (me.rig.clip === 'windupBarrage' || me.rig.clip === 'strikeBarrage');
@@ -346,7 +346,7 @@ export class ArenaScene implements PixiScene {
           sfx.play(e.heavy ? 'swing_heavy' : 'swing_light');
         } else {
           const mv = this.bossMove(e);
-          if (mv && !(mv === 'barrage' && me.rig.clip === 'strikeBarrage')) me.rig.play(`strike${BOSS_MOVE[mv]}` as BossClip, { speed });
+          if (mv && !(mv === 'barrage' && me.rig.clip === 'strikeBarrage')) me.rig.play(`strike${BOSS_MOVE_NAMES.get(mv)}` as BossClip, { speed });
           if (mv === 'hammerfall') sfx.play('boss_slam');
           else if (mv === 'forgequake') { sfx.play('boss_quake'); this.cam.addTrauma(0.45); }
           bt.telegraph = null;

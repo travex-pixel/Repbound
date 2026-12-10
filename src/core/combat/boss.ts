@@ -4,6 +4,10 @@ import { COMBAT_RULES as R } from './rules';
 import type { Plan } from './plan';
 
 export const BOSS_ID = 'anvilheart';
+export const BOSS_MOVE_NAMES: ReadonlyMap<string, string> = new Map([
+  ['hammerfall', 'Hammerfall'], ['sweep', 'Sweep'], ['runebolt', 'Runebolt'],
+  ['forgequake', 'Forgequake'], ['barrage', 'Barrage'],
+]);
 
 export function bossPhaseForHp(frac: number): 1 | 2 | 3 {
   if (frac < R.boss.phase3At) return 3;

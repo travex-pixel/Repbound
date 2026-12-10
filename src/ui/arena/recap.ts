@@ -1,4 +1,15 @@
 import type { BattleResult, BattleSetup } from '../../core/types';
+import { BOSS_MOVE_NAMES } from '../../core/combat/boss';
+import { getAbility } from '../../core/items/inventory';
+
+function finisherName(move?: string): string | undefined {
+  if (!move) return;
+  if (move === 'light' || move === 'heavy') return `a ${move} attack`;
+  if (move === 'counter') return 'a counterattack';
+  const [kind, id] = move.split('.');
+  if (kind === 'boss') return BOSS_MOVE_NAMES.get(id);
+  if (kind === 'ability' || kind === 'signature') return getAbility(id)?.name;
+}
 
 export function battleRecap(result: BattleResult, setup: BattleSetup) {
   const end = result.events[result.events.length - 1];
@@ -10,8 +21,7 @@ export function battleRecap(result: BattleResult, setup: BattleSetup) {
   }
   const strike = result.events.findLast(event =>
     event.type === 'strike' && event.actor === result.winner && event.t === end?.t);
-  const move = strike?.move?.replace(/^(boss|ability|signature)\./, '').replace(/-/g, ' ');
-  const finisher = move === 'light' || move === 'heavy' ? `a ${move} attack` : move;
+  const finisher = finisherName(strike?.move);
   const hp = won ? end?.hpA : end?.hpB;
   if (hp === undefined) return `${fighter} landed the knockout.`;
   const left = Math.max(0, Math.round(hp)).toLocaleString('en-AU');

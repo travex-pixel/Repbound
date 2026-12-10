@@ -27,3 +27,15 @@ it('recommends endurance for observed player fatigue and tactics for balanced bo
   expect(trainingTip(winded, { ...setup, mode: 'balanced' })).toContain('tactic');
   expect(trainingTip({ ...result, winner: 'b', events: [] }, setup)).toContain('Fortitude');
 });
+
+it.each([
+  ['boss.forgequake', 'Forgequake'],
+  ['signature.tempest-rush', 'Tempest Rush'],
+  ['ability.ember-cleave', 'Ember Cleave'],
+  ['counter', 'a counterattack'],
+  ['heavy', 'a heavy attack'],
+])('names the finishing %s in the recap', (move, name) => {
+  const end = result.events.at(-1)!;
+  const events = [{ ...end, type: 'strike' as const, actor: 'b' as const, move }, end];
+  expect(battleRecap({ ...result, winner: 'b', events }, setup)).toContain(`won with ${name} and`);
+});

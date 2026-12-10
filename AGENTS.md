@@ -462,7 +462,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - per-group physique shaping and definition lines;
   - all face, hair and skin options; dress modes;
   - family stance and gait, stage proportions, expressions, secondary motion.
-- **Combat results:** the card explains the winning condition and suggests a next session or tactic from the replay. Detailed counts expand under Battle stats.
+- **Combat results:** the card explains the winning condition and suggests a next session or tactic from the replay. Named finishers use the boss move or ability name that the player saw in combat (T162). Detailed counts expand under Battle stats.
 - **Combat:** seeded simulation, replays, Anvilheart with 3 phases and 3 tiers, KO collapse, pair framing,
   tactics, abilities, signature moves.
 - **Sanctuary:** 4 tiers, day and night, light pools, hero lit by the fire, tap targets matched to the art.
@@ -572,7 +572,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 `node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.
 
-The results screen now explains the outcome. Product decision for the owner, not a defect: the first boss fight is seeded and "never rigged", targeting a
+The results screen now explains the outcome. During phone QA, compare the final move with the name on the replay result (T162). Product decision for the owner, not a defect: the first boss fight is seeded and "never rigged", targeting a
 70–85% win rate for a brand-new hero, so roughly one new player in four or five loses their first fight
 (seen on the live site: `docs/qa/live-defeat-390.png`; "Fight again" retries at once). Do not change this
 without the owner's say.

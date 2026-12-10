@@ -109,4 +109,4 @@ fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cos
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
 
-**T190 · Dates in the workout editor.** Display the calendar date and wall time recorded at training. A player travelling across time zones can match a history row to its editor. A date-only record retains its original precision.
+**T190 · Dates in the workout editor.** Display the calendar date and wall time recorded at training. A player travelling across time zones can match a history row to its editor. A date-only record retains its original precision. In the list, show the year on older dates and retain Today and Yesterday across New Year.

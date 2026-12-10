@@ -88,6 +88,9 @@ describe('history grouping', () => {
   it('labels days', () => {
     expect(dayLabel('2026-12-09', NOW)).toBe('Today');
     expect(dayLabel('2026-12-08', NOW)).toBe('Yesterday');
+    expect(dayLabel('2026-12-01', NOW)).toBe('Tue 1 Dec');
+    expect(dayLabel('2020-12-01', NOW)).toBe('Tue 1 Dec 2020');
+    expect(dayLabel('2025-12-31', '2026-01-01T00:15:00+10:00')).toBe('Yesterday');
   });
   it('speaks of a limit only when credit was cut, and says how much', () => {
     expect(rewardLineWords({ kind: 'daily-limit', label: 'x', multiplier: 1 })).toBeNull();

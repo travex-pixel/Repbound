@@ -115,7 +115,8 @@ export function dayLabel(dayKey: string, nowIso: string): string {
   if (dayKey === shiftWall(`${today}T12:00:00`, -1440).slice(0, 10)) return 'Yesterday';
   const [y, mo, d] = dayKey.split('-').map(Number);
   const dow = new Date(Date.UTC(y, mo - 1, d)).getUTCDay();
-  return `${DAYS[dow]} ${d} ${MONTHS[mo - 1]}`;
+  const label = `${DAYS[dow]} ${d} ${MONTHS[mo - 1]}`;
+  return dayKey.slice(0, 4) === today.slice(0, 4) ? label : `${label} ${y}`;
 }
 
 export function timeOfDay(iso: string): string {

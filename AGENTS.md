@@ -446,7 +446,7 @@ authoring session deployed nothing.
 
 ## 9. Status: what is done, partial and planned
 
-T190 displays the recorded day, year and wall time in the workout editor. The caption uses only the day for a date-only record. [Phone comparison](docs/qa/workout-edit-date-after-390.png)
+T190 displays the year on older history groups and the full recorded date and wall time in the workout editor. The caption uses only the day for a date-only record. [Phone comparison](docs/qa/workout-edit-date-after-390.png)
 
 ### Completed and verified
 
@@ -556,7 +556,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ## 10. Outstanding priorities (in order)
 
-T190 covers identification of the selected workout during history edits. Physical-phone legibility remains unverified.
+T190 covers identification of the selected workout in the history list and editor. Physical-phone legibility remains unverified.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState, type KeyboardEvent } from 'react';
 import { useGame, useStore } from '../../state/react';
 import type { BattleOutcome } from '../../state/store';
 import { BOSS_TIERS } from '../../state/store';
@@ -15,6 +15,25 @@ import { formatXp, statText, trialMood, trialWords } from '../format';
 const ROMAN = ['I', 'II', 'III'] as const;
 type Tier = 1 | 2 | 3;
 
+function navigateTiers(event: KeyboardEvent<HTMLDivElement>) {
+  const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:enabled'));
+  const index = tabs.indexOf(event.target as HTMLButtonElement);
+  if (index < 0) return;
+  let next: number;
+  switch (event.key) {
+    case 'ArrowRight': next = (index + 1) % tabs.length; break;
+    case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+    case 'Home': next = 0; break;
+    case 'End': next = tabs.length - 1; break;
+    default: return;
+  }
+  event.preventDefault();
+  if (index !== next) {
+    tabs[next].focus();
+    tabs[next].click();
+  }
+}
+
 export type View =
   | { kind: 'idle' }
   | { kind: 'battle'; setup: BattleSetup; result: BattleResult; outcome: BattleOutcome | null; record: BattleRecord }
@@ -26,6 +45,7 @@ export function ArenaScreen({ onboarding, onFinish }: { onboarding?: boolean; on
   const d = g.derived!;
   const save = g.save!;
   const level = d.progress.level;
+  const tierGroup = useId();
   const [tier, setTier] = useState<Tier>(1);
   const [prep, setPrep] = useState(false);
   const [view, setView] = useState<View>({ kind: 'idle' });
@@ -73,34 +93,37 @@ export function ArenaScreen({ onboarding, onFinish }: { onboarding?: boolean; on
         <div className="stack">
           <div className="card stack tight" data-testid="boss-card">
             <h3 className="title" style={{ fontSize: 17 }}>Anvilheart, the Hollow Guardian</h3>
-            <div className="seg three" role="tablist">
+            <div className="seg three" role="tablist" aria-label="Anvilheart tiers" onKeyDown={navigateTiers}>
               {BOSS_TIERS.map((b) => {
                 const lk = level < b.minLevel;
                 return (
-                  <button key={b.tier} role="tab" aria-selected={tier === b.tier} className={`chip ${tier === b.tier ? 'on' : ''}`} data-testid={`tier-${b.tier}`}
+                  <button key={b.tier} role="tab" id={`${tierGroup}-${b.tier}`} tabIndex={tier === b.tier ? 0 : -1}
+                    aria-controls={`${tierGroup}-panel`} aria-selected={tier === b.tier} className={`chip ${tier === b.tier ? 'on' : ''}`} data-testid={`tier-${b.tier}`}
                     disabled={onboarding && b.tier !== 1} onClick={() => setTier(b.tier)}>
                     {lk && <IconLock width={14} height={14} />}{ROMAN[b.tier - 1]} {b.name}
                   </button>
                 );
               })}
             </div>
-            {locked ? (
-              <p className="muted" data-testid="tier-locked">Locked until level {info.minLevel}. Keep training.</p>
-            ) : (
-              <>
-                {f && <p data-testid="forecast"><b>{trialWords(f.winRate)}</b> <span className="muted">· {trialMood(f.winRate)}</span></p>}
-                {defeated(tier) && <p className="jade row" data-testid="defeated-badge"><IconCheck width={18} height={18} />Defeated</p>}
-              </>
-            )}
-            {drop && (
-              <p className="fine">First victory: <b>{drop.name}</b> <Item rarity={drop.rarity} />
-                <span className="num muted"> {Object.entries(drop.stats).map(([k, v]) => statText(k, v as number)).join(' ')}</span></p>
-            )}
-            {onboarding ? (
-              <button className="btn primary block" data-sfx="confirm" data-testid="btn-fight" disabled={locked} onClick={fight}>Fight</button>
-            ) : (
-              <button className="btn primary block" data-testid="btn-prepare" disabled={locked} onClick={() => setPrep(true)}>Prepare</button>
-            )}
+            <div role="tabpanel" id={`${tierGroup}-panel`} aria-labelledby={`${tierGroup}-${tier}`} className="stack tight" tabIndex={0}>
+              {locked ? (
+                <p className="muted" data-testid="tier-locked">Locked until level {info.minLevel}. Keep training.</p>
+              ) : (
+                <>
+                  {f && <p data-testid="forecast"><b>{trialWords(f.winRate)}</b> <span className="muted">· {trialMood(f.winRate)}</span></p>}
+                  {defeated(tier) && <p className="jade row" data-testid="defeated-badge"><IconCheck width={18} height={18} />Defeated</p>}
+                </>
+              )}
+              {drop && (
+                <p className="fine">First victory: <b>{drop.name}</b> <Item rarity={drop.rarity} />
+                  <span className="num muted"> {Object.entries(drop.stats).map(([k, v]) => statText(k, v as number)).join(' ')}</span></p>
+              )}
+              {onboarding ? (
+                <button className="btn primary block" data-sfx="confirm" data-testid="btn-fight" disabled={locked} onClick={fight}>Fight</button>
+              ) : (
+                <button className="btn primary block" data-testid="btn-prepare" disabled={locked} onClick={() => setPrep(true)}>Prepare</button>
+              )}
+            </div>
           </div>
           {!onboarding && (
             <>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   EFFORTS, MUSCLE_LABEL, dayLabel, hudName, effortForRpe, formatDelta, formatDuration, groupHistoryByDay, nextStageLevel, rewardLineWords,
-  physiqueGains, rpeForEffort, statText, trialWords, vitalityView, whenToIso,
+  physiqueGains, rpeForEffort, statText, trialWords, vitalityView, whenToIso, workoutMoment,
 } from '../../src/ui/format';
 import type { Workout, WorkoutReward } from '../../src/core/types';
 
@@ -11,6 +11,10 @@ const w = (id: string, performedAt: string, over: Partial<Workout> = {}): Workou
 });
 const reward = (workoutId: string, xp: number, lines: WorkoutReward['lines'] = []): WorkoutReward => ({
   workoutId, effort: 1, xp, attributeXp: {} as never, familyPoints: {} as never, lines, personalBests: [],
+});
+
+it('identifies a date-only workout without inventing a time', () => {
+  expect(workoutMoment('2024-02-29')).toBe('29 Feb 2024');
 });
 
 describe('effort mapping', () => {

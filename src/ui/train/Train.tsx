@@ -6,7 +6,7 @@ import { BUILT_IN_TEMPLATES } from '../../core/workouts';
 import { CategoryIcon, IconRepeat, IconPlus, IconTrash } from '../icons';
 import { Dock, Sheet } from '../kit';
 import { useScene, play } from '../hooks';
-import { CATEGORY_LABEL, formatDuration, formatKm, groupHistoryByDay, timeOfDay } from '../format';
+import { CATEGORY_LABEL, formatDuration, formatKm, groupHistoryByDay, timeOfDay, workoutMoment } from '../format';
 import {
   CategoryPicker, SessionForm, blankDraft, draftFromTemplate, draftFromWorkout, draftToWorkout, type Draft,
 } from './SessionForm';
@@ -155,7 +155,13 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
         )}>
         {mode?.kind === 'edit' && (
           <div className="stack">
-            <div className="row"><CategoryIcon category={mode.workout.category} /><b>{mode.workout.title ?? CATEGORY_LABEL[mode.workout.category]}</b></div>
+            <div className="row">
+              <CategoryIcon category={mode.workout.category} />
+              <div className="stack tight">
+                <b>{mode.workout.title ?? CATEGORY_LABEL[mode.workout.category]}</b>
+                <time className="fine muted" dateTime={mode.workout.performedAt}>{workoutMoment(mode.workout.performedAt)}</time>
+              </div>
+            </div>
             <SessionForm hideWhen draft={mode.draft} onChange={(draft) => setMode({ ...mode, draft })} />
             {errors.map((e) => <p className="err" key={e}>{e}</p>)}
           </div>

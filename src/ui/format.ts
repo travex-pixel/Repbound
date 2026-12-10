@@ -124,6 +124,13 @@ export function timeOfDay(iso: string): string {
   return `${h % 12 === 0 ? 12 : h % 12}:${m} ${h < 12 ? 'am' : 'pm'}`;
 }
 
+/** Identify a history entry in the wall time recorded by the player, including the year. */
+export function workoutMoment(iso: string): string {
+  const [year, month, day] = iso.slice(0, 10).split('-');
+  const date = `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
+  return iso.length === 10 ? date : `${date} · ${timeOfDay(iso)}`;
+}
+
 // ───────── history ─────────
 export interface HistoryEntry {
   workout: Workout;

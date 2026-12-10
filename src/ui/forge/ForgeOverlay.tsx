@@ -55,6 +55,7 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
   const g = useGame();
   const [phase, setPhase] = useState<Phase>('scene');
   const d = reward.diff;
+  const xpColour = d.xpGained < 0 ? 'crimson' : 'jade';
   const logged = reward.kind === 'logged';
   const stageUp = reward.kind !== 'deleted' && d.stageChanged;
   const sanctuary = reward.kind !== 'deleted' && d.newUnlocks.some((u) => u.kind === 'sanctuary');
@@ -114,7 +115,7 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
         <div className="forge-strip" data-testid="forge-strip" aria-live="polite">
           <span className="forge-title">{reward.kind === 'deleted' ? 'Recalculating' : 'Forging'}</span>
           <span className="grow" />
-          <span className={`big-xp ${d.xpGained < 0 ? 'crimson' : ''}`} data-testid="strip-xp">{d.xpGained >= 0 ? '+' : '−'}{formatXp(stripXp)}</span>
+          <span className={`big-xp ${xpColour}`} data-testid="strip-xp">{d.xpGained >= 0 ? '+' : '−'}{formatXp(stripXp)}</span>
           <button className="btn small" data-testid="btn-forge-skip" onClick={skip}>Skip</button>
         </div>
       </div>
@@ -183,18 +184,13 @@ function ForgeCard({ reward }: { reward: RewardEvent }) {
       <button className="sr" aria-hidden tabIndex={-1} />
       <div style={{ flex: 1 }} />
       <div className="forge-card after-scene" data-testid="forge-gains">        <div className="forge-title">{title}</div>
-        {reward.kind !== 'deleted' && (
-          <div className="gain-row">
-            <span className="muted">Forge XP</span>
-            <span className="big-xp" data-testid="gain-xp">{d.xpGained >= 0 ? '+' : '−'}{formatXp(Math.abs(d.xpGained))}</span>
-          </div>
-        )}
-        {reward.kind === 'deleted' && (
-          <div className="gain-row">
-            <span className="muted">Forge XP</span>
-            <span className="num" style={{ fontSize: 24 }} data-testid="gain-xp">{d.xpGained >= 0 ? '+' : '−'}{formatXp(Math.abs(d.xpGained))}</span>
-          </div>
-        )}
+        <div className="gain-row">
+          <span className="muted">Forge XP</span>
+          <span className={`${reward.kind === 'deleted' ? 'num' : 'big-xp'} ${xpColour}`}
+            style={reward.kind === 'deleted' ? { fontSize: 24 } : undefined} data-testid="gain-xp">
+            {d.xpGained >= 0 ? '+' : '−'}{formatXp(Math.abs(d.xpGained))}
+          </span>
+        </div>
         {d.levelsGained !== 0 && (
           <div className="gain-row gold" data-testid="gain-level">
             <span>Level</span><span className="num">{reward.before.level} → {d.newLevel}</span>

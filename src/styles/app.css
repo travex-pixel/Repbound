@@ -288,6 +288,7 @@ svg.cat { width: 26px; height: 26px; flex: none; color: var(--gold); }
 
 /* New version ready: sits above the transient toast, never shown in the Arena or during a forge. */
 .update-toast { display: flex; flex-direction: column; gap: 10px; align-items: stretch; bottom: calc(var(--nav-h) + var(--safe-bottom) + 76px); }
+.app:has([aria-modal="true"], .overlay) .update-toast { display: none; }
 .update-toast .row { display: flex; gap: 8px; justify-content: center; }
 .update-toast .btn { min-height: 44px; flex: 1; }
 

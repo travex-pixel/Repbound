@@ -108,3 +108,5 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**Hut skipping rope (T127).** Hang a doubled green cord and two wood grips on the wall between the practice dummy and map. Paint it with the Hut’s existing static props so it stays above the controls and clear of the hero at phone width.

@@ -335,6 +335,24 @@ function floorStory(c: Ctx, w: number, sY: number, floorY: number, hx: number, s
 // Tier 1: Hut
 // ---------------------------------------------------------------------------------------------------
 const windowKind = (tod: TimeOfDay): SkyKind => tod;
+// Doubled cord on a wall peg, with the two wooden handles hanging free.
+function skippingRope(c: Ctx, x: number, y: number): void {
+  R(c, x - 3, y, 7, 3, WOODD);
+  R(c, x - 2, y, 5, 1, WOODL);
+  for (const side of [-1, 1]) {
+    line(c, x + side, y + 1, x + side * 5, y + 5, '#86a9a0');
+    line(c, x + side * 5, y + 5, x + side * 5, y + 17, '#57837e');
+    line(c, x + side * 5, y + 17, x + side * 2, y + 21, '#57837e');
+    line(c, x + side * 2, y + 2, x + side * 2, y + 10, '#86a9a0');
+    const gripY = y + (side < 0 ? 10 : 13);
+    R(c, x + side * 2, y + 10, 1, gripY - y - 9, '#57837e');
+    R(c, x + side * 2 - 1, gripY, 3, 7, WOODD);
+    R(c, x + side * 2 - 1, gripY + 1, 2, 5, '#bd8350');
+    R(c, x + side * 2 - 1, gripY, 3, 1, '#dec08b');
+  }
+  R(c, x - 2, y + 21, 5, 1, '#86a9a0');
+}
+
 function buildHut(w: number, h: number, sY: number, floorY: number, opts: HearthOpts, tod: TimeOfDay): Build {
   const seed = 21;
   const glows: TrophyGlow[] = [];
@@ -394,6 +412,7 @@ function buildHut(w: number, h: number, sY: number, floorY: number, opts: Hearth
     const my = base - 88;
     R(c, hx + 14, my - 11, 6, 11, '#e0a83c'); R(c, hx + 12, my - 11, 10, 2, '#f4cf70'); R(c, hx + 15, my - 1, 4, 2, '#a06a20');
     R(c, hx - 26, my - 9, 4, 9, '#e8ddc4'); R(c, hx - 25, my - 12, 2, 3, '#ffd27a'); R(c, hx - 6, my - 6, 8, 6, '#2a2a30'); R(c, hx - 6, my - 6, 8, 1, '#6a6a78');
+    skippingRope(c, Math.round(w * 0.29), sY - 32);
     tallies(c, dum.x - 22, sY - 30, 5, '#d8d0bc', seed);
     dummy(c, dum.x, dum.base);
     wornPatch(c, dum.x - 2, dum.base - 38, 5, 4, '#6a8a52'); for (let i = 0; i < 4; i++) R(c, dum.x + 3 + i, dum.base - 21 - i * 2, 1, 4, '#d6b25a');

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import { useDirector, useGame, useStore } from '../../state/react';
 import { getLastScene } from '../hooks';
 import { ATTRIBUTES, EQUIP_SLOTS, FAMILIES, type EquipSlot } from '../../core/types';
@@ -13,7 +13,10 @@ import { LoadoutEditor } from './Loadout';
 type Tab = 'gear' | 'attributes' | 'path' | 'abilities';
 const TAB_LABEL: Record<Tab, string> = { gear: 'Gear', attributes: 'Attributes', path: 'Path', abilities: 'Abilities' };
 
+const TABS = Object.keys(TAB_LABEL) as Tab[];
+
 export function CharacterSheet({ open, onClose }: { open: boolean; onClose(): void }) {
+  const id = useId();
   const [tab, setTab] = useState<Tab>('gear');
   const g = useGame();
   const director = useDirector();
@@ -27,20 +30,39 @@ export function CharacterSheet({ open, onClose }: { open: boolean; onClose(): vo
   useEffect(() => {
     if (open && look) director.show({ kind: 'preview', look });
   }, [open, look, director]);
+  function moveTab(e: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next: Tab;
+    switch (e.key) {
+      case 'ArrowRight': next = TABS[(index + 1) % TABS.length]; break;
+      case 'ArrowLeft': next = TABS[(index + TABS.length - 1) % TABS.length]; break;
+      case 'Home': next = TABS[0]; break;
+      case 'End': next = TABS[TABS.length - 1]; break;
+      default: return;
+    }
+    e.preventDefault();
+    setTab(next);
+    document.getElementById(`${id}-${next}`)?.focus();
+  }
+
   if (!g.derived || !g.save) return null;
   return (
     <Sheet open={open} onClose={onClose} initial="peek" clear testid="character-sheet" title={g.save.hero.name}
       tabs={(
-        <div className="tabs" role="tablist">
-          {(Object.keys(TAB_LABEL) as Tab[]).map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} className={`chip ${tab === t ? 'on' : ''}`} data-testid={`ctab-${t}`} onClick={() => setTab(t)}>{TAB_LABEL[t]}</button>
+        <div className="tabs" role="tablist" aria-label="Hero sections">
+          {TABS.map((t, index) => (
+            <button key={t} id={`${id}-${t}`} role="tab" aria-selected={tab === t}
+              aria-controls={`${id}-panel`} tabIndex={tab === t ? 0 : -1}
+              className={`chip ${tab === t ? 'on' : ''}`} data-testid={`ctab-${t}`}
+              onKeyDown={e => moveTab(e, index)} onClick={() => setTab(t)}>{TAB_LABEL[t]}</button>
           ))}
         </div>
       )}>
-      {tab === 'gear' && <GearTab />}
-      {tab === 'attributes' && <AttributesTab />}
-      {tab === 'path' && <PathTab />}
-      {tab === 'abilities' && <LoadoutEditor />}
+      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`} tabIndex={0}>
+        {tab === 'gear' && <GearTab />}
+        {tab === 'attributes' && <AttributesTab />}
+        {tab === 'path' && <PathTab />}
+        {tab === 'abilities' && <LoadoutEditor />}
+      </div>
     </Sheet>
   );
 }

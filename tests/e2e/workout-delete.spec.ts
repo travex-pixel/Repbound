@@ -5,6 +5,8 @@ test.use({ hasTouch: true });
 test('a repeated tap on the trash button keeps the workout and its pending edit', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  // The Next.js dev toolbar covers the trash button at phone widths.
+  await page.addStyleTag({ content: 'nextjs-portal { display: none }' });
   await page.getByTestId('btn-demo').click();
   await page.getByTestId('tab-train').click();
   const entries = page.getByTestId('history').locator('button');

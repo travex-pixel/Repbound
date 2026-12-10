@@ -152,9 +152,9 @@ export function Results(props: { view: Extract<View, { kind: 'results' }>; onboa
     <div className="overlay pass results" data-testid="battle-results">
       <div className="forge-card results-card">
         <div className="row between">
-          <div className="forge-title" data-testid="result-title" style={{ color: win ? 'var(--gold)' : 'var(--muted)', fontSize: 22 }}>
+          <div>
             {view.outcome === null && <div className="label">Replay</div>}
-            {win ? 'Victory' : draw ? 'Draw' : 'Defeat'}
+            <div className="forge-title" data-testid="result-title" style={{ color: win ? 'var(--gold)' : 'var(--muted)', fontSize: 22 }}>{win ? 'Victory' : draw ? 'Draw' : 'Defeat'}</div>
           </div>
           <div className="fine muted">{view.record.setup.a.name} vs {view.record.opponentName}</div>
         </div>

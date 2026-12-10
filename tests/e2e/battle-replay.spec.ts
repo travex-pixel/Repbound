@@ -16,7 +16,7 @@ test('a replay identifies the recorded fight through its result', async ({ page 
   const count = await replays.count();
   await replays.first().click();
   await page.getByRole('button', { name: 'Skip replay', exact: true }).click();
-  await expect(title).toContainText('Replay');
+  await expect(page.getByTestId('battle-results').getByText('Replay', { exact: true })).toBeVisible();
   await expect(title).toContainText(new RegExp(outcome, 'i'));
   await page.getByTestId('btn-results-done').click();
   await expect(replays).toHaveCount(count);

@@ -22,7 +22,7 @@ const zeroFam = (): FamilyRecord => ({ iron: 0, gale: 0, flow: 0 });
 
 // ───────────── levels ─────────────
 
-const xpForLevel = (level: number) => RULES.level.base * Math.pow(level - 1, RULES.level.exponent);
+export const xpForLevel = (level: number) => RULES.level.base * Math.pow(level - 1, RULES.level.exponent);
 
 /** Level and 0..1 progress toward the next level for a cumulative forge XP total. */
 export function levelForXp(xp: number): { level: number; progress: number } {

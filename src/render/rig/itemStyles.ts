@@ -46,6 +46,7 @@ export const ITEM_STYLES: Record<string, ItemStyle> = {
   'guild-banner': { shape: 'banner', colors: C('#6a3fa0', '#d9a945') },
   'forge-sword': { shape: 'sword', colors: C('#cfd6dc', '#b8743a') },
   'forge-hammer': { shape: 'hammer', colors: C('#7c8696', '#b8743a') },
+  'galesteel-twinblades': { shape: 'twinblades', colors: C('#c9d3d8', '#3fb8b0') },
   'storm-twinblades': { shape: 'twinblades', colors: C('#e8f7ff', '#3fb8b0') },
   'lotus-staff': { shape: 'staff', colors: C('#a77f2c', '#8e6fc4', '#c9a8ff') },
 };

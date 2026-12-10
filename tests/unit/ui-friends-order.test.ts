@@ -17,7 +17,11 @@ describe('rival ordering', () => {
 
 describe('level gap words and advice', () => {
   it('describes the gap', () => {
-    expect(gapWords(levelGap(3, 4))).toBe('Even match');
+    expect(gapWords(levelGap(3, 3))).toBe('Same level');
+    expect(gapWords(levelGap(3, 4))).toBe('1 level ahead');
+    expect(gapWords(levelGap(3, 2))).toBe('1 level behind');
+    expect(gapWords(levelGap(3, 5))).toBe('2 levels ahead');
+    expect(gapWords(levelGap(3, 1))).toBe('2 levels behind');
     expect(gapWords(levelGap(3, 25))).toBe('22 levels ahead');
     expect(gapWords(levelGap(20, 12))).toBe('8 levels behind');
   });

@@ -42,3 +42,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Earlier smoke passed. Fresh default review: live smoke stopped at ERR_CERT_AUTHORITY_INVALID; PR preview smoke stopped at a cloud tunnel error. Real phones NOT VERIFIED |
 
 T104 — Audited default 336edb6 against its actual baseline, inspected production-mode and CI evidence, and ranked save, phone, browser and pre-Supabase gates in docs/RELEASE_QUALITY.md. T15 remains open for integrated and device checks. Physical-device check NOT VERIFIED.
+
+T123 also observed a default-build immediate reload reverting Reduced motion from On to System before an update. The settled previous-release save survived the in-game update and offline reload in local Chromium. See [the release rehearsal](RELEASE_QUALITY.md#returning-player-across-a-release-update).

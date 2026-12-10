@@ -62,6 +62,18 @@ The full production-mode Chromium suite passed **49/52 in 6.0 minutes**. All 48 
 
 Typecheck, lint and all 639 unit tests passed in the application rehearsal. The separate build with test hooks disabled passed asset validation, webpack production build and all ten production smoke checks. The owner’s physical S23, messenger cards and the final hosted release candidate remain open. Vercel declined recent builds under its daily deployment quota.
 
+## Returning player across a release update
+
+A fresh production build of default `336edb6` and the combined application through PR 66 ran behind the same local origin. Both had test hooks disabled. A fresh Chromium profile at 390×844 created a hero, logged the Full body template in the player slot, equipped the Forge reward, completed a boss fight and chose Reduced motion → On. After a settled write and reload, Settings → Export save contained one workout, one battle, equipped gear and the saved motion preference.
+
+With the old app still open, the local server switched to the candidate. A browser service-worker update check made the in-game Update button available. After tapping Update, the candidate’s Hearth showed Repeat last workout. Its full JSON export matched the parsed baseline export, including timestamps, workout IDs, equipment, battle history and settings. Closing the tab, reopening the game and reloading offline produced a third identical export. A separate fresh profile with service workers blocked also retained its entire export across the two builds.
+
+| Before updating · 390×844 | After updating · 390×844 |
+| --- | --- |
+| ![Default Hearth after the first boss fight](qa/release-rehearsal/upgrade-before-390.png) | ![Same hero and equipped gear on the updated Hearth](qa/release-rehearsal/upgrade-after-390.png) |
+
+Two earlier trials clarify the timing. An immediate reload on default lost the reduced-motion setting before any upgrade. The successful runs allowed 1.5 seconds after changing the setting, then checked the exported value on the old build. In another trial a new tab still served the old Hearth during the 30-second observation window. The successful service-worker trial explicitly tapped Update. Automatic update discovery time, an installed mobile PWA and a hosted rollout remain NOT VERIFIED.
+
 ## Release order for unresolved issues
 
 | Priority for review | Default behaviour and impact | Separate PR evidence or remaining gate |

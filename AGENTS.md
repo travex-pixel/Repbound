@@ -446,6 +446,8 @@ authoring session deployed nothing.
 
 ## 9. Status: what is done, partial and planned
 
+T135 leaves distance optional on custom cardio sessions. Recording time alone no longer inserts a distance into Train history.
+
 ### Completed and verified
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
@@ -553,6 +555,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 ---
 
 ## 10. Outstanding priorities (in order)
+
+Train release checks cover logging a time-only ride and a second ride with an explicitly selected distance.
 
 1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
 2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.

@@ -5,7 +5,14 @@
  * voices in a sliding window of real time, so a fast fight does not smear into a wall. Impacts (hits
  * and crits together) share one cap. Pure functions of an explicit time: no Date.now() in here.
  */
+import type { BattleResult } from "../core/types";
 import type { SfxName } from "./synth";
+
+export const BATTLE_OUTCOME_SOUND = {
+  a: "victory",
+  b: "defeat",
+  draw: "ui_confirm",
+} as const satisfies Record<BattleResult["winner"], SfxName>;
 
 export type SfxCategory = "ui" | "swing" | "hit" | "crit" | "boss" | "reward";
 

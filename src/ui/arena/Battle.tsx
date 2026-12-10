@@ -5,6 +5,7 @@ import type { BattleResult, BattleSetup } from '../../core/types';
 import type { BattleHud } from '../../render/director';
 import { Bar } from '../kit';
 import { play, useReducedMotion, useSettings } from '../hooks';
+import { BATTLE_OUTCOME_SOUND } from '../../audio/mix';
 import { RESULTS_DELAY_MS } from './timing';
 import { hudName, pct } from '../format';
 
@@ -17,23 +18,24 @@ export function BattleView(props: { setup: BattleSetup; result: BattleResult; on
   const settings = useSettings();
   const [speed, setSpeed] = useState<1 | 2 | 4>(settings.battleSpeed);
   const [hud, setHud] = useState<BattleHud | null>(null);
-  const done = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finish = useRef(onDone);
   useEffect(() => { finish.current = onDone; });
 
   useEffect(() => {
-    done.current = false;
+    let done = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     director.show({
       kind: 'battle', setup, result, speed, reducedMotion: reduced, onHud: setHud,
       onDone: () => {
-        if (done.current) return;
-        done.current = true;
-        play(result.winner === 'a' ? 'victory' : 'defeat');
-        timer.current = setTimeout(() => finish.current(), RESULTS_DELAY_MS);
+        if (done) return;
+        done = true;
+        timer = setTimeout(() => {
+          play(BATTLE_OUTCOME_SOUND[result.winner]);
+          finish.current();
+        }, RESULTS_DELAY_MS);
       },
     });
-    return () => { if (timer.current) clearTimeout(timer.current); };
+    return () => { done = true; clearTimeout(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setup, result]);
 

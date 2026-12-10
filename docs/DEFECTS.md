@@ -40,3 +40,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
+
+**T87** Opening Settings with Enter left focus behind the dialog. Tab reached Exit Demo and Escape left focus there. The shared sheet now focuses Close on entry, wraps forward/backward Tab, and restores focus to a mounted opener.
+
+T87 follow-up — The combined Settings layout ended in the Artist Studio link from PR 70. Shift+Tab correctly focused the link, but the regression still expected Import save. The updated assertion checks the final action and still verifies forward wrap, Escape and focus restoration.

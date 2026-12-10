@@ -474,6 +474,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - body-part PNG overrides, including frame-specific ones;
   - `validate:assets`; the Studio with physique sliders.
 - **PWA:** offline shell; updates wait for the player (an in-game toast).
+- **Keyboard navigation:** opening a sheet focuses its controls. Tab wraps across links and buttons, and Escape returns focus to the opener.
 - **Save safety:** migrations, sanitiser, backups, read-only for newer saves, import with backup.
 - **Security fixes:**
   - demo data cannot become account progress;
@@ -564,7 +565,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
    frames, Studio face and hair pickers).
 6. **T35 physique QA**, including the in-game progressive-change e2e.
 7. **T36 remaining hardening** before any Supabase project is turned on.
-8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; keep `docs/DEFECTS.md`
+8. **T29 creative review cycle 2 and T15 quality assault;** fix what they find; exercise keyboard wrap across buttons and destination links; keep `docs/DEFECTS.md`
    current.
 9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
    (T16).

@@ -33,7 +33,7 @@ export const hair = [
   ['#392949', '#623971', '#a667a4'],
   ['#20374a', '#335b6d', '#55939d'],
 ];
-export type Action = 'idle' | 'proud' | 'stride' | 'wave' | 'rest';
+export type Action = 'idle' | 'proud' | 'stride' | 'wave' | 'rest' | 'smile';
 
 // Early changes survive rounding. Later development tapers without a cut-off.
 // These are visual proportions, never estimates of actual body composition.
@@ -43,12 +43,12 @@ export function proportions(a: HeroAppearance, m: Morphology) {
     b = (a.build - 0.5) * 5;
   const growth = (v: number, max: number) => Math.round(max * Math.sqrt(v));
   return {
-    shoulder: Math.round((f ? 12 : 14) + b) + growth(0.55 * s.shoulders + 0.25 * s.back + 0.2 * s.chest, 7),
-    waist: Math.round((f ? 8 : 10) + b) + growth(s.core, 3),
+    shoulder: Math.round((f ? 11 : 13) + b) + growth(0.55 * s.shoulders + 0.25 * s.back + 0.2 * s.chest, 7),
+    waist: Math.round((f ? 8 : 11) + b) + growth(s.core, 3),
     hip: Math.round((f ? 13 : 12) + b) + growth(s.glutes, 3),
-    arm: Math.round((f ? 5 : 6) + b * 0.4) + growth(s.arms, 6),
+    arm: Math.round((f ? 6 : 7) + b * 0.4) + growth(s.arms, 6),
     forearm: Math.round(5 + b * 0.35) + growth(s.forearms, 4),
-    thigh: Math.round((f ? 11 : 10) + b * 0.6) + growth(s.thighs, 6),
+    thigh: Math.round((f ? 12 : 10) + b * 0.6) + growth(s.thighs, 6),
     calf: Math.round(7 + b * 0.4) + growth(s.calves, 5),
   };
 }
@@ -76,7 +76,7 @@ export function portrait(
   const stride = action === 'stride' ? Math.round(phase * 3) : 0;
   const cheer = action === 'proud' || action === 'wave';
   const dip = action === 'rest' ? 2 : Math.round(phase * 0.8);
-  const bob = Math.max(-1, dip + Math.round((0.5 - a.height) * 5));
+  const bob = Math.max(-1, dip + Math.round((0.5 - a.height) * 2));
   const sides = (draw: (right: boolean) => void) => {
     for (const sign of [-1, 1]) {
       ctx.save();
@@ -89,12 +89,12 @@ export function portrait(
   ctx.translate(40, 0);
   sides((right) => {
     const step = Math.max(0, right ? stride : -stride);
-    const foot = Math.ceil(thigh / 2) + 3 + (stride ? step : 0);
+    const foot = Math.ceil(thigh / 2) + 5 + (stride ? step : 0);
     const leg = a.wear.bottom !== 'shorts';
     const c = leg ? navy : base,
       edge = leg ? ink : shade;
     const outer = Math.max(hip, thigh + 2);
-    const knee = foot - 1;
+    const knee = foot - 2;
     const shin = knee + Math.floor(calf / 2);
     // Quads, knee and calf share a contour under both shorts and tights.
     p(
@@ -173,11 +173,15 @@ export function portrait(
     r(edge, knee - 2, 80, 4, 1);
     if (leg) r(accent, outer - 2, 65, 1, 7);
     const y = 98 - step * 2;
+    const shoe = kits[(a.wear.shoes ?? a.wear.color) % kits.length][1];
     r(cream, foot - 2, y - 4, 5, 5);
     r(accent, foot - 2, y - 3, 5);
     p(ink, foot - 4, y - 1, foot + 3, y - 1, foot + 5, y + 1, foot + 9, y + 3, foot + 9, y + 7, foot - 4, y + 7);
     r(slate, foot - 3, y, 6, 3);
-    r(accent, foot - 3, y + 2, 5, 2);
+    r(shoe, foot - 3, y + 1, 6, 3);
+    r(shoe, foot + 3, y + 2, 4, 2);
+    r(cream, foot - 1, y + 1, 4);
+    r(cream, foot + 1, y + 2, 3);
     r(cream, foot - 3, y + 4, 11, 2);
     r(cream, foot + 1, y + 1, 3);
     r(ink, foot + 6, y + 5, 2);
@@ -186,6 +190,8 @@ export function portrait(
       p(navy, 0, 55, hip - 1, 55, outer, 67, 3, 69, 0, 64);
       p(slate, hip - 4, 57, hip - 1, 57, outer - 1, 66, outer - 4, 67);
       r(accent, outer - 3, 63, 2, 4);
+      p(accent, 3, 68, outer - 1, 66, outer - 1, 67, 3, 69);
+      r(slate, 3, 61, 1, 3);
       r(ink, 4, 60, 1, 4);
     }
   });
@@ -197,7 +203,7 @@ export function portrait(
   const crop = a.wear.top === 'sports-top';
   const tee = a.wear.top === 'tee';
   sides((right) => {
-    const x = shoulder,
+    const x = shoulder + (f ? 0 : 1),
       elbow = x + Math.round(arm / 2) + 1;
     const raised = action === 'wave' && right;
     const flex = action === 'proud';
@@ -273,7 +279,7 @@ export function portrait(
     r(light, x + arm - 2, 39, 1, 4);
     r(shade, elbow - 2, 43, 2, 2);
     {
-      const wrist = elbow + (right ? stride : -stride);
+      const wrist = elbow + 1 + (right ? stride : -stride);
       p(
         ink,
         inner - 1,
@@ -322,7 +328,9 @@ export function portrait(
       r(dark, wrist - 1, 65, 3);
       r(base, inner, 46, Math.max(2, far - inner - 1), 3);
       r(ink, wrist - 3, 57, 6, 4);
-      r(right ? accent : slate, wrist - 3, 58, 6, 2);
+      r(a.wear.band === 1 ? accent : slate, wrist - 3, 58, 6, 2);
+      r(light, wrist + 1, 61, 2, 3);
+      r(shade, wrist - 2, 64, 3, 1);
     }
     if (tee) {
       p(ink, x - 4, 31, x + arm, 34, x + arm + 2, 42, x - 1, 43);
@@ -347,73 +355,260 @@ export function portrait(
       else p(seam, 1, 42, x - 3, 40, x - 3, 44, 4, 44);
     }
     p(right ? shine : seam, 7, 29, x - 2, 31, x - 4, 35, 8, 32);
-    p(navy, 0, 34, 6, 29, 8, 29, 5, 35, 0, 37);
+    p(ink, 0, 34, 6, 29, 7, 29, 6, 34, 2, 36, 0, 36);
+    p(shade, 0, 30, 6, 29, 5, 33, 1, 35, 0, 35);
+    p(shine, x - 4, 31, x - 2, 31, x - 2, 35);
+    if (f) {
+      p(seam, 0, 42, 4, 43, x - 2, 41, x - 3, 44, 0, 44);
+      if (crop) {
+        r(light, 2, 47, 1, 3);
+        r(dark, 0, 52);
+      }
+    } else {
+      p(seam, 1, 42, 6, 42, x - 2, 40, x - 4, 43, 5, 44);
+      r(shine, x - 2, 34, 1, 4);
+    }
     r(slate, 0, bottom, hip - 1, 2);
   });
   r(accent, -2, 55 - bob, 4, 2);
   r(cream, 4, 38, 3, 2);
   r(cream, 5, 37);
 
-  // A small tilt on a greeting, a quiet blink in the idle loop.
+  // A common head anchor keeps the eyes, jaw and hairline registered on every pose.
   ctx.translate(action === 'wave' ? 1 : 0, action === 'rest' ? 1 : 0);
   const style = a.hairStyle % 6;
-  if (style === 2 || style === 4) {
-    r(ink, -6, 2, 12, 8);
-    r(locks, -5, 3, 10, 7);
-    r(tuft, -3, 4, 6, 2);
+  const long = f && [0, 1, 3, 5].includes(style);
+  const jaw = (f ? 5 : 6) + [0, 1, 2, 0][a.faceShape % 4];
+  const blush = ['#fc9979', '#ed9277', '#d47a5c', '#ae5643', '#9b4f43', '#834333', '#672f29', '#d57c6a'][
+    a.skinTone % 8
+  ];
+  const blink = action === 'rest' || frame % 49 === 38;
+  const joy = cheer || action === 'smile';
+  const iris = ['#744333', '#30818a', '#4779ac', '#5e8241', '#ae6333', '#866aa7'][a.eyeColor % 6];
+  if (style === 4 || (style === 2 && f)) {
+    const swing = action === 'idle' ? 0 : Math.round(phase * 2);
     if (style === 4) {
-      p(ink, -6, 6, -12, 7, -16, 15, -14, 23, -16, 30, -9, 27, -9, 20, -8, 12);
-      p(tuft, -7, 7, -12, 9, -15, 15, -13, 22, -14, 28, -10, 26, -10, 16);
-      r(locks, -12, 16, 2, 9);
-      r(glint, -13, 12, 1, 4);
+      // A high tied tail with wind-swept tips.
+      p(
+        ink,
+        -5,
+        10,
+        -6,
+        5,
+        -11,
+        5,
+        -16,
+        9,
+        -18,
+        17,
+        -17 + swing,
+        23,
+        -21 + swing,
+        30,
+        -15 + swing,
+        28,
+        -13 + swing,
+        31,
+        -10,
+        23,
+        -12,
+        15
+      );
+      p(
+        locks,
+        -7,
+        9,
+        -10,
+        6,
+        -15,
+        10,
+        -17,
+        16,
+        -16 + swing,
+        24,
+        -19 + swing,
+        28,
+        -15 + swing,
+        26,
+        -14 + swing,
+        28,
+        -11,
+        23,
+        -13,
+        15
+      );
+      p(tuft, -7, 7, -12, 8, -16, 14, -15, 20, -13, 14);
+      r(glint, -15, 12, 2, 2);
+      r(tuft, -16 + swing, 22, 2, 4);
+      r(accent, -10, 7, 3, 3);
+    } else {
+      p(ink, -7, 10, -7, 6, -4, 3, 4, 3, 7, 5, 7, 10);
+      r(locks, -6, 6, 12, 5);
+      r(tuft, -4, 4, 8, 3);
+      r(glint, -3, 4, 3);
+      r(accent, -6, 8, 12, 2);
     }
   }
-  const jaw = (f ? 5 : 6) + ((a.faceShape % 3) - 1);
   sides((right) => {
-    p(ink, 0, 7, 7, 8, 10, 13, 10, 18, 11, 18, 11, 22, 9, 22, jaw + 1, 26, 3, 28, 0, 28);
-    p(base, 0, 8, 7, 9, 9, 13, 9, 19, 10, 19, 10, 21, 8, 21, jaw, 25, 3, 27, 0, 27);
-    p(shade, 8, 12, 9, 16, 8, 21, jaw, 25, 3, 27, 0, 27, 0, 26, 4, 25, 7, 21);
-    if (right) r(light, 5, 14, 2, 3);
-    const blink = frame % 39 === 33 || action === 'rest';
-    r(locks, 2, 16, 5, 1);
-    r(locks, 2, 17, 2);
-    if (!blink) {
-      r(cream, 2, 18, 5, 3);
-      r(ink, 3, 18, 3, 3);
-      r('#fff7db', 4, 18);
-      if (f) r(ink, 6, 17, 2);
-    } else r(ink, 2, 19, 5);
+    if (long) {
+      const end = style === 3 ? 25 : style === 0 ? 34 : 28;
+      p(ink, 3, 10, 10, 12, 12, 20, 14, end - 1, 10, end - 2, 9, end, 5, 23);
+      p(locks, 6, 12, 10, 15, 11, 20, 12, end - 3, 8, end - 5);
+      r(tuft, 10, 17, 1, end - 20);
+    }
+    p(ink, 0, 8, 8, 10, 10, 14, 10, 18, 11, 18, 11, 22, 9, 22, jaw, 26, 3, 28, 0, 28);
+    p(shade, 0, 9, 7, 10, 9, 15, 9, 19, 10, 19, 10, 21, 8, 21, jaw - 1, 25, 3, 27, 0, 27);
+    p(base, 0, 11, 7, 11, 8, 16, 8, 21, jaw - 1, 24, 3, 26, 0, 26);
+    r(light, 1, 15, 2, 1);
+    if (!blink && !joy) {
+      const brow = a.eyeShape === 1 ? 1 : 0;
+      r(locks, 2, 15 + brow, 4);
+      r(locks, 5, 15, 2);
+      r(ink, 2, 17, 5);
+      r(cream, 2, 18, 5, f ? 4 : 3);
+      r(ink, 3, 18, 3, f ? 4 : 3);
+      r(iris, 4, f ? 21 : 20, 2);
+      r('#ffffff', 3, 18);
+      if (f) {
+        r(ink, 6, 16, 2);
+        r(ink, 7, 17);
+        r(blush, 6, 22, 2);
+      } else {
+        r(ink, 2, 16, 2);
+        r(ink, 6, 18);
+      }
+    } else {
+      r(locks, 3, 16, 4);
+      r(ink, 2, joy ? 18 : 20, 5);
+      r(ink, 2, 19);
+      r(ink, 6, 19);
+      r(blush, 5, 21, 2);
+    }
     if (a.mark === 2) {
       r(dark, 5, 22);
       r(dark, 7, 21);
     }
-    if (a.facialHair) p(locks, 7, 22, jaw + 1, 25, 3, 28, 0, 28, 0, 26, 4, 25);
+    if (a.facialHair) {
+      p(locks, 8, 21, jaw, 26, 3, 28, 0, 28, 0, 26, 4, 25);
+      if (a.facialHair > 1) r(locks, 0, 23, 4);
+    }
+    if (right && a.wear.band === 2) {
+      r('#ffe899', 9, 21, 2, 2);
+      r(cream, 10, 21);
+    }
   });
-  r(shade, -1, 21, 2, 1);
+  r(shade, 0, 21, 1, 2);
   r(dark, -2, 24, 4);
-  if (cheer) {
-    r(dark, -3, 23);
-    r(dark, 2, 23);
+  r(dark, 2, 23);
+  if (joy) {
+    r(ink, -3, 23, 6, 3);
     r(cream, -2, 23, 4);
+    r(blush, -1, 25, 3);
   }
-  if (style === 3) {
-    r(locks, -8, 9, 16, 4);
-    r(tuft, -6, 8, 12, 3);
+  if (f && style === 1) {
+    for (let i = 0; i < 5; i++) {
+      const x = 9 + (i % 2),
+        y = 22 + i * 3;
+      r(ink, x - 2, y, 6, 5);
+      r(tuft, x - 1, y + 1, 4, 3);
+      r(glint, x, y + 1, 2);
+    }
+    r(accent, 8, 36, 5, 2);
+  }
+  if (!f && style === 3) {
+    p(ink, -10, 19, -11, 12, -8, 8, 7, 8, 11, 11, 10, 19, 8, 18, 7, 13, -7, 13, -8, 19);
+    r(locks, -9, 11, 18, 2);
+    r(tuft, -7, 9, 14, 2);
+    r(glint, -6, 9, 4);
   } else {
-    const top = style === 1 ? 4 : 6;
-    p(ink, -10, 18, -11, 11, -8, 8, -10, 6, -3, 7, 2, top, 9, 7, 11, 12, 9, 18, 7, 14, 3, 13, 1, 15, 0, 13, -6, 14);
-    p(locks, -9, 16, -10, 11, -6, 9, -7, 7, -3, 8, 2, top + 1, 8, 8, 10, 12, 9, 16, 6, 12, 0, 12, -6, 13);
-    p(tuft, -8, 11, -2, 8, 3, top + 1, 7, 8, 2, 8, -1, 11);
-    r(glint, 3, 8, 3);
+    const y = f && style === 2 ? 8 : 6;
+    p(
+      ink,
+      -10,
+      19,
+      -12,
+      13,
+      -10,
+      9,
+      -6,
+      y,
+      3,
+      y - 1,
+      8,
+      y + 1,
+      11,
+      11,
+      10,
+      19,
+      8,
+      18,
+      6,
+      13,
+      2,
+      14,
+      3,
+      12,
+      -4,
+      15,
+      -3,
+      13,
+      -7,
+      16,
+      -8,
+      20
+    );
+    p(
+      locks,
+      -10,
+      17,
+      -11,
+      13,
+      -9,
+      10,
+      -6,
+      y + 1,
+      3,
+      y,
+      7,
+      y + 2,
+      10,
+      11,
+      9,
+      17,
+      6,
+      12,
+      2,
+      13,
+      3,
+      10,
+      -4,
+      14,
+      -3,
+      12,
+      -8,
+      15
+    );
+    p(tuft, -10, 13, -7, 9, -3, y + 1, 4, y + 1, 0, 10, -5, 12, -3, 10);
+    p(tuft, 4, y + 1, 8, 10, 9, 14, 5, 11);
+    r(glint, -7, 10, 3);
+    r(glint, -4, 9, 2);
+    r(glint, 7, 10);
+    if (!f && style === 1) {
+      p(ink, -10, 11, -12, 7, -7, 8, -8, 4, -2, 6, 2, 4, 5, 6, 10, 5, 9, 9, 12, 10, 10, 13, 6, 9, -3, 9);
+      p(locks, -9, 10, -10, 8, -6, 9, -6, 6, -2, 7, 2, 5, 5, 8, 9, 6, 8, 10);
+      r(tuft, 0, 7, 3);
+      r(glint, -4, 8, 2);
+    }
+    if (!f && style === 2) {
+      for (const x of [-9, -5, -1, 3, 7]) {
+        r(ink, x, 5 + ((x + 9) % 3), 4, 5);
+        r(tuft, x, 6 + ((x + 9) % 3), 3, 2);
+      }
+    }
     if (style === 5) {
       r(ink, -10, 11, 20, 4);
       r(accent, -10, 12, 20, 2);
-      r(shine, 3, 12, 4);
-    }
-    if (style === 1) {
-      r(locks, -6, 5, 3, 4);
-      r(tuft, -3, 4, 3, 4);
-      r(locks, 6, 5, 2, 4);
+      r(shine, 3, 12, 5);
     }
   }
   ctx.restore();

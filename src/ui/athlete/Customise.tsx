@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { appearanceOf } from '../../core/character/appearance';
 import type { Hero, Morphology } from '../../core/types';
-import { hair, kits, skin } from '../../render/athlete/portrait';
+import { hair, kits, skin, portrait } from '../../render/athlete/portrait';
 import { Picture } from './Picture';
 
 export const sample: Hero['appearance'] = {
@@ -16,6 +16,26 @@ export const sample: Hero['appearance'] = {
   wear: { top: 'singlet', bottom: 'shorts', color: 0 },
 };
 
+export const partner: Hero['appearance'] = {
+  ...sample,
+  frame: 'female',
+  hairStyle: 4,
+  hairColor: 1,
+  skinTone: 1,
+  wear: { top: 'sports-top', bottom: 'shorts', color: 3 },
+};
+function Head({ look, morph }: { look: Hero['appearance']; morph: Morphology }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const g = ref.current!.getContext('2d')!;
+    g.clearRect(0, 0, 40, 32);
+    g.save();
+    g.translate(-18, 0);
+    portrait(g, look, morph);
+    g.restore();
+  }, [look, morph]);
+  return <canvas width={40} height={32} ref={ref} aria-hidden="true" />;
+}
 function Swatches({
   palette,
   name,
@@ -29,7 +49,6 @@ function Swatches({
 }) {
   return (
     <div className="rb-field">
-      {name}
       <div className="rb-swatches">
         {palette.map((colors, i) => (
           <button
@@ -60,124 +79,212 @@ export function Customise({
 }) {
   const [name, setName] = useState(hero?.name ?? '');
   const [a, set] = useState(() => appearanceOf(hero?.appearance ?? sample));
-  const wear = a.wear;
-  const options = [
-    [
-      'Hair',
-      ['Sweep', 'Spikes', 'Knot', 'Crop', 'Ponytail', 'Headband'],
-      a.hairStyle,
-      (v: number) => set({ ...a, hairStyle: v }),
-    ],
-    ['Jaw', ['Tapered', 'Soft', 'Wide'], a.faceShape, (v: number) => set({ ...a, faceShape: v })],
-    [
-      'Top',
-      ['Singlet', 'T-shirt', 'Sports top'],
-      ['singlet', 'tee', 'sports-top'].indexOf(wear.top),
-      (v: number) => set({ ...a, wear: { ...wear, top: (['singlet', 'tee', 'sports-top'] as const)[v] } }),
-    ],
-    [
-      'Bottom',
-      ['Shorts', 'Leggings'],
-      wear.bottom === 'shorts' ? 0 : 1,
-      (v: number) => set({ ...a, wear: { ...wear, bottom: v ? 'leggings' : 'shorts' } }),
-    ],
-  ] as const;
+  const [group, tab] = useState('Body');
+  const [tone, colour] = useState('Skin');
+  const [changed, react] = useState(0);
+  useEffect(() => {
+    if (!changed) return;
+    const id = setTimeout(() => react(0), 560);
+    return () => clearTimeout(id);
+  }, [changed]);
+  const f = a.frame === 'female',
+    wear = a.wear;
+  function update(changes: Partial<typeof a>) {
+    set({ ...a, ...changes });
+    react((n) => n + 1);
+  }
+  const haircuts = f
+    ? ['Long', 'Braid', 'Bun', 'Bob', 'Pony', 'Band']
+    : ['Sweep', 'Spikes', 'Curls', 'Crop', 'Tail', 'Band'];
+  function options(items: string[], value: number, change: (n: number) => void) {
+    return (
+      <div className="rb-choice">
+        {items.map((label, i) => (
+          <button type="button" key={label} onClick={() => change(i)} aria-pressed={i === value}>
+            {label}
+          </button>
+        ))}
+      </div>
+    );
+  }
+  const colours = {
+    Skin: <Swatches palette={skin} name="Skin tone" index={a.skinTone} select={(skinTone) => update({ skinTone })} />,
+    Hair: (
+      <Swatches palette={hair} name="Hair colour" index={a.hairColor} select={(hairColor) => update({ hairColor })} />
+    ),
+    Kit: (
+      <Swatches
+        palette={kits}
+        name="Kit colour"
+        index={wear.color}
+        select={(color) => update({ wear: { ...wear, color } })}
+      />
+    ),
+    Shoes: (
+      <Swatches
+        palette={kits}
+        name="Shoe colour"
+        index={wear.shoes ?? wear.color}
+        select={(shoes) => update({ wear: { ...wear, shoes } })}
+      />
+    ),
+  };
+  function shuffle() {
+    const pick = (n: number) => Math.floor(Math.random() * n);
+    update({
+      hairStyle: pick(6),
+      hairColor: pick(8),
+      eyeColor: pick(6),
+      faceShape: pick(3),
+      wear: { ...wear, color: pick(6), shoes: pick(6), band: pick(3) },
+    });
+  }
   return (
     <form
-      className="rb-stack"
+      className="rb-editor rb-stack"
       onSubmit={(e) => {
         e.preventDefault();
         if (name.trim()) submit(name.trim(), a, new FormData(e.currentTarget).has('diary'));
       }}
     >
       <div className="rb-preview">
-        <Picture look={a} morph={morph} motion={motion} studio label="Your athlete preview" />
+        <Picture
+          studio
+          label="Your athlete preview"
+          look={a}
+          morph={morph}
+          motion={motion}
+          action={motion && changed ? 'smile' : 'idle'}
+        />
         <div className="rb-stack">
-          <label>
-            Athlete name
-            <input
-              autoComplete="off"
-              name="athlete"
-              maxLength={24}
-              placeholder="Your nickname"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </label>
+          <input
+            required
+            value={name}
+            aria-label="Athlete name"
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your nickname"
+            maxLength={24}
+            autoComplete="off"
+          />
+          {options(['Male', 'Female'], +f, (i) => {
+            if (!!i !== f)
+              update({
+                frame: i ? 'female' : 'male',
+                facialHair: 0,
+                hairStyle: i ? 4 : 1,
+                ...(!hero && wear === sample.wear && i ? { wear: partner.wear! } : {}),
+              });
+          })}
           <div className="rb-choice">
-            {(['male', 'female'] as const).map((frame) => (
+            <button type="button" onClick={shuffle}>
+              Shuffle
+            </button>
+            <button type="button" onClick={() => update(appearanceOf(hero?.appearance ?? (f ? partner : sample)))}>
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+      <div className="rb-choice rb-tabs">
+        {['Body', 'Face', 'Hair', 'Kit', 'Tint', 'Gear'].map((x) => (
+          <button type="button" key={x} aria-pressed={x === group} onClick={() => tab(x)}>
+            {x}
+          </button>
+        ))}
+      </div>
+      <div className="rb-stack rb-options">
+        {group === 'Body' && (
+          <>
+            {options(['Slim', 'Balanced', 'Broad'], [0, 0.5, 1].indexOf(a.build), (i) => update({ build: i / 2 }))}
+            <label>
+              Starting build
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={a.build}
+                onChange={(e) => update({ build: Number(e.target.value) })}
+              />
+            </label>
+          </>
+        )}
+        {group === 'Hair' && (
+          <div className="rb-hair">
+            {haircuts.map((label, i) => (
               <button
-                key={frame}
+                key={label}
+                aria-pressed={a.hairStyle === i}
                 type="button"
-                aria-pressed={a.frame === frame}
-                onClick={() => set({ ...a, frame, facialHair: 0 })}
+                onClick={() => update({ hairStyle: i })}
               >
-                {frame === 'male' ? 'Male' : 'Female'}
+                <Head look={{ ...a, hairStyle: i }} morph={morph} />
+                {label}
               </button>
             ))}
           </div>
-          <button className="rb-main" disabled={!name.trim()}>
-            {hero ? 'Save changes' : 'Create athlete'}
-          </button>
-        </div>
-      </div>
-      <div className="rb-box rb-stack">
-        <label>
-          Starting build
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="any"
-            value={a.build}
-            onChange={(e) => set({ ...a, build: +e.target.value })}
-          />
-        </label>
-        <div className="rb-fields">
-          {options.map(([key, items, i, change]) => (
-            <label key={key}>
-              {key}
-              <select aria-label={key} value={i < 0 ? 0 : i % items.length} onChange={(e) => change(+e.target.value)}>
-                {items.map((item, j) => (
-                  <option key={item} value={j}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-        </div>
-        <Swatches name="Skin tone" palette={skin} index={a.skinTone} select={(v) => set({ ...a, skinTone: v })} />
-        <Swatches name="Hair colour" palette={hair} index={a.hairColor} select={(v) => set({ ...a, hairColor: v })} />
-        <Swatches
-          name="Kit colour"
-          palette={kits}
-          index={wear.color}
-          select={(v) => set({ ...a, wear: { ...wear, color: v } })}
-        />
-        <div className="rb-choice">
-          <button type="button" aria-pressed={a.mark === 2} onClick={() => set({ ...a, mark: a.mark === 2 ? 1 : 2 })}>
-            Freckles
-          </button>
-          {a.frame === 'male' && (
-            <button
-              type="button"
-              aria-pressed={!!a.facialHair}
-              onClick={() => set({ ...a, facialHair: a.facialHair ? 0 : 1 })}
-            >
-              Beard
-            </button>
-          )}
-        </div>
-        {!hero && (
-          <label className="rb-check">
-            <input name="diary" type="checkbox" />
-            Optional · Keep a private diary of dates and app actions on this device. Nothing is sent. Export or erase
-            it in Settings.
-          </label>
         )}
-        <p>You can change your look any time. Your training history stays yours.</p>
+        {group === 'Face' && (
+          <>
+            {options(['Tapered', 'Soft', 'Wide'], a.faceShape, (i) => update({ faceShape: i }))}
+            {options(['Brown', 'Teal', 'Blue', 'Olive'], a.eyeColor, (i) => update({ eyeColor: i }))}
+            <div className="rb-choice">
+              <button
+                type="button"
+                aria-pressed={a.mark === 2}
+                onClick={() => update({ mark: a.mark === 2 ? 1 : 2 })}
+              >
+                Freckles
+              </button>
+              {!f && (
+                <button
+                  type="button"
+                  aria-pressed={!!a.facialHair}
+                  onClick={() => update({ facialHair: a.facialHair ? 0 : 1 })}
+                >
+                  Beard
+                </button>
+              )}
+            </div>
+          </>
+        )}
+        {group === 'Kit' && (
+          <>
+            {options(['Singlet', 'T-shirt', 'Crop top'], ['singlet', 'tee', 'sports-top'].indexOf(wear.top), (i) =>
+              update({ wear: { ...wear, top: (['singlet', 'tee', 'sports-top'] as const)[i] } })
+            )}
+            {options(['Shorts', 'Leggings'], wear.bottom === 'shorts' ? 0 : 1, (i) =>
+              update({ wear: { ...wear, bottom: i ? 'leggings' : 'shorts' } })
+            )}
+          </>
+        )}
+        {group === 'Tint' && (
+          <>
+            {options(Object.keys(colours), Object.keys(colours).indexOf(tone), (i) =>
+              colour(Object.keys(colours)[i])
+            )}
+            {colours[tone as keyof typeof colours]}
+          </>
+        )}
+        {group === 'Gear' && (
+          <>
+            {options(['Classic', 'Wristbands', 'Stud'], wear.band ?? 0, (i) =>
+              update({ wear: { ...wear, band: i } })
+            )}
+            <small>TRAINERS</small>
+            {colours.Shoes}
+          </>
+        )}
       </div>
+      {!hero && (
+        <label className="rb-check">
+          <input type="checkbox" name="diary" />
+          Keep a private diary of app actions here. Optional, export or erase in Profile.
+        </label>
+      )}
+      <button className="rb-main" disabled={!name.trim()}>
+        {hero ? 'Save changes' : 'Create athlete'}
+      </button>
     </form>
   );
 }

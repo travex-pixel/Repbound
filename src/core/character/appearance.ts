@@ -93,6 +93,12 @@ export function sanitizeAppearance(raw: unknown, fix: (msg: string) => void = ()
     const color = isNum(w.color) && w.color >= 0 && w.color < 1e6 ? Math.floor(w.color) : 0;
     if (top !== w.top || bottom !== w.bottom || color !== w.color) fix(`${path}.wear invalid: repaired`);
     out.wear = { top, bottom, color };
+    for (const key of ['shoes', 'band'] as const) {
+      const v = w[key];
+      if (v === undefined) continue;
+      if (isNum(v) && Number.isInteger(v) && v >= 0 && v < (key === 'shoes' ? 6 : 3)) out.wear[key] = v;
+      else fix(`${path}.wear.${key} invalid: reset`);
+    }
   }
   return out;
 }

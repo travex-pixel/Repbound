@@ -450,7 +450,6 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 }}
               />
             )}
-            {screen === 'look' && !current && <button onClick={() => go('backup')}>Restore a backup instead</button>}
             {screen === 'log' && readOnly && <p role="alert">This newer save is read-only.</p>}
             {!readOnly && (screen === 'edit' || screen === 'log') && (
               <Log initial={selected} editing={screen === 'edit'} submit={log} now={store.clock} />

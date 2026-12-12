@@ -588,6 +588,13 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 </>
               ) : (
                 <Gym
+                  remove={(t) => {
+                    if (confirm('Remove the routine ' + t.name + '? Your sessions will stay in Journey.'))
+                      run(
+                        () => store.removeRoutine(t),
+                        () => setMessage('Routine removed.')
+                      );
+                  }}
                   draft={draft}
                   routines={save?.templates ?? []}
                   now={store.clock}
@@ -606,12 +613,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 morph={now.morphology}
                 motion={motion}
                 session={reaction}
-                routine={() =>
-                  run(
-                    () => store.saveRoutine(reaction.id, reaction.title || 'Gym workout'),
-                    () => setMessage('')
-                  )
-                }
+                routine={(done) => run(() => store.saveRoutine(reaction.id, reaction.title || 'Gym workout'), done)}
                 credit={now.rewards.find((r) => r.workoutId === reaction.id)}
                 flag={flag}
                 days={achievement}
@@ -644,6 +646,18 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         now.rewards.find((r) => r.workoutId === w.id)
                       )}
                     </p>
+                    {!!w.exercises?.length && w.source.kind === 'manual' && !readOnly && (
+                      <button
+                        onClick={() =>
+                          run(
+                            () => store.saveRoutine(w.id, w.title || 'Gym workout'),
+                            () => setMessage('Routine saved in Gym mode.')
+                          )
+                        }
+                      >
+                        Save as routine
+                      </button>
+                    )}
                     {w.notes && <p>{w.notes}</p>}
                     {w.exercises?.map((x, i) => (
                       <p key={i}>

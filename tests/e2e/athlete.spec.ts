@@ -291,6 +291,13 @@ test('the core game fits short and tall viewports, with creation and navigation 
     if (name === 'Save workout') await button(page, 'Return to Hearth').waitFor();
     await check(name);
   }
+  await button(page, 'Sprints').click();
+  await button(page, 'Distance, details & date').click();
+  await check('sprint details');
+  await button(page, 'Train').click();
+  await button(page, 'Strength').click();
+  await button(page, 'Focus & date').click();
+  await check('strength details');
   await button(page, 'Profile').click();
   await button(page, 'Edit look').click();
   await button(page, 'Female').click();

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { HeroAppearance, Morphology, Workout, WorkoutTemplate } from '../../core/types';
+import { exerciseShares } from '../../core/workouts/muscles';
 import { EXERCISES } from '../../core/workouts/catalog';
 import { isoWithOffset } from '../../state/clock';
 import { blocks, completed, family, kit, nameOf, summary, valid, type Draft, type Row, type Block } from './gym';
@@ -8,6 +9,7 @@ import type { Session } from './Log';
 import { play } from '../hooks';
 
 type Props = {
+  remove: (t: WorkoutTemplate) => void;
   draft?: Draft;
   rows: Workout[];
   routines: WorkoutTemplate[];
@@ -49,9 +51,16 @@ export function Gym(props: Props) {
       {routines
         .filter((t) => Array.isArray(t.exercises) && t.exercises.length)
         .map((t, i) => (
-          <button key={i} onClick={() => start(t)}>
-            {t.name} ›
-          </button>
+          <div className="rb-choice" key={i}>
+            <button onClick={() => start(t)}>{t.name} ›</button>
+            <button
+              style={{ flex: '0 0 44px' }}
+              aria-label={'Remove routine ' + t.name}
+              onClick={() => props.remove(t)}
+            >
+              ×
+            </button>
+          </div>
         ))}
       <p>Check each set as you go. Only checked sets count. Save any finished session as a routine.</p>
       <p>Drafts stay on this device. Backups include finished workouts and routines.</p>
@@ -141,11 +150,15 @@ function Active({ draft: d, rows, update, save, look, morph, motion, now }: Prop
   const matches = EXERCISES.filter(
     (e) =>
       e.name.toLowerCase().replaceAll('-', ' ').includes(query.trim().toLowerCase().replaceAll('-', ' ')) &&
-      (region === 'All' || e.region === region.toLowerCase()) &&
+      (region === 'All' ||
+        e.region === region.toLowerCase() ||
+        Object.entries(exerciseShares(e.id)).some(
+          ([group, share]) => group === region.toLowerCase() && share >= 0.15
+        )) &&
       (gear === 'Any kit' || gear === kit(e.id))
   );
   const preview = mode === 'library' ? matches[0]?.id : clock - beat.at < 2400 ? beat.id : undefined;
-  const move = preview ? family(preview) : left ? 'drink' : 'idle';
+  const move = preview ? family(preview) : left ? (left > d.rest - 5 ? 'drink' : 'sit') : 'idle';
   return (
     <div className="rb-stack rb-gym">
       <div className="rb-gym-head">
@@ -174,7 +187,24 @@ function Active({ draft: d, rows, update, save, look, morph, motion, now }: Prop
             value={query}
             onChange={(e) => search(e.target.value)}
           />
-          {filters(['All', 'Upper', 'Lower', 'Core', 'Full'], region, filter)}
+          {filters(
+            [
+              'All',
+              'Upper',
+              'Lower',
+              'Core',
+              'Arms',
+              'Chest',
+              'Back',
+              'Shoulders',
+              'Glutes',
+              'Thighs',
+              'Calves',
+              'Full',
+            ],
+            region,
+            filter
+          )}
           {filters(['Any kit', 'Barbell', 'Dumbbell', 'Bodyweight', 'Machine', 'Kettlebell'], gear, equip)}
           <div className="rb-gym-scroll rb-stack" key={query + gear + region}>
             {matches.map((e) => (
@@ -313,7 +343,11 @@ function Active({ draft: d, rows, update, save, look, morph, motion, now }: Prop
                             inputMode={key === 'kg' ? 'decimal' : 'numeric'}
                             value={r[key]}
                             placeholder={key === 'kg' ? '—' : '0'}
-                            onFocus={(e) => e.target.select()}
+                            onFocus={(e) => {
+                              e.target.select();
+                              const field = e.target;
+                              requestAnimationFrame(() => field.scrollIntoView({ block: 'nearest' }));
+                            }}
                             onChange={(e) =>
                               setRow(i, j, { ...r, done: false, [key]: e.target.value.replace(',', '.') })
                             }

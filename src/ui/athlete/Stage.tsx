@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { HeroAppearance, Morphology } from '../../core/types';
 import { landscape, paintTools } from '../../render/athlete/landscape';
-import { ball, bottle, disk, racket, travel, weight } from '../../render/athlete/actions';
+import { hoop, ball, bottle, disk, racket, travel, weight } from '../../render/athlete/actions';
 import { portrait } from '../../render/athlete/portrait';
 import { type Route, routeFrame, aim, points, direct, greeting, moves, type Cue, type Move } from './director';
 import type { Sport } from './model';
@@ -13,6 +13,7 @@ interface StageProps extends Actor {
   track?: (x: number) => void;
   montage?: Move[];
   focus?: string;
+  onAction?: (a: Move) => void;
   kind: Cue['kind'];
   move: Move;
   offset?: number;
@@ -93,6 +94,7 @@ export function Stage({
   track,
   montage,
   focus,
+  onAction,
   offset = 0,
   flags = 0,
   night = false,
@@ -130,6 +132,7 @@ export function Stage({
         : direct({ kind, move, offset, montage }, elapsed, motion);
       const shift = route && shot.move === 'shoot' ? 24 : 0;
       track?.(shot.x + shift + travel(shot.move, shot.frame));
+      if (el.dataset.action !== shot.move && shot.beat === 'act') onAction?.(shot.move);
       el.dataset.action = shot.move;
       el.dataset.x = String(shot.x);
       if (shot.beat !== previous) {
@@ -144,16 +147,10 @@ export function Stage({
       if (kind === 'camp') {
         // Court and a pair of shoes hanging by the laces.
         if (shot.move !== 'shoot') {
-          r(ink, 217, 42, 4, 93);
-          r('#b15c42', 217, 43, 1, 88);
-          r(ink, 196, 41, 32, 17);
-          r('#c7d6de', 198, 43, 28, 13);
-          r('#722f37', 205, 47, 14, 8);
-          r('#f7b98b', 207, 48, 10, 5);
-          for (let i = 0; i < 5; i++)
-            for (let j = 0; j < 12; j++) r('#ffe9cd', 191 + i * 5 + Math.round(((2 - i) * j) / 5), 58 + j, 1, 1);
-          r('#f96237', 189, 55, 25, 3);
-          r('#ffe9cd', 196, 68, 11);
+          g.save();
+          g.translate(134, 45);
+          hoop(g);
+          g.restore();
         }
         r(ink, 8, 57, 2, 78);
         r(ink, 8, 57, 30, 3);
@@ -200,7 +197,8 @@ export function Stage({
       const shadow = x + travel(shot.move, shot.frame);
       const hidden = 'hidden' in shot && shot.hidden;
       if (shot.move !== 'swim' && !hidden) {
-        r('#251f35aa', shadow - 25, 148, 50, 5);
+        const width = ['bench', 'pushup', 'brace'].includes(shot.move) ? 54 : 25;
+        r('#251f35aa', shadow - width, 148, width * 2, 5);
         r(ink, shadow - 19, 151, 38, 3);
       }
       paint.clearRect(0, 0, 240, 170);
@@ -297,7 +295,24 @@ export function Stage({
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, [route, track, montage, focus, motion, kind, move, offset, flags, night, look, morph, equipment, onEnd, onBeat]);
+  }, [
+    route,
+    track,
+    montage,
+    focus,
+    onAction,
+    motion,
+    kind,
+    move,
+    offset,
+    flags,
+    night,
+    look,
+    morph,
+    equipment,
+    onEnd,
+    onBeat,
+  ]);
   return (
     <canvas
       className="rb-scene"
@@ -390,7 +405,7 @@ export function Camp({
       flags ? ['', 'First light', 'Trail finder', 'Lakeside regular'][flags] : 'A place for your first flag',
     ],
     ['Running shoes', 23, 70, 'run', 0, 'To the finish line!'],
-    ['Play hoops', 204, 51, 'walk', 14, 'Three shots · Aim for gold'],
+    ['Play hoops', 204, 58, 'walk', 14, 'Three shots · Aim for gold'],
   ];
   const position = useCallback((x: number) => {
     xNow.current = x;

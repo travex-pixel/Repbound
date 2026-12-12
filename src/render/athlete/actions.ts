@@ -114,7 +114,7 @@ export function choreography(move: Move, frame: number, span: number, miss = fal
     const dip = bench ? 0 : move === 'brace' ? 8 : 14 * up;
     pose.dx = -50;
     pose.dy = bench ? 66 : 57 + dip;
-    const reach = bench ? -26 - 15 * up : 47 - dip;
+    const reach = bench ? -20 - 18 * up : 47 - dip;
     pose.left = [
       [reach / 2, 22],
       [reach, 29],
@@ -154,7 +154,13 @@ export function choreography(move: Move, frame: number, span: number, miss = fal
     };
     if (bench)
       pose.prop = (g) => {
-        for (const arm of [pose.left!, pose.right!]) weight(g, ...arm[1]);
+        // Plate seen end-on from the bench.
+        const [x, y] = pose.right![1];
+        stroke(g, ink, pose.left![1], [x, y], 4);
+        disk(g, ink, x, y, 11);
+        disk(g, blue, x, y, 9);
+        disk(g, ink, x, y, 6);
+        disk(g, gold, x, y, 3);
       };
   } else if (move === 'lunge' || move === 'hinge' || move === 'row') {
     const n = move === 'row' ? 0.7 : up;
@@ -203,20 +209,42 @@ export function choreography(move: Move, frame: number, span: number, miss = fal
     const arm = (s: number): Arm =>
       extend
         ? [
-            [s * hand, 20],
-            [s * (hand - 8 + 8 * n), 28 - 23 * n],
+            [s * hand, 47],
+            [s * (hand + 5), 34 + 28 * n],
           ]
         : [
             [s * (hand + 11 - 9 * n), 38 - 19 * n],
-            [s * hand, 26 - 22 * n],
+            [s * (hand + 7), 26 - 27 * n],
           ];
     pose.left = arm(-1);
     pose.right = arm(1);
+    if (move === 'pull' || extend)
+      pose.back = (g) => {
+        const { rect: r } = paintTools(g);
+        for (const side of [-1, 1]) {
+          const x = side * 41;
+          r(ink, x - 3, -17, 7, 122);
+          r(blue, x - 2, -16, 2, 119);
+          r(ink, x - 10, 100, 21, 5);
+          const y = pose.right![1][1];
+          for (let j = 0; j < 6; j++) r(j === 0 ? gold : ink, x - 7, 69 - y * 0.66 + j * 5, 15, 4);
+          stroke(g, ink, [x, -14], [side * (hand + 5), y], 2);
+          disk(g, ink, x, -14, 6);
+          disk(g, blue, x, -14, 4);
+          disk(g, gold, x, -14, 2);
+        }
+      };
     pose.prop = (g) => {
       if (move === 'pull') {
         const y = pose.left![1][1];
-        stroke(g, ink, [0, -38], [0, y], 2);
+
         stroke(g, white, [-hand - 5, y], [hand + 5, y], 3);
+      } else if (extend) {
+        const [x, y] = pose.right![1];
+
+        stroke(g, ink, [-x, y], [x, y], 5);
+        stroke(g, white, [-x, y], [x, y], 2);
+        for (const s of [-1, 1]) disk(g, gold, s * x, y, 3);
       } else for (const a of [pose.left!, pose.right!]) weight(g, ...a[1]);
     };
   } else if (move === 'curl') {
@@ -281,13 +309,13 @@ export function choreography(move: Move, frame: number, span: number, miss = fal
     const leg = (s: number): Leg => [
       [s * 8 + (walk ? 0 : 4) + s * n * 4, 79 - Math.max(0, s * n) * step * 0.55],
       [
-        walk ? s * 7 + s * 11 * Math.cos(4 * Math.PI * t) : s * (7 + n * step * 0.64),
+        walk ? s * 9 + s * 6 * Math.cos(4 * Math.PI * t) : s * (7 + n * step * 0.64),
         99 - Math.max(0, -s * n) * step * 0.84,
       ],
     ];
     const arm = (s: number): Arm => [
       [s * (hand + 4), 46 + s * n * 4],
-      [s * (hand - 8), walk ? 59 + 6 * s * n : 39 + s * n * 13],
+      [walk ? s * (hand + 1) + s * n * 6 : s * (hand - 8), walk ? 61 - 5 * s * n : 39 + s * n * 13],
     ];
     pose.left = arm(-1);
     pose.right = arm(1);
@@ -320,15 +348,9 @@ export function choreography(move: Move, frame: number, span: number, miss = fal
       [-hand + 24 * n, 61 - 46 * n],
     ];
     pose.back = (g) => {
-      const { rect: r } = paintTools(g);
       g.save();
       g.translate(0, -Math.round(pose.dy));
-      r(ink, 85, 4, 4, 101);
-      r('#ffeed5', 83, 3, 6, 30);
-      r('#df6643', 82, 20, 6, 3);
-      for (let i = 0; i < 5; i++) stroke(g, white, [59 + i * 6, 25], [63 + i * 4, 38]);
-      r(white, 62, 33, 18);
-      r('#ff723e', 57, 23, 28, 3);
+      hoop(g);
       g.restore();
     };
     pose.prop = (g) => {
@@ -456,4 +478,17 @@ export function choreography(move: Move, frame: number, span: number, miss = fal
     };
   }
   return pose;
+}
+
+export function hoop(g: Brush) {
+  const { rect: r } = paintTools(g);
+  r(ink, 85, 4, 4, 92);
+  r('#b15c42', 85, 5, 1, 85);
+  r(ink, 62, 2, 32, 18);
+  r('#c7d6de', 64, 4, 28, 14);
+  r('#722f37', 71, 8, 14, 10);
+  r('#f7b98b', 73, 9, 10, 7);
+  for (let i = 0; i < 5; i++) stroke(g, white, [59 + i * 6, 25], [63 + i * 4, 38]);
+  r(white, 62, 33, 18);
+  r('#ff723e', 57, 23, 28, 3);
 }

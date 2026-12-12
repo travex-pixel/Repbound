@@ -142,7 +142,10 @@ export function Log({
                 type="button"
                 key={n}
                 aria-pressed={duration === String(n)}
-                onClick={() => setDuration(String(n))}
+                onClick={() => {
+                  setError('');
+                  setDuration(String(n));
+                }}
               >
                 {n}
               </button>
@@ -178,7 +181,7 @@ export function Log({
                 ? 'Distance, details & date'
                 : 'Details & date'}
         </button>
-        <div hidden={!detail} className="rb-stack rb-box">
+        <div hidden={!detail} className="rb-stack rb-box rb-details">
           {sport === 'Sprints' && (!initial?.notes || /^Sprint intervals: \d+$/.test(initial.notes)) && (
             <label>
               Intervals
@@ -208,7 +211,7 @@ export function Log({
           )}
           {measured && (
             <label>
-              Distance in km · optional
+              Distance (km)
               <input
                 type="number"
                 step="any"
@@ -217,7 +220,7 @@ export function Log({
                 inputMode="decimal"
                 value={distance}
                 onChange={(e) => setDistance(e.target.value)}
-                placeholder="Leave blank if unknown"
+                placeholder="Optional"
               />
             </label>
           )}
@@ -234,10 +237,11 @@ export function Log({
               />
             </label>
             <label>
-              Training date
+              {date !== now().slice(0, 10) && date !== initial?.performedAt.slice(0, 10)
+                ? 'Date · noon'
+                : 'Training date'}
               <input type="date" value={date} max={now().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />
             </label>
-            {date !== now().slice(0, 10) && !editing && <p>Earlier sessions use noon in your local time.</p>}
           </div>
         </div>
       </div>

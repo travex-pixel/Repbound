@@ -79,6 +79,7 @@ export function readDraft(raw: string | null, owner: string): Draft | undefined 
   try {
     const d: Draft = JSON.parse(raw);
     if (
+      (!d.edit || (typeof d.edit.id === 'string' && typeof d.edit.loggedAt === 'string')) &&
       d.owner === owner &&
       typeof d.id === 'string' &&
       [d.start, d.until, d.rest].every(Number.isFinite) &&
@@ -86,7 +87,14 @@ export function readDraft(raw: string | null, owner: string): Draft | undefined 
       d.blocks.every(
         (b) =>
           typeof b.id === 'string' &&
-          b.rows.every((r) => typeof r.done === 'boolean' && typeof r.reps === 'string' && typeof r.kg === 'string')
+          b.rows.length > 0 &&
+          b.rows.every(
+            (r) =>
+              (!r.done || valid(r)) &&
+              typeof r.done === 'boolean' &&
+              typeof r.reps === 'string' &&
+              typeof r.kg === 'string'
+          )
       )
     )
       return d;
@@ -97,9 +105,9 @@ export function readDraft(raw: string | null, owner: string): Draft | undefined 
 export const kit = (id: string) =>
   getExercise(id)?.category === 'bodyweight'
     ? 'Bodyweight'
-    : /^(leg-|lat-|woodchop|face-pull)/.test(id)
+    : /^(leg-|lat-|woodchop|face-pull|tricep)/.test(id)
       ? 'Machine'
-      : /dumbbell|bicep|tricep|lateral|goblet|farmers/.test(id)
+      : /dumbbell|bicep|lateral|goblet|farmers/.test(id)
         ? 'Dumbbell'
         : id === 'kettlebell-swing'
           ? 'Kettlebell'

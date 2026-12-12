@@ -193,6 +193,12 @@ export class GameStore {
   }
 
   // ───────── workouts ─────────
+  removeRoutine(template: SaveData['templates'][number]) {
+    const save = this.requireSave();
+    if (this.state.isDemo || this.state.readOnly || template.builtIn) return;
+    this.commit({ ...save, templates: save.templates.filter(t => t !== template) });
+  }
+
   saveRoutine(workoutId: string, name: string) {
     const save = this.requireSave();
     const w = save.workouts.find(row => row.id === workoutId);

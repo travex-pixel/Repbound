@@ -27,7 +27,7 @@ try {
   await tap('Leggings');
   await tap('Tint');
   await tap('Skin tone 5');
-  await page.locator('.rb-options').getByRole('button', { name: 'Kit', exact: true }).click();
+  await page.locator('.rb-options').getByRole('button', { name: 'Fabric', exact: true }).click();
   await tap('Kit colour 2');
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const second = await capture('portrait');

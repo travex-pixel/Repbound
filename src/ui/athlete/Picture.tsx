@@ -5,6 +5,7 @@ import { landscape } from '../../render/athlete/landscape';
 
 interface PictureProps {
   look: HeroAppearance;
+  companion?: HeroAppearance;
   morph: Morphology;
   motion: boolean;
   action?: Action;
@@ -13,7 +14,17 @@ interface PictureProps {
   studio?: boolean;
 }
 
-export function Picture({ look, morph, motion, action = 'idle', flags = 0, label, studio = false }: PictureProps) {
+export function Picture({
+  companion,
+  look,
+  morph,
+  motion,
+  action = 'idle',
+  flags = 0,
+  label,
+  studio = false,
+}: PictureProps) {
+  const other = useRef<HTMLCanvasElement>(null);
   const scene = useRef<HTMLCanvasElement>(null);
   const athlete = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -21,15 +32,19 @@ export function Picture({ look, morph, motion, action = 'idle', flags = 0, label
     if (!ctx) return;
     landscape(ctx, flags);
     ctx.fillStyle = '#352a40';
-    ctx.fillRect(96, 148, 48, 4);
-    ctx.fillRect(102, 147, 36, 6);
-  }, [flags, studio]);
+    for (const x of companion ? [78, 162] : [120]) ctx.fillRect(x - 24, 148, 48, 4);
+  }, [flags, studio, companion]);
   useEffect(() => {
     const ctx = athlete.current!.getContext('2d')!;
     let frame = 0;
     const draw = () => {
       ctx.clearRect(0, 0, 80, 112);
       portrait(ctx, look, morph, action, frame++);
+      if (companion && other.current) {
+        const second = other.current.getContext('2d')!;
+        second.clearRect(0, 0, 80, 112);
+        portrait(second, companion, morph, action, frame + 7);
+      }
     };
     draw();
     if (!motion) return;
@@ -37,10 +52,11 @@ export function Picture({ look, morph, motion, action = 'idle', flags = 0, label
       if (!document.hidden) draw();
     }, 115);
     return () => window.clearInterval(timer);
-  }, [look, morph, motion, action]);
+  }, [look, morph, motion, action, companion]);
   return (
     <div className={studio ? 'rb-studio' : 'rb-picture'} role="img" aria-label={label}>
       {!studio && <canvas ref={scene} data-art="hearth" width={240} height={170} />}
+      {companion && <canvas ref={other} data-art="partner" width={80} height={112} />}
       <canvas ref={athlete} data-art="portrait" width={80} height={112} />
     </div>
   );

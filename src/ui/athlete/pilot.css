@@ -870,3 +870,221 @@
     top: -12vw;
   }
 }
+.rb-picture [data-art='partner'],
+.rb-picture [data-art='partner'] + canvas {
+  height: min(84%, 238px);
+  width: auto;
+  left: 70%;
+  bottom: 7%;
+}
+.rb-picture [data-art='partner'] + canvas {
+  left: 30%;
+}
+.rb-picture [data-art='hearth'] {
+  height: 100%;
+  width: auto;
+  min-width: 100%;
+}
+.rb-body,
+.rb-scores,
+.rb-journey,
+.rb-timeline {
+  flex: 1 0 auto;
+  justify-content: space-evenly;
+}
+.rb-bodyview {
+  display: grid;
+  grid-template-columns: 1.38fr 1fr;
+  gap: 10px;
+}
+.rb-bodyview .rb-studio canvas {
+  height: auto;
+  width: 100%;
+  max-width: 240px;
+}
+.rb-region {
+  display: grid;
+  gap: clamp(2px, 1dvh, 12px);
+}
+.rb-region button,
+.rb-scoregrid button {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  gap: 4px;
+  text-transform: capitalize;
+  font-size: 17px;
+  padding: 4px 10px;
+}
+.rb-meter {
+  display: block;
+  height: 7px;
+  background: #394f69;
+  position: relative;
+  margin: 3px 0;
+}
+.rb-meter i {
+  display: block;
+  height: 100%;
+  background: var(--glow);
+}
+.rb-meter:after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background: repeating-linear-gradient(to right, transparent 0 calc(10% - 2px), var(--panel) calc(10% - 2px) 10%);
+}
+.rb-scoregrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.rb-scoregrid b {
+  font: 400 27px var(--font-pixel);
+  color: var(--calm);
+}
+.rb-week {
+  display: flex;
+  justify-content: space-around;
+  background: var(--panel);
+  color: #bfd2e5;
+  text-align: center;
+  padding: 8px;
+}
+.rb-week b {
+  display: block;
+  color: var(--calm);
+  font: 500 24px var(--font-pixel);
+}
+.rb-journey .rb-choice button {
+  padding-inline: 2px;
+}
+.rb-journey button.earned {
+  color: var(--glow);
+}
+.rb-journey small,
+.rb-scores small,
+.rb-body small {
+  display: block;
+  margin-bottom: 5px;
+}
+.rb-timeline input[type='range'] {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+}
+.rb .rb-timeline .rb-studio canvas {
+  max-width: 100%;
+  object-fit: contain;
+}
+@media (max-height: 700px) {
+  .rb-journey p,
+  .rb-body p,
+  .rb-scores p,
+  .rb-timeline p {
+    font-size: 16px;
+  }
+  .rb-region {
+    gap: 2px;
+  }
+  .rb-region button {
+    padding: 2px 8px;
+    gap: 0;
+  }
+  .rb .rb-region button {
+    font-size: 16px;
+  }
+  .rb-scoregrid b {
+    font-size: 20px;
+  }
+  .rb-scoregrid button {
+    gap: 1px;
+  }
+  .rb .rb-body .rb-impact,
+  .rb .rb-scores .rb-impact {
+    padding: 6px;
+  }
+  .rb .rb-bodyview .rb-studio canvas {
+    max-height: 238px;
+    object-fit: contain;
+  }
+  .rb .rb-timeline .rb-studio canvas {
+    height: clamp(120px, 27dvh, 168px);
+  }
+  .rb .rb-timeline .rb-card {
+    max-height: 30dvh;
+  }
+  .rb .rb-week {
+    padding: 3px;
+  }
+  .rb .rb-journey small,
+  .rb .rb-scores small {
+    margin-bottom: 2px;
+  }
+  .rb .rb-stats {
+    padding: 1px 0;
+  }
+}
+.rb-example {
+  position: relative;
+}
+.rb .rb-example button {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  min-height: 44px;
+  font-size: 15px;
+  padding: 4px 10px;
+  background: #0d1523d9;
+  color: var(--paper);
+  border-color: #ffffff29;
+}
+.rb .rb-preview {
+  position: relative;
+}
+.rb .rb-check {
+  min-height: 44px;
+}
+.rb .rb-camp[data-night='true']::before {
+  background:
+    radial-gradient(1px 1px at 70% 40%, #ffe0aa 99%, transparent) 0 0/43px 49px,
+    linear-gradient(#101932, #222b5c);
+  background-blend-mode: normal;
+}
+@media (max-height: 610px) {
+  .rb-bodyview {
+    grid-template-columns: 1fr 1.45fr;
+  }
+  .rb .rb-bodyview .rb-studio canvas {
+    height: auto;
+    width: 100%;
+    max-height: 200px;
+  }
+  .rb .rb-region {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .rb .rb-region button {
+    padding: 3px;
+    font-size: 15px;
+  }
+  .rb .rb-picture {
+    height: 28dvh;
+  }
+  .rb .rb-example button {
+    left: 0;
+    top: 0;
+    font-size: 14px;
+  }
+  .rb-picture [data-art='partner'],
+  .rb-picture [data-art='partner'] + canvas {
+    height: 72%;
+    bottom: 3%;
+  }
+  .rb .rb-hair button {
+    padding: 2px;
+  }
+  .rb .rb-editor .rb-check {
+    font-size: 14px;
+  }
+}

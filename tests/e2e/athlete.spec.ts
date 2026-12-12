@@ -32,6 +32,7 @@ test('@critical an athlete logs, recovers across reload and exports a private po
   await button(page, 'Save workout').click();
   await expect(page.locator('main').getByRole('alert')).toContainText('similar');
   await button(page, 'Mirror').click();
+  await button(page, 'Timeline').click();
   const pixels = () =>
     page
       .locator('[data-art=portrait]')
@@ -48,6 +49,7 @@ test('@critical an athlete logs, recovers across reload and exports a private po
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([960, 1080]);
   await expect(page.locator('main')).not.toContainText('River');
   await button(page, 'Journey').click();
+  await button(page, 'Full history').click();
   await button(page, 'Correct').click();
   await button(page, '60').click();
   await button(page, 'Save correction').click();
@@ -170,6 +172,7 @@ test('@critical a rejected IndexedDB write offers recovery and retries without d
   await expect(button(page, 'Return to Hearth')).toBeVisible();
   await page.reload();
   await button(page, 'Journey').click();
+  await button(page, 'Full history').click();
   await expect(button(page, 'Correct')).toHaveCount(1);
 });
 
@@ -219,5 +222,90 @@ test('camp actions cannot stack, long runs need confirmation and replay never lo
   await page.reload();
   await expect(button(page, 'Repeat Run · 600 min')).toBeVisible();
   await button(page, 'Journey').click();
+  await button(page, 'Full history').click();
   await expect(button(page, 'Correct')).toHaveCount(1);
+});
+
+test('the core game fits short and tall viewports, with creation and navigation intact', async ({ page }) => {
+  test.setTimeout(100000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const check = async (name: string) => {
+    for (const [width, height] of [
+      [360, 560],
+      [360, 640],
+      [390, 844],
+      [430, 932],
+      [1280, 800],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(
+        () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+      );
+      const result = await page.locator('.rb-page').evaluate((el) => {
+        const root = document.documentElement;
+        return [
+          el.scrollWidth - el.clientWidth,
+          el.scrollHeight - el.clientHeight,
+          root.scrollWidth - innerWidth,
+          root.scrollHeight - innerHeight,
+        ];
+      });
+      expect.soft(result, name + ' ' + width + 'x' + height).toEqual([0, 0, 0, 0]);
+    }
+  };
+  await join(page);
+  await check('landing');
+  await button(page, 'Preview 100 workouts ›').click();
+  await button(page, 'Build my athlete').click();
+  await page.getByLabel('Athlete name').fill('Rowan');
+  for (const name of ['Body', 'Hair', 'Face', 'Gear', 'Tint', 'Kit']) {
+    await button(page, name).click();
+    await check(name);
+  }
+  await button(page, 'Create athlete').click();
+  await expect(page.getByText('0 ACTIVE DAYS')).toBeVisible();
+  await check('camp');
+  for (const name of [
+    'Train',
+    'Basketball',
+    '30',
+    'Save workout',
+    'See my progress',
+    'Stats',
+    'Timeline',
+    'Journey',
+    'Hearth',
+    'Train',
+  ]) {
+    await button(page, name).click();
+    if (name === 'Save workout') await button(page, 'Return to Hearth').waitFor();
+    await check(name);
+  }
+  await button(page, 'Profile').click();
+  await button(page, 'Edit look').click();
+  await button(page, 'Female').click();
+  await button(page, 'Gear').click();
+  await button(page, 'Stud').click();
+  await button(page, 'Save changes').click();
+  await button(page, 'Repeat Basketball · 30 min').waitFor();
+  await page.reload();
+  await expect(button(page, 'Repeat Basketball · 30 min')).toBeVisible();
+  await button(page, 'Profile').click();
+  await button(page, 'Edit look').click();
+  await expect(button(page, 'Female')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Gear').click();
+  await expect(button(page, 'Stud')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('two athlete tabs cannot overwrite one another', async ({ page, context }) => {
+  await create(page);
+  const second = await context.newPage();
+  await second.goto('/athlete');
+  await expect(second.getByText('Your hero is open in another tab.', { exact: false })).toBeVisible({
+    timeout: 15000,
+  });
+  await save(page);
+  await page.close();
+  await expect(button(second, 'Repeat Badminton · 45 min')).toBeVisible({ timeout: 15000 });
+  await second.close();
 });

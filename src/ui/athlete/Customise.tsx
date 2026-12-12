@@ -109,10 +109,10 @@ export function Customise({
   }
   const colours = {
     Skin: <Swatches palette={skin} name="Skin tone" index={a.skinTone} select={(skinTone) => update({ skinTone })} />,
-    Hair: (
+    Locks: (
       <Swatches palette={hair} name="Hair colour" index={a.hairColor} select={(hairColor) => update({ hairColor })} />
     ),
-    Kit: (
+    Fabric: (
       <Swatches
         palette={kits}
         name="Kit colour"
@@ -172,7 +172,9 @@ export function Customise({
                 frame: i ? 'female' : 'male',
                 facialHair: 0,
                 hairStyle: i ? 4 : 1,
-                ...(!hero && wear === sample.wear && i ? { wear: partner.wear! } : {}),
+                ...(!hero && ((i && wear === sample.wear) || (!i && wear === partner.wear))
+                  ? { wear: (i ? partner : sample).wear! }
+                  : {}),
               });
           })}
           <div className="rb-choice">

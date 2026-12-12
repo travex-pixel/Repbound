@@ -9,7 +9,8 @@ import { RULES } from '../../core/progression';
 import { sfx } from '../../audio/sfx';
 import { installTapSounds, play } from '../hooks';
 import { BootScreen } from '../BootScreen';
-import { Customise, sample } from './Customise';
+import { Customise, sample, partner } from './Customise';
+import { Journey } from './Progress';
 import { Mirror } from './Mirror';
 import { Log, type Session } from './Log';
 import { Backup } from './Backup';
@@ -32,6 +33,7 @@ const titles = {
   edit: 'Correct a workout',
   mirror: 'The Mirror',
   history: 'Journey',
+  journal: 'Training journal',
   settings: 'Profile',
   backup: 'Your history',
   reward: 'Workout saved',
@@ -64,6 +66,36 @@ async function open() {
   return rt;
 }
 
+// A separate, explicitly labelled example. No store or player input.
+function Introduction({ motion }: { motion: boolean }) {
+  const [trained, show] = useState(false);
+  const morph = useMemo(
+    () =>
+      timeline(
+        Array.from({ length: trained ? 100 : 0 }, (_, i) => {
+          const when = new Date(Date.UTC(2025, 0, 1 + 2 * i)).toISOString();
+          return {
+            id: 'preview-' + i,
+            category: 'strength',
+            region: 'full',
+            durationMin: 50,
+            performedAt: when,
+            loggedAt: when,
+            source: { kind: 'manual' },
+          };
+        })
+      ).now.morphology,
+    [trained]
+  );
+  return (
+    <div className="rb-example">
+      <Picture motion={motion} label="Athletes at a lakeside camp" companion={partner} look={sample} morph={morph} />
+      <button aria-pressed={trained} onClick={() => show(!trained)}>
+        {trained ? '100 sample sessions · Reset' : 'Preview 100 workouts ›'}
+      </button>
+    </div>
+  );
+}
 export function Pilot() {
   const [runtime, setRuntime] = useState<GameRuntime>();
   const [failure, setFailure] = useState('');
@@ -95,6 +127,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [screen, setScreen] = useState<Screen>(() =>
     !storage.getItem(consentKey) ? 'intro' : save ? 'home' : 'look'
   );
+  const [statsFirst, openStats] = useState(false);
   const [selected, select] = useState<Workout>();
   const [reaction, setReaction] = useState<Workout>();
   const [flag, setFlag] = useState(false);
@@ -116,11 +149,22 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const motion = settings?.reducedMotion === 'off' || (!system && settings?.reducedMotion !== 'on');
   const sound = useSyncExternalStore(sfx.subscribe, sfx.getState, () => 'unavailable');
   useEffect(() => {
+    const viewport = window.visualViewport;
+    function fit() {
+      const shell = panel.current?.parentElement;
+      if (!shell || !viewport) return;
+      const keyboard = viewport.scale === 1 && viewport.height < window.innerHeight - 90;
+      shell.style.height = keyboard ? viewport.height + 'px' : '';
+      if (keyboard && document.activeElement instanceof HTMLInputElement)
+        document.activeElement.scrollIntoView({ block: 'center' });
+    }
+    viewport?.addEventListener('resize', fit);
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const onChange = () => setSystem(media.matches);
     media.addEventListener('change', onChange);
     const stop = installTapSounds();
     return () => {
+      viewport?.removeEventListener('resize', fit);
       stop();
       media.removeEventListener('change', onChange);
     };
@@ -137,7 +181,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     if (screen === 'mirror') record(rt, 'mirror');
     if (screen === 'reward') record(rt, 'reaction');
   }, [screen, rt]);
-  function go(next: Screen) {
+  function go(next: Screen, stats = false) {
+    openStats(stats);
     setError('');
     setMessage('');
 
@@ -199,7 +244,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       },
       () => {
         if (edit) {
-          go('history');
+          go('journal');
           setMessage('Correction saved.');
         } else {
           go('reward');
@@ -210,9 +255,6 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const look = current?.appearance ?? sample;
   const achievement = now.totals.activeDays;
   const flags = [1, 5, 20].filter((days) => achievement >= days).length;
-  const scene = screen === 'intro' && (
-    <Picture motion={motion} label="Athlete at a lakeside camp" look={sample} morph={now.morphology} />
-  );
   const scores = useMemo(() => training(rows, now), [rows, now]);
   function repeat(w: Workout) {
     select(w);
@@ -235,7 +277,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   );
 
   const active =
-    screen === 'edit'
+    screen === 'edit' || screen === 'journal'
       ? 'history'
       : screen === 'quick' || screen === 'reward'
         ? 'log'
@@ -262,7 +304,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               onClick={() =>
                 go(
                   screen === 'edit'
-                    ? 'history'
+                    ? 'journal'
                     : screen === 'backup'
                       ? save
                         ? 'settings'
@@ -313,7 +355,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
           <fieldset disabled={busy || failed} className="rb-stack">
             {screen === 'intro' && (
               <>
-                {scene}
+                <Introduction motion={motion} />
                 <div className="rb-stack rb-intro">
                   <h1 ref={heading} tabIndex={-1}>
                     Your training.
@@ -373,7 +415,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10)) record(rt, 'rest_interaction');
                   }}
                 />
-                <button className="rb-scoreline" aria-label="Training statistics" onClick={() => go('mirror')}>
+                <button className="rb-scoreline" aria-label="Training statistics" onClick={() => go('mirror', true)}>
                   {scores.map(({ name, score }) => (
                     <span key={name}>
                       {name}
@@ -476,6 +518,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             {screen === 'history' && (
               <>
                 {stats}
+                <Journey history={history} today={rt.clock()} open={() => go('journal')} />
+              </>
+            )}
+            {screen === 'journal' && (
+              <>
+                {stats}
                 {!rows.length && <p>Your training journal is empty.</p>}
                 {[...rows].reverse().map((w) => (
                   <div className="rb-box rb-stack" key={w.id}>
@@ -486,6 +534,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                       {w.title || sportOf(w)} · {w.durationMin} min
                       {w.distanceKm != null ? ' · ' + w.distanceKm + ' km' : ''}
                     </h3>
+                    {w.notes && <p>{w.notes}</p>}
                     {w.exercises?.map((x, i) => (
                       <p key={i}>
                         {x.exerciseId} · {x.sets} × {x.reps}
@@ -532,7 +581,9 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 ))}
               </>
             )}
-            {screen === 'mirror' && current && <Mirror rt={rt} history={history} hero={current} />}
+            {screen === 'mirror' && current && (
+              <Mirror statsFirst={statsFirst} rt={rt} history={history} hero={current} />
+            )}
             {screen === 'backup' && (
               <Backup
                 rt={rt}

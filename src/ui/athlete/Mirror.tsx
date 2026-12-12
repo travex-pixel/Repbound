@@ -4,6 +4,7 @@ import { computeProgress } from '../../core/progression';
 import type { GameRuntime } from '../../state/boot';
 import { landscape } from '../../render/athlete/landscape';
 import { portrait } from '../../render/athlete/portrait';
+import { Body, Scores } from './Progress';
 import { download, Picture } from './Picture';
 import { record, type timeline } from './model';
 
@@ -52,7 +53,33 @@ function drawCard(
   out.fillText('repbound.vercel.app/athlete', 480, 1036);
 }
 
-export function Mirror({ rt, history, hero }: { rt: GameRuntime; history: ReturnType<typeof timeline>; hero: Hero }) {
+interface Props {
+  rt: GameRuntime;
+  history: ReturnType<typeof timeline>;
+  hero: Hero;
+}
+export function Mirror({ statsFirst, ...props }: Props & { statsFirst: boolean }) {
+  const [page, select] = useState(statsFirst ? 'Stats' : 'Physique');
+  return (
+    <>
+      <div className="rb-choice rb-tabs">
+        {['Physique', 'Stats', 'Timeline'].map((x) => (
+          <button key={x} onClick={() => select(x)} aria-pressed={page === x}>
+            {x}
+          </button>
+        ))}
+      </div>
+      {page === 'Physique' ? (
+        <Body {...props} />
+      ) : page === 'Stats' ? (
+        <Scores history={props.history} />
+      ) : (
+        <Timeline {...props} />
+      )}
+    </>
+  );
+}
+function Timeline({ rt, history, hero }: Props) {
   const [step, setStep] = useState(0);
   const [show, setShow] = useState(false);
   const [count, setCount] = useState(false);
@@ -87,7 +114,7 @@ export function Mirror({ rt, history, hero }: { rt: GameRuntime; history: Return
     }
   }
   return (
-    <div className="rb-stack">
+    <div className="rb-stack rb-timeline">
       {!show ? (
         <>
           <div className="rb-compare">
@@ -100,22 +127,21 @@ export function Mirror({ rt, history, hero }: { rt: GameRuntime; history: Return
           </div>
           {history.moments.length > 1 && (
             <label>
-              Compare with
-              <select value={step} onChange={(e) => setStep(+e.target.value)}>
-                {history.moments.map((n) => (
-                  <option key={n} value={n}>
-                    {n
-                      ? 'After session ' + n + ' · ' + history.rows[n - 1].performedAt.slice(0, 10)
-                      : 'Before my first session'}
-                  </option>
-                ))}
-              </select>
+              {step
+                ? 'Session ' + step + ' · ' + history.rows[step - 1].performedAt.slice(0, 10)
+                : 'Before my first workout'}
+              <input
+                type="range"
+                aria-label="Earlier session"
+                min={0}
+                max={history.rows.length - 1}
+                step={1}
+                value={step}
+                onChange={(e) => setStep(Number(e.target.value))}
+              />
             </label>
           )}
-          <p>
-            Same outfit, same pose. Both portraits use your current look and the training recorded up to that point.
-            The changes are stylised.
-          </p>
+          <p>Same pose and outfit. Your training redrawn with today’s rules.</p>
           {history.rows.length ? (
             <button
               className="rb-main"

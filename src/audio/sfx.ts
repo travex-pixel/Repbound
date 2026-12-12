@@ -33,11 +33,20 @@ export class SfxPlayer {
   private enabled = true;
   private masterVolume = 0.8;
 
+  private readonly listeners = new Set<() => void>();
+  private notify = () => { for (const listener of this.listeners) listener(); };
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
+  };
+
+  getState = () => this.ctx?.state ?? 'unavailable';
+
   /** Create the AudioContext. Call from a user gesture (a tap); later calls resume a suspended context. */
-  unlock(): void {
+  async unlock(): Promise<void> {
     if (this.ctx) {
-      if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => undefined);
-      return;
+      return this.resume();
     }
     const Ctor = audioContextCtor();
     if (!Ctor) return;
@@ -48,6 +57,9 @@ export class SfxPlayer {
       master.connect(ctx.destination);
       this.ctx = ctx;
       this.master = master;
+      ctx.onstatechange = this.notify;
+      this.notify();
+      await this.resume();
     } catch {
       this.ctx = null;
       this.master = null;
@@ -128,8 +140,11 @@ export class SfxPlayer {
     if (this.ctx && this.ctx.state === "running") void this.ctx.suspend().catch(() => undefined);
   }
 
-  resume(): void {
-    if (this.ctx && this.ctx.state === "suspended") void this.ctx.resume().catch(() => undefined);
+  async resume(): Promise<void> {
+    const ctx = this.ctx;
+    if (ctx && ctx.state !== "running" && ctx.state !== "closed") {
+      try { await ctx.resume(); } catch { /* Retry on the next trusted gesture. */ }
+    }
   }
 
   private bufferFor(name: SfxName): AudioBuffer | null {

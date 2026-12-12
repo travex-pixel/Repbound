@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+import { sfx } from '../../audio/sfx';
 import { useDirector, useGame, useStore } from '../../state/react';
 import { readQualityPreset, writeQualityPreset } from '../quality';
 import type { QualityPreset } from '../../render/pixi/quality';
@@ -22,6 +23,7 @@ export function SettingsSheet({ open, onClose, temporary }: { open: boolean; onC
   const store = useStore();
   const g = useGame();
   const s = useSettings();
+  const audioState = useSyncExternalStore(sfx.subscribe, sfx.getState, () => 'unavailable');
   const [msg, setMsg] = useState('');
   const [reset, setReset] = useState(false);
   const [typed, setTyped] = useState('');
@@ -46,6 +48,13 @@ export function SettingsSheet({ open, onClose, temporary }: { open: boolean; onC
     <Sheet open={open} onClose={onClose} title="Settings" initial="full" testid="settings-sheet">
       <div className="stack">
         <Toggle on={s.sound} id="set-sound" label="Sound" set={(v) => up({ sound: v })} />
+        <div className="settings-row">
+          <span className="fine muted" role="status">Audio state: {audioState}</span>
+          <button className="chip" style={{ minHeight: 44 }} data-sfx="none" disabled={!s.sound || s.soundVolume === 0}
+            aria-describedby={s.sound && s.soundVolume === 0 ? 'test-sound-volume-hint' : undefined}
+            onClick={async () => { await sfx.unlock(); sfx.play('ui_confirm'); }}>Test sound</button>
+        </div>
+        {s.sound && s.soundVolume === 0 && <p className="fine" id="test-sound-volume-hint">Raise the in-game volume to test sound.</p>}
         <label className="stack tight"><span className="fine muted">Volume {Math.round(s.soundVolume * 100)}%</span>
           <input type="range" min={0} max={100} value={Math.round(s.soundVolume * 100)} data-testid="set-volume" aria-label="Volume" onChange={(e) => up({ soundVolume: Number(e.target.value) / 100 })} /></label>
         <div className="stack tight"><span>Reduced motion</span>

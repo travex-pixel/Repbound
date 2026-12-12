@@ -65,7 +65,8 @@ export function portrait(
   appearance: HeroAppearance,
   morphology: Morphology,
   action: Action = 'idle',
-  frame = 0
+  frame = 0,
+  miss = false
 ) {
   const a = appearanceOf(appearance);
   const f = a.frame === 'female';
@@ -88,7 +89,7 @@ export function portrait(
     }
   };
   ctx.save();
-  const pose = choreography(action === 'stride' ? 'walk' : action === 'rest' ? 'sit' : action, frame, shoulder);
+  const pose = choreography(action === 'stride' ? 'walk' : action === 'rest' ? 'sit' : action, frame, shoulder, miss);
   ctx.translate(40 + Math.round(pose.dx), Math.round(pose.dy));
   if (action === 'bench' || action === 'brace' || action === 'pushup') ctx.rotate(-Math.PI / 2);
   pose.back?.(ctx);

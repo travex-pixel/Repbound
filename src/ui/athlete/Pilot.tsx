@@ -135,6 +135,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [selected, select] = useState<Workout>();
   const [reaction, setReaction] = useState<Workout>();
   const [flag, setFlag] = useState(false);
+  const [best, setBest] = useState(() => Number(storage.getItem('repbound:athlete:hoops')) || 0);
   const [pr, setPr] = useState(false);
   const [choice, pick] = useState<Sport>('Strength');
   const hapticKey = 'repbound:athlete:haptics';
@@ -160,8 +161,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       const shell = panel.current?.parentElement;
       if (!shell || !viewport) return;
       const keyboard = viewport.scale === 1 && viewport.height < window.innerHeight - 90;
+      shell.dataset.keyboard = keyboard ? 'open' : 'closed';
       shell.style.height = keyboard ? viewport.height + 'px' : '';
-      if (keyboard && document.activeElement instanceof HTMLInputElement)
+      if (
+        keyboard &&
+        (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement)
+      )
         document.activeElement.scrollIntoView({ block: 'center' });
     }
     viewport?.addEventListener('resize', fit);
@@ -453,6 +458,13 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   </small>
                 </div>
                 <Camp
+                  best={best}
+                  saveBest={(value) => {
+                    if (!readOnly) {
+                      setBest(value);
+                      storage.setItem('repbound:athlete:hoops', String(value));
+                    }
+                  }}
                   flags={flags}
                   last={latest ? sportOf(latest) : undefined}
                   motion={motion}
@@ -491,7 +503,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         Repeat {sportOf(latest)} · {latest.durationMin} min
                       </button>
                     ) : (
-                      <p className="rb-caption">Tap the lake to move. Try shooting hoops.</p>
+                      <p className="rb-caption">Quick log a session or build a gym routine.</p>
                     )}
                   </>
                 )}
@@ -597,7 +609,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 routine={() =>
                   run(
                     () => store.saveRoutine(reaction.id, reaction.title || 'Gym workout'),
-                    () => setMessage('Routine saved in Gym mode.')
+                    () => setMessage('')
                   )
                 }
                 credit={now.rewards.find((r) => r.workoutId === reaction.id)}

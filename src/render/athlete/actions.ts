@@ -92,7 +92,7 @@ export function travel(move: Move, frame: number) {
 
 // All joints are local to the hip and shoulder anchors of the portrait.
 // A 32-frame action can be sampled at any time without mutating the athlete.
-export function choreography(move: Move, frame: number, span: number): Pose {
+export function choreography(move: Move, frame: number, span: number, miss = false): Pose {
   const t = (frame % 32) / 32,
     swing = Math.sin(Math.PI * 2 * t),
     up = Math.sin(Math.PI * t) ** 2;
@@ -257,9 +257,9 @@ export function choreography(move: Move, frame: number, span: number): Pose {
           [11 + 13 * n, 99],
         ],
       ];
-  } else if (sitting || move === 'squat') {
-    const n = sitting ? 1 : up;
-    pose.dy = (sitting ? 27 : 19) * n;
+  } else if (sitting || move === 'squat' || move === 'pickup') {
+    const n = sitting ? Math.min(1, ramp(0, 0.15), 1 - ramp(0.82, 1)) : up;
+    pose.dy = (sitting ? 27 : move === 'pickup' ? 31 : 19) * n;
     const leg = (s: number): Leg => [
       [s * (10 + 13 * n), 80 - 17 * n],
       [s * (12 + 3 * n), 99 - pose.dy],
@@ -267,7 +267,7 @@ export function choreography(move: Move, frame: number, span: number): Pose {
     pose.legs = [leg(-1), leg(1)];
     const arm = (s: number): Arm => [
       [s * hand, 48],
-      [s * (hand - 10 * n), 61 - (sitting ? 1 : 25) * n],
+      [s * (hand - (move === 'pickup' ? 0 : 10) * n), 61 - (sitting ? 1 : move === 'pickup' ? -6 : 25) * n],
     ];
     pose.left = arm(-1);
     pose.right = arm(1);
@@ -280,7 +280,10 @@ export function choreography(move: Move, frame: number, span: number): Pose {
 
     const leg = (s: number): Leg => [
       [s * 8 + (walk ? 0 : 4) + s * n * 4, 79 - Math.max(0, s * n) * step * 0.55],
-      [s * (7 + n * step * 0.64), 99 - Math.max(0, -s * n) * step * 0.84],
+      [
+        walk ? s * 7 + s * 11 * Math.cos(4 * Math.PI * t) : s * (7 + n * step * 0.64),
+        99 - Math.max(0, -s * n) * step * 0.84,
+      ],
     ];
     const arm = (s: number): Arm => [
       [s * (hand + 4), 46 + s * n * 4],
@@ -330,9 +333,9 @@ export function choreography(move: Move, frame: number, span: number): Pose {
     };
     pose.prop = (g) => {
       const [x, y] = pose.right![1];
-      const bx = release ? x + (71 - x) * release : x;
+      const bx = release ? x + ((miss ? 44 : 71) - x) * release : x;
       const by = release
-        ? y + (24 - y) * release - 62 * release * (1 - release) + ramp(0.92, 1) * 35
+        ? y + (24 - y) * release - 122 * release * (1 - release) + ramp(0.92, 1) * 35
         : y + 11 + dribble * 19 - 16 * n;
       ball(g, bx, by);
       if (release > 0.88) paintTools(g).rect('#ff713e', 57, 23, 28, 3);

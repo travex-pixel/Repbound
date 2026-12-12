@@ -3,12 +3,16 @@ import type { HeroAppearance, Morphology } from '../../core/types';
 import { landscape, paintTools } from '../../render/athlete/landscape';
 import { ball, bottle, disk, racket, travel, weight } from '../../render/athlete/actions';
 import { portrait } from '../../render/athlete/portrait';
-import { direct, greeting, moves, type Cue, type Move } from './director';
+import { type Route, routeFrame, aim, points, direct, greeting, moves, type Cue, type Move } from './director';
 import type { Sport } from './model';
 import { play } from '../hooks';
 
 type Actor = { look: HeroAppearance; morph: Morphology; motion: boolean };
 interface StageProps extends Actor {
+  route?: Route;
+  track?: (x: number) => void;
+  montage?: Move[];
+  focus?: string;
   kind: Cue['kind'];
   move: Move;
   offset?: number;
@@ -85,6 +89,10 @@ export function Stage({
   motion,
   kind,
   move,
+  route,
+  track,
+  montage,
+  focus,
   offset = 0,
   flags = 0,
   night = false,
@@ -117,7 +125,13 @@ export function Stage({
       const now = performance.now();
       elapsed += motion ? Math.min(200, now - last) : now - last;
       last = now;
-      const shot = direct({ kind, move, offset }, elapsed, motion);
+      const shot = route
+        ? routeFrame(route, elapsed, motion)
+        : direct({ kind, move, offset, montage }, elapsed, motion);
+      const shift = route && shot.move === 'shoot' ? 24 : 0;
+      track?.(shot.x + shift + travel(shot.move, shot.frame));
+      el.dataset.action = shot.move;
+      el.dataset.x = String(shot.x);
       if (shot.beat !== previous) {
         previous = shot.beat;
         setPhase(previous);
@@ -128,6 +142,39 @@ export function Stage({
       for (let i = 0; i < 12; i++)
         r(i % 2 ? '#ffe093' : '#72bebd', 60 + ((i * 19 + tick) % 118), 96 + ((i * 7) % 36), 3 + (i % 5));
       if (kind === 'camp') {
+        // Court and a pair of shoes hanging by the laces.
+        if (shot.move !== 'shoot') {
+          r(ink, 217, 42, 4, 93);
+          r('#b15c42', 217, 43, 1, 88);
+          r(ink, 196, 41, 32, 17);
+          r('#c7d6de', 198, 43, 28, 13);
+          r('#722f37', 205, 47, 14, 8);
+          r('#f7b98b', 207, 48, 10, 5);
+          for (let i = 0; i < 5; i++)
+            for (let j = 0; j < 12; j++) r('#ffe9cd', 191 + i * 5 + Math.round(((2 - i) * j) / 5), 58 + j, 1, 1);
+          r('#f96237', 189, 55, 25, 3);
+          r('#ffe9cd', 196, 68, 11);
+        }
+        r(ink, 8, 57, 2, 78);
+        r(ink, 8, 57, 30, 3);
+        for (const x of [14, 22]) {
+          const y = x === 14 ? 70 : 77;
+          r('#efcf9e', x, 59, 1, y - 59);
+          r(ink, x - 3, y - 5, 10, 12);
+          r(ink, x + 5, y, 10, 7);
+          r('#f57637', x - 2, y - 3, 7, 7);
+          r(gold, x + 4, y + 1, 9, 4);
+          r('#fff6dd', x - 2, y + 4, 16, 2);
+          r('#fff6dd', x + 3, y, 4, 1);
+        }
+        if (flags) {
+          r(ink, 200, 81, 16, 13);
+          p(gold, 200, 81, 216, 81, 211, 89, 205, 89);
+          r(gold, 207, 88, 2, 4);
+          r(gold, 203, 92, 10, 2);
+          r('#fff7bd', 202, 82, 10, 1);
+        }
+
         // Low fire on a stone ring
         for (let i = 0; i < 8; i++) r('#353042', 201 + i * 4, 146 + (i % 2) * 2, 5, 5);
         for (let i = 0; i < 5; i++) {
@@ -138,27 +185,79 @@ export function Stage({
           r('#ffebad', x, 143, 3, 3);
           r('#ffbd6e', x + ((tick + i) % 3), y - 6, 1, 2);
         }
-        if (move !== 'curl' || shot.beat !== 'act') weight(g, 27, 149);
-        if (move !== 'drink' || shot.beat !== 'act') bottle(g, 66, 149);
-        if (shot.move !== 'sit' && (move !== equipment || shot.beat !== 'act')) {
+        const attached =
+          shot.beat === 'act' ||
+          (shot.move === 'pickup' && (shot.beat === 'ready' ? shot.frame >= 16 : shot.frame < 16));
+        if (move !== 'curl' || !attached) weight(g, 27, 149);
+        if (move !== 'drink' || !attached) bottle(g, 66, 149);
+        if (shot.move !== 'sit' && (move !== equipment || !attached)) {
           if (equipment && ['smash', 'serve', 'paddle'].includes(equipment))
             racket(g, [162, 158], [182, 145], equipment === 'paddle');
           else ball(g, 173, 148);
         }
       }
-      const x = 120 + shot.x;
+      const x = 120 + shot.x + shift;
       const shadow = x + travel(shot.move, shot.frame);
-      if (shot.move !== 'swim') {
+      const hidden = 'hidden' in shot && shot.hidden;
+      if (shot.move !== 'swim' && !hidden) {
         r('#251f35aa', shadow - 25, 148, 50, 5);
         r(ink, shadow - 19, 151, 38, 3);
       }
       paint.clearRect(0, 0, 240, 170);
       paint.save();
       paint.translate(80, 45);
-      portrait(paint, look, morph, shot.move, shot.frame);
+      if ('flip' in shot && shot.flip) {
+        paint.translate(80, 0);
+        paint.scale(-1, 1);
+      }
+      if (!hidden) portrait(paint, look, morph, shot.move, shot.frame, route?.miss);
+      if (shot.move === 'pickup' && 'hidden' in shot) {
+        const n = Math.sin((Math.PI * shot.frame) / 32) ** 2;
+        const holding = shot.beat === 'ready' ? shot.frame >= 16 : shot.frame < 16;
+        if (holding) {
+          if (move === 'curl') weight(paint, 17, 64 + 35 * n);
+          if (move === 'drink') bottle(paint, 62, 63 + 34 * n);
+          if (move === 'shoot') ball(paint, 65, 62 + 36 * n);
+        }
+      }
       paint.restore();
-      const magnify = kind === 'camp' && move !== 'shoot' ? 1.2 : shot.beat === 'ready' ? 0.95 : 1;
+      const burst = shot.beat === 'cheer' && motion && !shot.done && !route?.miss;
+      const magnify =
+        kind === 'camp'
+          ? move === 'shoot'
+            ? 1
+            : 1.12
+          : burst
+            ? 1.14 + Math.sin(Math.min(1, shot.frame / 7) * Math.PI) * 0.07
+            : shot.beat === 'ready'
+              ? 0.95
+              : 1;
+      if (burst) {
+        for (let i = 0; i < 15; i++) {
+          const a = (i * Math.PI) / 14;
+          const u = Math.cos(a),
+            v = Math.sin(a);
+          p('#ffbb493b', x, 139, x + u * 123, 139 - v * 130, x + u * 93 + 6, 139 - v * 106);
+        }
+      }
+
       g.drawImage(sprite, x - 120 * magnify, 150 - 150 * magnify, 240 * magnify, 170 * magnify);
+      if (burst && shot.frame < 8) {
+        paint.save();
+        paint.globalCompositeOperation = 'source-in';
+        paint.fillStyle = '#ffe476';
+        if (focus) {
+          for (const part of focus.split(' + ')) {
+            const y = /thighs|glutes/.test(part) ? 102 : part === 'calves' ? 125 : part === 'core' ? 87 : 70;
+            paint.fillRect(0, y, 240, 22);
+          }
+        } else paint.fillRect(0, 0, 240, 170);
+        paint.restore();
+        g.save();
+        g.globalAlpha = 0.48 - shot.frame * 0.06;
+        g.drawImage(sprite, x - 120 * magnify, 150 - 150 * magnify, 240 * magnify, 170 * magnify);
+        g.restore();
+      }
       if (shot.move === 'sleep') {
         for (let i = 0; i < 2; i++) {
           const left = x + 22 + i * 9,
@@ -168,7 +267,7 @@ export function Stage({
           for (let j = 0; j < 5; j++) r(mint, left + 4 - j, top + 1 + j, 2, 2);
         }
       }
-      if (shot.beat === 'cheer') {
+      if (shot.beat === 'cheer' && !route?.miss) {
         for (let i = 0; i < 10; i++) {
           const u = i % 2 ? 1 : -1,
             px = 120 + u * (40 + i * 2),
@@ -183,7 +282,7 @@ export function Stage({
         return;
       }
       if (motion || (kind === 'camp' && move !== 'idle'))
-        timer = window.setTimeout(draw, motion ? (move === 'idle' ? 180 : 66) : 2410);
+        timer = window.setTimeout(draw, motion ? (move === 'idle' ? 180 : 50) : 1320);
     }
     function visibility() {
       clearTimeout(timer);
@@ -198,7 +297,7 @@ export function Stage({
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, [motion, kind, move, offset, flags, night, look, morph, equipment, onEnd, onBeat]);
+  }, [route, track, montage, focus, motion, kind, move, offset, flags, night, look, morph, equipment, onEnd, onBeat]);
   return (
     <canvas
       className="rb-scene"
@@ -212,6 +311,38 @@ export function Stage({
   );
 }
 
+type Round = { tries: number; total: number; result?: number; aiming: boolean };
+function Meter({ round, motion, fire }: { round: Round; motion: boolean; fire: (value: number) => void }) {
+  const slider = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!motion || !round.aiming) return;
+    let id = 0;
+    const start = performance.now();
+    function update() {
+      if (slider.current) slider.current.value = String(aim(performance.now() - start, round.tries));
+      id = requestAnimationFrame(update);
+    }
+    update();
+    return () => cancelAnimationFrame(id);
+  }, [motion, round]);
+  return (
+    <div className="rb-shooter">
+      <input
+        type="range"
+        key={round.tries}
+        min={0}
+        max={100}
+        defaultValue={0}
+        ref={slider}
+        disabled={motion || !round.aiming}
+        aria-label="Aim at 50"
+      />
+      <button disabled={!round.aiming} onClick={() => fire(Number(slider.current?.value))}>
+        Shoot
+      </button>
+    </div>
+  );
+}
 export function Camp({
   look,
   morph,
@@ -220,59 +351,212 @@ export function Camp({
   last,
   onFlag,
   onRest,
-}: Actor & { flags: number; last?: Sport; onFlag: () => void; onRest: () => void }) {
-  const count = useRef(0);
-  const [spot, choose] = useState<number | null>(null);
-  const [reaction, setReaction] = useState<Move>('wave');
-  const sport = last && ['Badminton', 'Pickleball', 'Racket sport'].includes(last) ? last : 'Basketball';
-  const spots: [string, number, number, Move, number, string][] = [
-    ['Greet your athlete', 120, 98, reaction, 0, 'Good to see you!'],
-    ['Shelter', 44, 112, 'sleep', -50, 'A little quiet time'],
-    ['Dumbbell', 27, 149, 'curl', -50, 'One smooth curl'],
-    ['Water bottle', 66, 147, 'drink', -33, 'Water break'],
-    [sport + ' practice', 173, 148, moves[sport], 0, sport + ' practice'],
-    ['Rest', 215, 141, 'sit', 42, 'Rest is part of training'],
-    ['Achievement flag', 204, 87, 'idle', 0, 'Milestones'],
-  ];
-  const finishCamp = useCallback(() => choose(null), []);
-  const active = spots[spot ?? 0];
+  best,
+  saveBest,
+}: Actor & {
+  flags: number;
+  last?: Sport;
+  onFlag: () => void;
+  onRest: () => void;
+  best: number;
+  saveBest: (value: number) => void;
+}) {
+  const count = useRef(0),
+    ambient = useRef(0),
+    xNow = useRef(0),
+    hit = useRef<HTMLButtonElement>(null);
+  const [spot, choose] = useState(-1);
+  const [route, send] = useState<Route>({ from: 0, to: 0, move: 'idle', hold: true });
+  const [round, game] = useState<Round>();
+  const [isAmbient, auto] = useState(false);
   const [night] = useState(() => {
     const hour = new Date().getHours();
     return hour < 6 || hour >= 20;
   });
+  const sport = last && ['Badminton', 'Pickleball', 'Racket sport'].includes(last) ? last : 'Basketball';
+  const spots: [string, number, number, Move, number, string][] = [
+    ['Greet your athlete', 120, 87, 'wave', 0, 'Good to see you!'],
+    ['Shelter', 44, 112, 'sleep', -68, 'A moment beneath the canvas'],
+    ['Dumbbell', 27, 149, 'curl', -67, 'Slow on the way down'],
+    ['Water bottle', 66, 147, 'drink', -75, 'Water break'],
+    [sport + ' practice', 173, 148, moves[sport], sport === 'Basketball' ? 14 : 0, sport + ' practice'],
+    ['Rest', 215, 141, 'sit', 47, 'Firelight and a little peace'],
+    [
+      'Achievement flag',
+      207,
+      94,
+      'proud',
+      46,
+      flags ? ['', 'First light', 'Trail finder', 'Lakeside regular'][flags] : 'A place for your first flag',
+    ],
+    ['Running shoes', 23, 70, 'run', 0, 'To the finish line!'],
+    ['Play hoops', 204, 51, 'walk', 14, 'Three shots · Aim for gold'],
+  ];
+  const position = useCallback((x: number) => {
+    xNow.current = x;
+    if (hit.current) hit.current.style.left = (120 + x) / 2.4 + '%';
+  }, []);
+  const finish = useCallback(() => {
+    const x = xNow.current;
+    send({ from: x, to: x, move: 'idle', hold: true });
+    choose(-1);
+    auto(false);
+    game((old) => (old ? { ...old, aiming: old.tries < 3 } : undefined));
+  }, [game]);
+  useEffect(() => {
+    if (!motion || spot !== -1 || round) return;
+    const timer = setTimeout(
+      () => {
+        if (document.hidden) {
+          send((old) => ({ ...old }));
+          return;
+        }
+        const [index, to, move] = (
+          [
+            [9, -33, 'stretch'],
+            [5, 47, 'sit'],
+            [2, -67, 'curl'],
+            [0, 0, 'smile'],
+            [3, -75, 'drink'],
+          ] as const
+        )[ambient.current++ % 5];
+        auto(true);
+        choose(index);
+        send({ from: xNow.current, to, move });
+      },
+      ambient.current ? 10500 : 4600
+    );
+    return () => clearTimeout(timer);
+  }, [motion, spot, round, route]);
+  function interact(i: number) {
+    if (round || (!isAmbient && spot >= 0 && spot !== 10)) return;
+    const x = xNow.current;
+    const move = i === 0 ? greeting(count.current++, last) : spots[i][3];
+    if (i === 5 || i === 1 || i === 0) onRest();
+    if (i === 8) game({ tries: 0, total: 0, aiming: false });
+    auto(false);
+    choose(i);
+    send({ from: x, to: i ? spots[i][4] : x, move, hold: i === 8 });
+    play(i === 2 ? 'equip' : 'ui_confirm');
+  }
+  function fire(value: number) {
+    if (!round?.aiming) return;
+    const score = points(value);
+    const next = { tries: round.tries + 1, total: round.total + score, aiming: false, result: score };
+    game(next);
+    choose(8);
+    send({ from: xNow.current, to: 14, move: 'shoot', miss: !score });
+    if (next.tries === 3 && next.total > best) saveBest(next.total);
+  }
+  const sound = useCallback(
+    (beat: string) => {
+      if (isAmbient) return;
+      if (beat === 'act' && route.move !== 'idle') play('log_stamp');
+      if (beat === 'cheer') play(route.miss ? 'ui_confirm' : 'item_unlock');
+    },
+    [isAmbient, route]
+  );
+  const complete = round && round.tries === 3 && spot === -1;
+  const result =
+    round?.result === undefined
+      ? ''
+      : round.result === 3
+        ? 'Swish! +3'
+        : round.result === 2
+          ? 'In! +2'
+          : 'Off the rim';
   return (
-    <div className="rb-camp" data-night={night} data-acting={spot !== null}>
+    <div className="rb-camp" data-night={night} data-acting={spot >= 0 && !isAmbient}>
       <Stage
         kind="camp"
-        move={spot === null ? 'idle' : active[3]}
-        offset={active[4]}
+        route={route}
+        track={position}
+        move={route.move}
         flags={flags}
         equipment={moves[sport]}
         night={night}
         look={look}
         morph={morph}
         motion={motion}
-        onEnd={finishCamp}
+        onEnd={finish}
+        onBeat={sound}
       />
-      {spots.map(([name, x, y], i) => (
-        <button
-          key={i}
-          className="rb-hit"
-          aria-label={name}
-          data-active={spot === i}
-          data-sfx="none"
-          style={{ left: x / 2.4 + '%', top: y / 1.7 + '%' }}
-          onClick={() => {
-            if (i === 6) return onFlag();
-            if (spot !== null) return;
-            if (!i) setReaction(greeting(count.current++, last));
-            if (i === 5 || i === 1 || !i) onRest();
-            choose(i);
-            play(i === 2 ? 'equip' : i === 4 ? 'log_stamp' : 'ui_confirm');
-          }}
-        />
-      ))}
-      <span role="status">{spot === null ? 'Tap your athlete or the camp' : active[5]}</span>
+      {!round && (
+        <>
+          <div
+            className="rb-ground"
+            aria-hidden="true"
+            onClick={(e) => {
+              const box = e.currentTarget.getBoundingClientRect();
+              const to = Math.max(-75, Math.min(54, Math.round(((e.clientX - box.left) * 240) / box.width - 120)));
+              choose(10);
+              auto(false);
+              send({ from: xNow.current, to, move: 'walk', hold: true });
+            }}
+          />
+          {spots.map(([name, x, y], i) => (
+            <button
+              key={name}
+              ref={i === 0 ? hit : undefined}
+              className="rb-hit"
+              aria-label={name}
+              data-active={spot === i}
+              data-sfx="none"
+              style={{ left: x / 2.4 + '%', top: y / 1.7 + '%' }}
+              onClick={() => interact(i)}
+              onKeyDown={(e) => {
+                if (!i && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                  e.preventDefault();
+                  choose(10);
+                  auto(false);
+                  send({ from: xNow.current, to: e.key === 'ArrowLeft' ? -52 : 48, move: 'walk', hold: true });
+                }
+              }}
+            />
+          ))}
+          {spot === 6 && (
+            <button className="rb-trophies" onClick={onFlag}>
+              Journey ›
+            </button>
+          )}
+        </>
+      )}
+      <span role="status">
+        {round
+          ? complete
+            ? 'Final ' + round.total + '/9 · Best ' + Math.max(best, round.total)
+            : round.aiming
+              ? (result || (motion ? 'Shoot on gold' : 'Slide to 50')) + ' · ' + (round.tries + 1) + '/3'
+              : round.tries
+                ? 'Shot ' + round.tries + ' / 3'
+                : 'Three shots · Aim for gold'
+          : spot === 10
+            ? 'On my way…'
+            : spot === 9
+              ? 'Loosening up'
+              : (spots[spot]?.[5] ?? 'Tap to walk · Hoop to play')}
+      </span>
+      {round && (
+        <>
+          <button
+            aria-label="Exit hoops"
+            className="rb-exit"
+            onClick={() => {
+              game(undefined);
+              finish();
+            }}
+          >
+            ×
+          </button>
+          {complete ? (
+            <button className="rb-again" onClick={() => game({ tries: 0, total: 0, aiming: true })}>
+              Play again
+            </button>
+          ) : (
+            <Meter round={round} motion={motion} fire={fire} />
+          )}
+        </>
+      )}
     </div>
   );
 }

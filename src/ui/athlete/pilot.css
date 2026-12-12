@@ -1262,3 +1262,106 @@
     min-height: 150px;
   }
 }
+.rb-ground {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.rb .rb-camp .rb-hit:first-of-type {
+  width: 23%;
+  height: 45%;
+}
+.rb-camp .rb-shooter {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0e1624ed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 4px 10px;
+}
+.rb .rb-shooter input[type='range'] {
+  min-width: 0;
+  flex: 1;
+  appearance: none;
+  opacity: 1;
+  background: linear-gradient(to right, #445979 34%, #4fbbaf 34% 45%, #ffd363 45% 55%, #4fbbaf 55% 66%, #445979 66%)
+    center/100% 14px no-repeat;
+  padding: 0;
+  border: none;
+}
+.rb-shooter input::-webkit-slider-thumb {
+  appearance: none;
+  width: 6px;
+  height: 28px;
+  background: #fff8dc;
+  box-shadow: 0 0 0 2px #16263d;
+}
+.rb-shooter input::-moz-range-thumb {
+  width: 6px;
+  height: 28px;
+  background: #fff8dc;
+}
+.rb .rb-shooter button,
+.rb .rb-again {
+  color: #1c1421;
+  background: var(--glow);
+}
+.rb .rb-exit,
+.rb .rb-trophies {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+}
+.rb .rb-again {
+  position: absolute;
+  bottom: 4px;
+  left: 25%;
+  width: 50%;
+}
+.rb .rb-reward .rb-scene {
+  max-height: min(39dvh, calc(100dvh - 402px));
+  object-fit: contain;
+}
+.rb .rb-reward .rb-impact strong {
+  display: block;
+}
+@media (max-height: 670px) {
+  .rb .rb-reward h2,
+  .rb .rb-reward h3 {
+    font-size: 18px;
+  }
+  .rb .rb-reward button {
+    font-size: 15px;
+    padding: 4px;
+  }
+  .rb .rb-reward .rb-impact {
+    font-size: 15px;
+  }
+}
+
+.rb-shell[data-keyboard='open'] .rb-gym-head,
+.rb-shell[data-keyboard='open'] .rb-quick .rb-scene,
+.rb-shell[data-keyboard='open'] .rb-gym:has(input:focus) .rb-choice:has(span),
+.rb-shell[data-keyboard='open'] .rb-gym:has(input[type='search']:focus) .rb-filters {
+  display: none;
+}
+.rb .rb-shell[data-keyboard='open'] .rb-page > fieldset > .rb-gym {
+  min-height: 150px;
+}
+.rb .rb-shell[data-keyboard='open'] .rb-quick .rb-main {
+  position: sticky;
+  bottom: 0;
+}
+.rb .rb-lift .rb-choice h3 {
+  min-width: 0;
+}
+.rb .rb-gym-scroll button span {
+  color: var(--calm);
+}
+.rb .rb-shooter button:disabled {
+  opacity: 0.6;
+}

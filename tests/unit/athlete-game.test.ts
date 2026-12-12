@@ -46,3 +46,29 @@ it('separates looping previews from finite rewards', () => {
     expect(direct({ ...cue, kind: 'preview' }, 4800)).toMatchObject({ move, done: false, frame: 0 });
   }
 });
+
+import { routeFrame, points, aim } from '../../src/ui/athlete/director';
+it('interrupts from the current deck position and releases props before idling at the target', () => {
+  const from = routeFrame({ from: 0, to: -60, move: 'drink' }, 390);
+  expect(from).toMatchObject({ flip: true, x: -30, move: 'walk' });
+  const route = { from: from.x, to: 30, move: 'curl' } as const;
+  expect([0, 790, 1200, 3500, 3900].map((t) => routeFrame(route, t).move)).toEqual([
+    'walk',
+    'pickup',
+    'curl',
+    'pickup',
+    'idle',
+  ]);
+  expect(routeFrame(route, 3900)).toMatchObject({ x: 30, done: true });
+  expect(routeFrame(route, 0, false)).toMatchObject({ x: 30, move: 'curl' });
+  expect(routeFrame({ from: 0, to: 0, move: 'sleep' }, 1400).hidden).toBe(true);
+});
+it('times three different shooting windows and a bounded gym montage', () => {
+  expect([0, 1, 2].map((i) => points(aim(460 - 45 * i, i)))).toEqual([3, 3, 3]);
+  expect([0, 34, 50, 66, 67].map(points)).toEqual([0, 2, 3, 2, 0]);
+  expect(
+    [320, 1530, 2740, 3950].map(
+      (t) => direct({ kind: 'reward', move: 'curl', offset: 0, montage: ['bench', 'press', 'extend'] }, t).move
+    )
+  ).toEqual(['bench', 'press', 'extend', 'proud']);
+});

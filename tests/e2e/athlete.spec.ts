@@ -373,3 +373,54 @@ test('Gym keeps interrupted sets, corrections and routines separate from actual 
   await expect(button(page, 'Complete Bench press set 2')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByText('0 sets')).toBeVisible();
 });
+test('tap to move and three shots retain a personal score without a workout', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await create(page);
+  await page.locator('.rb-ground').click({ position: { x: 56, y: 50 } });
+  await expect(page.locator('.rb-camp canvas')).toHaveAttribute('data-x', /^-\d+/);
+  await button(page, 'Play hoops').click();
+  for (const step of [5, 6, 0]) {
+    const aim = page.getByLabel('Aim at 50');
+    await expect(aim).toBeEnabled();
+    await aim.press('Home');
+    for (let i = 0; i < step; i++) await aim.press('PageUp');
+    await button(page, 'Shoot').click();
+  }
+  await expect(page.getByText('Final 5/9 · Best 5')).toBeVisible();
+  await button(page, 'Exit hoops').click();
+  await page.reload();
+  await expect(page.getByText('0 ACTIVE DAYS')).toBeVisible();
+  await button(page, 'Journey').click();
+  await button(page, 'Full history').click();
+  await expect(page.getByText('Your training journal is empty.')).toBeVisible();
+});
+test('a favourite remembers duration, repeat is editable and deletion recalculates', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await create(page);
+  const tap = (name: string) => button(page, name).click();
+  for (const name of [
+    'Train',
+    'Basketball',
+    'Favourite',
+    '60',
+    'Save workout',
+    'Return to Hearth',
+    'Repeat Basketball · 60 min',
+    '45',
+    'Save workout',
+    'Return to Hearth',
+    'Train',
+    'Favourites',
+    'Basketball',
+  ])
+    await tap(name);
+  await expect(page.getByLabel('Minutes', { exact: true })).toHaveValue('45');
+  await tap('Journey');
+  await tap('Full history');
+  await expect(button(page, 'Remove')).toHaveCount(2);
+  page.once('dialog', (d) => d.accept());
+  await button(page, 'Remove').first().click();
+  await expect(button(page, 'Remove')).toHaveCount(1);
+  await tap('Hearth');
+  await expect(button(page, 'Repeat Basketball · 60 min')).toBeVisible();
+});

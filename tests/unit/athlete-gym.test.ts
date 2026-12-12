@@ -41,3 +41,25 @@ it('explains both capped effort and short strength sessions without inflating hi
   expect(reason(h.now.rewards.at(-1))).toMatch(/Daily/);
   expect(reason(timeline([{ ...strength, durationMin: 5 }]).now.rewards[0])).toMatch(/Under 8/);
 });
+
+it('reproduces the reported totals on a synthetic capped day with separate rounding', () => {
+  const sessions = [
+    ['Run', 'run', 25],
+    ['Basketball', 'sport', 45],
+    ['Pickleball', 'racket', 120],
+    ['Strength', 'strength', 45],
+  ] as const;
+  const h = timeline(
+    sessions.map(([title, category, durationMin], i) => ({
+      ...strength,
+      id: String(i),
+      exercises: undefined,
+      title,
+      category,
+      durationMin,
+      performedAt: new Date(Date.UTC(2026, 1, 1, 4 + i)).toISOString(),
+    }))
+  );
+  expect(training(h.rows, h.now).map((s) => s.score)).toEqual([0, 0, 28, 103]);
+  expect(reason(h.now.rewards.at(-1))).toBe('Daily practice limit');
+});

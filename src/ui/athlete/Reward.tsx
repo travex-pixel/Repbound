@@ -1,9 +1,9 @@
-import { useState, useCallback, useRef } from 'react';
+import { useMemo, useState, useCallback, useRef } from 'react';
 import type { HeroAppearance, Morphology, Workout, WorkoutReward } from '../../core/types';
 import { Stage } from './Stage';
 import { focus, sportOf } from './model';
 import { moves } from './director';
-import { nameOf, summary } from './gym';
+import { family, nameOf, summary } from './gym';
 import { earned, milestones } from './training';
 import { play } from '../hooks';
 
@@ -30,6 +30,10 @@ export function Reward({
   home: () => void;
   progress: () => void;
 }) {
+  const montage = useMemo(
+    () => [...new Set(session.exercises?.map((s) => family(s.exerciseId)))].slice(0, 3),
+    [session]
+  );
   const [saved, markSaved] = useState(false);
   const [done, finish] = useState(!motion);
   const [run, replay] = useState(0);
@@ -54,6 +58,8 @@ export function Reward({
       <Stage
         key={run}
         kind="reward"
+        montage={montage}
+        focus={focus(session)}
         move={moves[sport]}
         look={look}
         morph={morph}

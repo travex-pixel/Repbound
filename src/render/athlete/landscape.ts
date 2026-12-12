@@ -24,7 +24,7 @@ export function paintTools(ctx: Brush) {
   return { rect, poly };
 }
 
-export function landscape(ctx: Brush, memories = 0) {
+export function landscape(ctx: Brush, memories = 0, camp = false) {
   const { rect: r, poly: p } = paintTools(ctx);
   const random = new Rng(613);
   const n = (limit: number) => Math.floor(random.next() * limit);
@@ -122,6 +122,7 @@ export function landscape(ctx: Brush, memories = 0) {
     for (let i = 0; i < 32; i++) r(i % 2 ? '#a25a48' : '#623a40', n(240), y + n(5) + 1, 1 + n(14));
     for (let x = n(70); x < 240; x += 70) r('#3d2939', x, y, 1, 7);
   }
+  if (camp) return;
   for (let i = 0; i < 3; i++) {
     const x = 182 + i * 10;
     r(shadow, x, 112, 2, 26);

@@ -1,22 +1,37 @@
 import { useState } from 'react';
-import type { Workout, BodyRegion } from '../../core/types';
+import type { Workout, BodyRegion, HeroAppearance, Morphology } from '../../core/types';
 import { EXERCISES } from '../../core/workouts/catalog';
 import { isoWithOffset } from '../../state/clock';
-import { choices, regions, sports, sportOf, type Sport } from './model';
+import { Stage } from './Stage';
+import { moves } from './director';
+import { regions, sports, sportOf, type Sport } from './model';
 
 export type Session = Omit<Workout, 'id' | 'source' | 'loggedAt'>;
 export function Log({
   initial,
+  choice,
+  look,
+  morph,
+  motion,
+  change,
   editing,
   now,
   submit,
 }: {
   initial?: Workout;
+  choice: Sport;
+  look: HeroAppearance;
+  morph: Morphology;
+  motion: boolean;
+  change: () => void;
   editing: boolean;
   now: () => string;
   submit(session: Session): void;
 }) {
-  const [sport, setSport] = useState<Sport>(initial ? sportOf(initial) : 'Strength');
+  const sport = initial ? sportOf(initial) : choice;
+  const [effort, setEffort] = useState(initial?.rpe);
+  const [detail, expand] = useState(false);
+  const [intervals, interval] = useState(initial?.notes?.match(/^Sprint intervals: (\d+)$/)?.[1] ?? '');
   const [duration, setDuration] = useState(initial ? String(initial.durationMin) : '');
   const [region, setRegion] = useState<BodyRegion>(initial?.region ?? 'full');
   const [distance, setDistance] = useState(initial?.distanceKm?.toString() ?? '');
@@ -30,7 +45,10 @@ export function Log({
   const set = initial?.exercises?.[0]?.exerciseId === exercise ? initial.exercises[0] : undefined;
   return (
     <form
-      className="rb-stack"
+      className="rb-stack rb-quick"
+      onInvalid={(e) => {
+        if ((e.target as HTMLElement).closest('[hidden]')) expand(true);
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
@@ -42,7 +60,21 @@ export function Log({
               ? clock
               : isoWithOffset(new Date(date + 'T12:00:00'));
         if (!date || date > clock.slice(0, 10)) return setError('Choose today or an earlier day.');
-        const effort = String(data.get('effort') ?? '');
+        if (
+          Number(duration) >= 180 &&
+          !window.confirm(
+            'Confirm ' +
+              duration +
+              ' minutes (' +
+              Math.floor(+duration / 60) +
+              ' hr ' +
+              (+duration % 60) +
+              ' min) of ' +
+              sport +
+              '?'
+          )
+        )
+          return;
         const load = data.get('load');
         const exercises = complex
           ? initial?.exercises
@@ -63,97 +95,144 @@ export function Log({
           performedAt,
           durationMin: Number(duration),
           distanceKm: measured && distance ? Number(distance) : undefined,
-          rpe: effort ? Number(effort) : undefined,
+          rpe: effort,
+          notes:
+            sport === 'Sprints' && intervals
+              ? 'Sprint intervals: ' + intervals
+              : editing && !(sport === 'Sprints' && /^Sprint intervals: \d+$/.test(initial?.notes ?? ''))
+                ? initial?.notes
+                : undefined,
           region: lifting ? region : unchanged ? initial.region : undefined,
           exercises,
         });
       }}
     >
-      <div className="rb-box rb-stack">
-        <label>
-          Activity
-          <select
-            aria-label="Activity"
-            value={sport}
-            disabled={complex}
-            onChange={(e) => {
-              setSport(e.target.value as Sport);
-              setDistance('');
-              setExercise('');
-            }}
-          >
-            {choices.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Minutes
-          <input
-            inputMode="numeric"
-            type="number"
-            placeholder="Time you trained"
-            min="1"
-            max="600"
-            step="any"
-            required
-            value={duration}
-            onChange={(e) => setDuration(e.target.value)}
-          />
-        </label>
-        <div className="rb-choice">
-          {[15, 30, 45, 60].map((n) => (
-            <button
-              type="button"
-              key={n}
-              aria-pressed={duration === String(n)}
-              onClick={() => setDuration(String(n))}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-        {lifting && !complex && (
-          <label>
-            Focus
-            <select aria-label="Focus" value={region} onChange={(e) => setRegion(e.target.value as BodyRegion)}>
-              {Object.entries(regions).map(([key, value]) => (
-                <option key={key} value={key}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
+      <div className="rb-choice">
+        <h2>{sport}</h2>
+        {!editing && (
+          <button type="button" onClick={change}>
+            Change activity
+          </button>
         )}
-        {measured && (
+      </div>
+      {!detail && <Stage kind="preview" look={look} morph={morph} move={moves[sport]} motion={motion} />}
+      <div className="rb-stack">
+        <div className="rb-duration">
           <label>
-            Distance in km · optional
+            Minutes
             <input
+              inputMode="numeric"
               type="number"
+              placeholder="Custom"
+              min="1"
+              max="600"
               step="any"
-              min="0.001"
-              max="300"
-              inputMode="decimal"
-              value={distance}
-              onChange={(e) => setDistance(e.target.value)}
-              placeholder="Leave blank if unknown"
+              required
+              value={duration}
+              onChange={(e) => setDuration(e.target.value)}
             />
           </label>
-        )}
-        {complex && (
-          <p>
-            Includes {initial!.exercises!.length} exercises. Only repeat if the sets match.
-            <br />
-            {initial!
-              .exercises!.map(
-                (x) =>
-                  x.exerciseId + ' · ' + x.sets + ' × ' + x.reps + (x.loadKg != null ? ' · ' + x.loadKg + ' kg' : '')
-              )
-              .join(', ')}
-          </p>
-        )}
-        <details open={!!exercise && !complex}>
-          <summary>{lifting && !complex ? 'Exercise, effort & date' : 'Effort & date'}</summary>
+          <div className="rb-choice">
+            {[15, 30, 45, 60].map((n) => (
+              <button
+                type="button"
+                key={n}
+                aria-pressed={duration === String(n)}
+                onClick={() => setDuration(String(n))}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div hidden={detail} className="rb-stack">
+          <div className="rb-caption">Effort · {effort ? effort + '/10' : 'optional'}</div>
+          <div className="rb-choice">
+            {[
+              ['Easy', 3],
+              ['Steady', 5],
+              ['Hard', 7],
+              ['Intense', 9],
+            ].map(([name, value]) => (
+              <button
+                type="button"
+                key={name}
+                aria-pressed={effort === value}
+                onClick={() => setEffort(value === effort ? undefined : Number(value))}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <button type="button" aria-expanded={detail} onClick={() => expand(!detail)}>
+          {detail
+            ? 'Back to quick log'
+            : lifting
+              ? 'Focus, exercises & date'
+              : measured
+                ? 'Distance, details & date'
+                : 'Details & date'}
+        </button>
+        <div hidden={!detail} className="rb-stack rb-box">
+          {sport === 'Sprints' && (!initial?.notes || /^Sprint intervals: \d+$/.test(initial.notes)) && (
+            <label>
+              Intervals
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={999}
+                value={intervals}
+                onChange={(e) => interval(e.target.value)}
+              />
+            </label>
+          )}
+          {lifting && !complex && (
+            <label>
+              Focus
+              <select aria-label="Focus" value={region} onChange={(e) => setRegion(e.target.value as BodyRegion)}>
+                {Object.entries(regions).map(([key, value]) => (
+                  <option key={key} value={key}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {measured && (
+            <label>
+              Distance in km · optional
+              <input
+                type="number"
+                step="any"
+                min="0.001"
+                max="300"
+                inputMode="decimal"
+                value={distance}
+                onChange={(e) => setDistance(e.target.value)}
+                placeholder="Leave blank if unknown"
+              />
+            </label>
+          )}
+          {complex && (
+            <p>
+              Includes {initial!.exercises!.length} exercises. Only repeat if the sets match.
+              <br />
+              {initial!
+                .exercises!.map(
+                  (x) =>
+                    x.exerciseId +
+                    ' · ' +
+                    x.sets +
+                    ' × ' +
+                    x.reps +
+                    (x.loadKg != null ? ' · ' + x.loadKg + ' kg' : '')
+                )
+                .join(', ')}
+            </p>
+          )}
+
           <div className="rb-stack">
             {lifting && !complex && (
               <label>
@@ -208,15 +287,14 @@ export function Log({
               </div>
             )}
             <label>
-              Effort out of 10 · optional
+              Effort · {effort ?? 'optional'}
               <input
-                name="effort"
-                type="number"
-                min="1"
+                type="range"
+                min="0"
                 max="10"
-                step="any"
-                defaultValue={initial?.rpe}
-                inputMode="decimal"
+                step={1}
+                value={effort ?? 0}
+                onChange={(e) => setEffort(Number(e.target.value) || undefined)}
               />
             </label>
             <label>
@@ -231,11 +309,11 @@ export function Log({
             </label>
             {date !== now().slice(0, 10) && !editing && <p>Earlier sessions use noon in your local time.</p>}
           </div>
-        </details>
+        </div>
       </div>
-      <p>Only record a session you completed. Rest days need no entry.</p>
+
       {error && <p role="alert">{error}</p>}
-      <button className="rb-main" data-sfx="log_stamp">
+      <button className="rb-main" data-sfx="none">
         {editing ? 'Save correction' : 'Save workout'}
       </button>
     </form>

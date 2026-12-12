@@ -14,7 +14,12 @@ import { Mirror } from './Mirror';
 import { Log, type Session } from './Log';
 import { Backup } from './Backup';
 import { Picture, download } from './Picture';
-import { confirmWrite, consentKey, diaryKey, focus, record, sportOf, timeline } from './model';
+import { confirmWrite, consentKey, diaryKey, record, sportOf, timeline } from './model';
+import { Camp } from './Stage';
+import { Reward } from './Reward';
+import { Activities } from './Activities';
+import { milestones, training } from './training';
+import type { Sport } from './model';
 import { Dock } from './Dock';
 import './pilot.css';
 
@@ -22,14 +27,14 @@ const titles = {
   intro: 'Your training. Your athlete.',
   home: 'Hearth',
   look: 'Make it yours',
-  log: 'Log a workout',
+  log: 'Train',
+  quick: 'Log workout',
   edit: 'Correct a workout',
   mirror: 'The Mirror',
   history: 'Journey',
   settings: 'Profile',
   backup: 'Your history',
   reward: 'Workout saved',
-  rest: 'Time to recharge',
 };
 type Screen = keyof typeof titles;
 let shared: Promise<GameRuntime> | undefined;
@@ -94,7 +99,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [reaction, setReaction] = useState<Workout>();
   const [flag, setFlag] = useState(false);
   const [pr, setPr] = useState(false);
-  const [wave, greet] = useState(false);
+  const [choice, pick] = useState<Sport>('Strength');
   const [adult, setAdult] = useState(false);
   const [diary, setDiary] = useState(() => !!storage.getItem(diaryKey));
   const [message, setMessage] = useState('');
@@ -132,16 +137,10 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     if (screen === 'mirror') record(rt, 'mirror');
     if (screen === 'reward') record(rt, 'reaction');
   }, [screen, rt]);
-  useEffect(() => {
-    if (!wave) return;
-    const timer = window.setTimeout(() => greet(false), 1800);
-    return () => window.clearTimeout(timer);
-  }, [wave]);
-
   function go(next: Screen) {
     setError('');
     setMessage('');
-    greet(false);
+
     setScreen(next);
   }
   const home = () => go(save ? 'home' : 'look');
@@ -192,7 +191,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
         store.consumeReward(reward.id);
         setReaction(reward.workout ?? undefined);
         setFlag(
-          [1, 5, 20].includes(reward.after.totals.activeDays) &&
+          milestones.some((m) => m[0] === reward.after.totals.activeDays) &&
             reward.before.totals.activeDays < reward.after.totals.activeDays
         );
         setPr(!!reward.after.rewards.find((r) => r.workoutId === reward.workout?.id)?.personalBests.length);
@@ -204,7 +203,6 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
           setMessage('Correction saved.');
         } else {
           go('reward');
-          play('item_unlock');
         }
       }
     );
@@ -212,17 +210,14 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const look = current?.appearance ?? sample;
   const achievement = now.totals.activeDays;
   const flags = [1, 5, 20].filter((days) => achievement >= days).length;
-  const reactionAction = reaction && ['run', 'walk', 'cycle'].includes(reaction.category) ? 'stride' : 'proud';
-  const scene = (screen === 'home' || screen === 'rest' || screen === 'reward' || screen === 'intro') && (
-    <Picture
-      label={screen === 'intro' ? 'Athlete at a lakeside camp' : current?.name + ' at the Hearth'}
-      look={screen === 'intro' ? sample : look}
-      morph={now.morphology}
-      motion={motion}
-      action={wave ? 'wave' : screen === 'reward' ? reactionAction : screen === 'rest' ? 'rest' : 'idle'}
-      flags={screen === 'intro' ? 0 : flags}
-    />
+  const scene = screen === 'intro' && (
+    <Picture motion={motion} label="Athlete at a lakeside camp" look={sample} morph={now.morphology} />
   );
+  const scores = useMemo(() => training(rows, now), [rows, now]);
+  function repeat(w: Workout) {
+    select(w);
+    go('quick');
+  }
   const overview = screen === 'intro' || screen === 'home';
   const stats = (
     <div className="rb-stats">
@@ -242,14 +237,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const active =
     screen === 'edit'
       ? 'history'
-      : screen === 'reward'
+      : screen === 'quick' || screen === 'reward'
         ? 'log'
         : ['backup', 'look'].includes(screen)
           ? 'settings'
-          : screen === 'rest'
-            ? 'home'
-            : screen;
-  const detail = screen !== active || screen === 'look' || screen === 'backup';
+          : screen;
+  const detail = ['edit', 'backup', 'look'].includes(screen);
   return (
     <main className="rb" data-motion={motion ? 'on' : 'off'} data-screen={screen}>
       <div className="rb-shell">
@@ -361,26 +354,34 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {screen === 'home' && current && (
               <>
-                <button
-                  className="rb-stage"
-                  aria-label="Greet your athlete"
-                  onClick={() => {
-                    greet(true);
+                <div className="rb-name">
+                  <h1 tabIndex={-1} ref={heading}>
+                    {current.name}
+                  </h1>
+                  <small>
+                    {achievement} ACTIVE {achievement === 1 ? 'DAY' : 'DAYS'}
+                  </small>
+                </div>
+                <Camp
+                  flags={flags}
+                  last={latest ? sportOf(latest) : undefined}
+                  motion={motion}
+                  look={look}
+                  morph={now.morphology}
+                  onFlag={() => go('history')}
+                  onRest={() => {
                     if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10)) record(rt, 'rest_interaction');
                   }}
-                >
-                  {scene}
+                />
+                <button className="rb-scoreline" aria-label="Training statistics" onClick={() => go('mirror')}>
+                  {scores.map(({ name, score }) => (
+                    <span key={name}>
+                      {name}
+                      <b>{score}</b>
+                      <i style={{ width: (score / (score + 120)) * 100 + '%' }} />
+                    </span>
+                  ))}
                 </button>
-                <div className="rb-name">
-                  <div>
-                    <small>{wave ? 'GOOD TO SEE YOU' : 'HEARTH  /  LAKESIDE'}</small>
-                    <h1 tabIndex={-1} ref={heading}>
-                      {current.name}
-                    </h1>
-                  </div>
-                  {!readOnly && <button onClick={() => go('look')}>Edit look</button>}
-                </div>
-                {stats}
                 {game.repaired.length > 0 && <p role="status">{game.repaired.join(' ')}</p>}
                 {readOnly ? (
                   <p role="alert">Newer save opened read-only. Export your original from Settings.</p>
@@ -395,34 +396,15 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     >
                       ＋ Log workout
                     </button>
-                    {latest && latest.source.kind === 'manual' && (
-                      <button
-                        onClick={() => {
-                          select(latest);
-                          go('log');
-                        }}
-                      >
+                    {latest?.source.kind === 'manual' ? (
+                      <button className="rb-last" onClick={() => repeat(latest)}>
                         Repeat {sportOf(latest)} · {latest.durationMin} min
                       </button>
+                    ) : (
+                      <p className="rb-caption">Start with a workout you’ve completed.</p>
                     )}
                   </>
                 )}
-                <div className="rb-choice">
-                  <button
-                    onClick={() => {
-                      if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10))
-                        record(rt, 'rest_interaction');
-                      go('rest');
-                    }}
-                  >
-                    Rest
-                  </button>
-                </div>
-                <p className="rb-caption">
-                  {latest
-                    ? 'Latest · ' + sportOf(latest) + ' · ' + latest.performedAt.slice(0, 10)
-                    : 'Start with a session you’ve already completed.'}
-                </p>
               </>
             )}
             {screen === 'look' && !readOnly && (
@@ -451,41 +433,45 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               />
             )}
             {screen === 'log' && readOnly && <p role="alert">This newer save is read-only.</p>}
-            {!readOnly && (screen === 'edit' || screen === 'log') && (
-              <Log initial={selected} editing={screen === 'edit'} submit={log} now={store.clock} />
+            {!readOnly && screen === 'log' && (
+              <Activities
+                rows={rows}
+                pick={(s) => {
+                  select(undefined);
+                  pick(s);
+                  go('quick');
+                }}
+                repeat={repeat}
+              />
+            )}
+            {!readOnly && (screen === 'quick' || screen === 'edit') && (
+              <Log
+                initial={selected}
+                editing={screen === 'edit'}
+                choice={choice}
+                look={look}
+                morph={now.morphology}
+                motion={motion}
+                change={() => {
+                  select(undefined);
+                  go('log');
+                }}
+                submit={log}
+                now={store.clock}
+              />
             )}
             {screen === 'reward' && reaction && (
-              <>
-                {scene}
-                <div className="rb-box rb-stack" role="status">
-                  <small>SELF-REPORTED · SAVED ON DEVICE</small>
-                  <h2>
-                    {sportOf(reaction)} · {reaction.durationMin} min
-                  </h2>
-                  <p>
-                    Training focus · {focus(reaction)}.{' '}
-                    {flag
-                      ? 'You raised a camp flag for ' +
-                        achievement +
-                        ' active ' +
-                        (achievement === 1 ? 'day.' : 'days.')
-                      : 'Your session is in the journal.'}
-                  </p>
-                </div>
-                <button className="rb-main" onClick={() => go('mirror')}>
-                  See my progress
-                </button>
-                <button onClick={home}>Return to Hearth</button>
-              </>
-            )}
-            {screen === 'rest' && (
-              <>
-                {scene}
-                <p>Take the time you need. A day off, an injury or a holiday won’t erase your progress.</p>
-                <button className="rb-main" onClick={home}>
-                  Return to Hearth
-                </button>
-              </>
+              <Reward
+                look={look}
+                morph={now.morphology}
+                motion={motion}
+                session={reaction}
+                credit={now.rewards.find((r) => r.workoutId === reaction.id)}
+                flag={flag}
+                days={achievement}
+                home={home}
+                progress={() => go('mirror')}
+              />
             )}
             {screen === 'history' && (
               <>

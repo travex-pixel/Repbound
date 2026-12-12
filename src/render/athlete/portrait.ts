@@ -1,3 +1,5 @@
+import { stroke, disk, choreography } from './actions';
+import type { Move } from '../../ui/athlete/director';
 // A front elevation of the same saved athlete. Coordinates are in a local 80 x 112
 // cell, relative to the centre line. Shapes share anchors with the clothing.
 import type { HeroAppearance, Morphology } from '../../core/types';
@@ -33,7 +35,7 @@ export const hair = [
   ['#392949', '#623971', '#a667a4'],
   ['#20374a', '#335b6d', '#55939d'],
 ];
-export type Action = 'idle' | 'proud' | 'stride' | 'wave' | 'rest' | 'smile';
+export type Action = Move | 'idle' | 'proud' | 'stride' | 'wave' | 'rest' | 'smile';
 
 // Early changes survive rounding. Later development tapers without a cut-off.
 // These are visual proportions, never estimates of actual body composition.
@@ -86,115 +88,138 @@ export function portrait(
     }
   };
   ctx.save();
-  ctx.translate(40, 0);
-  sides((right) => {
-    const step = Math.max(0, right ? stride : -stride);
-    const foot = Math.ceil(thigh / 2) + 5 + (stride ? step : 0);
-    const leg = a.wear.bottom !== 'shorts';
-    const c = leg ? navy : base,
-      edge = leg ? ink : shade;
-    const outer = Math.max(hip, thigh + 2);
-    const knee = foot - 2;
-    const shin = knee + Math.floor(calf / 2);
-    // Quads, knee and calf share a contour under both shorts and tights.
-    p(
-      ink,
-      0,
-      56,
-      hip,
-      56,
-      outer + 1,
-      65,
-      outer,
-      73,
-      knee + 4,
-      81,
-      shin + 1,
-      87,
-      foot + 3,
-      99,
-      foot - 3,
-      99,
-      knee - Math.ceil(calf / 2),
-      87,
-      knee - 4,
-      80,
-      1,
-      72
-    );
-    p(
-      c,
-      1,
-      58,
-      hip - 1,
-      58,
-      outer,
-      65,
-      outer - 1,
-      73,
-      knee + 3,
-      81,
-      shin,
-      87,
-      foot + 2,
-      98,
-      foot - 2,
-      98,
-      knee - Math.ceil(calf / 2) + 1,
-      87,
-      knee - 3,
-      80,
-      2,
-      72
-    );
-    p(
-      edge,
-      2,
-      65,
-      6,
-      73,
-      knee - 1,
-      80,
-      knee,
-      88,
-      foot - 1,
-      96,
-      foot - 2,
-      96,
-      knee - Math.ceil(calf / 2) + 1,
-      87,
-      knee - 3,
-      80,
-      2,
-      72
-    );
-    r(leg ? slate : light, outer - 4, 69, 2, 6);
-    r(leg ? slate : light, shin - 2, 85, 1, 5);
-    r(edge, knee - 2, 80, 4, 1);
-    if (leg) r(accent, outer - 2, 65, 1, 7);
-    const y = 98 - step * 2;
-    const shoe = kits[(a.wear.shoes ?? a.wear.color) % kits.length][1];
-    r(cream, foot - 2, y - 4, 5, 5);
-    r(accent, foot - 2, y - 3, 5);
-    p(ink, foot - 4, y - 1, foot + 3, y - 1, foot + 5, y + 1, foot + 9, y + 3, foot + 9, y + 7, foot - 4, y + 7);
-    r(slate, foot - 3, y, 6, 3);
-    r(shoe, foot - 3, y + 1, 6, 3);
-    r(shoe, foot + 3, y + 2, 4, 2);
-    r(cream, foot - 1, y + 1, 4);
-    r(cream, foot + 1, y + 2, 3);
-    r(cream, foot - 3, y + 4, 11, 2);
-    r(cream, foot + 1, y + 1, 3);
-    r(ink, foot + 6, y + 5, 2);
-    if (!leg) {
-      p(ink, 0, 53, hip, 53, outer + 1, 68, 2, 71, 0, 66);
-      p(navy, 0, 55, hip - 1, 55, outer, 67, 3, 69, 0, 64);
-      p(slate, hip - 4, 57, hip - 1, 57, outer - 1, 66, outer - 4, 67);
-      r(accent, outer - 3, 63, 2, 4);
-      p(accent, 3, 68, outer - 1, 66, outer - 1, 67, 3, 69);
-      r(slate, 3, 61, 1, 3);
-      r(ink, 4, 60, 1, 4);
+  const pose = choreography(action === 'stride' ? 'walk' : action === 'rest' ? 'sit' : action, frame, shoulder);
+  ctx.translate(40 + Math.round(pose.dx), Math.round(pose.dy));
+  pose.back?.(ctx);
+  if (pose.legs) {
+    for (const [index, [knee, ankle]] of pose.legs.entries()) {
+      const sign = index ? 1 : -1;
+      const joint: [number, number] = [sign * Math.ceil(hip / 2), 56];
+      const tights = a.wear.bottom !== 'shorts';
+      const [x, y] = ankle;
+      for (const outline of [true, false]) {
+        const extra = outline ? 2 : 0;
+        const col = outline ? ink : tights ? navy : base;
+        stroke(ctx, col, joint, knee, thigh + extra);
+        stroke(ctx, col, knee, ankle, calf + extra);
+        disk(ctx, col, ...knee, Math.ceil(calf / 2) + extra / 2);
+        stroke(ctx, outline ? ink : navy, joint, [(joint[0] + knee[0]) / 2, (56 + knee[1]) / 2], thigh + extra + 1);
+      }
+      stroke(ctx, tights ? slate : light, [knee[0] + 2, knee[1]], [x + 2, y], 1);
+      r(ink, x - 6, y - 2, 13, 8);
+      r(kits[(a.wear.shoes ?? a.wear.color) % 6][1], x - 5, y - 1, 11, 5);
+      r(cream, x - 5, y + 3, 11, 2);
     }
-  });
+    r(navy, -hip, 54, hip * 2, 9);
+  } else
+    sides((right) => {
+      const step = Math.max(0, right ? stride : -stride);
+      const foot = Math.ceil(thigh / 2) + 5 + (stride ? step : 0);
+      const leg = a.wear.bottom !== 'shorts';
+      const c = leg ? navy : base,
+        edge = leg ? ink : shade;
+      const outer = Math.max(hip, thigh + 2);
+      const knee = foot - 2;
+      const shin = knee + Math.floor(calf / 2);
+      // Quads, knee and calf share a contour under both shorts and tights.
+      p(
+        ink,
+        0,
+        56,
+        hip,
+        56,
+        outer + 1,
+        65,
+        outer,
+        73,
+        knee + 4,
+        81,
+        shin + 1,
+        87,
+        foot + 3,
+        99,
+        foot - 3,
+        99,
+        knee - Math.ceil(calf / 2),
+        87,
+        knee - 4,
+        80,
+        1,
+        72
+      );
+      p(
+        c,
+        1,
+        58,
+        hip - 1,
+        58,
+        outer,
+        65,
+        outer - 1,
+        73,
+        knee + 3,
+        81,
+        shin,
+        87,
+        foot + 2,
+        98,
+        foot - 2,
+        98,
+        knee - Math.ceil(calf / 2) + 1,
+        87,
+        knee - 3,
+        80,
+        2,
+        72
+      );
+      p(
+        edge,
+        2,
+        65,
+        6,
+        73,
+        knee - 1,
+        80,
+        knee,
+        88,
+        foot - 1,
+        96,
+        foot - 2,
+        96,
+        knee - Math.ceil(calf / 2) + 1,
+        87,
+        knee - 3,
+        80,
+        2,
+        72
+      );
+      r(leg ? slate : light, outer - 4, 69, 2, 6);
+      r(leg ? slate : light, shin - 2, 85, 1, 5);
+      r(edge, knee - 2, 80, 4, 1);
+      if (leg) r(accent, outer - 2, 65, 1, 7);
+      const y = 98 - step * 2;
+      const shoe = kits[(a.wear.shoes ?? a.wear.color) % kits.length][1];
+      r(cream, foot - 2, y - 4, 5, 5);
+      r(accent, foot - 2, y - 3, 5);
+      p(ink, foot - 4, y - 1, foot + 3, y - 1, foot + 5, y + 1, foot + 9, y + 3, foot + 9, y + 7, foot - 4, y + 7);
+      r(slate, foot - 3, y, 6, 3);
+      r(shoe, foot - 3, y + 1, 6, 3);
+      r(shoe, foot + 3, y + 2, 4, 2);
+      r(cream, foot - 1, y + 1, 4);
+      r(cream, foot + 1, y + 2, 3);
+      r(cream, foot - 3, y + 4, 11, 2);
+      r(cream, foot + 1, y + 1, 3);
+      r(ink, foot + 6, y + 5, 2);
+      if (!leg) {
+        p(ink, 0, 53, hip, 53, outer + 1, 68, 2, 71, 0, 66);
+        p(navy, 0, 55, hip - 1, 55, outer, 67, 3, 69, 0, 64);
+        p(slate, hip - 4, 57, hip - 1, 57, outer - 1, 66, outer - 4, 67);
+        r(accent, outer - 3, 63, 2, 4);
+        p(accent, 3, 68, outer - 1, 66, outer - 1, 67, 3, 69);
+        r(slate, 3, 61, 1, 3);
+        r(ink, 4, 60, 1, 4);
+      }
+    });
   ctx.translate(0, bob);
   // Neck and shoulder girdle
   r(ink, -5, 23, 10, 12);
@@ -203,6 +228,7 @@ export function portrait(
   const crop = a.wear.top === 'sports-top';
   const tee = a.wear.top === 'tee';
   sides((right) => {
+    if (right ? pose.right : pose.left) return;
     const x = shoulder + (f ? 0 : 1),
       elbow = x + Math.round(arm / 2) + 1;
     const raised = action === 'wave' && right;
@@ -374,6 +400,28 @@ export function portrait(
   r(cream, 4, 38, 3, 2);
   r(cream, 5, 37);
 
+  // Moving limbs share the same proportions, clothing and wrist anchors as the standing portrait.
+  for (const side of [-1, 1]) {
+    const path = side === 1 ? pose.right : pose.left;
+    if (!path) continue;
+    const [e, w] = path,
+      joint: [number, number] = [side * (shoulder - 1), 35];
+    for (const border of [true, false]) {
+      const col = border ? ink : base,
+        d = border ? 2 : 0;
+      stroke(ctx, col, joint, e, arm + d);
+      stroke(ctx, col, e, w, forearm + d);
+      disk(ctx, col, ...joint, Math.ceil(arm / 2) + d / 2);
+      disk(ctx, col, ...e, Math.ceil(forearm / 2) + d / 2);
+      disk(ctx, col, ...w, 3 + d / 2);
+      if (tee) stroke(ctx, border ? ink : accent, joint, [(joint[0] + e[0]) / 2, (35 + e[1]) / 2], arm + 1 + d);
+    }
+    stroke(ctx, tee ? shine : light, [joint[0], 33], [(joint[0] + e[0]) / 2, (35 + e[1]) / 2 - 2], 2);
+    stroke(ctx, shade, e, [w[0], w[1] + 1], 2);
+    disk(ctx, a.wear.band === 1 ? accent : slate, e[0] * 0.27 + w[0] * 0.73, e[1] * 0.27 + w[1] * 0.73, 3);
+    disk(ctx, base, ...w, 3);
+    r(light, w[0] - 1, w[1] - 2, 3, 1);
+  }
   // A common head anchor keeps the eyes, jaw and hairline registered on every pose.
   ctx.translate(action === 'wave' ? 1 : 0, action === 'rest' ? 1 : 0);
   const style = a.hairStyle % 6;
@@ -382,7 +430,7 @@ export function portrait(
   const blush = ['#fc9979', '#ed9277', '#d47a5c', '#ae5643', '#9b4f43', '#834333', '#672f29', '#d57c6a'][
     a.skinTone % 8
   ];
-  const blink = action === 'rest' || frame % 49 === 38;
+  const blink = action === 'sleep' || action === 'rest' || frame % 49 === 38;
   const joy = cheer || action === 'smile';
   const iris = ['#744333', '#30818a', '#4779ac', '#5e8241', '#ae6333', '#866aa7'][a.eyeColor % 6];
   if (style === 4 || (style === 2 && f)) {
@@ -611,5 +659,6 @@ export function portrait(
       r(shine, 3, 12, 5);
     }
   }
+  pose.prop?.(ctx);
   ctx.restore();
 }

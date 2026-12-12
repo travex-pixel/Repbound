@@ -592,3 +592,281 @@
 .rb-editor .rb-options {
   padding-inline: 1px;
 }
+.rb .rb-camp {
+  position: relative;
+  flex: none;
+  margin: 0 calc(-1 * var(--edge));
+  width: calc(100% + var(--edge) * 2);
+}
+.rb-scene {
+  width: 100%;
+  height: auto;
+  background: #152338;
+  image-rendering: pixelated;
+  border-radius: 12px;
+}
+.rb-camp .rb-scene {
+  border-radius: 0;
+}
+.rb-camp .rb-hit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  width: 14%;
+  aspect-ratio: 1;
+}
+.rb-camp .rb-hit:active:enabled {
+  transform: translate(-50%, -50%);
+  background: #ffd47840;
+}
+.rb-camp .rb-hit:first-of-type {
+  height: 54%;
+  width: 28%;
+  border-radius: 25%;
+}
+.rb-hit:not(:first-of-type):after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: #ffd579;
+  box-shadow: 0 0 0 2px #281a2d;
+  position: absolute;
+  top: 0;
+  transform: rotate(45deg);
+}
+.rb-hit[data-active='true']:after {
+  background: #8affed;
+}
+.rb-camp span {
+  position: absolute;
+  left: 10px;
+  top: 9px;
+  pointer-events: none;
+  background: #0b1022cc;
+  border: 1px solid #ffffff24;
+  color: #fff3d6;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.rb .rb-scoreline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  font-size: 15px;
+  text-align: left;
+  color: #c0cede;
+  padding: 10px 12px;
+}
+.rb-scoreline span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: relative;
+}
+.rb-scoreline b {
+  font: 500 23px var(--font-pixel);
+  color: var(--paper);
+}
+.rb-scoreline span:after {
+  content: '';
+  height: 4px;
+  background: #334660;
+  width: 100%;
+}
+.rb-scoreline i {
+  height: 4px;
+  background: var(--glow);
+  position: absolute;
+  bottom: 0;
+}
+.rb-scoreline span:nth-child(even) i {
+  background: var(--calm);
+}
+.rb .rb-last {
+  background: none;
+  border: 0;
+  color: var(--calm);
+  box-shadow: none;
+}
+.rb[data-screen='home'] fieldset,
+.rb[data-screen='intro'] fieldset {
+  justify-content: space-evenly;
+}
+.rb-name h1 {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  letter-spacing: -0.4px;
+}
+.rb-name small {
+  flex-shrink: 0;
+}
+.rb-picker,
+.rb-reward,
+.rb-quick {
+  flex: 1;
+}
+.rb-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(5px, 1dvh, 12px);
+  grid-auto-rows: 1fr;
+}
+.rb-tiles button {
+  flex-direction: column;
+  gap: 5px;
+  min-height: clamp(76px, 14dvh, 140px);
+  font-size: 17px;
+  padding: 6px 1px;
+  background: linear-gradient(#23354e, #172436);
+  border-bottom: 3px solid #32465e;
+}
+.rb-tiles canvas {
+  height: clamp(34px, 7dvh, 64px);
+  width: auto;
+}
+.rb .rb-duration {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+  align-items: end;
+}
+.rb .rb-quick .rb-scene {
+  max-height: 30dvh;
+  object-fit: contain;
+}
+.rb .rb-quick button {
+  font-size: 16px;
+}
+.rb .rb-quick h2 {
+  flex: 1.2;
+}
+.rb-quick .rb-caption {
+  color: var(--calm);
+}
+.rb-quick .rb-choice button {
+  padding-inline: 2px;
+}
+.rb-quick,
+.rb-reward {
+  justify-content: space-evenly;
+}
+.rb-impact {
+  background: var(--panel);
+  padding: 12px;
+  border-left: 3px solid var(--calm);
+}
+.rb-impact strong {
+  color: var(--glow);
+}
+.rb-reward[data-reveal='false'] .rb-impact {
+  visibility: hidden;
+}
+.rb-reward[data-reveal='true'] .rb-impact > * {
+  animation: rb-show 0.22s ease-out both;
+}
+.rb-reward[data-reveal='true'] .rb-impact h3 {
+  animation-delay: 0.1s;
+}
+.rb-reward[data-reveal='true'] .rb-impact p {
+  animation-delay: 0.18s;
+}
+.rb-reward[data-reveal='true'] .rb-impact strong {
+  animation-delay: 0.3s;
+}
+@keyframes rb-show {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.rb[data-motion='off'] * {
+  animation: none !important;
+}
+@media (max-height: 700px) {
+  .rb[data-screen='home'] .rb-shell,
+  .rb[data-screen='quick'] .rb-shell,
+  .rb[data-screen='reward'] .rb-shell {
+    --gap: 5px;
+  }
+  .rb .rb-scoreline {
+    padding: 6px 9px;
+  }
+  .rb .rb-quick .rb-scene {
+    max-height: 24dvh;
+  }
+  .rb .rb-impact {
+    padding: 7px;
+    font-size: 16px;
+  }
+  .rb-tiles button {
+    font-size: 16px;
+    min-height: 70px;
+  }
+  .rb .rb-tiles canvas {
+    height: 35px;
+  }
+  .rb .rb-quick h2 {
+    font-size: 20px;
+  }
+  .rb-reward .rb-scene {
+    max-height: 34dvh;
+    object-fit: contain;
+  }
+  .rb-quick .rb-caption {
+    font-size: 14px;
+  }
+}
+.rb-page > fieldset {
+  height: 100%;
+}
+.rb-page > fieldset > * {
+  flex-shrink: 0;
+}
+.rb .rb-camp {
+  max-width: max(278px, calc((100dvh - 328px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.4117));
+  align-self: center;
+}
+.rb .rb-camp .rb-hit {
+  min-width: 44px;
+}
+.rb .rb-picker {
+  justify-content: space-evenly;
+}
+@media (max-height: 610px) {
+  .rb .rb-quick .rb-scene {
+    max-height: 19dvh;
+  }
+  .rb .rb-quick .rb-caption {
+    font-size: 13px;
+  }
+}
+
+@media (min-height: 750px) and (max-aspect-ratio: 3/5) {
+  .rb .rb-camp::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 16vw;
+    background:
+      radial-gradient(1px 1px at 70% 40%, #ffe0aa 99%, transparent) 0 0/43px 49px,
+      linear-gradient(#15223a, #344672);
+  }
+  .rb .rb-camp[data-night='true']::before {
+    background-color: #202956;
+    background-blend-mode: screen, multiply;
+  }
+  .rb .rb-camp {
+    margin-top: 16vw;
+  }
+  .rb .rb-camp span {
+    top: -12vw;
+  }
+}

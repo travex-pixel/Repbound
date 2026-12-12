@@ -16,7 +16,8 @@ async function create(page: Page) {
 }
 async function save(page: Page) {
   await page.getByRole('button', { name: 'Log workout' }).click();
-  await page.getByRole('combobox', { name: 'Activity' }).selectOption('Badminton');
+  await button(page, 'Sports').click();
+  await button(page, 'Badminton').click();
   await button(page, '45').click();
   await button(page, 'Save workout').click();
   await expect(page.getByRole('heading', { name: 'Workout saved' })).toBeVisible();
@@ -144,6 +145,7 @@ test('@critical a rejected IndexedDB write offers recovery and retries without d
 }) => {
   await create(page);
   await page.getByRole('button', { name: 'Log workout' }).click();
+  await button(page, 'Strength').click();
   await button(page, '45').click();
   await page.evaluate(() => {
     // Reject the next transaction before any request reaches IndexedDB.
@@ -180,7 +182,6 @@ test('the opt-in diary exports events without the athlete name and can be erased
   await consent.check();
   await button(page, 'Create athlete').click();
   await button(page, 'Rest').click();
-  await button(page, 'Return to Hearth').click();
   await button(page, 'Profile').click();
   const download = page.waitForEvent('download');
   await button(page, 'Download diary').click();
@@ -195,4 +196,28 @@ test('the opt-in diary exports events without the athlete name and can be erased
   await page.reload();
   await button(page, 'Profile').click();
   await expect(page.getByLabel('Keep a local diary')).not.toBeChecked();
+});
+
+test('camp actions cannot stack, long runs need confirmation and replay never logs twice', async ({ page }) => {
+  await create(page);
+  await button(page, 'Dumbbell').click();
+  await button(page, 'Rest').click();
+  await expect(page.locator('[data-move=curl]')).toHaveCount(1);
+  await button(page, 'Train').click();
+  await button(page, 'Run').click();
+  await expect(page.locator('[data-move=run]')).toHaveCount(1);
+  await page.getByLabel('Minutes', { exact: true }).fill('600');
+  page.once('dialog', (d) => d.dismiss());
+  await button(page, 'Save workout').click();
+  await expect(page.getByLabel('Minutes', { exact: true })).toHaveValue('600');
+  page.once('dialog', (d) => d.accept());
+  await button(page, 'Save workout').click();
+  await button(page, 'Skip').click();
+  await button(page, 'Replay').click();
+  await expect(page.locator('[data-move=run]')).toHaveAttribute('data-phase', 'act');
+  await button(page, 'Return to Hearth').click();
+  await page.reload();
+  await expect(button(page, 'Repeat Run · 600 min')).toBeVisible();
+  await button(page, 'Journey').click();
+  await expect(button(page, 'Correct')).toHaveCount(1);
 });

@@ -90,6 +90,7 @@ export function portrait(
   ctx.save();
   const pose = choreography(action === 'stride' ? 'walk' : action === 'rest' ? 'sit' : action, frame, shoulder);
   ctx.translate(40 + Math.round(pose.dx), Math.round(pose.dy));
+  if (action === 'bench' || action === 'brace' || action === 'pushup') ctx.rotate(-Math.PI / 2);
   pose.back?.(ctx);
   if (pose.legs) {
     for (const [index, [knee, ankle]] of pose.legs.entries()) {

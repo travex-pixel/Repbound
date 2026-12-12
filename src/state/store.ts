@@ -193,6 +193,18 @@ export class GameStore {
   }
 
   // ───────── workouts ─────────
+  saveRoutine(workoutId: string, name: string) {
+    const save = this.requireSave();
+    const w = save.workouts.find(row => row.id === workoutId);
+    if (this.state.isDemo || this.state.readOnly || w?.source.kind !== 'manual' || !w.exercises?.length || !name.trim()) {
+      throw Error('Choose a completed gym session and give the routine a name.');
+    }
+    this.commit({ ...save, templates: [...save.templates, {
+      id: newId('routine'), name: name.trim().slice(0, 80), category: w.category, durationMin: w.durationMin,
+      exercises: w.exercises.map(set => ({ ...set })), builtIn: false,
+    }] });
+  }
+
   logWorkout(draft: Omit<Workout, 'id' | 'loggedAt' | 'source'> & { id?: string }):
     { ok: true; reward: RewardEvent } | { ok: false; errors: string[] } {
     if (this.state.readOnly) return { ok: false, errors: [READ_ONLY_TRAINING] };
@@ -361,7 +373,7 @@ export class GameStore {
   }
   resetPlayer() {
     this.saves.deleteSlot(PLAYER_SLOT);
-    for (const key of ['repbound:before-athlete-restore','repbound:athlete-diary','repbound:athlete-adult-v1']) this.storage.removeItem(key);
+    for (const key of ['repbound:before-athlete-restore','repbound:athlete-diary','repbound:athlete-adult-v1','repbound:athlete:gym','repbound:athlete:favourites','repbound:athlete:hoops']) this.storage.removeItem(key);
     this.set({ phase: 'new', slot: PLAYER_SLOT, isDemo: false, save: null, derived: null, rewards: [] });
   }
 

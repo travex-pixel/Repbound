@@ -37,3 +37,17 @@ export const milestones = [
   [50, 'Long horizon', 'Silver crest'],
   [100, 'Century club', 'Sun crest'],
 ] as const;
+
+export function reason(credit?: ProgressState['rewards'][number]) {
+  if (!credit) return 'No credit recorded';
+  const has = (kind: string) => credit.lines.some((line) => line.kind === kind);
+  if (has('duplicate')) return 'Similar session already counted';
+  if (has('too-short')) return 'Under 8 credited minutes';
+  if (has('weekly-limit')) return 'Weekly practice limit';
+  if (has('daily-limit')) return 'Daily practice limit';
+  return '';
+}
+export function earned(w: Workout, credit?: ProgressState['rewards'][number]) {
+  const note = reason(credit);
+  return contribution[sportOf(w)] + ' +' + Math.round(credit?.effort ?? 0) + ' pts' + (note ? ' · ' + note : '');
+}

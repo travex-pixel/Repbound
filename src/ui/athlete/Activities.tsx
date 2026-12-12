@@ -102,10 +102,16 @@ const list: Sport[] = [
 ];
 const catalogue = [...list, ...choices.filter((s) => !list.includes(s))];
 export function Activities({
+  favourites,
+  gym,
+  resume,
   rows,
   pick,
   repeat,
 }: {
+  favourites: Sport[];
+  gym: () => void;
+  resume: boolean;
   rows: Workout[];
   pick: (s: Sport) => void;
   repeat: (w: Workout) => void;
@@ -115,17 +121,22 @@ export function Activities({
   const latest = rows.at(-1);
   const recent = [...new Set([...rows].reverse().map(sportOf))];
   const options =
-    filter === 'Recent'
-      ? recent
-      : filter === 'Sports'
-        ? catalogue.filter((x) =>
-            ['Basketball', 'Badminton', 'Golf', 'Pickleball', 'Other sport', 'Racket sport'].includes(x)
-          )
-        : catalogue;
+    filter === 'Favourites'
+      ? favourites
+      : filter === 'Recent'
+        ? recent
+        : filter === 'Sports'
+          ? catalogue.filter((x) =>
+              ['Basketball', 'Badminton', 'Golf', 'Pickleball', 'Other sport', 'Racket sport'].includes(x)
+            )
+          : catalogue;
   return (
     <div className="rb-stack rb-picker">
+      <button className="rb-gym-launch" aria-label={resume ? 'Resume gym' : 'Gym mode'} onClick={gym}>
+        {resume ? 'Resume gym' : 'Gym mode'} <span>Sets & routines ›</span>
+      </button>
       <div className="rb-choice rb-tabs">
-        {['All', 'Recent', 'Sports'].map((x) => (
+        {['All', 'Recent', 'Favourites', 'Sports'].map((x) => (
           <button
             key={x}
             aria-pressed={filter === x}
@@ -138,7 +149,13 @@ export function Activities({
           </button>
         ))}
       </div>
-      {options.length === 0 && <p>Your most recent activities will appear here after you log a workout.</p>}
+      {options.length === 0 && (
+        <p>
+          {filter === 'Favourites'
+            ? 'Tap ☆ beside an activity to pin it here.'
+            : 'Your recent activities will appear here.'}
+        </p>
+      )}
       <div className="rb-tiles">
         {options.slice(page * 9, page * 9 + 9).map((sport) => (
           <button key={sport} onClick={() => pick(sport)}>

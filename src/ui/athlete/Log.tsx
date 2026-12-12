@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Workout, BodyRegion, HeroAppearance, Morphology } from '../../core/types';
-import { EXERCISES } from '../../core/workouts/catalog';
+
 import { isoWithOffset } from '../../state/clock';
 import { Stage } from './Stage';
 import { moves } from './director';
@@ -8,6 +8,9 @@ import { regions, sports, sportOf, type Sport } from './model';
 
 export type Session = Omit<Workout, 'id' | 'source' | 'loggedAt'>;
 export function Log({
+  remembered,
+  favourite,
+  star,
   initial,
   choice,
   look,
@@ -18,6 +21,9 @@ export function Log({
   now,
   submit,
 }: {
+  remembered?: number;
+  favourite: boolean;
+  star: () => void;
   initial?: Workout;
   choice: Sport;
   look: HeroAppearance;
@@ -32,26 +38,27 @@ export function Log({
   const [effort, setEffort] = useState(initial?.rpe);
   const [detail, expand] = useState(false);
   const [intervals, interval] = useState(initial?.notes?.match(/^Sprint intervals: (\d+)$/)?.[1] ?? '');
-  const [duration, setDuration] = useState(initial ? String(initial.durationMin) : '');
+  const [duration, setDuration] = useState(
+    initial ? String(initial.durationMin) : remembered ? String(remembered) : ''
+  );
   const [region, setRegion] = useState<BodyRegion>(initial?.region ?? 'full');
   const [distance, setDistance] = useState(initial?.distanceKm?.toString() ?? '');
-  const [exercise, setExercise] = useState(initial?.exercises?.[0]?.exerciseId ?? '');
   const [date, setDate] = useState(editing ? initial!.performedAt.slice(0, 10) : now().slice(0, 10));
   const [error, setError] = useState('');
   const category = sports[sport];
   const lifting = category === 'strength' || category === 'bodyweight';
   const measured = ['cycle', 'swim', 'walk', 'run'].includes(category);
-  const complex = (initial?.exercises?.length ?? 0) > 1;
-  const set = initial?.exercises?.[0]?.exerciseId === exercise ? initial.exercises[0] : undefined;
   return (
     <form
       className="rb-stack rb-quick"
-      onInvalid={(e) => {
-        if ((e.target as HTMLElement).closest('[hidden]')) expand(true);
-      }}
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        const data = new FormData(e.currentTarget);
+        if (!Number.isFinite(+duration) || +duration < 1 || +duration > 600) return setError('Enter 1–600 minutes.');
+        if (distance && (!Number.isFinite(+distance) || +distance <= 0 || +distance > 300))
+          return setError('Check the distance in km.');
+        if (intervals && (!Number.isInteger(+intervals) || +intervals < 1 || +intervals > 999))
+          return setError('Enter 1–999 intervals.');
         const clock = now();
         const performedAt =
           editing && date === initial!.performedAt.slice(0, 10)
@@ -75,19 +82,6 @@ export function Log({
           )
         )
           return;
-        const load = data.get('load');
-        const exercises = complex
-          ? initial?.exercises
-          : lifting && exercise
-            ? [
-                {
-                  exerciseId: exercise,
-                  sets: Number(data.get('sets')),
-                  reps: Number(data.get('reps')),
-                  loadKg: load ? Number(load) : undefined,
-                },
-              ]
-            : undefined;
         const unchanged = initial && sport === sportOf(initial);
         submit({
           category,
@@ -103,12 +97,20 @@ export function Log({
                 ? initial?.notes
                 : undefined,
           region: lifting ? region : unchanged ? initial.region : undefined,
-          exercises,
         });
       }}
     >
       <div className="rb-choice">
         <h2>{sport}</h2>
+        <button
+          style={{ flex: '0 0 44px' }}
+          type="button"
+          aria-label="Favourite"
+          aria-pressed={favourite}
+          onClick={star}
+        >
+          {favourite ? '★' : '☆'}
+        </button>
         {!editing && (
           <button type="button" onClick={change}>
             Change activity
@@ -127,9 +129,11 @@ export function Log({
               min="1"
               max="600"
               step="any"
-              required
               value={duration}
-              onChange={(e) => setDuration(e.target.value)}
+              onChange={(e) => {
+                setError('');
+                setDuration(e.target.value);
+              }}
             />
           </label>
           <div className="rb-choice">
@@ -169,7 +173,7 @@ export function Log({
           {detail
             ? 'Back to quick log'
             : lifting
-              ? 'Focus, exercises & date'
+              ? 'Focus & date'
               : measured
                 ? 'Distance, details & date'
                 : 'Details & date'}
@@ -188,17 +192,19 @@ export function Log({
               />
             </label>
           )}
-          {lifting && !complex && (
-            <label>
-              Focus
-              <select aria-label="Focus" value={region} onChange={(e) => setRegion(e.target.value as BodyRegion)}>
-                {Object.entries(regions).map(([key, value]) => (
-                  <option key={key} value={key}>
-                    {value}
-                  </option>
-                ))}
-              </select>
-            </label>
+          {lifting && (
+            <div className="rb-choice">
+              {Object.entries(regions).map(([key, value]) => (
+                <button
+                  type="button"
+                  key={key}
+                  aria-pressed={key === region}
+                  onClick={() => setRegion(key as BodyRegion)}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
           )}
           {measured && (
             <label>
@@ -215,77 +221,7 @@ export function Log({
               />
             </label>
           )}
-          {complex && (
-            <p>
-              Includes {initial!.exercises!.length} exercises. Only repeat if the sets match.
-              <br />
-              {initial!
-                .exercises!.map(
-                  (x) =>
-                    x.exerciseId +
-                    ' · ' +
-                    x.sets +
-                    ' × ' +
-                    x.reps +
-                    (x.loadKg != null ? ' · ' + x.loadKg + ' kg' : '')
-                )
-                .join(', ')}
-            </p>
-          )}
-
           <div className="rb-stack">
-            {lifting && !complex && (
-              <label>
-                Exercise · optional
-                <select value={exercise} onChange={(e) => setExercise(e.target.value)}>
-                  <option value="">General session</option>
-                  {EXERCISES.filter((x) => x.category === category).map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {exercise && !complex && (
-              <div key={exercise} className="rb-fields">
-                <label>
-                  Sets
-                  <input
-                    name="sets"
-                    type="number"
-                    inputMode="numeric"
-                    required
-                    min="1"
-                    max="20"
-                    defaultValue={set?.sets}
-                  />
-                </label>
-                <label>
-                  Reps
-                  <input
-                    name="reps"
-                    type="number"
-                    inputMode="numeric"
-                    required
-                    min="1"
-                    max="100"
-                    defaultValue={set?.reps}
-                  />
-                </label>
-                <label>
-                  Kg · optional
-                  <input
-                    name="load"
-                    type="number"
-                    step="any"
-                    inputMode="decimal"
-                    min="0"
-                    defaultValue={set?.loadKg}
-                  />
-                </label>
-              </div>
-            )}
             <label>
               Effort · {effort ?? 'optional'}
               <input
@@ -299,13 +235,7 @@ export function Log({
             </label>
             <label>
               Training date
-              <input
-                type="date"
-                required
-                value={date}
-                max={now().slice(0, 10)}
-                onChange={(e) => setDate(e.target.value)}
-              />
+              <input type="date" value={date} max={now().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />
             </label>
             {date !== now().slice(0, 10) && !editing && <p>Earlier sessions use noon in your local time.</p>}
           </div>

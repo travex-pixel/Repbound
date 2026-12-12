@@ -4,7 +4,7 @@ import { muscleShares } from '../../core/workouts/muscles';
 import { getExercise } from '../../core/workouts/catalog';
 import type { Hero } from '../../core/types';
 import { sportOf, timeline } from './model';
-import { contribution, milestones, training } from './training';
+import { contribution, milestones, training, reason } from './training';
 import { Picture } from './Picture';
 
 type History = ReturnType<typeof timeline>;
@@ -65,12 +65,10 @@ export function Scores({ history }: { history: History }) {
     history.latest ? ['Strength', 'Speed', 'Endurance', 'Skill'].indexOf(contribution[sportOf(history.latest)]) : 0
   );
   const scores = useMemo(() => training(history.rows, history.now), [history]);
-  const prior = useMemo(() => {
-    const h = timeline(history.rows.slice(0, -1));
-    return training(h.rows, h.now);
-  }, [history]);
-  const current = scores[selected],
-    delta = current.score - prior[selected].score;
+  const current = scores[selected];
+  const latest = history.rows.findLast((w) => contribution[sportOf(w)] === current.name);
+  const credit = history.now.rewards.find((r) => r.workoutId === latest?.id);
+  const [record, next] = useState(0);
   const lifts = Object.entries(history.now.personalBests).sort((a, b) => b[1] - a[1]);
   const longest = history.rows.filter((w) => w.distanceKm).sort((a, b) => b.distanceKm! - a.distanceKm!)[0];
   return (
@@ -86,31 +84,33 @@ export function Scores({ history }: { history: History }) {
       </div>
       <div className="rb-impact" role="status">
         <small>
-          {current.count} SESSION{current.count === 1 ? '' : 'S'} · {delta >= 0 ? '+' : ''}
-          {delta} LATEST SESSION
+          {current.count} SESSION{current.count === 1 ? '' : 'S'} ·{' '}
+          {latest ? sportOf(latest) + ' +' + Math.round(credit?.effort ?? 0) + ' LAST' : 'NO POINTS YET'}
         </small>
         <p>
-          {current.sports.join(' · ') ||
+          {(credit && reason(credit)) ||
+            current.sports.join(' · ') ||
             ['Strength or bodyweight', 'Sprint practice', 'Run, walk, cycle or swim', 'Sport or mobility'][selected]}
         </p>
       </div>
       <p>
-        Game points from credited effort after daily limits. They track practice, not measured performance or
-        recovery.
+        Game points reflect practice time and effort after daily and weekly limits. Check Journey for each session.
       </p>
       <div>
         <small>RECORDED BESTS</small>
         {lifts.length > 0 && (
-          <p>
-            Top load · {getExercise(lifts[0][0])?.name ?? lifts[0][0]} · {lifts[0][1]} kg
-          </p>
+          <button onClick={() => next(record + 1)}>
+            {(record % lifts.length) + 1}/{lifts.length} ·{' '}
+            {getExercise(lifts[record % lifts.length][0])?.name ?? lifts[record % lifts.length][0]} ·{' '}
+            {lifts[record % lifts.length][1]} kg {lifts.length > 1 ? '›' : ''}
+          </button>
         )}
         {longest && (
           <p>
             Longest · {sportOf(longest)} · {longest.distanceKm} km
           </p>
         )}
-        {!longest && !lifts.length && <p>Add distance or a lift in Details to see bests.</p>}
+        {!longest && !lifts.length && <p>Log distance or Gym sets to see bests.</p>}
       </div>
     </div>
   );

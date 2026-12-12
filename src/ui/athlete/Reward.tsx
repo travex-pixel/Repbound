@@ -3,10 +3,12 @@ import type { HeroAppearance, Morphology, Workout, WorkoutReward } from '../../c
 import { Stage } from './Stage';
 import { focus, sportOf } from './model';
 import { moves } from './director';
-import { contribution, milestones } from './training';
+import { nameOf, summary } from './gym';
+import { earned, milestones } from './training';
 import { play } from '../hooks';
 
 export function Reward({
+  routine,
   session,
   credit,
   flag,
@@ -17,6 +19,7 @@ export function Reward({
   home,
   progress,
 }: {
+  routine: () => void;
   session: Workout;
   credit?: WorkoutReward;
   flag: boolean;
@@ -27,6 +30,7 @@ export function Reward({
   home: () => void;
   progress: () => void;
 }) {
+  const [saved, markSaved] = useState(false);
   const [done, finish] = useState(!motion);
   const [run, replay] = useState(0);
   const [reveal, show] = useState(!motion);
@@ -81,13 +85,15 @@ export function Reward({
       </div>
       <div className="rb-impact" role="status">
         <small>{session.distanceKm != null ? session.distanceKm + ' KM · ' : ''}SAVED ON DEVICE</small>
-        <h3>
-          {contribution[sport]} practice <em>{credit?.effort ? ' · ' + Math.round(credit.effort) + ' pts' : ''}</em>
-        </h3>
-        <p>
-          Focus · {focus(session)}
-          {credit?.personalBests[0] ? ' · Best lift ' + credit.personalBests[0].newBestKg + ' kg' : ''}
-        </p>
+        <h3>{earned(session, credit)} </h3>
+        {!!session.exercises?.length && <strong>{summary(session.exercises)}</strong>}
+        <p>Focus · {focus(session)}</p>
+        {credit?.personalBests.length ? (
+          <p>
+            ★ {nameOf(credit.personalBests[0].exerciseId)} · {credit.personalBests[0].newBestKg} kg
+            {credit.personalBests.length > 1 ? ' +' + (credit.personalBests.length - 1) + ' more' : ''}
+          </p>
+        ) : null}
         {flag && mark && (
           <strong>
             ★ {mark[1]} · {mark[2]}
@@ -95,6 +101,17 @@ export function Reward({
         )}
       </div>
       <div className="rb-choice">
+        {!!session.exercises?.length && (
+          <button
+            disabled={saved}
+            onClick={() => {
+              routine();
+              markSaved(true);
+            }}
+          >
+            {saved ? 'In routines' : 'Save routine'}
+          </button>
+        )}
         <button onClick={progress}>See my progress</button>
         <button className="rb-main" onClick={home}>
           Return to Hearth

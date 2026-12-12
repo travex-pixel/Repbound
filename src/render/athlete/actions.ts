@@ -108,7 +108,118 @@ export function choreography(move: Move, frame: number, span: number): Pose {
     [s * (hand + 3 + 7 * Math.sin(n * Math.PI)), 62 - 29 * n],
   ];
   const sitting = move === 'sit' || move === 'sleep';
-  if (move === 'curl') {
+  if (move === 'bench' || move === 'pushup' || move === 'brace') {
+    // A horizontal torso, with the support surface fixed in stage space.
+    const bench = move === 'bench';
+    const dip = bench ? 0 : move === 'brace' ? 8 : 14 * up;
+    pose.dx = -50;
+    pose.dy = bench ? 66 : 57 + dip;
+    const reach = bench ? -26 - 15 * up : 47 - dip;
+    pose.left = [
+      [reach / 2, 22],
+      [reach, 29],
+    ];
+    pose.right = [
+      [reach / 2, 54],
+      [reach, 46],
+    ];
+    pose.legs = bench
+      ? [
+          [
+            [0, 79],
+            [32, 80],
+          ],
+          [
+            [6, 85],
+            [32, 91],
+          ],
+        ]
+      : [
+          [
+            [18 - dip / 2, 78],
+            [42 - dip, 97],
+          ],
+          [
+            [22 - dip / 2, 82],
+            [42 - dip, 103],
+          ],
+        ];
+    pose.back = (g) => {
+      const { rect: r } = paintTools(g);
+      if (bench) {
+        r(ink, 17, -2, 7, 76);
+        r(blue, 18, 0, 2, 72);
+        for (const y of [6, 62]) r(ink, 22, y, 18, 4);
+      } else r(mint, 48 - dip, -6, 2, 119);
+    };
+    if (bench)
+      pose.prop = (g) => {
+        for (const arm of [pose.left!, pose.right!]) weight(g, ...arm[1]);
+      };
+  } else if (move === 'lunge' || move === 'hinge' || move === 'row') {
+    const n = move === 'row' ? 0.7 : up;
+    pose.dy = n * 19;
+    pose.legs =
+      move === 'lunge'
+        ? [
+            [
+              [-21, 75 - 13 * n],
+              [-22, 99 - pose.dy],
+            ],
+            [
+              [12, 72 + 6 * n],
+              [28, 99 - pose.dy],
+            ],
+          ]
+        : [
+            [
+              [-10 - 8 * n, 78 - 12 * n],
+              [-12, 99 - pose.dy],
+            ],
+            [
+              [10 + 8 * n, 78 - 12 * n],
+              [12, 99 - pose.dy],
+            ],
+          ];
+    const y = move === 'row' ? 65 - 24 * up : 63 + 7 * n;
+    pose.left = [
+      [-hand - 4, 49],
+      [-hand, y],
+    ];
+    pose.right = [
+      [hand + 4, 49],
+      [hand, y],
+    ];
+    if (move !== 'lunge')
+      pose.prop = (g) => {
+        stroke(g, ink, [-hand, y], [hand, y], 5);
+        stroke(g, white, [-hand, y], [hand, y], 2);
+        weight(g, -hand - 6, y);
+        weight(g, hand + 6, y);
+      };
+  } else if (move === 'pull' || move === 'press' || move === 'extend') {
+    const n = move === 'pull' ? 1 - up : up;
+    const extend = move === 'extend';
+    const arm = (s: number): Arm =>
+      extend
+        ? [
+            [s * hand, 20],
+            [s * (hand - 8 + 8 * n), 28 - 23 * n],
+          ]
+        : [
+            [s * (hand + 11 - 9 * n), 38 - 19 * n],
+            [s * hand, 26 - 22 * n],
+          ];
+    pose.left = arm(-1);
+    pose.right = arm(1);
+    pose.prop = (g) => {
+      if (move === 'pull') {
+        const y = pose.left![1][1];
+        stroke(g, ink, [0, -38], [0, y], 2);
+        stroke(g, white, [-hand - 5, y], [hand + 5, y], 3);
+      } else for (const a of [pose.left!, pose.right!]) weight(g, ...a[1]);
+    };
+  } else if (move === 'curl') {
     const n = Math.sin(Math.PI * ramp(0.08, 0.94)) ** 2;
     pose.dy = 2 - 3 * n;
     pose.left = lift(-1, n);

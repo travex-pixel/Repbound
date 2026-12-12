@@ -19,16 +19,20 @@ import { confirmWrite, consentKey, diaryKey, record, sportOf, timeline } from '.
 import { Camp } from './Stage';
 import { Reward } from './Reward';
 import { Activities } from './Activities';
-import { milestones, training } from './training';
+import { earned, milestones, training } from './training';
 import type { Sport } from './model';
 import { Dock } from './Dock';
+import { Gym } from './Gym';
+import { begin, draftKey, readDraft, favKey, nameOf, type Draft } from './gym';
+import { choices } from './model';
 import './pilot.css';
 
 const titles = {
   intro: 'Your training. Your athlete.',
   home: 'Hearth',
   look: 'Make it yours',
-  log: 'Train',
+  log: 'Quick log',
+  gym: 'Gym mode',
   quick: 'Log workout',
   edit: 'Correct a workout',
   mirror: 'The Mirror',
@@ -215,9 +219,37 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       setBusy(false);
     }
   }
-  function log(session: Session) {
+  const owner = save?.createdAt ?? '';
+  const [raw, setRaw] = useState(() => storage.getItem(draftKey));
+  const draft = useMemo(() => readDraft(raw, owner), [raw, owner]);
+  const [pins, pin] = useState(() => storage.getItem(favKey)?.split('|') ?? []);
+  const favourites = choices.filter((s) => pins.includes(s));
+  function update(d?: Draft) {
+    const data = d ? JSON.stringify(d) : null;
+    if (data) storage.setItem(draftKey, data);
+    else storage.removeItem(draftKey);
+    setRaw(data);
+    void storage.flush().then(() => {
+      if (storage.lastError) setError('Draft write failed. Keep this tab open and retry.');
+    });
+  }
+  function start(source?: Parameters<typeof begin>[2], edit?: Workout) {
+    if (raw) {
+      go('gym');
+      setMessage('Finish or discard the current draft first.');
+      return;
+    }
+    try {
+      update(begin(owner, rt.clock(), source, edit));
+      go('gym');
+    } catch {
+      setError('Could not read this routine. Your history is unchanged.');
+    }
+  }
+  function log(session: Session, gym?: Draft) {
     if (readOnly) return;
-    const edit = screen === 'edit' && selected;
+    const edit = gym?.edit ? rows.find((w) => w.id === gym.edit!.id) : screen === 'edit' && selected;
+    if (gym?.edit && !edit) return setError('This session no longer exists.');
     if (edit && edit.source.kind !== 'manual') return;
     const similar = rows.some(
       (w) =>
@@ -232,8 +264,14 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       );
     run(
       () => {
-        const result = edit ? store.editWorkout(edit.id, session) : store.logWorkout(session);
+        const result = edit
+          ? store.editWorkout(edit.id, session)
+          : store.logWorkout(gym ? { ...session, id: gym.id } : session);
         if (!result.ok) throw Error(result.errors.join(' '));
+        if (gym && !store.getState().storageError) {
+          storage.removeItem(draftKey);
+          setRaw(null);
+        }
         const { reward } = result;
         store.consumeReward(reward.id);
         setReaction(reward.workout ?? undefined);
@@ -266,6 +304,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const flags = [1, 5, 20].filter((days) => achievement >= days).length;
   const scores = useMemo(() => training(rows, now), [rows, now]);
   function repeat(w: Workout) {
+    if (w.exercises?.length) return start(w);
     select(w);
     go('quick');
   }
@@ -288,7 +327,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const active =
     screen === 'edit' || screen === 'journal'
       ? 'history'
-      : screen === 'quick' || screen === 'reward'
+      : screen === 'quick' || screen === 'gym' || screen === 'reward'
         ? 'log'
         : ['backup', 'look'].includes(screen)
           ? 'settings'
@@ -452,7 +491,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         Repeat {sportOf(latest)} · {latest.durationMin} min
                       </button>
                     ) : (
-                      <p className="rb-caption">Start with a workout you’ve completed.</p>
+                      <p className="rb-caption">Tap the lake to move. Try shooting hoops.</p>
                     )}
                   </>
                 )}
@@ -486,6 +525,9 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             {screen === 'log' && readOnly && <p role="alert">This newer save is read-only.</p>}
             {!readOnly && screen === 'log' && (
               <Activities
+                favourites={favourites}
+                resume={!!raw}
+                gym={() => go('gym')}
                 rows={rows}
                 pick={(s) => {
                   select(undefined);
@@ -497,6 +539,14 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {!readOnly && (screen === 'quick' || screen === 'edit') && (
               <Log
+                remembered={rows.findLast((w) => sportOf(w) === choice)?.durationMin}
+                favourite={favourites.includes(selected ? sportOf(selected) : choice)}
+                star={() => {
+                  const id = selected ? sportOf(selected) : choice;
+                  const next = favourites.includes(id) ? favourites.filter((x) => x !== id) : [id, ...favourites];
+                  storage.setItem(favKey, next.join('|'));
+                  pin(next);
+                }}
                 initial={selected}
                 editing={screen === 'edit'}
                 choice={choice}
@@ -511,12 +561,45 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 now={store.clock}
               />
             )}
+            {!readOnly &&
+              screen === 'gym' &&
+              (raw && !draft ? (
+                <>
+                  <p>This draft could not be opened for this athlete.</p>
+                  <button
+                    onClick={() => {
+                      if (confirm('Permanently discard this device draft?')) update();
+                    }}
+                  >
+                    Discard draft
+                  </button>
+                </>
+              ) : (
+                <Gym
+                  draft={draft}
+                  routines={save?.templates ?? []}
+                  now={store.clock}
+                  start={start}
+                  update={update}
+                  save={log}
+                  rows={rows}
+                  look={look}
+                  morph={now.morphology}
+                  motion={motion}
+                />
+              ))}
             {screen === 'reward' && reaction && (
               <Reward
                 look={look}
                 morph={now.morphology}
                 motion={motion}
                 session={reaction}
+                routine={() =>
+                  run(
+                    () => store.saveRoutine(reaction.id, reaction.title || 'Gym workout'),
+                    () => setMessage('Routine saved in Gym mode.')
+                  )
+                }
                 credit={now.rewards.find((r) => r.workoutId === reaction.id)}
                 flag={flag}
                 days={achievement}
@@ -543,10 +626,16 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                       {w.title || sportOf(w)} · {w.durationMin} min
                       {w.distanceKm != null ? ' · ' + w.distanceKm + ' km' : ''}
                     </h3>
+                    <p>
+                      {earned(
+                        w,
+                        now.rewards.find((r) => r.workoutId === w.id)
+                      )}
+                    </p>
                     {w.notes && <p>{w.notes}</p>}
                     {w.exercises?.map((x, i) => (
                       <p key={i}>
-                        {x.exerciseId} · {x.sets} × {x.reps}
+                        {nameOf(x.exerciseId)} · {x.sets} × {x.reps}
                         {x.loadKg != null ? ' · ' + x.loadKg + ' kg' : ''}
                       </p>
                     ))}
@@ -554,6 +643,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                       <div className="rb-choice">
                         <button
                           onClick={() => {
+                            if (w.exercises?.length) return start(w, w);
                             select(w);
                             go('edit');
                           }}

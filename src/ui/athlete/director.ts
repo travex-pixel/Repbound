@@ -15,7 +15,24 @@ export const moves = {
   'Other sport': 'jump',
   'Racket sport': 'serve',
 } as const satisfies Record<Sport, string>;
-export type Move = (typeof moves)[Sport] | 'wave' | 'proud' | 'smile' | 'drink' | 'sit' | 'sleep' | 'idle';
+export type Move =
+  | 'bench'
+  | 'press'
+  | 'row'
+  | 'pull'
+  | 'extend'
+  | 'hinge'
+  | 'lunge'
+  | 'brace'
+  | 'pushup'
+  | (typeof moves)[Sport]
+  | 'wave'
+  | 'proud'
+  | 'smile'
+  | 'drink'
+  | 'sit'
+  | 'sleep'
+  | 'idle';
 export type Cue = { move: Move; offset: number; kind: 'camp' | 'reward' | 'preview' };
 export type Beat = 'approach' | 'act' | 'return' | 'ready' | 'cheer' | 'idle';
 export function direct(

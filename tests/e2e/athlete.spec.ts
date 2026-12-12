@@ -319,3 +319,57 @@ test('two athlete tabs cannot overwrite one another', async ({ page, context }) 
   await expect(button(second, 'Repeat Badminton · 45 min')).toBeVisible({ timeout: 15000 });
   await second.close();
 });
+
+test('Gym keeps interrupted sets, corrections and routines separate from actual training', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await create(page);
+  const tap = (name: string) => button(page, name).click();
+  await tap('Train');
+  await tap('Gym mode');
+  await tap('＋ Start empty workout');
+  await page.getByLabel('Workout name').fill('Push Day');
+  for (const [name, weight, reps] of [
+    ['Bench press', '100', '8'],
+    ['Overhead press', '50', '10'],
+    ['Tricep extension', '25', '12'],
+  ]) {
+    await tap('＋ Exercise');
+    await page.getByLabel('Search exercises').fill(name);
+    await tap(name);
+    await page.getByLabel(name + ' kg 1').fill(weight);
+    await page.getByLabel(name + ' reps 1').fill(reps);
+    await tap('Complete ' + name + ' set 1');
+    await button(page, '＋ Add set').last().click();
+    await tap('Complete ' + name + ' set 2');
+  }
+  await page.getByLabel('Bench press kg 2').fill('95');
+  await page.getByLabel('Bench press reps 2').fill('7');
+  await expect(button(page, 'Complete Bench press set 2')).toHaveAttribute('aria-pressed', 'false');
+  await tap('Complete Bench press set 2');
+  await page.reload();
+  await tap('Train');
+  await tap('Resume gym');
+  await expect(page.getByLabel('Bench press kg 2')).toHaveValue('95');
+  await tap('Finish workout');
+  await page.getByLabel('Minutes').fill('50');
+  await tap('Save workout');
+  await expect(page.getByText('6 sets · 3,065 kg lifted')).toBeVisible();
+  await tap('Save routine');
+  await tap('Journey');
+  await tap('Full history');
+  await tap('Correct');
+  await page.getByLabel('Bench press kg 2').fill('90');
+  await tap('Complete Bench press set 2');
+  await tap('Finish workout');
+  await tap('Save correction');
+  await expect(button(page, 'Correct')).toHaveCount(1);
+  await expect(page.getByText(/bench press .*7 .*90 kg/i)).toBeVisible();
+  await page.reload();
+  await tap('Train');
+  await tap('Gym mode');
+  await tap('Push Day ›');
+  await expect(page.getByLabel('Bench press kg 2')).toHaveValue('95');
+  await expect(button(page, 'Complete Bench press set 2')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByText('0 sets')).toBeVisible();
+});

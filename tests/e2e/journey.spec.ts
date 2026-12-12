@@ -1,6 +1,6 @@
 import { test, expect, webkit } from '@playwright/test';
 import { existsSync } from 'node:fs';
-import { creations, expectClean, flushStorage, openApp, stats, storageBackend, watch } from './helpers';
+import { creations, expectClean, openApp, stats, storageBackend, watch } from './helpers';
 
 // The first two minutes at 390x844, driven only by taps on the real UI. The test hook is used to
 // read state and the storage backend, never to progress the journey.
@@ -37,8 +37,12 @@ test('@critical first two minutes: title to results, then reload keeps progress'
   await snap('03-premise');
   await page.getByTestId('btn-premise-next').click();
 
-  // sample session
-  await page.getByTestId('btn-sample-session').click();
+  // full-body workout
+  // Exploring a demo must preserve the new player's empty workout ledger.
+  await page.getByTestId('btn-practice-demo').click();
+  await page.getByTestId('btn-exit-demo').click();
+  expect(await page.evaluate(() => (window as unknown as { __REPBOUND_TEST__: Hook }).__REPBOUND_TEST__.store.getState().save!.workouts.length)).toBe(0);
+  await page.getByTestId('tpl-full-body').click();
   await expect(page.getByTestId('btn-forge-it')).toBeVisible();
   await snap('04-confirm');
   await page.getByTestId('btn-forge-it').click();
@@ -80,22 +84,25 @@ test('@critical first two minutes: title to results, then reload keeps progress'
   };
   await expect.poll(heroBelowCard, { timeout: 5_000 }).toBe(true);
   await snap('10-results');
-  await page.getByTestId('btn-results-done').click();
-  await expect(page.getByTestId('tab-hearth')).toBeVisible();
-  await expect(page.getByTestId('hud-level')).toBeVisible();
-  await snap('11-hearth');
 
   const before = await page.evaluate(() => {
     const s = (window as unknown as { __REPBOUND_TEST__: Hook }).__REPBOUND_TEST__.store.getState();
     return { workouts: s.save!.workouts.length, onboarded: s.save!.onboarded, name: s.save!.hero.name, equipped: s.derived!.equipped.map((i) => i.id) };
   });
   expect(before.workouts).toBe(1);
-  expect(before.onboarded).toBe(true);
+  expect(before.onboarded).toBe(false);
   expect(before.equipped).toContain(equippedId);
   expect(await creations(page)).toBe(1);
 
-  await flushStorage(page);
-  await page.reload();
+  // Reload in the same click task, after React handles the results action. No flush hook or pause:
+  // pagehide must submit the new onboarding state while the document still owns its connection.
+  await page.evaluate(() => document.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('[data-testid="btn-results-done"]')) location.reload();
+  }, { once: true }));
+  await Promise.all([
+    page.waitForEvent('framenavigated', frame => frame === page.mainFrame()),
+    page.getByTestId('btn-results-done').click(),
+  ]);
   await expect(page.getByTestId('app')).toHaveAttribute('data-phase', 'ready', { timeout: 60_000 });
   await expect(page.getByTestId('tab-hearth')).toBeVisible();
   await expect(page.getByTestId('btn-begin')).toHaveCount(0);
@@ -104,7 +111,8 @@ test('@critical first two minutes: title to results, then reload keeps progress'
     const s = (window as unknown as { __REPBOUND_TEST__: Hook }).__REPBOUND_TEST__.store.getState();
     return { workouts: s.save!.workouts.length, onboarded: s.save!.onboarded, name: s.save!.hero.name, equipped: s.derived!.equipped.map((i) => i.id) };
   });
-  expect(after).toEqual(before);
+  expect(after).toEqual({ ...before, onboarded: true });
+  await snap('11-hearth');
   await page.getByTestId('btn-hero').first().click().catch(() => undefined);
   await snap('12-after-reload');
   expect((await stats(page)).contextLost).toBe(false);

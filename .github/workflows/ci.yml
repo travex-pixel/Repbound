@@ -21,9 +21,6 @@ jobs:
       NEXT_TELEMETRY_DISABLED: '1'
       # Throwaway CI build only (never deployed): lets the e2e specs use the test hooks.
       NEXT_PUBLIC_TEST_HOOKS: '1'
-      # Supabase is optional: without these the app builds and runs in Local Demo Mode.
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

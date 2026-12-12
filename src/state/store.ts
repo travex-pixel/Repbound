@@ -23,6 +23,8 @@ import { forecast } from '../core/combat/forecast';
 import { hashSeed } from '../core/rng';
 import { newId, type Clock } from './clock';
 
+export const READ_ONLY_TRAINING = 'Open the newer version of REPBOUND to log or change workouts.';
+
 export const BOSS_TIERS = [
   { tier: 1 as const, name: 'Dormant', minLevel: 1 },
   { tier: 2 as const, name: 'Awakened', minLevel: 6 },
@@ -193,6 +195,7 @@ export class GameStore {
   // ───────── workouts ─────────
   logWorkout(draft: Omit<Workout, 'id' | 'loggedAt' | 'source'> & { id?: string }):
     { ok: true; reward: RewardEvent } | { ok: false; errors: string[] } {
+    if (this.state.readOnly) return { ok: false, errors: [READ_ONLY_TRAINING] };
     const save = this.requireSave();
     const now = this.clock();
     const candidate: Workout = {
@@ -207,6 +210,7 @@ export class GameStore {
 
   editWorkout(id: string, patch: Partial<Omit<Workout, 'id' | 'source'>>):
     { ok: true; reward: RewardEvent } | { ok: false; errors: string[] } {
+    if (this.state.readOnly) return { ok: false, errors: [READ_ONLY_TRAINING] };
     const save = this.requireSave();
     const old = save.workouts.find((w) => w.id === id);
     if (!old) return { ok: false, errors: ['That workout no longer exists.'] };
@@ -218,6 +222,7 @@ export class GameStore {
   }
 
   deleteWorkout(id: string): RewardEvent | null {
+    if (this.state.readOnly) return null;
     const save = this.requireSave();
     if (!save.workouts.some((w) => w.id === id)) return null;
     return this.applyLedger(save, save.workouts.filter((w) => w.id !== id), 'deleted', null);

@@ -30,7 +30,7 @@ export interface AccountState {
 
 export function useAccount(): AccountState {
   const g = useGame();
-  const cfg = useMemo(() => getSupabaseConfig(), []);
+  const cfg = useMemo(() => getNetRuntime() ? getSupabaseConfig() : null, []);
   const client: SupabaseClient | null = useMemo(() => getSupabaseClient(cfg), [cfg]);
   const [email, setEmail] = useState<string | undefined>();
   const [userId, setUserId] = useState<string | undefined>();

@@ -41,12 +41,12 @@ try {
     await page.waitForTimeout(1500);
     await shot('01-title');
   });
-  await step('new player: look, premise, sample session, forge', async () => {
+  await step('new player: look, premise, full-body workout, forge', async () => {
     await tid('btn-begin').click();
     await tid('input-name').fill('Smoke');
     await tid('btn-look-next').click();
     await tid('btn-premise-next').click();
-    await tid('btn-sample-session').click();
+    await tid('tpl-full-body').click();
     await tid('btn-forge-it').click();
     await tid('gain-xp').waitFor({ timeout: 30_000 });
     await page.waitForTimeout(2500);
@@ -64,8 +64,6 @@ try {
     await shot('03-results');
     await tid('btn-results-done').click();
     await tid('tab-hearth').waitFor({ timeout: 30_000 });
-    // saves reach IndexedDB after a short delay (docs/DEFECTS.md D-023): let them land
-    await page.waitForTimeout(1000);
   });
   await step('reload keeps progress', async () => {
     await page.reload();

@@ -30,7 +30,6 @@ test('@critical an athlete logs, recovers across reload and exports a private po
   await button(page, 'Repeat Badminton · 45 min').click();
   await button(page, 'Save workout').click();
   await expect(page.locator('main').getByRole('alert')).toContainText('similar');
-  await button(page, '← Back').click();
   await button(page, 'Mirror').click();
   const pixels = () =>
     page
@@ -47,8 +46,7 @@ test('@critical an athlete logs, recovers across reload and exports a private po
   const png = await readFile(await (await download).path());
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([960, 1080]);
   await expect(page.locator('main')).not.toContainText('River');
-  await button(page, '← Back').click();
-  await button(page, 'Journal').click();
+  await button(page, 'Journey').click();
   await button(page, 'Correct').click();
   await button(page, '60').click();
   await button(page, 'Save correction').click();
@@ -63,7 +61,7 @@ test('@critical a fresh browser restores history, rejects junk and can undo a re
   await create(page);
   await save(page);
   await button(page, 'Return to Hearth').click();
-  await button(page, 'Settings').click();
+  await button(page, 'Profile').click();
   await button(page, 'Backup & restore').click();
   const download = page.waitForEvent('download');
   await button(page, 'Download backup').click();
@@ -76,7 +74,7 @@ test('@critical a fresh browser restores history, rejects junk and can undo a re
     await upload.setInputFiles(file);
     await button(other, 'Restore athlete').click();
     await expect(button(other, 'Repeat Badminton · 45 min')).toBeVisible();
-    await button(other, 'Settings').click();
+    await button(other, 'Profile').click();
     await button(other, 'Backup & restore').click();
     await upload.setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
     await expect(other.getByRole('status')).toBeVisible();
@@ -90,7 +88,7 @@ test('@critical a fresh browser restores history, rejects junk and can undo a re
     await button(other, 'Replace my history').click();
     await expect(other.getByRole('heading', { name: 'Lake' })).toBeVisible();
     await other.reload();
-    await button(other, 'Settings').click();
+    await button(other, 'Profile').click();
     await button(other, 'Backup & restore').click();
     await button(other, 'Review pre-restore copy').click();
     await button(other, 'Replace my history').click();
@@ -123,9 +121,9 @@ test('creator, Hearth and Mirror fit phone, tablet and desktop widths', async ({
   await create(page);
   for (const width of [360, 390, 430, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const view of ['Edit look', 'Mirror', 'Journal', 'Settings']) {
+    for (const view of ['Train', 'Mirror', 'Journey', 'Profile']) {
       await button(page, view).click();
-      await expect(button(page, '← Back')).toBeVisible();
+      await expect(button(page, view)).toHaveAttribute('aria-current', 'page');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       expect(
         await page.locator('main button:visible').evaluateAll((nodes) =>
@@ -137,7 +135,6 @@ test('creator, Hearth and Mirror fit phone, tablet and desktop widths', async ({
             .map((b) => b.textContent)
         )
       ).toEqual([]);
-      await button(page, '← Back').click();
     }
   }
 });
@@ -170,7 +167,7 @@ test('@critical a rejected IndexedDB write offers recovery and retries without d
   await button(page, 'Retry saving').click();
   await expect(button(page, 'Return to Hearth')).toBeVisible();
   await page.reload();
-  await button(page, 'Journal').click();
+  await button(page, 'Journey').click();
   await expect(button(page, 'Correct')).toHaveCount(1);
 });
 
@@ -184,7 +181,7 @@ test('the opt-in diary exports events without the athlete name and can be erased
   await button(page, 'Create athlete').click();
   await button(page, 'Rest').click();
   await button(page, 'Return to Hearth').click();
-  await button(page, 'Settings').click();
+  await button(page, 'Profile').click();
   const download = page.waitForEvent('download');
   await button(page, 'Download diary').click();
   const raw = await readFile(await (await download).path(), 'utf8');
@@ -196,6 +193,6 @@ test('the opt-in diary exports events without the athlete name and can be erased
   await expect(page.getByLabel('Keep a local diary')).not.toBeChecked();
   await expect(button(page, 'Download diary')).toHaveCount(0);
   await page.reload();
-  await button(page, 'Settings').click();
+  await button(page, 'Profile').click();
   await expect(page.getByLabel('Keep a local diary')).not.toBeChecked();
 });

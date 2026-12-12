@@ -1,10 +1,10 @@
 .rb {
-  --sky: #101928;
-  --panel: #1b2a3d;
+  --sky: #0d1523;
+  --panel: #172436;
   --rule: #364961;
-  --paper: #fff4dc;
-  --glow: #ffa45e;
-  --calm: #87dfca;
+  --paper: #f5eedb;
+  --glow: #ffa35c;
+  --calm: #80dbcb;
   background: #09111d;
   color: var(--paper);
   min-height: 100dvh;
@@ -14,8 +14,12 @@
 .rb-shell {
   margin: auto;
   width: min(100%, 520px);
-  padding: max(10px, env(safe-area-inset-top)) 18px max(26px, env(safe-area-inset-bottom));
-  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  --gap: clamp(6px, 1.25dvh, 14px);
+  --edge: clamp(12px, 4vw, 18px);
   background: var(--sky);
 }
 .rb header,
@@ -33,8 +37,8 @@
   justify-content: space-between;
 }
 .rb header {
-  min-height: 48px;
-  margin-bottom: 12px;
+  min-height: 44px;
+  margin-bottom: 0;
 }
 .rb header strong {
   font:
@@ -60,7 +64,7 @@
   text-wrap: balance;
 }
 .rb h1 {
-  font-size: clamp(30px, 8vw, 39px);
+  font-size: 25px;
   letter-spacing: -1.4px;
   outline: none;
 }
@@ -97,17 +101,17 @@
 .rb summary {
   cursor: pointer;
   touch-action: manipulation;
-  min-height: 48px;
+  min-height: 44px;
   min-width: 44px;
   max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   font: 700 18px/1.12 var(--font-body);
-  padding: 10px 14px;
+  padding: 8px 10px;
   background: var(--panel);
   border: 1px solid var(--rule);
-  border-radius: 13px;
+  border-radius: 10px;
   text-align: center;
   color: var(--paper);
 }
@@ -134,7 +138,7 @@
   font:
     800 17px/1.1 system-ui,
     sans-serif;
-  min-height: 53px;
+  min-height: 47px;
   margin-bottom: 3px;
 }
 .rb .rb-warn {
@@ -161,7 +165,7 @@
 .rb-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--gap);
   min-width: 0;
 }
 .rb fieldset {
@@ -203,7 +207,7 @@
 }
 .rb .rb-check {
   display: flex;
-  min-height: 48px;
+  min-height: 44px;
   font-weight: 500;
   line-height: 1.27;
   cursor: pointer;
@@ -298,11 +302,10 @@
 }
 .rb-picture {
   height: 340px;
-  width: calc(100% + 36px);
-  margin: 0 -18px;
+  width: 100%;
 }
 .rb-stage .rb-picture {
-  margin-left: -18px;
+  margin-left: 0;
 }
 .rb-picture canvas {
   position: absolute;
@@ -373,48 +376,117 @@
   width: 100%;
   border-radius: 16px;
 }
-@media (min-width: 481px) {
-  .rb-picture {
-    height: 405px;
-  }
-  .rb-picture [data-art='hearth'] {
-    width: 720px;
-    height: 510px;
-    bottom: -20px;
-  }
-  .rb-picture [data-art='portrait'] {
-    width: 240px;
-    height: 336px;
-    bottom: 19px;
-  }
+.rb header {
+  padding: 0 var(--edge);
+  min-height: clamp(48px, 7dvh, 64px);
 }
-@media (max-height: 760px) {
-  .rb-picture {
-    height: 280px;
-  }
-  .rb-preview {
-    position: static;
-  }
+.rb-page {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 12px;
+  padding: 0 var(--edge) var(--gap);
 }
-@media (max-width: 380px) {
-  .rb .rb-box {
-    padding: 12px;
-  }
-  .rb .rb-choice {
-    gap: 5px;
-  }
-  .rb-preview .rb-main {
-    font-size: 15px;
-  }
+.rb-page > fieldset {
+  min-height: 100%;
+  justify-content: flex-start;
 }
-@media (min-height: 900px) and (min-width: 500px) {
-  .rb-shell {
-    padding-top: 20px;
-  }
+.rb-shell > * {
+  min-width: 0;
 }
-.rb-classic {
+.rb .rb-dock {
   display: grid;
-  place-items: center;
-  min-height: 48px;
-  color: var(--calm);
+  grid-template-columns: repeat(5, 1fr);
+  border-top: 1px solid var(--rule);
+  background: #111e31;
+}
+.rb .rb-dock button {
+  flex-direction: column;
+  gap: 3px;
+  color: #b8c8dd;
+  font-size: 15px;
+  min-height: clamp(58px, 8dvh, 75px);
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  border-radius: 0;
+  position: relative;
+}
+.rb .rb-dock [aria-current] {
+  color: var(--glow);
+  background: #242939;
+}
+.rb-dock [aria-current]:before {
+  content: '';
+  position: absolute;
+  inset: 0 20% auto;
+  height: 3px;
+  background: var(--glow);
+}
+.rb header strong {
+  font-size: clamp(20px, 5.6vw, 26px);
+}
+.rb .rb-picture {
+  height: clamp(184px, 40dvh, 340px);
+}
+.rb-picture [data-art='portrait'] {
+  height: min(85%, 224px);
+  width: auto;
+  bottom: 8%;
+}
+.rb .rb-intro {
+  gap: var(--gap);
+}
+.rb-intro h1 {
+  font-size: clamp(27px, 4.8dvh, 43px);
+}
+.rb .rb-preview {
+  position: relative;
+}
+.rb .rb-error,
+.rb .rb-notice {
+  margin: 4px 0 10px;
+}
+.rb .rb-name h1 {
+  font-size: 24px;
+}
+.rb .rb-stats {
+  padding: 6px 0;
+}
+.rb .rb-caption {
+  font-size: 15px;
+}
+.rb button {
+  box-shadow: inset 0 1px #ffffff0d;
+}
+.rb button:active:enabled {
+  box-shadow: none;
+}
+.rb[data-motion='off'] button:active:enabled {
+  transform: none;
+}
+.rb .rb-choice {
+  gap: 6px;
+}
+.rb .rb-box {
+  padding: 12px;
+}
+.rb .rb-card {
+  max-height: 44dvh;
+  object-fit: contain;
+}
+@media (max-height: 730px) {
+  .rb .rb-intro p,
+  .rb .rb-check {
+    font-size: 16px;
+  }
+  .rb .rb-picture {
+    height: clamp(160px, 32dvh, 240px);
+  }
+  .rb .rb-studio canvas {
+    height: 168px;
+    width: auto;
+  }
+  .rb .rb-stats strong {
+    font-size: 21px;
+  }
 }

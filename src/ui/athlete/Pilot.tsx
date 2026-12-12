@@ -15,6 +15,7 @@ import { Log, type Session } from './Log';
 import { Backup } from './Backup';
 import { Picture, download } from './Picture';
 import { confirmWrite, consentKey, diaryKey, focus, record, sportOf, timeline } from './model';
+import { Dock } from './Dock';
 import './pilot.css';
 
 const titles = {
@@ -24,8 +25,8 @@ const titles = {
   log: 'Log a workout',
   edit: 'Correct a workout',
   mirror: 'The Mirror',
-  history: 'Training journal',
-  settings: 'Settings',
+  history: 'Journey',
+  settings: 'Profile',
   backup: 'Your history',
   reward: 'Workout saved',
   rest: 'Time to recharge',
@@ -103,6 +104,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const inFlight = useRef(false);
   const writeSequence = useRef(0);
   const retry = useRef<() => void>(() => {});
+  const panel = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [system, setSystem] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const settings = save?.settings;
@@ -124,7 +126,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     sfx.setReduced(!motion);
   }, [settings, motion]);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    panel.current?.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
     if (screen === 'home') record(rt, 'view');
     if (screen === 'mirror') record(rt, 'mirror');
@@ -237,464 +239,492 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     </div>
   );
 
+  const active =
+    screen === 'edit'
+      ? 'history'
+      : screen === 'reward'
+        ? 'log'
+        : ['backup', 'look'].includes(screen)
+          ? 'settings'
+          : screen === 'rest'
+            ? 'home'
+            : screen;
+  const detail = screen !== active || screen === 'look' || screen === 'backup';
   return (
-    <main className="rb" data-motion={motion ? 'on' : 'off'}>
+    <main className="rb" data-motion={motion ? 'on' : 'off'} data-screen={screen}>
       <div className="rb-shell">
         <header>
-          <strong>
-            REP<span>BOUND</span>
-          </strong>
-          {failed || busy ? null : screen === 'intro' ? (
-            <small>SEASON ZERO</small>
-          ) : screen === 'home' ? (
-            <button onClick={() => go('settings')}>Settings</button>
+          {overview ? (
+            <strong>
+              REP<span>BOUND</span>
+            </strong>
           ) : (
+            <h1 ref={heading} tabIndex={-1}>
+              {screen === 'reward' && pr ? 'Personal best!' : titles[screen]}
+            </h1>
+          )}
+          {detail ? (
             <button
+              disabled={failed || busy}
               onClick={() =>
                 go(
                   screen === 'edit'
                     ? 'history'
-                    : screen === 'backup' && save
-                      ? 'settings'
-                      : save
-                        ? 'home'
-                        : screen === 'look'
-                          ? 'intro'
-                          : 'look'
+                    : screen === 'backup'
+                      ? save
+                        ? 'settings'
+                        : 'look'
+                      : screen === 'look'
+                        ? save
+                          ? 'settings'
+                          : 'intro'
+                        : 'home'
                 )
               }
             >
               ← Back
             </button>
+          ) : (
+            <small>{screen === 'intro' ? 'SEASON ZERO' : screen === 'home' ? 'LAKESIDE' : 'REPBOUND'}</small>
           )}
         </header>
-        {failed && (
-          <div ref={(el) => el?.scrollIntoView({ block: 'nearest' })} role="alert" className="rb-box rb-stack">
-            <h2>Save unconfirmed</h2>
-            <p>Keep this tab open. Your latest changes are in memory. Free some device space and try again.</p>
-            <button onClick={() => run(() => {}, retry.current)}>Retry saving</button>
-            {save && (
-              <button
-                onClick={() => {
-                  const text = store.exportSave();
-                  if (text) download(new Blob([text], { type: 'application/json' }), 'repbound-recovery.json');
-                }}
-              >
-                Download recovery file
-              </button>
-            )}
-          </div>
-        )}
-        {busy && <p role="status">Saving on this device…</p>}
-        {error && (
-          <p ref={(el) => el?.scrollIntoView({ block: 'nearest' })} className="rb-error" role="alert">
-            {error}
-          </p>
-        )}
-        {message && (
-          <p ref={(el) => el?.scrollIntoView({ block: 'nearest' })} role="status" className="rb-notice">
-            {message}
-          </p>
-        )}
-        <fieldset disabled={busy || failed} className="rb-stack">
-          {!overview && (
-            <h1 ref={heading} tabIndex={-1}>
-              {screen === 'reward' && pr ? 'Personal best!' : titles[screen]}
-            </h1>
-          )}
-          {screen === 'intro' && (
-            <>
-              {scene}
-              <div className="rb-stack rb-intro">
-                <h1 ref={heading} tabIndex={-1}>
-                  Your training.
-                  <br />
-                  <em>Your athlete.</em>
-                </h1>
-                <p>
-                  {save
-                    ? 'This opens your Classic player. Both modes share your look, settings and training journal.'
-                    : 'Log real workouts. Watch your pixel athlete change with the way you train.'}
-                </p>
-                <label className="rb-check">
-                  <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
-                  I’m 18 or older. I understand my history is kept in this browser and I need to back it up.
-                </label>
+        <div ref={panel} className="rb-page">
+          {failed && (
+            <div ref={(el) => el?.scrollIntoView({ block: 'nearest' })} role="alert" className="rb-box rb-stack">
+              <h2>Save unconfirmed</h2>
+              <p>Keep this tab open. Your latest changes are in memory. Free some device space and try again.</p>
+              <button onClick={() => run(() => {}, retry.current)}>Retry saving</button>
+              {save && (
                 <button
-                  className="rb-main"
-                  disabled={!adult}
-                  onClick={() => run(() => storage.setItem(consentKey, 'yes'), home)}
+                  onClick={() => {
+                    const text = store.exportSave();
+                    if (text) download(new Blob([text], { type: 'application/json' }), 'repbound-recovery.json');
+                  }}
                 >
-                  {save ? 'Open my athlete' : 'Build my athlete'}
+                  Download recovery file
                 </button>
-                {!save && (
-                  <button
-                    disabled={!adult}
-                    onClick={() =>
-                      run(
-                        () => storage.setItem(consentKey, 'yes'),
-                        () => go('backup')
-                      )
-                    }
-                  >
-                    Restore a backup
-                  </button>
-                )}
-              </div>
-            </>
+              )}
+            </div>
           )}
-          {screen === 'home' && current && (
-            <>
-              <button
-                className="rb-stage"
-                aria-label="Greet your athlete"
-                onClick={() => {
-                  greet(true);
-                  if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10)) record(rt, 'rest_interaction');
-                }}
-              >
+          {busy && <p role="status">Saving on this device…</p>}
+          {error && (
+            <p ref={(el) => el?.scrollIntoView({ block: 'nearest' })} className="rb-error" role="alert">
+              {error}
+            </p>
+          )}
+          {message && (
+            <p ref={(el) => el?.scrollIntoView({ block: 'nearest' })} role="status" className="rb-notice">
+              {message}
+            </p>
+          )}
+          <fieldset disabled={busy || failed} className="rb-stack">
+            {screen === 'intro' && (
+              <>
                 {scene}
-              </button>
-              <div className="rb-name">
-                <div>
-                  <small>{wave ? 'GOOD TO SEE YOU' : 'HEARTH  /  LAKESIDE'}</small>
-                  <h1 tabIndex={-1} ref={heading}>
-                    {current.name}
+                <div className="rb-stack rb-intro">
+                  <h1 ref={heading} tabIndex={-1}>
+                    Your training.
+                    <br />
+                    <em>Your athlete.</em>
                   </h1>
-                </div>
-                {!readOnly && <button onClick={() => go('look')}>Edit look</button>}
-              </div>
-              {stats}
-              {game.repaired.length > 0 && <p role="status">{game.repaired.join(' ')}</p>}
-              {readOnly ? (
-                <p role="alert">Newer save opened read-only. Export your original from Settings.</p>
-              ) : (
-                <>
+                  <p>
+                    {save
+                      ? 'This opens your Classic player. Both modes share your look, settings and training journal.'
+                      : 'Log real workouts. Watch your pixel athlete change with the way you train.'}
+                  </p>
+                  <label className="rb-check">
+                    <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+                    I’m 18 or older. I understand my history is kept in this browser and I need to back it up.
+                  </label>
                   <button
                     className="rb-main"
-                    onClick={() => {
-                      select(undefined);
-                      go('log');
-                    }}
+                    disabled={!adult}
+                    onClick={() => run(() => storage.setItem(consentKey, 'yes'), home)}
                   >
-                    ＋ Log workout
+                    {save ? 'Open my athlete' : 'Build my athlete'}
                   </button>
-                  {latest && latest.source.kind === 'manual' && (
+                  {!save && (
                     <button
+                      disabled={!adult}
+                      onClick={() =>
+                        run(
+                          () => storage.setItem(consentKey, 'yes'),
+                          () => go('backup')
+                        )
+                      }
+                    >
+                      Restore a backup
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+            {screen === 'home' && current && (
+              <>
+                <button
+                  className="rb-stage"
+                  aria-label="Greet your athlete"
+                  onClick={() => {
+                    greet(true);
+                    if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10)) record(rt, 'rest_interaction');
+                  }}
+                >
+                  {scene}
+                </button>
+                <div className="rb-name">
+                  <div>
+                    <small>{wave ? 'GOOD TO SEE YOU' : 'HEARTH  /  LAKESIDE'}</small>
+                    <h1 tabIndex={-1} ref={heading}>
+                      {current.name}
+                    </h1>
+                  </div>
+                  {!readOnly && <button onClick={() => go('look')}>Edit look</button>}
+                </div>
+                {stats}
+                {game.repaired.length > 0 && <p role="status">{game.repaired.join(' ')}</p>}
+                {readOnly ? (
+                  <p role="alert">Newer save opened read-only. Export your original from Settings.</p>
+                ) : (
+                  <>
+                    <button
+                      className="rb-main"
                       onClick={() => {
-                        select(latest);
+                        select(undefined);
                         go('log');
                       }}
                     >
-                      Repeat {sportOf(latest)} · {latest.durationMin} min
+                      ＋ Log workout
                     </button>
-                  )}
-                </>
-              )}
-              <div className="rb-choice">
-                <button onClick={() => go('mirror')}>Mirror</button>
-                <button onClick={() => go('history')}>Journal</button>
-                <button
-                  onClick={() => {
-                    if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10)) record(rt, 'rest_interaction');
-                    go('rest');
-                  }}
-                >
-                  Rest
-                </button>
-              </div>
-              <p className="rb-caption">
-                {latest
-                  ? 'Latest · ' + sportOf(latest) + ' · ' + latest.performedAt.slice(0, 10)
-                  : 'Start with a session you’ve already completed.'}
-              </p>
-            </>
-          )}
-          {screen === 'look' && !readOnly && (
-            <Customise
-              hero={current}
-              morph={now.morphology}
-              motion={motion}
-              submit={(name, a, keepDiary) => {
-                void requestPersistence();
-                run(
-                  () => {
-                    if (current) store.personalise(name, a);
-                    else {
-                      store.createHero({ name, appearance: a });
-                      store.completeOnboarding();
-                      if (keepDiary && !storage.getItem(diaryKey)) {
-                        storage.setItem(diaryKey, '[]');
-                        setDiary(true);
-                      }
-                      record(rt, 'created');
-                    }
-                  },
-                  () => go('home')
-                );
-              }}
-            />
-          )}
-          {screen === 'look' && !current && <button onClick={() => go('backup')}>Restore a backup instead</button>}
-          {(screen === 'edit' || screen === 'log') && (
-            <Log initial={selected} editing={screen === 'edit'} submit={log} now={store.clock} />
-          )}
-          {screen === 'reward' && reaction && (
-            <>
-              {scene}
-              <div className="rb-box rb-stack" role="status">
-                <small>SELF-REPORTED · SAVED ON DEVICE</small>
-                <h2>
-                  {sportOf(reaction)} · {reaction.durationMin} min
-                </h2>
-                <p>
-                  Training focus · {focus(reaction)}.{' '}
-                  {flag
-                    ? 'You raised a camp flag for ' +
-                      achievement +
-                      ' active ' +
-                      (achievement === 1 ? 'day.' : 'days.')
-                    : 'Your session is in the journal.'}
-                </p>
-              </div>
-              <button className="rb-main" onClick={() => go('mirror')}>
-                See my progress
-              </button>
-              <button onClick={home}>Return to Hearth</button>
-            </>
-          )}
-          {screen === 'rest' && (
-            <>
-              {scene}
-              <p>Take the time you need. A day off, an injury or a holiday won’t erase your progress.</p>
-              <button className="rb-main" onClick={home}>
-                Return to Hearth
-              </button>
-            </>
-          )}
-          {screen === 'history' && (
-            <>
-              {stats}
-              {!rows.length && <p>Your training journal is empty.</p>}
-              {[...rows].reverse().map((w) => (
-                <div className="rb-box rb-stack" key={w.id}>
-                  <small>
-                    {w.performedAt.slice(0, 10)} · {w.source.kind === 'manual' ? 'SELF-REPORTED' : 'IMPORTED'}
-                  </small>
-                  <h3>
-                    {w.title || sportOf(w)} · {w.durationMin} min
-                    {w.distanceKm != null ? ' · ' + w.distanceKm + ' km' : ''}
-                  </h3>
-                  {w.exercises?.map((x, i) => (
-                    <p key={i}>
-                      {x.exerciseId} · {x.sets} × {x.reps}
-                      {x.loadKg != null ? ' · ' + x.loadKg + ' kg' : ''}
-                    </p>
-                  ))}
-                  {!readOnly && w.source.kind === 'manual' && (
-                    <div className="rb-choice">
+                    {latest && latest.source.kind === 'manual' && (
                       <button
                         onClick={() => {
-                          select(w);
-                          go('edit');
+                          select(latest);
+                          go('log');
                         }}
                       >
-                        Correct
+                        Repeat {sportOf(latest)} · {latest.durationMin} min
                       </button>
+                    )}
+                  </>
+                )}
+                <div className="rb-choice">
+                  <button
+                    onClick={() => {
+                      if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10))
+                        record(rt, 'rest_interaction');
+                      go('rest');
+                    }}
+                  >
+                    Rest
+                  </button>
+                </div>
+                <p className="rb-caption">
+                  {latest
+                    ? 'Latest · ' + sportOf(latest) + ' · ' + latest.performedAt.slice(0, 10)
+                    : 'Start with a session you’ve already completed.'}
+                </p>
+              </>
+            )}
+            {screen === 'look' && !readOnly && (
+              <Customise
+                hero={current}
+                morph={now.morphology}
+                motion={motion}
+                submit={(name, a, keepDiary) => {
+                  void requestPersistence();
+                  run(
+                    () => {
+                      if (current) store.personalise(name, a);
+                      else {
+                        store.createHero({ name, appearance: a });
+                        store.completeOnboarding();
+                        if (keepDiary && !storage.getItem(diaryKey)) {
+                          storage.setItem(diaryKey, '[]');
+                          setDiary(true);
+                        }
+                        record(rt, 'created');
+                      }
+                    },
+                    () => go('home')
+                  );
+                }}
+              />
+            )}
+            {screen === 'look' && !current && <button onClick={() => go('backup')}>Restore a backup instead</button>}
+            {screen === 'log' && readOnly && <p role="alert">This newer save is read-only.</p>}
+            {!readOnly && (screen === 'edit' || screen === 'log') && (
+              <Log initial={selected} editing={screen === 'edit'} submit={log} now={store.clock} />
+            )}
+            {screen === 'reward' && reaction && (
+              <>
+                {scene}
+                <div className="rb-box rb-stack" role="status">
+                  <small>SELF-REPORTED · SAVED ON DEVICE</small>
+                  <h2>
+                    {sportOf(reaction)} · {reaction.durationMin} min
+                  </h2>
+                  <p>
+                    Training focus · {focus(reaction)}.{' '}
+                    {flag
+                      ? 'You raised a camp flag for ' +
+                        achievement +
+                        ' active ' +
+                        (achievement === 1 ? 'day.' : 'days.')
+                      : 'Your session is in the journal.'}
+                  </p>
+                </div>
+                <button className="rb-main" onClick={() => go('mirror')}>
+                  See my progress
+                </button>
+                <button onClick={home}>Return to Hearth</button>
+              </>
+            )}
+            {screen === 'rest' && (
+              <>
+                {scene}
+                <p>Take the time you need. A day off, an injury or a holiday won’t erase your progress.</p>
+                <button className="rb-main" onClick={home}>
+                  Return to Hearth
+                </button>
+              </>
+            )}
+            {screen === 'history' && (
+              <>
+                {stats}
+                {!rows.length && <p>Your training journal is empty.</p>}
+                {[...rows].reverse().map((w) => (
+                  <div className="rb-box rb-stack" key={w.id}>
+                    <small>
+                      {w.performedAt.slice(0, 10)} · {w.source.kind === 'manual' ? 'SELF-REPORTED' : 'IMPORTED'}
+                    </small>
+                    <h3>
+                      {w.title || sportOf(w)} · {w.durationMin} min
+                      {w.distanceKm != null ? ' · ' + w.distanceKm + ' km' : ''}
+                    </h3>
+                    {w.exercises?.map((x, i) => (
+                      <p key={i}>
+                        {x.exerciseId} · {x.sets} × {x.reps}
+                        {x.loadKg != null ? ' · ' + x.loadKg + ' kg' : ''}
+                      </p>
+                    ))}
+                    {!readOnly && w.source.kind === 'manual' && (
+                      <div className="rb-choice">
+                        <button
+                          onClick={() => {
+                            select(w);
+                            go('edit');
+                          }}
+                        >
+                          Correct
+                        </button>
+                        <button
+                          className="rb-warn"
+                          onClick={() => {
+                            if (
+                              !window.confirm(
+                                'Remove ' +
+                                  sportOf(w) +
+                                  ' on ' +
+                                  w.performedAt.slice(0, 10) +
+                                  '? Your timeline will be recalculated.'
+                              )
+                            )
+                              return;
+                            run(
+                              () => {
+                                const event = store.deleteWorkout(w.id);
+                                if (event) store.consumeReward(event.id);
+                              },
+                              () => setMessage('Session removed.')
+                            );
+                          }}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
+            {screen === 'mirror' && current && <Mirror rt={rt} history={history} hero={current} />}
+            {screen === 'backup' && (
+              <Backup
+                rt={rt}
+                run={run}
+                done={() => {
+                  go('home');
+                  setMessage('Backup restored on this device.');
+                }}
+              />
+            )}
+            {screen === 'settings' && settings && (
+              <>
+                {!readOnly && <button onClick={() => go('look')}>Edit look</button>}
+                <button className="rb-main" onClick={() => go('backup')}>
+                  Backup & restore
+                </button>
+                <p>Stored on this device only. Download a backup after training.</p>
+                {!readOnly && (
+                  <div className="rb-box rb-stack">
+                    <label className="rb-check">
+                      <input
+                        type="checkbox"
+                        checked={settings.sound}
+                        onChange={(e) =>
+                          run(
+                            () => store.updateSettings({ sound: e.target.checked }),
+                            () => {}
+                          )
+                        }
+                      />
+                      Sound · {sound}
+                    </label>
+                    <label>
+                      Volume
+                      <input
+                        type="range"
+                        min="0"
+                        max="1"
+                        step=".05"
+                        value={settings.soundVolume}
+                        onChange={(e) => {
+                          // Dragging can start a newer transaction before an older one settles.
+                          const sequence = ++writeSequence.current;
+                          store.updateSettings({ soundVolume: +e.target.value });
+                          void confirmWrite(rt).then((error) => {
+                            if (error && sequence === writeSequence.current) {
+                              retry.current = () => {};
+                              setFailed(true);
+                            }
+                          });
+                        }}
+                      />
+                    </label>
+                    {settings.sound && !settings.soundVolume && <p>Raise the volume to test sound.</p>}
+                    <button
+                      data-sfx="none"
+                      disabled={!settings.sound || !settings.soundVolume}
+                      onClick={async () => {
+                        await sfx.unlock();
+                        play('ui_confirm');
+                      }}
+                    >
+                      Test sound
+                    </button>
+                    <label>
+                      Reduced motion
+                      <select
+                        value={settings.reducedMotion}
+                        onChange={(e) =>
+                          run(
+                            () =>
+                              store.updateSettings({
+                                reducedMotion: e.target.value as typeof settings.reducedMotion,
+                              }),
+                            () => {}
+                          )
+                        }
+                      >
+                        <option value="system">Use device setting</option>
+                        <option value="on">On</option>
+                        <option value="off">Off</option>
+                      </select>
+                    </label>
+                  </div>
+                )}
+                <div className="rb-box rb-stack">
+                  <h2>Optional pilot diary</h2>
+                  <p>
+                    Keep dates and actions like opening the Mirror here. Nothing is sent. Turning this off erases the
+                    diary.
+                  </p>
+                  <label className="rb-check">
+                    <input
+                      type="checkbox"
+                      checked={diary}
+                      onChange={(e) => {
+                        const enable = e.target.checked;
+                        run(
+                          () => {
+                            if (enable) storage.setItem(diaryKey, '[]');
+                            else storage.removeItem(diaryKey);
+                          },
+                          () => setDiary(enable)
+                        );
+                      }}
+                    />
+                    Keep a local diary
+                  </label>
+                  {diary && (
+                    <>
+                      <button
+                        onClick={() =>
+                          download(
+                            new Blob([storage.getItem(diaryKey) ?? '[]'], { type: 'application/json' }),
+                            'repbound-diary.json'
+                          )
+                        }
+                      >
+                        Download diary
+                      </button>
+                      <button
+                        onClick={() => {
+                          record(rt, 'display_interest');
+                          setMessage('Interest recorded in your local diary.');
+                        }}
+                      >
+                        I’d try a desk display
+                      </button>
+                    </>
+                  )}
+                </div>
+                {/* A full navigation releases the exclusive writer lock before Classic reopens IndexedDB. */}
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a className="rb-classic" href="/">
+                  Open Classic
+                </a>
+                {!readOnly && (
+                  <details>
+                    <summary>Remove my data</summary>
+                    <div className="rb-stack">
+                      <p>
+                        This deletes your local player in both modes, your backup copy and diary. Download an external
+                        backup first.
+                      </p>
                       <button
                         className="rb-warn"
                         onClick={() => {
                           if (
-                            !window.confirm(
-                              'Remove ' +
-                                sportOf(w) +
-                                ' on ' +
-                                w.performedAt.slice(0, 10) +
-                                '? Your timeline will be recalculated.'
-                            )
+                            window.prompt('Type DELETE to erase this player and local backups from both modes.') !==
+                            'DELETE'
                           )
                             return;
                           run(
-                            () => {
-                              const event = store.deleteWorkout(w.id);
-                              if (event) store.consumeReward(event.id);
-                            },
-                            () => setMessage('Session removed.')
+                            () => store.resetPlayer(),
+                            () => window.location.reload()
                           );
                         }}
                       >
-                        Remove
+                        Erase this player
                       </button>
                     </div>
-                  )}
-                </div>
-              ))}
-            </>
-          )}
-          {screen === 'mirror' && current && <Mirror rt={rt} history={history} hero={current} />}
-          {screen === 'backup' && (
-            <Backup
-              rt={rt}
-              run={run}
-              done={() => {
-                go('home');
-                setMessage('Backup restored on this device.');
-              }}
-            />
-          )}
-          {screen === 'settings' && settings && (
-            <>
-              <button className="rb-main" onClick={() => go('backup')}>
-                Backup & restore
-              </button>
-              <p>Stored on this device only. Download a backup after training.</p>
-              {!readOnly && (
-                <div className="rb-box rb-stack">
-                  <label className="rb-check">
-                    <input
-                      type="checkbox"
-                      checked={settings.sound}
-                      onChange={(e) =>
-                        run(
-                          () => store.updateSettings({ sound: e.target.checked }),
-                          () => {}
-                        )
-                      }
-                    />
-                    Sound · {sound}
-                  </label>
-                  <label>
-                    Volume
-                    <input
-                      type="range"
-                      min="0"
-                      max="1"
-                      step=".05"
-                      value={settings.soundVolume}
-                      onChange={(e) => {
-                        // Dragging can start a newer transaction before an older one settles.
-                        const sequence = ++writeSequence.current;
-                        store.updateSettings({ soundVolume: +e.target.value });
-                        void confirmWrite(rt).then((error) => {
-                          if (error && sequence === writeSequence.current) {
-                            retry.current = () => {};
-                            setFailed(true);
-                          }
-                        });
-                      }}
-                    />
-                  </label>
-                  {settings.sound && !settings.soundVolume && <p>Raise the volume to test sound.</p>}
-                  <button
-                    data-sfx="none"
-                    disabled={!settings.sound || !settings.soundVolume}
-                    onClick={async () => {
-                      await sfx.unlock();
-                      play('ui_confirm');
-                    }}
-                  >
-                    Test sound
-                  </button>
-                  <label>
-                    Reduced motion
-                    <select
-                      value={settings.reducedMotion}
-                      onChange={(e) =>
-                        run(
-                          () =>
-                            store.updateSettings({ reducedMotion: e.target.value as typeof settings.reducedMotion }),
-                          () => {}
-                        )
-                      }
-                    >
-                      <option value="system">Use device setting</option>
-                      <option value="on">On</option>
-                      <option value="off">Off</option>
-                    </select>
-                  </label>
-                </div>
-              )}
-              <div className="rb-box rb-stack">
-                <h2>Optional pilot diary</h2>
-                <p>
-                  Keep dates and actions like opening the Mirror here. Nothing is sent. Turning this off erases the
-                  diary.
-                </p>
-                <label className="rb-check">
-                  <input
-                    type="checkbox"
-                    checked={diary}
-                    onChange={(e) => {
-                      const enable = e.target.checked;
-                      run(
-                        () => {
-                          if (enable) storage.setItem(diaryKey, '[]');
-                          else storage.removeItem(diaryKey);
-                        },
-                        () => setDiary(enable)
-                      );
-                    }}
-                  />
-                  Keep a local diary
-                </label>
-                {diary && (
-                  <>
-                    <button
-                      onClick={() =>
-                        download(
-                          new Blob([storage.getItem(diaryKey) ?? '[]'], { type: 'application/json' }),
-                          'repbound-diary.json'
-                        )
-                      }
-                    >
-                      Download diary
-                    </button>
-                    <button
-                      onClick={() => {
-                        record(rt, 'display_interest');
-                        setMessage('Interest recorded in your local diary.');
-                      }}
-                    >
-                      I’d try a desk display
-                    </button>
-                  </>
+                  </details>
                 )}
-              </div>
-              {/* A full navigation releases the exclusive writer lock before Classic reopens IndexedDB. */}
-              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-              <a className="rb-classic" href="/">
-                Open Classic
-              </a>
-              {!readOnly && (
-                <details>
-                  <summary>Remove my data</summary>
-                  <div className="rb-stack">
-                    <p>
-                      This deletes your local player in both modes, your backup copy and diary. Download an external
-                      backup first.
-                    </p>
-                    <button
-                      className="rb-warn"
-                      onClick={() => {
-                        if (
-                          window.prompt('Type DELETE to erase this player and local backups from both modes.') !==
-                          'DELETE'
-                        )
-                          return;
-                        run(
-                          () => store.resetPlayer(),
-                          () => window.location.reload()
-                        );
-                      }}
-                    >
-                      Erase this player
-                    </button>
-                  </div>
-                </details>
-              )}
-            </>
-          )}
-        </fieldset>
+              </>
+            )}
+          </fieldset>
+        </div>
+        {current && screen !== 'intro' && (
+          <Dock
+            locked={busy || failed}
+            active={active}
+            change={(tab) => {
+              if (tab === 'log') select(undefined);
+              go(tab);
+            }}
+          />
+        )}
       </div>
     </main>
   );

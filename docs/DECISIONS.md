@@ -126,3 +126,13 @@ time. Replay restarts only the clip. No motion state is stored in a save. Traini
 each workout's credited effort to one practice category in the UI. Changing this mapping affects
 the presentation of history, never the saved ledger or Classic attributes. Revisit if a sport
 needs measured performance records beyond distance and lift load.
+
+**D24 — Keep a Gym session as one workout.** The exercise list can contain repeated IDs with
+different loads. A checked row becomes one entry with `sets: 1`. Expanding a grouped exercise
+preserves the set count, muscle allocation and the duration floor. Repeats and routines initialise
+unchecked rows. Corrections open existing completed sets, and changing a value unchecks its row.
+Drafts stay in a separate IndexedDB key scoped to the save creation time. A new session uses
+its draft ID, and the confirmed save and draft removal use the same storage batch. A correction
+checks the source ID and timestamp. The routine list uses existing player templates. No change
+to progression rules or save schema. The high score, movement and reward playback are separate
+from the ledger.

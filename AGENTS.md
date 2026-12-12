@@ -27,7 +27,7 @@ npm run verify               # the release gate: typecheck, lint, unit tests, as
   are decisions for the repository owner. Do not do them unprompted.
 - **The repository is public.** Everything you commit is world-readable, including history. Never commit
   keys, tokens, personal data or private notes.
-- **Status ledger:** `.harness/state.json` holds the objective, tasks (T1–T40) and acceptance criteria
+- **Status ledger:** `.harness/state.json` holds the objective, tasks (T1–T42) and acceptance criteria
   (A1–A8). Read it with `node .claude/skills/go/hx.mjs status`. It is a zero-dependency Node script, so it
   works outside Claude Code. Section 10 of this file summarises it.
 - **Defects:** `docs/DEFECTS.md`. **Decisions:** `docs/DECISIONS.md`. Add to both when you change behaviour.
@@ -465,6 +465,12 @@ authoring session deployed nothing.
 - T39 retries touch gestures and restores audio on foregrounding. Both modes include Test sound.
   T38 in-app results and T39 audible playback on Android are NOT VERIFIED.
 
+- Quick log remembers the latest duration. Gym mode keeps one device draft, expands grouped
+  exercises into individual rows and only saves checked rows on Finish. Use Journey → Full
+  history for edits and routine creation. Backups include routines and completed sessions.
+  Drafts, favourites and the three-shot hoop score are device-only. The score and camp actions
+  have no training effects. See D24 and `tests/unit/athlete-gym.test.ts`.
+
 ### Classic baseline
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
@@ -567,7 +573,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ## 10. Outstanding priorities (in order)
 
-Before distributing the pilot, check keyboard and safe-area behaviour, sound, offline launch, logging, export and restoration on actual iOS and Android devices. Keep a separate backup outside browser storage.
+Before distributing the pilot, test an interrupted Gym session, rest timer return, keyboard and safe-area behaviour, sound, offline launch, logging, export and restoration on actual iOS and Android devices. Keep a separate backup outside browser storage.
 
 1. **T38 link preview** (section 11). Verify fresh links on Messenger, Messages and WhatsApp after release.
 2. **T39 sound on Android** (section 12). Verify launch and background recovery on the reported phone.

@@ -31,6 +31,8 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | D-024 | P3 | live smoke test (`npm run smoke:prod` on https://repbound.vercel.app), 390×844 | On a defeat, the hero's knocked-out pose lies partly off the left edge of the screen | Open | `docs/qa/live-defeat-390.png` |
 | D-025 | P1 | owner report | Samsung Galaxy S23, Chrome, media volume up, silent from first launch | Open. Repeated unlock gestures and foreground recovery implemented, with audio diagnostics. | Fake suspended context and Chromium Settings checks pass. Browser version, audible launch and app switching on the S23 NOT VERIFIED. |
 | D-026 | P2 | Athlete viewport checks | Short screens required scrolling in the Hearth and Physique view. | Fixed with adaptive stage bounds and a compact region selector. | The viewport matrix in `tests/e2e/athlete.spec.ts` checks the document and inner panel at 360×560 through desktop. Native keyboards remain NOT VERIFIED. |
+| D-027 | P1 | short-screen logging | Detailed logging could push Save below the visible panel and interrupt entry with native validation. | Quick details use inline checks and paired fields. Gym has its own scroll area and visible Finish control. | `tests/e2e/athlete.spec.ts` checks short Sprint and Strength screens. Native keyboards NOT VERIFIED. |
+| D-028 | P2 | training points | A saved session could show zero points without an explanation. | Show the credit reason in Journey, Mirror and the reward. No scoring change. | `tests/unit/athlete-gym.test.ts` reproduces a capped day with rounded scores 0, 0, 28, 103. |
 
 ## Verification that is blocked (not defects)
 

@@ -1,0 +1,420 @@
+.rb {
+  --sky: #101928;
+  --panel: #1b2a3d;
+  --rule: #364961;
+  --paper: #fff4dc;
+  --glow: #ffa45e;
+  --calm: #87dfca;
+  background: #09111d;
+  color: var(--paper);
+  min-height: 100dvh;
+  font: 500 18px/1.3 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.rb-shell {
+  margin: auto;
+  width: min(100%, 520px);
+  padding: max(10px, env(safe-area-inset-top)) 18px max(26px, env(safe-area-inset-bottom));
+  min-height: 100dvh;
+  background: var(--sky);
+}
+.rb header,
+.rb-name,
+.rb-choice,
+.rb-check,
+.rb-swatches,
+.rb-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rb header,
+.rb-name {
+  justify-content: space-between;
+}
+.rb header {
+  min-height: 48px;
+  margin-bottom: 12px;
+}
+.rb header strong {
+  font:
+    900 italic 23px/1 system-ui,
+    sans-serif;
+  letter-spacing: -1.1px;
+}
+.rb header strong span,
+.rb em {
+  color: var(--glow);
+}
+.rb small {
+  font: 600 14px/1.3 var(--font-pixel);
+  color: var(--calm);
+  letter-spacing: 1.2px;
+}
+.rb h1,
+.rb h2,
+.rb h3 {
+  font-family: system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.rb h1 {
+  font-size: clamp(30px, 8vw, 39px);
+  letter-spacing: -1.4px;
+  outline: none;
+}
+.rb h2 {
+  font-size: 24px;
+  letter-spacing: -0.7px;
+}
+.rb h3 {
+  font-size: 20px;
+}
+.rb p {
+  color: #c7d7e6;
+  line-height: 1.35;
+}
+.rb .rb-caption {
+  text-align: center;
+  font-size: 16px;
+}
+.rb .rb-error,
+.rb .rb-notice {
+  padding: 12px;
+  border: 1px solid currentColor;
+  color: #ffae96;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.rb .rb-notice {
+  color: var(--calm);
+}
+.rb button,
+.rb a,
+.rb input:not([type='checkbox']),
+.rb select,
+.rb summary {
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 48px;
+  min-width: 44px;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 18px/1.12 var(--font-body);
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 13px;
+  text-align: center;
+  color: var(--paper);
+}
+.rb a {
+  text-decoration: none;
+}
+.rb [hidden] {
+  display: none;
+}
+.rb button:enabled:active,
+.rb a:active {
+  filter: brightness(1.32);
+  transform: translateY(1px);
+}
+.rb button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.rb .rb-main {
+  background: var(--glow);
+  color: #1b1a25;
+  border: 0;
+  box-shadow: 0 3px #c96938;
+  font:
+    800 17px/1.1 system-ui,
+    sans-serif;
+  min-height: 53px;
+  margin-bottom: 3px;
+}
+.rb .rb-warn {
+  color: #ffb7a5;
+}
+.rb header button,
+.rb-name button {
+  flex-shrink: 0;
+  min-height: 44px;
+  border-radius: 24px;
+  font-size: 16px;
+  padding: 8px 16px;
+}
+.rb button[aria-pressed='true'] {
+  background: #234848;
+  border-color: var(--calm);
+  color: #c8fff0;
+  box-shadow: inset 0 -3px var(--calm);
+}
+.rb :focus-visible:not(h1) {
+  outline: 3px solid var(--calm);
+  outline-offset: 2px;
+}
+.rb-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.rb fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.rb .rb-box {
+  border-radius: 18px;
+  background: var(--panel);
+  padding: 16px;
+  border: 1px solid #2d4057;
+}
+.rb label,
+.rb-field {
+  font-weight: 700;
+  display: block;
+  min-width: 0;
+  font-size: 17px;
+}
+.rb input:not([type='checkbox']),
+.rb select {
+  background: var(--sky);
+  width: 100%;
+  text-align: left;
+  margin-top: 6px;
+  accent-color: var(--glow);
+}
+.rb input:not([type='checkbox']) {
+  cursor: text;
+}
+.rb input[type='range'] {
+  cursor: pointer;
+  padding: 0 4px;
+  margin: 0;
+}
+.rb input::placeholder {
+  color: #abbcce;
+}
+.rb .rb-check {
+  display: flex;
+  min-height: 48px;
+  font-weight: 500;
+  line-height: 1.27;
+  cursor: pointer;
+  gap: 12px;
+}
+.rb input[type='checkbox'] {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+  accent-color: var(--glow);
+}
+.rb .rb-choice > * {
+  flex: 1;
+  padding: 10px 6px;
+}
+.rb-box button {
+  background: #101b2d;
+}
+.rb summary {
+  display: list-item;
+  text-align: left;
+  line-height: 26px;
+  background: var(--sky);
+}
+.rb details[open] summary {
+  margin-bottom: 14px;
+}
+.rb .rb-swatches {
+  gap: 1px;
+  flex-wrap: wrap;
+}
+.rb .rb-swatches button {
+  padding: 4px;
+  background: none;
+  box-shadow: none;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  height: 44px;
+  width: 44px;
+  min-height: 44px;
+}
+.rb .rb-swatches button[aria-pressed='true'] {
+  border-color: white;
+}
+.rb-swatches span {
+  border-radius: 50%;
+  width: 100%;
+  height: 100%;
+}
+.rb-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.rb-stats {
+  border-block: 1px solid var(--rule);
+  padding: 14px 0;
+  gap: 0;
+}
+.rb-stats div {
+  display: grid;
+  text-align: center;
+  flex: 1;
+  color: #c7d7e6;
+  font-size: 16px;
+}
+.rb-stats div + div {
+  border-left: 1px solid var(--rule);
+}
+.rb-stats strong {
+  font: 700 26px/1.15 var(--font-pixel);
+  color: var(--paper);
+}
+.rb .rb-stage {
+  display: block;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+}
+.rb canvas {
+  image-rendering: pixelated;
+  display: block;
+  max-width: none;
+}
+.rb-picture,
+.rb-studio {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.rb-picture {
+  height: 340px;
+  width: calc(100% + 36px);
+  margin: 0 -18px;
+}
+.rb-stage .rb-picture {
+  margin-left: -18px;
+}
+.rb-picture canvas {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+}
+.rb-picture [data-art='hearth'] {
+  width: 480px;
+  height: 340px;
+}
+.rb-picture [data-art='portrait'] {
+  width: 160px;
+  height: 224px;
+  bottom: 26px;
+}
+.rb .rb-intro {
+  gap: 13px;
+}
+.rb-intro h1 {
+  font-size: clamp(35px, 9.6vw, 46px);
+  letter-spacing: -1.9px;
+}
+.rb-preview {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  gap: 10px;
+  background: var(--sky);
+  padding: 6px 0;
+  align-items: center;
+}
+.rb-preview .rb-stack {
+  gap: 9px;
+}
+.rb-preview button {
+  font-size: 16px;
+}
+.rb-preview input:not([type='checkbox']) {
+  background: var(--panel);
+}
+.rb-studio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+  background: radial-gradient(ellipse at 50% 45%, #6e7894, #333d60 70%, #293552);
+}
+.rb-studio canvas {
+  width: 160px;
+  height: 224px;
+}
+.rb-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  gap: 8px;
+}
+.rb-compare b {
+  display: block;
+  margin: 10px 0;
+  font: 500 15px var(--font-pixel);
+  color: var(--calm);
+}
+.rb .rb-card {
+  width: 100%;
+  border-radius: 16px;
+}
+@media (min-width: 481px) {
+  .rb-picture {
+    height: 405px;
+  }
+  .rb-picture [data-art='hearth'] {
+    width: 720px;
+    height: 510px;
+    bottom: -20px;
+  }
+  .rb-picture [data-art='portrait'] {
+    width: 240px;
+    height: 336px;
+    bottom: 19px;
+  }
+}
+@media (max-height: 760px) {
+  .rb-picture {
+    height: 280px;
+  }
+  .rb-preview {
+    position: static;
+  }
+}
+@media (max-width: 380px) {
+  .rb .rb-box {
+    padding: 12px;
+  }
+  .rb .rb-choice {
+    gap: 5px;
+  }
+  .rb-preview .rb-main {
+    font-size: 15px;
+  }
+}
+@media (min-height: 900px) and (min-width: 500px) {
+  .rb-shell {
+    padding-top: 20px;
+  }
+}
+.rb-classic {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  color: var(--calm);
+}

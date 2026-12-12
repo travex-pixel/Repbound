@@ -27,7 +27,7 @@ npm run verify               # the release gate: typecheck, lint, unit tests, as
   are decisions for the repository owner. Do not do them unprompted.
 - **The repository is public.** Everything you commit is world-readable, including history. Never commit
   keys, tokens, personal data or private notes.
-- **Status ledger:** `.harness/state.json` holds the objective, tasks (T1–T39) and acceptance criteria
+- **Status ledger:** `.harness/state.json` holds the objective, tasks (T1–T40) and acceptance criteria
   (A1–A8). Read it with `node .claude/skills/go/hx.mjs status`. It is a zero-dependency Node script, so it
   works outside Claude Code. Section 10 of this file summarises it.
 - **Defects:** `docs/DEFECTS.md`. **Decisions:** `docs/DECISIONS.md`. Add to both when you change behaviour.
@@ -446,7 +446,23 @@ authoring session deployed nothing.
 
 ## 9. Status: what is done, partial and planned
 
-### Completed and verified
+### Athlete pilot
+
+- Open `/athlete` directly. This is an unlisted route without access control. The default route
+  remains Classic. Both share the player slot, settings and training journal on the same origin.
+  Use a separate browser profile for fixtures. Back up before switching devices or origins.
+- The front-facing portrait, training kit, lakeside Hearth, recovery poses, journal, Mirror and
+  private PNG export use the existing workout rules. The Mirror replays history under current
+  rules with today's appearance. No server sync or sign-in. The optional event diary is local.
+- `tests/e2e/athlete.spec.ts` covers offline use, backup recovery, journal corrections and export.
+  The 390×844 examples in `docs/qa/athlete-*.png` use a fictional profile and 0 or 100 synthetic
+  strength sessions. The exported card is 960×1080. Physical devices are NOT VERIFIED.
+- T38 has social tags, a 1200×630 game render and an Apple icon. Regenerate with
+  `npm run og:image -- http://localhost:3000` against a running build.
+- T39 retries touch gestures and restores audio on foregrounding. Both modes include Test sound.
+  T38 in-app results and T39 audible playback on Android are NOT VERIFIED.
+
+### Classic baseline
 
 Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
@@ -482,7 +498,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - SQL hardening migration `0002` (rate limiter, quotas, versioned edit and delete, block and friendship
     RPC fixes, `hero_config` CHECK), tested in PGlite.
 - **Accessibility:** 44 px targets at five viewports, reduced motion, keyboard-operable dock.
-- **E2E on the final code:** 22 of 22 Chromium specs pass. The visual baselines were regenerated
+- **E2E at the original handoff:** 22 of 22 Chromium specs pass. The visual baselines were regenerated
   after each diff was inspected (`docs/HARNESS_EVIDENCE.md`, "Handoff verification").
 - **Acceptance A1–A6 pass:**
   - clean-clone verify;
@@ -514,9 +530,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   - the edge functions do not yet call the new SQL functions or `sanitizeHeroConfig`, and
     `_shared/core.js` is not regenerated;
   - the client does not queue edit and delete ops, and Settings does not list rejected or conflicted ops;
-  - two-tab single-writer locking (`navigator.locks`);
-  - CSP and security headers, edge-function CORS, the build guard against `NEXT_PUBLIC_TEST_HOOKS` with a
-    real Supabase URL, removing the unused `@supabase/ssr`, and pinning Actions to SHAs.
+  - CSP and security headers, edge-function CORS, removing the unused `@supabase/ssr`
+    and pinning Actions to SHAs. A Web Locks writer and a Vercel test-hook build guard are in place.
   - Details: `docs/DEFECTS.md` D-016..D-020.
 - **Training wear (T33).** The data model exists (`appearance.wear`: singlet, tee, sports top, none ×
   shorts, leggings, trousers × colour), but `training` dress still paints the reference outfit. Painting
@@ -524,13 +539,8 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
   wear when `settings.sanctuaryOutfit === 'training'` (the default), with combat staying in gear. That
   scene wiring is not done either.
 
-### Planned (not started)
+### Planned for Classic
 
-- **T39 sound on Android.** The owner reports no sound on Android on the live site. Not yet reproduced or
-  diagnosed. Spec and leads in section 12.
-- **T38 link preview for Messenger, Messages (iMessage) and WhatsApp.** Today the live page has a title and
-  description only: no `og:image`, no Open Graph or Twitter tags, no `metadataBase` and no apple-touch-icon,
-  so a shared link shows no picture. Spec in section 11.
 - **T34 customisation UI:**
   - character creation and an appearance editor for frame, face features, hairstyle, skin, hair and eye
     colour, build, height and training wear;
@@ -554,8 +564,10 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ## 10. Outstanding priorities (in order)
 
-1. **T38 link preview** (section 11). Small, and the owner is sharing the link now: do it first.
-2. **T39 sound on Android** (section 12). A mobile-first game must not be silent on Android.
+Before distributing the pilot, check offline launch, logging, export and restoration on actual iOS and Android devices. Keep a separate backup outside browser storage.
+
+1. **T38 link preview** (section 11). Verify fresh links on Messenger, Messages and WhatsApp after release.
+2. **T39 sound on Android** (section 12). Verify launch and background recovery on the reported phone.
 3. **T37 physique readability.** See section 9. This is the game's signature mechanic: a player's training
    history must be unmistakable in the hero's body. Add a contact-sheet test or e2e screenshot of the six
    builds on both frames, and judge it at real phone scale.
@@ -569,7 +581,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 9. **Release readiness:** WebKit run, real-device performance pass, security headers (D-020), final report
    (T16).
 
-`node .claude/skills/go/hx.mjs next` prints the same list from the task ledger, in dependency order.
+`node .claude/skills/go/hx.mjs next` prints the task ledger in dependency order.
 
 Product decision for the owner, not a defect: the first boss fight is seeded and "never rigged", targeting a
 70–85% win rate for a brand-new hero, so roughly one new player in four or five loses their first fight

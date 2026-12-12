@@ -1,0 +1,201 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+async function join(page: Page) {
+  await page.goto('/athlete');
+  await page.getByRole('checkbox').check();
+}
+async function create(page: Page) {
+  await join(page);
+  await button(page, 'Build my athlete').click();
+  await button(page, 'Female').click();
+  await page.getByLabel('Athlete name').fill('River');
+  await button(page, 'Create athlete').click();
+  await expect(page.getByRole('heading', { name: 'River' })).toBeVisible();
+}
+async function save(page: Page) {
+  await page.getByRole('button', { name: 'Log workout' }).click();
+  await page.getByRole('combobox', { name: 'Activity' }).selectOption('Badminton');
+  await button(page, '45').click();
+  await button(page, 'Save workout').click();
+  await expect(page.getByRole('heading', { name: 'Workout saved' })).toBeVisible();
+}
+test('@critical an athlete logs, recovers across reload and exports a private portrait', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await create(page);
+  await save(page);
+  await page.reload();
+  await expect(button(page, 'Repeat Badminton · 45 min')).toBeVisible();
+  await button(page, 'Repeat Badminton · 45 min').click();
+  await button(page, 'Save workout').click();
+  await expect(page.locator('main').getByRole('alert')).toContainText('similar');
+  await button(page, '← Back').click();
+  await button(page, 'Mirror').click();
+  const pixels = () =>
+    page
+      .locator('[data-art=portrait]')
+      .first()
+      .evaluate((el) => (el as HTMLCanvasElement).toDataURL());
+  const before = await pixels();
+  await page.waitForTimeout(420);
+  expect(await pixels()).toEqual(before);
+  await button(page, 'Make journey card').click();
+  await expect(page.getByRole('checkbox')).not.toBeChecked();
+  const download = page.waitForEvent('download');
+  await button(page, 'Download PNG').click();
+  const png = await readFile(await (await download).path());
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([960, 1080]);
+  await expect(page.locator('main')).not.toContainText('River');
+  await button(page, '← Back').click();
+  await button(page, 'Journal').click();
+  await button(page, 'Correct').click();
+  await button(page, '60').click();
+  await button(page, 'Save correction').click();
+  await expect(page.getByText('Badminton · 60 min')).toBeVisible();
+});
+
+test('@critical a fresh browser restores history, rejects junk and can undo a replacement', async ({
+  browser,
+  page,
+  baseURL,
+}) => {
+  await create(page);
+  await save(page);
+  await button(page, 'Return to Hearth').click();
+  await button(page, 'Settings').click();
+  await button(page, 'Backup & restore').click();
+  const download = page.waitForEvent('download');
+  await button(page, 'Download backup').click();
+  const file = await (await download).path();
+  const other = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 } });
+  try {
+    await join(other);
+    await button(other, 'Restore a backup').click();
+    const upload = other.getByLabel('Backup file');
+    await upload.setInputFiles(file);
+    await button(other, 'Restore athlete').click();
+    await expect(button(other, 'Repeat Badminton · 45 min')).toBeVisible();
+    await button(other, 'Settings').click();
+    await button(other, 'Backup & restore').click();
+    await upload.setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+    await expect(other.getByRole('status')).toBeVisible();
+    const data = JSON.parse(await readFile(file, 'utf8'));
+    data.save.hero.name = 'Lake';
+    await upload.setInputFiles({
+      name: 'other.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+    await button(other, 'Replace my history').click();
+    await expect(other.getByRole('heading', { name: 'Lake' })).toBeVisible();
+    await other.reload();
+    await button(other, 'Settings').click();
+    await button(other, 'Backup & restore').click();
+    await button(other, 'Review pre-restore copy').click();
+    await button(other, 'Replace my history').click();
+    await expect(other.getByRole('heading', { name: 'River' })).toBeVisible();
+  } finally {
+    await other.close();
+  }
+});
+
+test('the installed athlete shell logs offline and reopens a confirmed workout', async ({ page, context }) => {
+  test.skip(!!process.env.E2E_DEV, 'Service worker needs the production build.');
+  await create(page);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  try {
+    await page.reload();
+    await save(page);
+    await page.reload();
+    await expect(button(page, 'Repeat Badminton · 45 min')).toBeVisible();
+  } finally {
+    await context.setOffline(false);
+  }
+});
+
+test('creator, Hearth and Mirror fit phone, tablet and desktop widths', async ({ page }) => {
+  await create(page);
+  for (const width of [360, 390, 430, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const view of ['Edit look', 'Mirror', 'Journal', 'Settings']) {
+      await button(page, view).click();
+      await expect(button(page, '← Back')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect(
+        await page.locator('main button:visible').evaluateAll((nodes) =>
+          nodes
+            .filter((b) => {
+              const { width, height } = b.getBoundingClientRect();
+              return width < 44 || height < 44;
+            })
+            .map((b) => b.textContent)
+        )
+      ).toEqual([]);
+      await button(page, '← Back').click();
+    }
+  }
+});
+
+test('@critical a rejected IndexedDB write offers recovery and retries without duplicating the workout', async ({
+  page,
+}) => {
+  await create(page);
+  await page.getByRole('button', { name: 'Log workout' }).click();
+  await button(page, '45').click();
+  await page.evaluate(() => {
+    // Reject the next transaction before any request reaches IndexedDB.
+    const original = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (...args) {
+      if (args[1] === 'readwrite' && this.name === 'repbound') {
+        IDBDatabase.prototype.transaction = original;
+        throw new DOMException('Simulated full disk', 'QuotaExceededError');
+      }
+      const stores = typeof args[0] === 'string' ? args[0] : Array.from(args[0]);
+      return original.call(this, stores, args[1], args[2]);
+    };
+  });
+  await button(page, 'Save workout').click();
+  await expect(page.getByRole('heading', { name: 'Save unconfirmed' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Workout saved' })).toHaveCount(0);
+  const download = page.waitForEvent('download');
+  await button(page, 'Download recovery file').click();
+  const recovery = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  expect(recovery.save.workouts).toHaveLength(1);
+  await button(page, 'Retry saving').click();
+  await expect(button(page, 'Return to Hearth')).toBeVisible();
+  await page.reload();
+  await button(page, 'Journal').click();
+  await expect(button(page, 'Correct')).toHaveCount(1);
+});
+
+test('the opt-in diary exports events without the athlete name and can be erased', async ({ page }) => {
+  await join(page);
+  await button(page, 'Build my athlete').click();
+  await page.getByLabel('Athlete name').fill('River');
+  const consent = page.getByLabel(/Keep a private diary/);
+  await expect(consent).not.toBeChecked();
+  await consent.check();
+  await button(page, 'Create athlete').click();
+  await button(page, 'Rest').click();
+  await button(page, 'Return to Hearth').click();
+  await button(page, 'Settings').click();
+  const download = page.waitForEvent('download');
+  await button(page, 'Download diary').click();
+  const raw = await readFile(await (await download).path(), 'utf8');
+  expect(raw).not.toContain('River');
+  expect(JSON.parse(raw)).toContainEqual([expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), 'created']);
+  expect(raw).toContain('rest_interaction');
+  // The controlled checkbox only changes after IndexedDB confirms deletion.
+  await page.getByLabel('Keep a local diary').click();
+  await expect(page.getByLabel('Keep a local diary')).not.toBeChecked();
+  await expect(button(page, 'Download diary')).toHaveCount(0);
+  await page.reload();
+  await button(page, 'Settings').click();
+  await expect(page.getByLabel('Keep a local diary')).not.toBeChecked();
+});

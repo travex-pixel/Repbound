@@ -8,14 +8,9 @@ import '@fontsource/pixelify-sans/500.css';
 import './globals.css';
 import SwRegister from './SwRegister';
 
-export const metadata: Metadata = {
-  title: 'REPBOUND',
-  description: 'Every rep shapes your legend. A fantasy RPG where real workouts forge a living hero.',
-  applicationName: 'REPBOUND',
-  manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, title: 'REPBOUND', statusBarStyle: 'black-translucent' },
-  formatDetection: { telephone: false },
-};
+import { site } from './social';
+
+export const metadata: Metadata = site;
 
 export const viewport: Viewport = {
   width: 'device-width',

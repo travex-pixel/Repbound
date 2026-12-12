@@ -342,6 +342,12 @@ export class GameStore {
     keys.forEach((k) => seen.add(k));
     this.commit({ ...save, seenUnlocks: [...seen] });
   }
+  personalise(name: string, appearance: Hero['appearance']) {
+    if (this.state.readOnly || this.state.isDemo) return;
+    const save = this.requireSave();
+    this.commit({ ...save, hero: { ...save.hero, name: name.trim().slice(0, 24) || save.hero.name, appearance } });
+  }
+
   renameHero(name: string) {
     const save = this.requireSave();
     this.commit({ ...save, hero: { ...save.hero, name: name.trim().slice(0, 24) || save.hero.name } });
@@ -355,6 +361,7 @@ export class GameStore {
   }
   resetPlayer() {
     this.saves.deleteSlot(PLAYER_SLOT);
+    for (const key of ['repbound:before-athlete-restore','repbound:athlete-diary','repbound:athlete-adult-v1']) this.storage.removeItem(key);
     this.set({ phase: 'new', slot: PLAYER_SLOT, isDemo: false, save: null, derived: null, rewards: [] });
   }
 

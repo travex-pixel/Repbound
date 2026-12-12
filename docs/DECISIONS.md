@@ -108,3 +108,14 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**D21 — One player across two views.** Athlete is an opt-in route at `/athlete`. Its portrait uses
+the player's appearance and replays real workout prefixes with the current rules. Comparisons
+hold clothing and pose constant. Classic keeps its rig and progression. There is no second ledger
+or schema conversion. Corrections therefore affect both views and can change past comparisons.
+
+**D22 — Confirm local writes before celebrating.** Athlete requires an exclusive writer and
+IndexedDB. A failed transaction offers an export and retry. Restore needs explicit confirmation
+and saves the previous player in the same batch. A browser-local backup cannot protect against
+site data deletion. Keep a separate file outside the browser. The optional diary is separate
+from save exports and journey images. Neither the diary nor the image is uploaded by the app.

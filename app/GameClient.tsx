@@ -9,11 +9,15 @@ const GameApp = dynamic(() => import('../src/ui/GameRoot').then((m) => m.GameRoo
   loading: () => <BootScreen />,
 });
 
+const Athlete = dynamic(() => import('../src/ui/athlete/Pilot').then(m => m.Pilot), {
+  ssr: false, loading: () => <BootScreen />,
+});
+
 // Share both requests across React Strict Mode remounts. A waiting tab never opens a storage mirror.
 let initialAccess: Promise<WriterAccess> | null = null;
 let queuedAccess: Promise<WriterAccess> | null = null;
 
-export default function GameClient() {
+export default function GameClient({ athlete = false }: { athlete?: boolean }) {
   const [access, setAccess] = useState<WriterAccess | null>(null);
   const [temporary, setTemporary] = useState(false);
   useEffect(() => {
@@ -30,6 +34,8 @@ export default function GameClient() {
     void acquire();
     return () => { active = false; };
   }, []);
+  if (athlete && access === 'owner') return <Athlete />;
+  if (athlete && access === 'unavailable') return <BootScreen message="Open this link in Safari or Chrome to protect your training history. No save was opened." />;
   if (access === 'owner' || temporary) return <GameApp temporary={temporary} />;
   if (access === 'waiting') return <BootScreen message="Your hero is open in another tab. Close that tab to continue here. Your latest save will load automatically." />;
   if (access === 'unavailable') return (

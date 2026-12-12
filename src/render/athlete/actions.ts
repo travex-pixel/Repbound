@@ -82,6 +82,14 @@ export function racket(ctx: Brush, start: Point, end: Point, paddle: boolean) {
   }
 }
 
+// Ground position shared with the cast shadow. The runner crosses the marker
+// before the last stride, then decelerates into the finish.
+export function travel(move: Move, frame: number) {
+  if (move === 'shoot') return -24;
+  if (move !== 'run' && move !== 'dash') return 0;
+  return Math.round((Math.min(1, frame / 29) - 0.5) * (move === 'dash' ? 104 : 84));
+}
+
 // All joints are local to the hip and shoulder anchors of the portrait.
 // A 32-frame action can be sampled at any time without mutating the athlete.
 export function choreography(move: Move, frame: number, span: number): Pose {
@@ -89,7 +97,7 @@ export function choreography(move: Move, frame: number, span: number): Pose {
     swing = Math.sin(Math.PI * 2 * t),
     up = Math.sin(Math.PI * t) ** 2;
   const ramp = (from: number, to: number) => Math.min(1, Math.max(0, (t - from) / (to - from)));
-  const pose: Pose = { dx: 0, dy: 0 };
+  const pose: Pose = { dx: travel(move, frame), dy: 0 };
   const hand = span + 4;
   const down = (s: number): Arm => [
     [s * hand, 47],
@@ -158,10 +166,10 @@ export function choreography(move: Move, frame: number, span: number): Pose {
     const n = Math.sin(2 * Math.PI * t * (walk ? 2 : dash ? 5 : 3));
     const step = walk ? 8 : dash ? 24 : 19;
     pose.dy = -Math.abs(n) * (walk ? 1 : 5);
-    pose.dx = move === 'walk' ? 0 : (t - 0.5) * (dash ? 93 : 70);
+
     const leg = (s: number): Leg => [
-      [s * 9 + s * n * 7, 79 - Math.max(0, s * n) * step * 0.65],
-      [s * (10 + n * step * 0.74), 99 - Math.max(0, -s * n) * step],
+      [s * 8 + (walk ? 0 : 4) + s * n * 4, 79 - Math.max(0, s * n) * step * 0.55],
+      [s * (7 + n * step * 0.64), 99 - Math.max(0, -s * n) * step * 0.84],
     ];
     const arm = (s: number): Arm => [
       [s * (hand + 4), 46 + s * n * 4],
@@ -173,18 +181,21 @@ export function choreography(move: Move, frame: number, span: number): Pose {
     if (!walk)
       pose.back = (g) => {
         const { rect: r } = paintTools(g);
-        const x = 36 - pose.dx;
+        g.save();
+        g.translate(0, -Math.round(pose.dy));
+        const x = 27 - pose.dx;
         r(ink, x, 44, 3, 62);
         for (let i = 0; i < 4; i++)
           for (let j = 0; j < 3; j++) r((i + j) % 2 ? white : ink, x + i * 4, 44 + j * 4, 4, 4);
         for (let i = 0; i < 3; i++) r(mint, -46 + i * 3 - n * 5, 37 + 11 * i, 8 + i * 4);
+        g.restore();
       };
   } else if (move === 'shoot') {
     const dribble = t < 0.36 ? Math.abs(Math.sin((t / 0.36) * 2 * Math.PI)) : 0;
     const n = ramp(0.34, 0.54),
       release = ramp(0.54, 0.92);
     const jump = Math.sin(Math.PI * ramp(0.37, 0.76)) * 10;
-    pose.dx = -24;
+
     pose.dy = 4 * dribble - jump;
     pose.right = [
       [hand + 5, 47 - 21 * n],
@@ -196,12 +207,15 @@ export function choreography(move: Move, frame: number, span: number): Pose {
     ];
     pose.back = (g) => {
       const { rect: r } = paintTools(g);
+      g.save();
+      g.translate(0, -Math.round(pose.dy));
       r(ink, 85, 4, 4, 101);
       r('#ffeed5', 83, 3, 6, 30);
       r('#df6643', 82, 20, 6, 3);
       for (let i = 0; i < 5; i++) stroke(g, white, [59 + i * 6, 25], [63 + i * 4, 38]);
       r(white, 62, 33, 18);
       r('#ff723e', 57, 23, 28, 3);
+      g.restore();
     };
     pose.prop = (g) => {
       const [x, y] = pose.right![1];
@@ -320,8 +334,9 @@ export function choreography(move: Move, frame: number, span: number): Pose {
       const end: Point = [x + 14 - 24 * n, y - 17];
       racket(g, [x, y], end, move === 'paddle');
       const d = t - 0.4,
-        bx = 35 + Math.abs(d) * 117,
-        by = y - 18 + Math.abs(d) * (high ? 90 : 25);
+        contact = (0.4 - 0.25) / (0.62 - 0.25);
+      const bx = hand + 35 - 58 * contact + 7 + Math.abs(d) * 117;
+      const by = (high ? 18 : move === 'paddle' ? 46 : 33) - 24 + 10 * contact + Math.abs(d) * (high ? 90 : 25);
       if (high) paintTools(g).poly(white, bx, by, bx + 4, by - 9, bx + 10, by - 4);
       disk(g, high ? white : '#e9fd66', bx, by, 3);
     };

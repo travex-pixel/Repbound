@@ -133,6 +133,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [flag, setFlag] = useState(false);
   const [pr, setPr] = useState(false);
   const [choice, pick] = useState<Sport>('Strength');
+  const hapticKey = 'repbound:athlete:haptics';
+  const haptics = storage.getItem(hapticKey) === 'yes';
   const [adult, setAdult] = useState(false);
   const [diary, setDiary] = useState(() => !!storage.getItem(diaryKey));
   const [message, setMessage] = useState('');
@@ -248,6 +250,13 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
           setMessage('Correction saved.');
         } else {
           go('reward');
+          if (haptics && motion && typeof navigator.vibrate === 'function') {
+            try {
+              navigator.vibrate(22);
+            } catch {
+              /* Optional device feedback */
+            }
+          }
         }
       }
     );
@@ -616,6 +625,22 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                       />
                       Sound · {sound}
                     </label>
+                    {typeof navigator.vibrate === 'function' && (
+                      <label className="rb-check">
+                        <input
+                          type="checkbox"
+                          checked={haptics}
+                          onChange={(e) => {
+                            const yes = e.target.checked;
+                            run(
+                              () => (yes ? storage.setItem(hapticKey, 'yes') : storage.removeItem(hapticKey)),
+                              () => {}
+                            );
+                          }}
+                        />
+                        Try a vibration on save with motion on
+                      </label>
+                    )}
                     <label>
                       Volume
                       <input

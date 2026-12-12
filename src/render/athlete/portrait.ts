@@ -105,10 +105,22 @@ export function portrait(
         disk(ctx, col, ...knee, Math.ceil(calf / 2) + extra / 2);
         stroke(ctx, outline ? ink : navy, joint, [(joint[0] + knee[0]) / 2, (56 + knee[1]) / 2], thigh + extra + 1);
       }
+      // Keep the compression seam, sock and edge light attached to a bent leg.
+      stroke(ctx, tights ? ink : shade, [knee[0] - 2, knee[1]], [x - 2, y], 2);
+      stroke(
+        ctx,
+        tights ? slate : shade,
+        [(joint[0] + knee[0]) * 0.5 - 2, (56 + knee[1]) * 0.5],
+        [knee[0] - 2, knee[1]],
+        2
+      );
+      r(tights ? slate : light, knee[0], knee[1] - 2, 3, 2);
+      if (!tights) r(cream, x - 3, y - 5, 7, 4);
       stroke(ctx, tights ? slate : light, [knee[0] + 2, knee[1]], [x + 2, y], 1);
       r(ink, x - 6, y - 2, 13, 8);
       r(kits[(a.wear.shoes ?? a.wear.color) % 6][1], x - 5, y - 1, 11, 5);
       r(cream, x - 5, y + 3, 11, 2);
+      r(cream, x - 2, y, 4);
     }
     r(navy, -hip, 54, hip * 2, 9);
   } else

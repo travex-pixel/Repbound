@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import type { HeroAppearance, Morphology, Workout, WorkoutReward } from '../../core/types';
 import { Stage } from './Stage';
 import { focus, sportOf } from './model';
@@ -30,13 +30,15 @@ export function Reward({
   const [done, finish] = useState(!motion);
   const [run, replay] = useState(0);
   const [reveal, show] = useState(!motion);
+  const announced = useRef(false);
   const end = useCallback(() => finish(true), []);
   const beat = useCallback(
     (phase: string) => {
       if (phase === 'act') play('log_stamp');
       if (phase === 'cheer') {
         show(true);
-        if (motion) play(flag ? 'victory' : 'item_unlock');
+        if (motion && !announced.current) play(flag ? 'victory' : 'item_unlock');
+        announced.current = true;
       }
     },
     [flag, motion]
@@ -63,6 +65,7 @@ export function Reward({
           <button
             onClick={() => {
               if (done) {
+                announced.current = false;
                 show(false);
                 finish(false);
                 replay((r) => r + 1);

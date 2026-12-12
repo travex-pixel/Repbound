@@ -872,7 +872,7 @@
 }
 .rb-picture [data-art='partner'],
 .rb-picture [data-art='partner'] + canvas {
-  height: min(84%, 238px);
+  height: min(calc(93% - 50px), 238px);
   width: auto;
   left: 70%;
   bottom: 7%;
@@ -1078,7 +1078,7 @@
   }
   .rb-picture [data-art='partner'],
   .rb-picture [data-art='partner'] + canvas {
-    height: 72%;
+    height: calc(97% - 46px);
     bottom: 3%;
   }
   .rb .rb-hair button {
@@ -1087,4 +1087,21 @@
   .rb .rb-editor .rb-check {
     font-size: 14px;
   }
+}
+
+.rb-camp[data-acting='true'] .rb-hit:after {
+  display: none;
+}
+.rb .rb-scoreline span::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: repeating-linear-gradient(to right, transparent 0 calc(20% - 2px), var(--panel) calc(20% - 2px) 20%);
+}
+.rb .rb-scoreline b {
+  font-variant-numeric: tabular-nums;
 }

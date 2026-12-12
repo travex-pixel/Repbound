@@ -119,3 +119,10 @@ IndexedDB. A failed transaction offers an export and retry. Restore needs explic
 and saves the previous player in the same batch. A browser-local backup cannot protect against
 site data deletion. Keep a separate file outside the browser. The optional diary is separate
 from save exports and journey images. Neither the diary nor the image is uploaded by the app.
+
+**D23 — Separate animation from workout writes.** The front-facing rig shares hand anchors and
+clothing across previews, Hearth actions and celebration clips. A finite cue samples elapsed
+time. Replay restarts only the clip. No motion state is stored in a save. Training points allocate
+each workout's credited effort to one practice category in the UI. Changing this mapping affects
+the presentation of history, never the saved ledger or Classic attributes. Revisit if a sport
+needs measured performance records beyond distance and lift load.

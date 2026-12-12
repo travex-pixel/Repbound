@@ -451,6 +451,9 @@ authoring session deployed nothing.
 - Open `/athlete` directly. This is an unlisted route without access control. The default route
   remains Classic. Both share the player slot, settings and training journal on the same origin.
   Use a separate browser profile for fixtures. Back up before switching devices or origins.
+- The five tabs are Hearth, Train, Mirror, Journey and Profile. Open Full history to correct a
+  workout and Profile to edit appearance or download a backup. The 14 activities use shared
+  motion cues for previews and confirmed saves. Only workout writes affect training.
 - The front-facing portrait, training kit, lakeside Hearth, recovery poses, journal, Mirror and
   private PNG export use the existing workout rules. The Mirror replays history under current
   rules with today's appearance. No server sync or sign-in. The optional event diary is local.
@@ -564,7 +567,7 @@ Unless noted, verified by the unit suite, plus e2e in headless Chromium.
 
 ## 10. Outstanding priorities (in order)
 
-Before distributing the pilot, check offline launch, logging, export and restoration on actual iOS and Android devices. Keep a separate backup outside browser storage.
+Before distributing the pilot, check keyboard and safe-area behaviour, sound, offline launch, logging, export and restoration on actual iOS and Android devices. Keep a separate backup outside browser storage.
 
 1. **T38 link preview** (section 11). Verify fresh links on Messenger, Messages and WhatsApp after release.
 2. **T39 sound on Android** (section 12). Verify launch and background recovery on the reported phone.

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { HeroAppearance, Morphology } from '../../core/types';
 import { landscape, paintTools } from '../../render/athlete/landscape';
-import { ball, bottle, disk, racket, weight } from '../../render/athlete/actions';
+import { ball, bottle, disk, racket, travel, weight } from '../../render/athlete/actions';
 import { portrait } from '../../render/athlete/portrait';
 import { direct, greeting, moves, type Cue, type Move } from './director';
 import type { Sport } from './model';
@@ -140,16 +140,17 @@ export function Stage({
         }
         if (move !== 'curl' || shot.beat !== 'act') weight(g, 27, 149);
         if (move !== 'drink' || shot.beat !== 'act') bottle(g, 66, 149);
-        if (move !== equipment || shot.beat !== 'act') {
+        if (shot.move !== 'sit' && (move !== equipment || shot.beat !== 'act')) {
           if (equipment && ['smash', 'serve', 'paddle'].includes(equipment))
             racket(g, [162, 158], [182, 145], equipment === 'paddle');
           else ball(g, 173, 148);
         }
       }
       const x = 120 + shot.x;
-      if (move !== 'swim') {
-        r('#251f35aa', x - 25, 148, 50, 5);
-        r(ink, x - 19, 151, 38, 3);
+      const shadow = x + travel(shot.move, shot.frame);
+      if (shot.move !== 'swim') {
+        r('#251f35aa', shadow - 25, 148, 50, 5);
+        r(ink, shadow - 19, 151, 38, 3);
       }
       paint.clearRect(0, 0, 240, 170);
       paint.save();
@@ -158,6 +159,15 @@ export function Stage({
       paint.restore();
       const magnify = kind === 'camp' && move !== 'shoot' ? 1.2 : shot.beat === 'ready' ? 0.95 : 1;
       g.drawImage(sprite, x - 120 * magnify, 150 - 150 * magnify, 240 * magnify, 170 * magnify);
+      if (shot.move === 'sleep') {
+        for (let i = 0; i < 2; i++) {
+          const left = x + 22 + i * 9,
+            top = 58 - i * 10 - (tick % 4);
+          r(mint, left, top, 6, 2);
+          r(mint, left, top + 6, 6, 2);
+          for (let j = 0; j < 5; j++) r(mint, left + 4 - j, top + 1 + j, 2, 2);
+        }
+      }
       if (shot.beat === 'cheer') {
         for (let i = 0; i < 10; i++) {
           const u = i % 2 ? 1 : -1,
@@ -221,7 +231,7 @@ export function Camp({
     ['Dumbbell', 27, 149, 'curl', -50, 'One smooth curl'],
     ['Water bottle', 66, 147, 'drink', -33, 'Water break'],
     [sport + ' practice', 173, 148, moves[sport], 0, sport + ' practice'],
-    ['Rest', 215, 141, 'sit', 51, 'Rest is part of training'],
+    ['Rest', 215, 141, 'sit', 42, 'Rest is part of training'],
     ['Achievement flag', 204, 87, 'idle', 0, 'Milestones'],
   ];
   const finishCamp = useCallback(() => choose(null), []);
@@ -231,7 +241,7 @@ export function Camp({
     return hour < 6 || hour >= 20;
   });
   return (
-    <div className="rb-camp" data-night={night}>
+    <div className="rb-camp" data-night={night} data-acting={spot !== null}>
       <Stage
         kind="camp"
         move={spot === null ? 'idle' : active[3]}

@@ -12,6 +12,7 @@ it.skipIf(!hasChromium)(
       stdin: {
         resolveDir: process.cwd(),
         contents: `
+    import {moves} from './src/ui/athlete/director';
     import {portrait} from './src/render/athlete/portrait';
     import {computeProgress} from './src/core/progression';
     const canvas=document.createElement('canvas');
@@ -43,6 +44,24 @@ it.skipIf(!hasChromium)(
       }
       rows.push({novice:draw(novice),upper:draw(upper),lower:draw(lower)});
       for(const pose of ['wave','proud','stride','rest'])for(const i of [0,4,12])draw(upper,pose,i);
+    }
+    canvas.width=240;canvas.height=170;
+    for(const frame of ['male','female']){
+      const signatures=new Set();
+      const look={frame,build:.5,skinTone:3,hairStyle:4,hairColor:2,eyeColor:0};
+      for(const move of Object.values(moves)){
+        const frames=new Set();
+        for(const index of [0,7,15,21,29]){
+          ctx.clearRect(0,0,240,170);
+          ctx.save();ctx.translate(80,45);
+          portrait(ctx,look,upper,move,index);
+          ctx.restore();
+          frames.add(canvas.toDataURL());
+        }
+        if(frames.size<3)throw Error('static action '+frame+' '+move);
+        signatures.add([...frames].join('|'));
+      }
+      if(signatures.size!==14)throw Error('duplicate actions on '+frame);
     }
     window.masks=rows;
   `,

@@ -250,6 +250,16 @@ test('the core game fits short and tall viewports, with creation and navigation 
           root.scrollHeight - innerHeight,
         ];
       });
+      if (name === 'landing') {
+        const clearance = await page
+          .locator('.rb-example')
+          .evaluate(
+            (el) =>
+              el.querySelector('[data-art=portrait]')!.getBoundingClientRect().top -
+              el.querySelector('button')!.getBoundingClientRect().bottom
+          );
+        expect(clearance).toBeGreaterThanOrEqual(0);
+      }
       expect.soft(result, name + ' ' + width + 'x' + height).toEqual([0, 0, 0, 0]);
     }
   };

@@ -1,3 +1,5 @@
+import { floorPose } from './floor';
+import { headgear, wrist as wristwear, footwear } from './kit';
 import { stroke, disk, choreography } from './actions';
 import type { Move } from '../../ui/athlete/director';
 // A front elevation of the same saved athlete. Coordinates are in a local 80 x 112
@@ -106,6 +108,323 @@ export function portrait(
       ctx.restore();
     }
   };
+  const head = () => {
+    // A common head anchor keeps the eyes, jaw and hairline registered on every pose.
+    ctx.translate(action === 'wave' ? 1 : 0, action === 'rest' ? 1 : 0);
+    const style = a.hairStyle % 6;
+    const long = f && [0, 1, 3, 5].includes(style);
+    const jaw = (f ? 5 : 6) + [0, 1, 2, 0][a.faceShape % 4];
+    const blush = ['#fc9979', '#ed9277', '#d47a5c', '#ae5643', '#9b4f43', '#834333', '#672f29', '#d57c6a'][
+      a.skinTone % 8
+    ];
+    const blink = action === 'sleep' || action === 'rest' || frame % 49 === 38;
+    const joy = cheer || action === 'smile';
+    const iris = ['#744333', '#30818a', '#4779ac', '#5e8241', '#ae6333', '#866aa7'][a.eyeColor % 6];
+    if (style === 4 || (style === 2 && f)) {
+      const swing = action === 'idle' ? 0 : Math.round(phase * 2);
+      if (style === 4) {
+        // A high tied tail with wind-swept tips.
+        p(
+          ink,
+          -5,
+          10,
+          -6,
+          5,
+          -11,
+          5,
+          -16,
+          9,
+          -18,
+          17,
+          -17 + swing,
+          23,
+          -21 + swing,
+          30,
+          -15 + swing,
+          28,
+          -13 + swing,
+          31,
+          -10,
+          23,
+          -12,
+          15
+        );
+        p(
+          locks,
+          -7,
+          9,
+          -10,
+          6,
+          -15,
+          10,
+          -17,
+          16,
+          -16 + swing,
+          24,
+          -19 + swing,
+          28,
+          -15 + swing,
+          26,
+          -14 + swing,
+          28,
+          -11,
+          23,
+          -13,
+          15
+        );
+        p(tuft, -7, 7, -12, 8, -16, 14, -15, 20, -13, 14);
+        r(glint, -15, 12, 2, 2);
+        r(tuft, -16 + swing, 22, 2, 4);
+        r(accent, -10, 7, 3, 3);
+      } else {
+        p(ink, -7, 10, -7, 6, -4, 3, 4, 3, 7, 5, 7, 10);
+        r(locks, -6, 6, 12, 5);
+        r(tuft, -4, 4, 8, 3);
+        r(glint, -3, 4, 3);
+        r(accent, -6, 8, 12, 2);
+      }
+    }
+    sides((right) => {
+      if (long) {
+        const end = style === 3 ? 25 : style === 0 ? 34 : 28;
+        p(ink, 3, 10, 10, 12, 12, 20, 14, end - 1, 10, end - 2, 9, end, 5, 23);
+        p(locks, 6, 12, 10, 15, 11, 20, 12, end - 3, 8, end - 5);
+        r(tuft, 10, 17, 1, end - 20);
+      }
+      p(ink, 0, 8, 8, 10, 10, 14, 10, 18, 11, 18, 11, 22, 9, 22, jaw, 26, 3, 28, 0, 28);
+      p(shade, 0, 9, 7, 10, 9, 15, 9, 19, 10, 19, 10, 21, 8, 21, jaw - 1, 25, 3, 27, 0, 27);
+      p(base, 0, 11, 7, 11, 8, 16, 8, 21, jaw - 1, 24, 3, 26, 0, 26);
+      r(light, 1, 15, 2, 1);
+      // Temple shadow, ear and cheekbone share a jaw anchor on every pose.
+      p(shade, 0, 11, 8, 12, 8, 19, 7, 16, 5, 14, 1, 16, 2, 14, 0, 15);
+      p(light, 7, 19, 7.5, 22, jaw - 1, 24, 4, 25, 6, 22);
+      r(blush, 8.5, 19, 1, 1.5);
+      if (blink || joy) {
+        p(locks, 2, 16, 5, 15, 7, 16, 4, 16, 2, 17);
+        const y = joy ? 18 : 20;
+        r(ink, 2.5, y, 4, 1.2);
+        r(ink, 2, y + (joy ? 1 : -1), 1);
+        r(ink, 6, y + (joy ? 1 : -1), 1);
+        r(blush, 5, 21, 2);
+      }
+      if (a.mark === 2) {
+        r(dark, 5, 22);
+        r(dark, 7, 21);
+      }
+      if (a.facialHair) {
+        p(locks, 8, 21, jaw, 26, 3, 28, 0, 28, 0, 26, 4, 25);
+        if (a.facialHair > 1) r(locks, 0, 23, 4);
+      }
+      if (right && a.wear.band === 2) {
+        r('#ffe899', 9, 21, 2, 2);
+        r(cream, 10, 21);
+      }
+    });
+    r(shade, 0, 21, 1, 1.5);
+    r(light, -1, 21, 1);
+    if (!blink) r(light, -1, 25, 2, 0.5);
+    r(dark, -2, 23.5, 4, 1);
+    if (!blink) {
+      r(dark, 1.5, 23, 1);
+      r(cream, -1, 23.5, 2, 0.5);
+    }
+    if (joy) {
+      p(ink, -3, 23, 3, 23, 2, 25.5, -1.5, 25.5);
+      r(cream, -2, 23, 4, 1);
+      r(blush, -1, 25, 2, 0.5);
+    }
+    if (f && style === 1) {
+      for (let i = 0; i < 5; i++) {
+        const x = 9 + (i % 2),
+          y = 22 + i * 3;
+        r(ink, x - 2, y, 6, 5);
+        r(tuft, x - 1, y + 1, 4, 3);
+        r(glint, x, y + 1, 2);
+      }
+      r(accent, 8, 36, 5, 2);
+    }
+    if (!f && style === 3) {
+      p(ink, -10, 19, -11, 12, -8, 8, 7, 8, 11, 11, 10, 19, 8, 18, 7, 13, -7, 13, -8, 19);
+      r(locks, -9, 11, 18, 2);
+      r(tuft, -7, 9, 14, 2);
+      r(glint, -6, 9, 4);
+    } else {
+      const y = f && style === 2 ? 8 : 6;
+      p(
+        ink,
+        -10,
+        19,
+        -12,
+        13,
+        -10,
+        9,
+        -6,
+        y,
+        3,
+        y - 1,
+        8,
+        y + 1,
+        11,
+        11,
+        10,
+        19,
+        8,
+        18,
+        6,
+        13,
+        2,
+        14,
+        3,
+        12,
+        -4,
+        15,
+        -3,
+        13,
+        -7,
+        16,
+        -8,
+        20
+      );
+      p(
+        locks,
+        -10,
+        17,
+        -11,
+        13,
+        -9,
+        10,
+        -6,
+        y + 1,
+        3,
+        y,
+        7,
+        y + 2,
+        10,
+        11,
+        9,
+        17,
+        6,
+        12,
+        2,
+        13,
+        3,
+        10,
+        -4,
+        14,
+        -3,
+        12,
+        -8,
+        15
+      );
+      p(tuft, -10, 13, -7, 9, -3, y + 1, 4, y + 1, 0, 10, -5, 12, -3, 10);
+      p(tuft, 4, y + 1, 8, 10, 9, 14, 5, 11);
+      r(glint, -7, 10, 3);
+      r(glint, -4, 9, 2);
+      r(glint, 7, 10);
+      if (!f && style === 1) {
+        p(ink, -10, 11, -12, 7, -7, 8, -8, 4, -2, 6, 2, 4, 5, 6, 10, 5, 9, 9, 12, 10, 10, 13, 6, 9, -3, 9);
+        p(locks, -9, 10, -10, 8, -6, 9, -6, 6, -2, 7, 2, 5, 5, 8, 9, 6, 8, 10);
+        r(tuft, 0, 7, 3);
+        r(glint, -4, 8, 2);
+      }
+      if (!f && style === 2) {
+        for (const x of [-9, -5, -1, 3, 7]) {
+          r(ink, x, 5 + ((x + 9) % 3), 4, 5);
+          r(tuft, x, 6 + ((x + 9) % 3), 3, 2);
+        }
+      }
+      if (style === 5) {
+        r(ink, -10, 11, 20, 4);
+        r(accent, -10, 12, 20, 2);
+        r(shine, 3, 12, 5);
+      }
+    }
+    if (style !== 3 && style !== 5) {
+      p(tuft, -8, 14, -3, 9, 3, 8, -2, 12, -1, 11, -6, 16);
+      p(locks, -7, 15, -3, 12, -6, 17);
+      r(glint, -5, 11, 2);
+      r(glint, 2, 8, 2);
+      p(ink, 5, 11, 9, 12, 9, 19, 7, 15);
+    }
+    if (rear) {
+      p(ink, -10, 12, 10, 12, 10, 22, 6, 27, -6, 27, -10, 22);
+      p(locks, -9, 12, 9, 12, 9, 21, 4, 26, -5, 25, -9, 22);
+      for (const x of [-7, -3, 1, 5]) p(tuft, x, 12, x + 3, 12, x + 1, 20, x - 1, 17);
+      if (long || style === 4) {
+        p(ink, -4, 14, 4, 14, 8, 27, 6, 38, 1, 43, -4, 37, -6, 29);
+        p(locks, -3, 15, 3, 15, 7, 27, 5, 38, 1, 41, -4, 30);
+        p(tuft, 0, 17, 4, 23, 4, 33, 1, 26);
+        r(accent, -4, 16, 9, 2);
+      }
+    } else if (!joy && !blink) {
+      const glance = action === 'idle' && frame % 48 >= 27 && frame % 48 < 33;
+      sides((right) => {
+        const lid = f ? 16.5 : 17;
+        const low = f ? 21.5 : 21;
+        const shift = glance ? (right ? 0.5 : -0.5) : 0;
+        const arch = f ? 14.5 : 15;
+        p(
+          locks,
+          1.5,
+          arch + (a.eyeShape === 1 ? -0.5 : 0.3),
+          5,
+          arch - 0.5,
+          7.5,
+          arch,
+          5,
+          arch + 0.5,
+          2,
+          arch + 1.35
+        );
+        p(cream, 2, lid + 1, 7, lid, 6.5, low, 2.5, low);
+        p(ink, 1.5, lid + 1, 4, lid - 0.5, 7, lid - 1, 7, lid + 1, 2, lid + 1.5);
+        if (f) p(ink, 5, lid, 8, lid - 1.5, 7, lid + 1, 6, lid + 2);
+        r(ink, 2.5 + shift, lid + 0.5, 3.5, low - lid - 0.5);
+        r(iris, 3 + shift, low - 1.5, 2.5, 1.5);
+        r(ink, 3.5 + shift, lid + 1, 1.5, 2);
+        r('#fffdf2', 3 + shift, lid + 0.5, 1, 1);
+        r(shine, 5 + shift, low - 1, 0.5, 0.5);
+        if (f) r(blush, 4.5, 22, 2.5, 0.5);
+      });
+    }
+    if (style !== 3 && style !== 5) {
+      // A cool crown and a warm rim catch the light from the lake.
+      p(tuft, -10, 13, -7, 8.5, -2, 7, 2, 8, -3, 9, -6, 12, -5, 10);
+      p(glint, -8, 11, -5, 8, -2, 8, -5, 9.5);
+      p(tuft, 2, 8, 5, 7, 9, 11, 5, 9, 7, 12);
+      p(glint, 3, 8, 5, 8, 7, 10);
+      p('#ffb578', 7, 8, 10, 11, 10, 14, 9, 11);
+      r(glint, -8, 12, 1, 0.5);
+      if (!rear) {
+        p(locks, -9, 13, -3, 11, -5, 14, -3, 13, -6.5, 16.5, -7, 14, -8, 19);
+        p(tuft, -3, 11, 3, 8, 1, 11, -3, 14, -1, 11);
+        p(locks, 4, 11, 7, 12, 8, 19, 6, 14, 3, 14);
+        if (f) {
+          p(tuft, 7, 12, 9, 14, 9, 22, 7, 24, 8, 20);
+          r(glint, 8, 15, 0.5, 2);
+        }
+      }
+    }
+
+    headgear(ctx, a.wear, accent, rear);
+  };
+  if (action === 'bench' || action === 'incline' || action === 'brace' || action === 'pushup') {
+    ctx.save();
+    ctx.translate(40, 0);
+    floorPose(
+      ctx,
+      action,
+      frame,
+      a.wear,
+      proportions(a, morphology),
+      [light, base, shade],
+      [shine, accent, seam],
+      kits[(a.wear.shoes ?? a.wear.color) % kits.length][1],
+      head
+    );
+    ctx.restore();
+    return;
+  }
   ctx.save();
   const pose = choreography(
     action === 'stride' ? 'walk' : action === 'rest' ? 'sit' : action,
@@ -114,7 +433,7 @@ export function portrait(
     miss
   );
   ctx.translate(40 + Math.round(pose.dx), Math.round(pose.dy));
-  if (action === 'bench' || action === 'brace' || action === 'pushup') ctx.transform(0, 1, 1, 0, 0, 0);
+
   pose.back?.(ctx);
   if (pose.legs) {
     for (const [index, [knee, ankle]] of pose.legs.entries()) {
@@ -152,6 +471,7 @@ export function portrait(
       r(kits[(a.wear.shoes ?? a.wear.color) % 6][1], x - 5, y - 1, 11, 5);
       r(cream, x - 5, y + 3, 11, 2);
       r(cream, x - 2, y, 4);
+      footwear(ctx, a.wear, x, y, ...knee, accent);
     }
     r(navy, -hip, 54, hip * 2, 9);
   } else
@@ -288,6 +608,7 @@ export function portrait(
       r(cream, foot - 3, y + 4, 11, 2);
       r(cream, foot + 1, y + 1, 3);
       r(ink, foot + 6, y + 5, 2);
+      footwear(ctx, a.wear, foot, y, knee, 79, shoe);
       if (!leg) {
         p(ink, 0, 53, hip, 53, outer + 1, 68, 2, 71, 0, 66);
         p(navy, 0, 55, hip - 1, 55, outer, 67, 3, 69, 0, 64);
@@ -304,7 +625,7 @@ export function portrait(
   r(shade, -4, 24, 8, 10);
   r(dark, -4, 26, 8, 3);
   const crop = a.wear.top === 'sports-top';
-  const tee = a.wear.top === 'tee';
+  const tee = a.wear.top === 'tee' || a.wear.jacket;
   sides((right) => {
     if (right ? pose.right : pose.left) return;
     const x = Math.min(
@@ -409,6 +730,7 @@ export function portrait(
         r(light, wrist - 3, wy - 7, 5, 4);
       }
       r(accent, wrist - 3, wy + 1, 6, 2);
+      wristwear(ctx, a.wear, wrist, wy + 2, right, accent);
       return;
     }
     // Separate deltoid and upper arm contours, tapering down into the elbow.
@@ -522,6 +844,7 @@ export function portrait(
       r(light, wrist + 1, 52, 1, 4);
       r(ink, wrist - 3, 57, 6, 4);
       r(a.wear.band === 1 ? accent : slate, wrist - 3, 58, 6, 2);
+      wristwear(ctx, a.wear, wrist, 59, right, accent);
       r(light, wrist + 1, 61, 2, 3);
       r(shade, wrist - 2, 64, 3, 1);
     }
@@ -623,6 +946,22 @@ export function portrait(
     r(shine, -1, 33, 2, 4);
   }
 
+  if (a.wear.jacket) {
+    sides(() => {
+      p(navy, 0, 33, 6, 27, shoulder, 31, waist - 1, 48, hip - 1, 54, 0, 54);
+      p(accent, 1, 33, 6, 28, shoulder - 1, 32, waist - 2, 47, hip - 2, 52, 1, 52);
+      p(seam, 0, 34, 5, 27, 10, 29, 5, 35);
+      r(shine, 1, 33, 1, 19);
+      p(navy, 4, 48, 8, 44, 8, 46, 4, 50);
+    });
+  }
+  if (a.wear.belt) {
+    r(ink, -waist - 1, 48, waist * 2 + 2, 7);
+    r('#673739', -waist, 49, waist * 2, 5);
+    r('#dc9d55', -4, 49, 8, 5);
+    r(ink, -2, 50, 4, 3);
+    r(cream, -3, 49, 6);
+  }
   // Moving limbs share the same proportions, clothing and wrist anchors as the standing portrait.
   for (const side of [-1, 1]) {
     const path = side === 1 ? pose.right : pose.left;
@@ -643,305 +982,11 @@ export function portrait(
     stroke(ctx, tee ? shine : light, [joint[0], 33], [(joint[0] + e[0]) / 2, (35 + e[1]) / 2 - 2], 2);
     stroke(ctx, shade, e, [w[0], w[1] + 1], 2);
     disk(ctx, a.wear.band === 1 ? accent : slate, e[0] * 0.27 + w[0] * 0.73, e[1] * 0.27 + w[1] * 0.73, 3);
+    wristwear(ctx, a.wear, e[0] * 0.27 + w[0] * 0.73, e[1] * 0.27 + w[1] * 0.73, side === 1, accent);
     disk(ctx, base, ...w, 3);
     r(light, w[0] - 1, w[1] - 2, 3, 1);
   }
-  // A common head anchor keeps the eyes, jaw and hairline registered on every pose.
-  ctx.translate(action === 'wave' ? 1 : 0, action === 'rest' ? 1 : 0);
-  const style = a.hairStyle % 6;
-  const long = f && [0, 1, 3, 5].includes(style);
-  const jaw = (f ? 5 : 6) + [0, 1, 2, 0][a.faceShape % 4];
-  const blush = ['#fc9979', '#ed9277', '#d47a5c', '#ae5643', '#9b4f43', '#834333', '#672f29', '#d57c6a'][
-    a.skinTone % 8
-  ];
-  const blink = action === 'sleep' || action === 'rest' || frame % 49 === 38;
-  const joy = cheer || action === 'smile';
-  const iris = ['#744333', '#30818a', '#4779ac', '#5e8241', '#ae6333', '#866aa7'][a.eyeColor % 6];
-  if (style === 4 || (style === 2 && f)) {
-    const swing = action === 'idle' ? 0 : Math.round(phase * 2);
-    if (style === 4) {
-      // A high tied tail with wind-swept tips.
-      p(
-        ink,
-        -5,
-        10,
-        -6,
-        5,
-        -11,
-        5,
-        -16,
-        9,
-        -18,
-        17,
-        -17 + swing,
-        23,
-        -21 + swing,
-        30,
-        -15 + swing,
-        28,
-        -13 + swing,
-        31,
-        -10,
-        23,
-        -12,
-        15
-      );
-      p(
-        locks,
-        -7,
-        9,
-        -10,
-        6,
-        -15,
-        10,
-        -17,
-        16,
-        -16 + swing,
-        24,
-        -19 + swing,
-        28,
-        -15 + swing,
-        26,
-        -14 + swing,
-        28,
-        -11,
-        23,
-        -13,
-        15
-      );
-      p(tuft, -7, 7, -12, 8, -16, 14, -15, 20, -13, 14);
-      r(glint, -15, 12, 2, 2);
-      r(tuft, -16 + swing, 22, 2, 4);
-      r(accent, -10, 7, 3, 3);
-    } else {
-      p(ink, -7, 10, -7, 6, -4, 3, 4, 3, 7, 5, 7, 10);
-      r(locks, -6, 6, 12, 5);
-      r(tuft, -4, 4, 8, 3);
-      r(glint, -3, 4, 3);
-      r(accent, -6, 8, 12, 2);
-    }
-  }
-  sides((right) => {
-    if (long) {
-      const end = style === 3 ? 25 : style === 0 ? 34 : 28;
-      p(ink, 3, 10, 10, 12, 12, 20, 14, end - 1, 10, end - 2, 9, end, 5, 23);
-      p(locks, 6, 12, 10, 15, 11, 20, 12, end - 3, 8, end - 5);
-      r(tuft, 10, 17, 1, end - 20);
-    }
-    p(ink, 0, 8, 8, 10, 10, 14, 10, 18, 11, 18, 11, 22, 9, 22, jaw, 26, 3, 28, 0, 28);
-    p(shade, 0, 9, 7, 10, 9, 15, 9, 19, 10, 19, 10, 21, 8, 21, jaw - 1, 25, 3, 27, 0, 27);
-    p(base, 0, 11, 7, 11, 8, 16, 8, 21, jaw - 1, 24, 3, 26, 0, 26);
-    r(light, 1, 15, 2, 1);
-    // Temple shadow, ear and cheekbone share a jaw anchor on every pose.
-    p(shade, 0, 11, 8, 12, 8, 19, 7, 16, 5, 14, 1, 16, 2, 14, 0, 15);
-    p(light, 7, 19, 7.5, 22, jaw - 1, 24, 4, 25, 6, 22);
-    r(blush, 8.5, 19, 1, 1.5);
-    if (blink || joy) {
-      p(locks, 2, 16, 5, 15, 7, 16, 4, 16, 2, 17);
-      const y = joy ? 18 : 20;
-      r(ink, 2.5, y, 4, 1.2);
-      r(ink, 2, y + (joy ? 1 : -1), 1);
-      r(ink, 6, y + (joy ? 1 : -1), 1);
-      r(blush, 5, 21, 2);
-    }
-    if (a.mark === 2) {
-      r(dark, 5, 22);
-      r(dark, 7, 21);
-    }
-    if (a.facialHair) {
-      p(locks, 8, 21, jaw, 26, 3, 28, 0, 28, 0, 26, 4, 25);
-      if (a.facialHair > 1) r(locks, 0, 23, 4);
-    }
-    if (right && a.wear.band === 2) {
-      r('#ffe899', 9, 21, 2, 2);
-      r(cream, 10, 21);
-    }
-  });
-  r(shade, 0, 21, 1, 1.5);
-  r(light, -1, 21, 1);
-  if (!blink) r(light, -1, 25, 2, 0.5);
-  r(dark, -2, 23.5, 4, 1);
-  if (!blink) {
-    r(dark, 1.5, 23, 1);
-    r(cream, -1, 23.5, 2, 0.5);
-  }
-  if (joy) {
-    p(ink, -3, 23, 3, 23, 2, 25.5, -1.5, 25.5);
-    r(cream, -2, 23, 4, 1);
-    r(blush, -1, 25, 2, 0.5);
-  }
-  if (f && style === 1) {
-    for (let i = 0; i < 5; i++) {
-      const x = 9 + (i % 2),
-        y = 22 + i * 3;
-      r(ink, x - 2, y, 6, 5);
-      r(tuft, x - 1, y + 1, 4, 3);
-      r(glint, x, y + 1, 2);
-    }
-    r(accent, 8, 36, 5, 2);
-  }
-  if (!f && style === 3) {
-    p(ink, -10, 19, -11, 12, -8, 8, 7, 8, 11, 11, 10, 19, 8, 18, 7, 13, -7, 13, -8, 19);
-    r(locks, -9, 11, 18, 2);
-    r(tuft, -7, 9, 14, 2);
-    r(glint, -6, 9, 4);
-  } else {
-    const y = f && style === 2 ? 8 : 6;
-    p(
-      ink,
-      -10,
-      19,
-      -12,
-      13,
-      -10,
-      9,
-      -6,
-      y,
-      3,
-      y - 1,
-      8,
-      y + 1,
-      11,
-      11,
-      10,
-      19,
-      8,
-      18,
-      6,
-      13,
-      2,
-      14,
-      3,
-      12,
-      -4,
-      15,
-      -3,
-      13,
-      -7,
-      16,
-      -8,
-      20
-    );
-    p(
-      locks,
-      -10,
-      17,
-      -11,
-      13,
-      -9,
-      10,
-      -6,
-      y + 1,
-      3,
-      y,
-      7,
-      y + 2,
-      10,
-      11,
-      9,
-      17,
-      6,
-      12,
-      2,
-      13,
-      3,
-      10,
-      -4,
-      14,
-      -3,
-      12,
-      -8,
-      15
-    );
-    p(tuft, -10, 13, -7, 9, -3, y + 1, 4, y + 1, 0, 10, -5, 12, -3, 10);
-    p(tuft, 4, y + 1, 8, 10, 9, 14, 5, 11);
-    r(glint, -7, 10, 3);
-    r(glint, -4, 9, 2);
-    r(glint, 7, 10);
-    if (!f && style === 1) {
-      p(ink, -10, 11, -12, 7, -7, 8, -8, 4, -2, 6, 2, 4, 5, 6, 10, 5, 9, 9, 12, 10, 10, 13, 6, 9, -3, 9);
-      p(locks, -9, 10, -10, 8, -6, 9, -6, 6, -2, 7, 2, 5, 5, 8, 9, 6, 8, 10);
-      r(tuft, 0, 7, 3);
-      r(glint, -4, 8, 2);
-    }
-    if (!f && style === 2) {
-      for (const x of [-9, -5, -1, 3, 7]) {
-        r(ink, x, 5 + ((x + 9) % 3), 4, 5);
-        r(tuft, x, 6 + ((x + 9) % 3), 3, 2);
-      }
-    }
-    if (style === 5) {
-      r(ink, -10, 11, 20, 4);
-      r(accent, -10, 12, 20, 2);
-      r(shine, 3, 12, 5);
-    }
-  }
-  if (style !== 3 && style !== 5) {
-    p(tuft, -8, 14, -3, 9, 3, 8, -2, 12, -1, 11, -6, 16);
-    p(locks, -7, 15, -3, 12, -6, 17);
-    r(glint, -5, 11, 2);
-    r(glint, 2, 8, 2);
-    p(ink, 5, 11, 9, 12, 9, 19, 7, 15);
-  }
-  if (rear) {
-    p(ink, -10, 12, 10, 12, 10, 22, 6, 27, -6, 27, -10, 22);
-    p(locks, -9, 12, 9, 12, 9, 21, 4, 26, -5, 25, -9, 22);
-    for (const x of [-7, -3, 1, 5]) p(tuft, x, 12, x + 3, 12, x + 1, 20, x - 1, 17);
-    if (long || style === 4) {
-      p(ink, -4, 14, 4, 14, 8, 27, 6, 38, 1, 43, -4, 37, -6, 29);
-      p(locks, -3, 15, 3, 15, 7, 27, 5, 38, 1, 41, -4, 30);
-      p(tuft, 0, 17, 4, 23, 4, 33, 1, 26);
-      r(accent, -4, 16, 9, 2);
-    }
-  } else if (!joy && !blink) {
-    const glance = action === 'idle' && frame % 48 >= 27 && frame % 48 < 33;
-    sides((right) => {
-      const lid = f ? 16.5 : 17;
-      const low = f ? 21.5 : 21;
-      const shift = glance ? (right ? 0.5 : -0.5) : 0;
-      const arch = f ? 14.5 : 15;
-      p(
-        locks,
-        1.5,
-        arch + (a.eyeShape === 1 ? -0.5 : 0.3),
-        5,
-        arch - 0.5,
-        7.5,
-        arch,
-        5,
-        arch + 0.5,
-        2,
-        arch + 1.35
-      );
-      p(cream, 2, lid + 1, 7, lid, 6.5, low, 2.5, low);
-      p(ink, 1.5, lid + 1, 4, lid - 0.5, 7, lid - 1, 7, lid + 1, 2, lid + 1.5);
-      if (f) p(ink, 5, lid, 8, lid - 1.5, 7, lid + 1, 6, lid + 2);
-      r(ink, 2.5 + shift, lid + 0.5, 3.5, low - lid - 0.5);
-      r(iris, 3 + shift, low - 1.5, 2.5, 1.5);
-      r(ink, 3.5 + shift, lid + 1, 1.5, 2);
-      r('#fffdf2', 3 + shift, lid + 0.5, 1, 1);
-      r(shine, 5 + shift, low - 1, 0.5, 0.5);
-      if (f) r(blush, 4.5, 22, 2.5, 0.5);
-    });
-  }
-  if (style !== 3 && style !== 5) {
-    // A cool crown and a warm rim catch the light from the lake.
-    p(tuft, -10, 13, -7, 8.5, -2, 7, 2, 8, -3, 9, -6, 12, -5, 10);
-    p(glint, -8, 11, -5, 8, -2, 8, -5, 9.5);
-    p(tuft, 2, 8, 5, 7, 9, 11, 5, 9, 7, 12);
-    p(glint, 3, 8, 5, 8, 7, 10);
-    p('#ffb578', 7, 8, 10, 11, 10, 14, 9, 11);
-    r(glint, -8, 12, 1, 0.5);
-    if (!rear) {
-      p(locks, -9, 13, -3, 11, -5, 14, -3, 13, -6.5, 16.5, -7, 14, -8, 19);
-      p(tuft, -3, 11, 3, 8, 1, 11, -3, 14, -1, 11);
-      p(locks, 4, 11, 7, 12, 8, 19, 6, 14, 3, 14);
-      if (f) {
-        p(tuft, 7, 12, 9, 14, 9, 22, 7, 24, 8, 20);
-        r(glint, 8, 15, 0.5, 2);
-      }
-    }
-  }
+  head();
   pose.prop?.(ctx);
   ctx.restore();
 }

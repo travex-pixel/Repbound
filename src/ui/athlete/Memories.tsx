@@ -1,7 +1,7 @@
 import { useMemo, useState, useCallback } from 'react';
 import type { HeroAppearance } from '../../core/types';
 import { computeProgress } from '../../core/progression';
-import { type History, type highlights } from './memories';
+import { dayLabel, type History, type highlights } from './memories';
 import { focus, sportOf } from './model';
 import { Stage } from './Stage';
 import { moves } from './director';
@@ -13,6 +13,7 @@ import type { Target } from '../../core/types';
 import { play } from '../hooks';
 
 export function Memories({
+  initial,
   history,
   reel,
   look,
@@ -20,6 +21,7 @@ export function Memories({
   fixed,
   inspect,
 }: {
+  initial: number;
   history: History;
   reel: ReturnType<typeof highlights>;
   look: HeroAppearance;
@@ -27,7 +29,7 @@ export function Memories({
   fixed: boolean;
   inspect: () => void;
 }) {
-  const [position, choose] = useState(0);
+  const [position, choose] = useState(initial);
   const [take, replay] = useState(0);
   const [paused, pause] = useState(false);
   const finish = useCallback(() => pause(true), []);
@@ -49,18 +51,22 @@ export function Memories({
   return (
     <div className="rb-stack reel">
       <div className="rb-choice rb-cycle">
-        <button disabled={pos === reel.length - 1} aria-label="Older memory" onClick={() => start(pos + 1)}>
-          ‹
-        </button>
+        {reel.length > 1 && (
+          <button disabled={pos === reel.length - 1} aria-label="Older memory" onClick={() => start(pos + 1)}>
+            ‹
+          </button>
+        )}
         <div>
           <small>
             MEMORY {reel.length - pos} / {reel.length}
           </small>
-          <h2>{w.performedAt.slice(0, 10)}</h2>
+          <h2>{dayLabel(w.performedAt)}</h2>
         </div>
-        <button disabled={pos === 0} aria-label="Newer memory" onClick={() => start(pos - 1)}>
-          ›
-        </button>
+        {reel.length > 1 && (
+          <button disabled={pos === 0} aria-label="Newer memory" onClick={() => start(pos - 1)}>
+            ›
+          </button>
+        )}
       </div>
       <div className="film">
         <Stage
@@ -88,19 +94,21 @@ export function Memories({
       </div>
       <div className="rb-caption">
         {parts.map((k) => labels[k]).join(' · ')}
-        <br />
-        {fixed ? 'Starting build' : 'Training through this date'} · Current outfit & rules
+        <details>
+          <summary>About this replay</summary>Wearing your current outfit.{' '}
+          {fixed
+            ? 'Showing your starting build.'
+            : 'Recreated up to this session using today’s training rules.'}
+        </details>
       </div>
       <div className="rb-choice">
         {motion && (
           <button onClick={() => (paused ? start(pos) : pause(true))}>
             <Insignia name="Reel" />
-            {paused ? 'Replay' : 'Skip'}
+            {paused ? 'Replay' : 'End replay'}
           </button>
         )}
-        <button className="rb-main" onClick={inspect}>
-          View my athlete
-        </button>
+        <button onClick={inspect}>View my athlete</button>
       </div>
     </div>
   );

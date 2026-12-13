@@ -52,3 +52,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 - P2 · Switching between quick strength splits reused the last strength duration even when it
   belonged to another split. Recall the last matching targets until the user edits the minutes.
   Covered by the sample and memory journey in `tests/e2e/athlete.spec.ts`.
+- P2 · Bench press rotated a standing character over the pad, leaving the feet unsupported
+  and the grips disconnected from the load. Use a side pose with planted shoes, fixed bench
+  and one projected bar path for both grips. The grip and reversal tests in
+  `tests/unit/athlete.test.ts` cover flat and incline.

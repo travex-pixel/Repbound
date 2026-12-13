@@ -73,27 +73,31 @@ interface Props {
   history: ReturnType<typeof timeline>;
   hero: Hero;
 }
-export function Mirror({
-  statsFirst,
-  wardrobe,
-  ...props
-}: Props & { statsFirst: boolean; wardrobe?: () => void }) {
-  const [page, select] = useState(statsFirst ? 'Stats' : 'Physique');
+export function Mirror({ statsFirst, story, ...props }: Props & { statsFirst: boolean; story: () => void }) {
+  const [page, select] = useState(statsFirst ? 'Stats' : 'Athlete');
+  const progress = page !== 'Athlete';
   return (
     <>
       <div className="rb-choice rb-tabs">
-        {['Physique', 'Stats', 'Timeline', 'Records', ...(wardrobe ? ['Outfit'] : [])].map((x) => (
-          <button
-            key={x}
-            onClick={() => (x === 'Outfit' ? wardrobe?.() : select(x))}
-            aria-pressed={page === x}
-          >
-            {x}
-          </button>
-        ))}
+        <button aria-pressed={!progress} onClick={() => select('Athlete')}>
+          Athlete
+        </button>
+        <button aria-pressed={progress} onClick={() => select('Stats')}>
+          Progress
+        </button>
+        <button onClick={story}>History</button>
       </div>
-      {page === 'Physique' ? (
-        <Body {...props} />
+      {progress && (
+        <div className="rb-choice progress-nav">
+          {['Stats', 'Timeline', 'Records'].map((x) => (
+            <button key={x} onClick={() => select(x)} aria-pressed={page === x}>
+              {x}
+            </button>
+          ))}
+        </div>
+      )}
+      {page === 'Athlete' ? (
+        <Body {...props} records={() => select('Records')} />
       ) : page === 'Records' ? (
         <Records {...props} />
       ) : page === 'Stats' ? (

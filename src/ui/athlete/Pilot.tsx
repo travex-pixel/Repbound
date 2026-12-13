@@ -34,20 +34,22 @@ import { highlights } from './memories';
 import { labels } from './Regions';
 import './pilot.css';
 import './reel.css';
+import './touch.css';
+import { dayLabel } from './memories';
 
 const titles = {
   intro: 'Your training. Your athlete.',
-  home: 'Hearth',
+  home: 'Home',
   look: 'Make it yours',
-  log: 'Quick log',
+  log: 'Train',
   gym: 'Gym mode',
   quick: 'Log workout',
   edit: 'Correct a workout',
   mirror: 'Me',
-  history: 'Journey',
+  history: 'History',
   journal: 'Training journal',
-  settings: 'Profile',
-  backup: 'Your history',
+  settings: 'Settings',
+  backup: 'Backup & restore',
   reward: 'Workout saved',
   reel: 'Memories',
 };
@@ -150,6 +152,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [screen, setScreen] = useState<Screen>(() =>
     !storage.getItem(consentKey) ? 'intro' : save ? 'home' : 'look'
   );
+  const [memory, setMemory] = useState(0);
   const [statsFirst, openStats] = useState(false);
   const [selected, select] = useState<Workout>();
   const [reaction, setReaction] = useState<Workout>();
@@ -251,6 +254,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     if (screen === 'reward') record(rt, 'reaction');
   }, [screen, rt]);
   function go(next: Screen, stats = false) {
+    if (next !== 'reel') setMemory(0);
     openStats(stats);
     setError('');
     setMessage('');
@@ -394,16 +398,21 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     </div>
   );
 
-  const active =
-    screen === 'reel'
-      ? 'mirror'
-      : screen === 'edit' || screen === 'journal'
-        ? 'history'
-        : screen === 'quick' || screen === 'gym' || screen === 'reward'
-          ? 'log'
-          : ['backup', 'look'].includes(screen)
-            ? 'settings'
-            : screen;
+  const active = ['quick', 'gym', 'reward', 'log'].includes(screen)
+    ? 'log'
+    : screen === 'home'
+      ? 'home'
+      : 'mirror';
+  const gear = (
+    <button
+      aria-label="Settings"
+      className="gear-link"
+      disabled={busy || failed}
+      onClick={() => go('settings')}
+    >
+      <Insignia name="Gear" />
+    </button>
+  );
   const detail = ['edit', 'backup', 'look'].includes(screen);
   return (
     <main className="rb" data-motion={motion ? 'on' : 'off'} data-screen={screen}>
@@ -415,16 +424,28 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             </strong>
           ) : (
             <h1 ref={heading} tabIndex={-1}>
-              {screen === 'reward' && pr ? 'Personal best!' : titles[screen]}
+              {screen === 'reward'
+                ? pr
+                  ? 'Personal best!'
+                  : 'Nice work, ' + current?.name + '!'
+                : screen === 'look' && current
+                  ? 'Change look'
+                  : titles[screen]}
             </h1>
           )}
-          {screen === 'mirror' && feature ? (
-            <button className="reel-link" onClick={() => go('reel')}>
-              <Insignia name="Reel" /> Memories
-            </button>
+          {screen === 'mirror' ? (
+            <div className="head-tools">
+              {!readOnly && (
+                <button className="change-look" onClick={() => go('look')}>
+                  <Insignia name="Shirt" />
+                  Change look
+                </button>
+              )}
+              {gear}
+            </div>
           ) : detail ? (
             <button
-              disabled={failed || busy}
+              disabled={busy || failed}
               onClick={() =>
                 go(
                   screen === 'edit'
@@ -432,43 +453,30 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     : screen === 'backup'
                       ? save
                         ? 'settings'
-                        : 'look'
-                      : screen === 'look'
-                        ? save
-                          ? 'settings'
-                          : 'intro'
-                        : 'home'
+                        : 'intro'
+                      : save
+                        ? 'mirror'
+                        : 'intro'
                 )
               }
             >
               ← Back
             </button>
+          ) : screen === 'settings' ? (
+            <button onClick={home} disabled={busy || failed}>
+              Done
+            </button>
+          ) : screen === 'journal' || screen === 'reel' ? (
+            <button disabled={busy || failed} onClick={() => go('history')}>
+              Close
+            </button>
           ) : (
             <small>
-              {screen === 'intro' ? (
-                'SEASON ZERO'
-              ) : screen === 'home' ? (
-                <button
-                  className="sig-audio"
-                  aria-pressed={music > 0}
-                  aria-label="Hearth music"
-                  disabled={readOnly || busy}
-                  onClick={() => {
-                    const n = music ? 0 : 0.16;
-                    run(
-                      () => storage.setItem(musicKey, String(n)),
-                      () => volume(n)
-                    );
-                  }}
-                >
-                  <svg viewBox="0 0 16 16" width="19" height="19" fill="currentColor" aria-hidden="true">
-                    <path d="M5 3H10V2H15V12H14V13H10V10H13V5H10V6H7V14H6V15H2V11H5Z" />
-                  </svg>
-                  {music ? 'Lakeside' : 'Music off'}
-                </button>
-              ) : (
-                'REPBOUND'
-              )}
+              {screen === 'intro'
+                ? 'SEASON ZERO'
+                : screen === 'home' || screen === 'log' || screen === 'history'
+                  ? gear
+                  : 'REPBOUND'}
             </small>
           )}
         </header>
@@ -613,35 +621,35 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         <b>{motion ? 'Replay' : 'View'} ›</b>
                       </button>
                     )}
-                    <div className="session-row">
+                    <div className="home-action">
+                      {latest?.source.kind === 'manual' && !raw && (
+                        <button
+                          className="repeat-line"
+                          aria-label={'Repeat ' + sportOf(latest) + ' · ' + latest.durationMin + ' min'}
+                          onClick={() => repeat(latest)}
+                        >
+                          <span>
+                            {latest.targets?.length
+                              ? latest.targets
+                                  .slice(0, 2)
+                                  .map((k) => labels[k])
+                                  .join(' + ') + (latest.targets.length > 2 ? ' …' : '')
+                              : sportOf(latest)}{' '}
+                            · {latest.durationMin} min
+                          </span>
+                          <b>Repeat ↻</b>
+                        </button>
+                      )}
                       <button
                         className="rb-main"
                         onClick={() => {
                           select(undefined);
-                          go('log');
+                          go(raw ? 'gym' : 'log');
                         }}
                       >
-                        ＋ Log workout
+                        {raw ? 'Resume workout' : 'Log workout'}
+                        <span aria-hidden="true">{raw ? '▶' : '＋'}</span>
                       </button>
-                      {latest?.source.kind === 'manual' ? (
-                        <button
-                          className="rb-last"
-                          aria-label={'Repeat ' + sportOf(latest) + ' · ' + latest.durationMin + ' min'}
-                          onClick={() => repeat(latest)}
-                        >
-                          <span>Repeat · {latest.durationMin} min</span>
-                          {latest.targets?.length
-                            ? latest.targets
-                                .slice(0, 2)
-                                .map((k) => labels[k])
-                                .join(' + ') + (latest.targets.length > 2 ? ' +…' : '')
-                            : sportOf(latest)}
-                        </button>
-                      ) : (
-                        <button className="rb-last" onClick={() => go('mirror')}>
-                          Explore my physique ›
-                        </button>
-                      )}
                     </div>
                   </>
                 )}
@@ -667,7 +675,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         record(rt, 'created');
                       }
                     },
-                    () => go('home')
+                    () => go(current ? 'mirror' : 'home')
                   );
                 }}
               />
@@ -748,7 +756,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               ) : (
                 <Gym
                   remove={(t) => {
-                    if (confirm('Remove the routine ' + t.name + '? Your sessions will stay in Journey.'))
+                    if (confirm('Remove the routine ' + t.name + '? Your sessions will stay in History.'))
                       run(
                         () => store.removeRoutine(t),
                         () => setMessage('Routine removed.')
@@ -794,8 +802,20 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {screen === 'history' && (
               <>
+                <div className="rb-choice rb-tabs">
+                  <button onClick={() => go('mirror')}>Athlete</button>
+                  <button onClick={() => go('mirror', true)}>Progress</button>
+                  <button aria-pressed="true" onClick={() => go('history')}>
+                    History
+                  </button>
+                </div>
                 {stats}
                 <Journey
+                  reel={reel}
+                  replay={(i) => {
+                    setMemory(i);
+                    go('reel');
+                  }}
                   look={look}
                   cadence={cadence}
                   setCadence={
@@ -820,8 +840,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 {[...rows].reverse().map((w) => (
                   <div className="rb-box rb-stack" key={w.id}>
                     <small>
-                      {w.performedAt.slice(0, 10)} ·{' '}
-                      {w.source.kind === 'manual' ? 'SELF-REPORTED' : 'IMPORTED'}
+                      {dayLabel(w.performedAt)} · {w.source.kind === 'manual' ? 'SELF-REPORTED' : 'IMPORTED'}
                     </small>
                     <h3>
                       {w.title || sportOf(w)} · {w.durationMin} min
@@ -871,7 +890,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                                 'Remove ' +
                                   sportOf(w) +
                                   ' on ' +
-                                  w.performedAt.slice(0, 10) +
+                                  dayLabel(w.performedAt) +
                                   '? Your timeline will be recalculated.'
                               )
                             )
@@ -895,6 +914,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {screen === 'reel' && feature && (
               <Memories
+                initial={memory}
                 history={history}
                 reel={reel}
                 look={look}
@@ -905,7 +925,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {screen === 'mirror' && current && (
               <Mirror
-                wardrobe={readOnly ? undefined : () => go('look')}
+                story={() => go('history')}
                 statsFirst={statsFirst}
                 rt={rt}
                 history={history}
@@ -926,7 +946,6 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               <>
                 {!readOnly && (
                   <>
-                    <button onClick={() => go('look')}>Edit look</button>
                     <Goals
                       id={goal}
                       choose={(i) =>
@@ -938,15 +957,11 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     />
                   </>
                 )}
-                <button className="rb-main" onClick={() => go('backup')}>
-                  Backup & restore
-                </button>
-                <p>Local save only. Back up your training here.</p>
                 {!readOnly && (
                   <>
                     <div className="rb-choice">
                       <button
-                        aria-label="Lakeside music"
+                        aria-label="Music"
                         aria-pressed={music > 0}
                         onClick={() => {
                           const n = music ? 0 : 0.16;
@@ -956,7 +971,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                           );
                         }}
                       >
-                        Lakeside · {music ? 'On' : 'Off'}
+                        Music · {music ? 'On' : 'Off'}
                       </button>
                       <input
                         aria-label="Music volume"
@@ -976,7 +991,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                       />
                     </div>
                     <details className="reel-settings">
-                      <summary>Effects, motion &amp; build</summary>
+                      <summary>Sound effects</summary>
                       <div className="rb-stack">
                         <label className="rb-check">
                           <input
@@ -1040,6 +1055,11 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         >
                           Test sound
                         </button>
+                      </div>
+                    </details>
+                    <details className="reel-settings">
+                      <summary>Appearance &amp; accessibility</summary>
+                      <div className="rb-stack">
                         <label className="rb-check">
                           <input
                             type="checkbox"
@@ -1076,8 +1096,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     </details>
                   </>
                 )}
+                <button className="backup-link" onClick={() => go('backup')}>
+                  Backup & restore
+                </button>
+                <p>Local save only. Keep a separate backup.</p>
                 <details className="reel-settings" open={diary}>
-                  <summary>Optional pilot diary</summary>
+                  <summary>Privacy &amp; pilot diary</summary>
                   <div className="rb-stack">
                     <p>
                       Keep dates and actions like opening Me here. Nothing is sent. Turning this off erases
@@ -1124,11 +1148,14 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     )}
                   </div>
                 </details>
-                {/* A full navigation releases the exclusive writer lock before Classic reopens IndexedDB. */}
-                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                <a className="rb-classic" href="/">
-                  Open Classic
-                </a>
+                <details>
+                  <summary>Advanced</summary>
+                  {/* A full navigation releases the exclusive writer lock before Classic reopens IndexedDB. */}
+                  {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                  <a className="rb-classic" href="/">
+                    Open Classic
+                  </a>
+                </details>
                 {!readOnly && (
                   <details>
                     <summary>Remove my data</summary>
@@ -1161,7 +1188,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
           </fieldset>
         </div>
-        {current && screen !== 'intro' && (
+        {current && screen !== 'intro' && screen !== 'look' && (
           <Dock
             locked={busy || failed}
             active={active}

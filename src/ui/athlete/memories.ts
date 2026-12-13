@@ -28,3 +28,14 @@ export function highlights({ rows, now }: History) {
     })
     .reverse();
 }
+
+// Keep the calendar day the athlete selected, independent of the viewer's offset.
+const formatDay = new Intl.DateTimeFormat('en-AU', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+export function dayLabel(stamp: string) {
+  return formatDay.format(new Date(stamp.slice(0, 10) + 'T12:00:00Z'));
+}

@@ -25,17 +25,22 @@ export const partner: Hero['appearance'] = {
   skinTone: 1,
   wear: { top: 'sports-top', bottom: 'shorts', color: 3 },
 };
-function Head({ look, morph }: { look: Hero['appearance']; morph: Morphology }) {
+
+type Look = ReturnType<typeof appearanceOf>;
+type Wear = Look['wear'];
+type Item = [string, Partial<Wear>, boolean, number, number, number];
+function Tile({ look, morph, crop }: { look: Look; morph: Morphology; crop: number[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [x, y, w] = crop;
   useEffect(() => {
     const g = ref.current!.getContext('2d')!;
-    g.clearRect(0, 0, 40, 32);
-    g.save();
-    g.translate(-18, 0);
-    portrait(g, look, morph);
-    g.restore();
-  }, [look, morph]);
-  return <canvas width={40} height={32} ref={ref} aria-hidden="true" />;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, 100, 76);
+    const k = 100 / w;
+    g.setTransform(k, 0, 0, k, 50 - k * x, 38 - k * y);
+    portrait(g, look, morph, 'idle', 0, false, false, 2);
+  }, [look, morph, x, y, w]);
+  return <canvas aria-hidden="true" ref={ref} width="100" height="76" />;
 }
 function Swatches({
   palette,
@@ -81,7 +86,9 @@ export function Customise({
   const [name, setName] = useState(hero?.name ?? '');
   const [a, set] = useState(() => appearanceOf(hero?.appearance ?? sample));
   const [group, tab] = useState('Body');
-  const [tone, colour] = useState('Skin');
+  const [tone, colour] = useState('');
+  const [undo, remember] = useState<Look[]>([]);
+  const [more, expand] = useState(false);
   const [changed, react] = useState(0);
   useEffect(() => {
     if (!changed) return;
@@ -91,6 +98,7 @@ export function Customise({
   const f = a.frame === 'female',
     wear = a.wear;
   function update(changes: Partial<typeof a>) {
+    remember((items) => [...items.slice(-19), a]);
     set({ ...a, ...changes });
     react((n) => n + 1);
   }
@@ -152,103 +160,177 @@ export function Customise({
       wear: { ...wear, color: pick(6), shoes: pick(6), band: pick(3) },
     });
   }
+
+  const allItems: Record<string, Item[]> = {
+    Tops: [
+      ['Singlet', { top: 'singlet', jacket: false }, wear.top === 'singlet' && !wear.jacket, 40, 42, 43],
+      ['T-shirt', { top: 'tee', jacket: false }, wear.top === 'tee' && !wear.jacket, 40, 42, 49],
+      [
+        'Crop top',
+        { top: 'sports-top', jacket: false },
+        wear.top === 'sports-top' && !wear.jacket,
+        40,
+        42,
+        43,
+      ],
+      ['Jacket', { top: 'tee', jacket: true }, !!wear.jacket, 40, 42, 49],
+    ],
+    Bottoms: [
+      ['Shorts', { bottom: 'shorts' }, wear.bottom === 'shorts', 40, 70, 51],
+      ['Leggings', { bottom: 'leggings' }, wear.bottom === 'leggings', 40, 76, 61],
+    ],
+    Shoes: ['Running', 'Court', 'Lifting'].map((label, i) => [
+      label,
+      { shoeStyle: i as 0 | 1 | 2 },
+      (wear.shoeStyle ?? 0) === i,
+      50,
+      99,
+      25,
+    ]),
+    Accessories: [
+      ['Headphones', { headset: true }, !!wear.headset, 40, 14, 39],
+      ['Cap', { headwear: 'cap' }, wear.headwear === 'cap', 40, 11, 39],
+      ['Shades', { shades: true }, !!wear.shades, 40, 17, 30],
+      ['Watch', { watch: true }, !!wear.watch, 61, 58, 26],
+      ['Headband', { headwear: 'band' }, wear.headwear === 'band', 40, 13, 32],
+      ['Belt', { belt: true }, !!wear.belt, 40, 51, 36],
+      ['Wraps', { band: 1 }, wear.band === 1, 19, 58, 25],
+      ['Sleeves', { sleeves: true }, !!wear.sleeves, 40, 79, 42],
+      ['Socks', { socks: true }, !!wear.socks, 51, 96, 27],
+      ['Stud', { stud: true }, !!wear.stud || wear.band === 2, 49, 20, 15],
+    ],
+  };
+  const selected = allItems[group];
+  const palette =
+    group === 'Body'
+      ? 'Skin'
+      : group === 'Hair'
+        ? 'Locks'
+        : group === 'Shoes'
+          ? 'Shoes'
+          : group === 'Tops'
+            ? 'Fabric'
+            : '';
+  function equip(changes: Partial<Wear>, on: boolean) {
+    const updated = { ...wear };
+    if (group === 'Accessories' && on) {
+      for (const k of Object.keys(changes) as (keyof Wear)[]) delete updated[k];
+      if (changes.stud && wear.band === 2) delete updated.band;
+    } else {
+      if (changes.band === 1 && wear.band === 2) updated.stud = true;
+      Object.assign(updated, changes);
+    }
+    update({ wear: updated });
+  }
   return (
     <form
-      className="rb-editor rb-stack"
+      className="closet"
       onSubmit={(e) => {
         e.preventDefault();
         if (name.trim()) submit(name.trim(), a, new FormData(e.currentTarget).has('diary'));
       }}
     >
-      <div className="rb-preview">
-        <div className="fitting">
-          <Skylight />
-          <Picture
-            studio
-            label="Your athlete preview"
-            look={a}
-            morph={morph}
-            motion={motion}
-            action={motion && changed ? 'smile' : 'idle'}
-          />
+      <div className="fitting">
+        <Skylight />
+        <Picture
+          studio
+          label="Your athlete preview"
+          look={a}
+          morph={morph}
+          motion={motion}
+          action={motion && changed ? 'smile' : 'idle'}
+        />
+        <div className="try-actions">
+          <button type="button" onClick={shuffle}>
+            Shuffle
+          </button>
+          <button
+            type="button"
+            onClick={() => update(appearanceOf(hero?.appearance ?? (f ? partner : sample)))}
+          >
+            Reset
+          </button>
         </div>
-        <div className="rb-stack">
-          <input
-            required
-            value={name}
-            aria-label="Athlete name"
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Your nickname"
-            maxLength={24}
-            autoComplete="off"
-          />
-          {options(['Male', 'Female'], +f, (i) => {
-            if (!!i !== f)
-              update({
-                frame: i ? 'female' : 'male',
-                facialHair: 0,
-                hairStyle: i ? 4 : 1,
-                ...(!hero && ((i && wear === sample.wear) || (!i && wear === partner.wear))
-                  ? { wear: (i ? partner : sample).wear! }
-                  : {}),
-              });
-          })}
-          <div className="rb-choice">
-            <button type="button" onClick={shuffle}>
-              Shuffle
-            </button>
-            <button
-              type="button"
-              onClick={() => update(appearanceOf(hero?.appearance ?? (f ? partner : sample)))}
-            >
-              Reset
-            </button>
-          </div>
-        </div>
+        {palette && (
+          <button
+            type="button"
+            className="palette"
+            aria-pressed={!!tone}
+            onClick={() => colour(tone ? '' : palette)}
+          >
+            {tone ? 'Back' : group === 'Body' ? 'Skin tone' : 'Colour'}
+          </button>
+        )}
       </div>
-      <div className="rb-choice rb-tabs">
-        {['Body', 'Face', 'Hair', 'Kit', 'Tint', 'Gear'].map((x) => (
-          <button type="button" key={x} aria-pressed={x === group} onClick={() => tab(x)}>
+      <div className="closet-cats">
+        {['Body', 'Face', 'Hair', 'Tops', 'Bottoms', 'Shoes', 'Accessories'].map((x) => (
+          <button
+            key={x}
+            type="button"
+            aria-pressed={group === x}
+            onClick={() => {
+              tab(x);
+              colour('');
+              expand(false);
+            }}
+          >
             {x}
           </button>
         ))}
+        <button
+          type="button"
+          disabled={!undo.length}
+          onClick={() => {
+            set(undo.at(-1)!);
+            remember(undo.slice(0, -1));
+          }}
+        >
+          ↶ Undo
+        </button>
       </div>
-      <div className="rb-stack rb-options">
-        {group === 'Body' && (
+      <div className="rack">
+        {tone ? (
+          colours[tone as keyof typeof colours]
+        ) : group === 'Body' ? (
           <>
+            <div className="body-row">
+              <input
+                required
+                value={name}
+                aria-label="Athlete name"
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+                maxLength={24}
+                autoComplete="off"
+              />
+              {options(['Male', 'Female'], +f, (i) => {
+                if (!!i !== f)
+                  update({
+                    frame: i ? 'female' : 'male',
+                    facialHair: 0,
+                    hairStyle: i ? 4 : 1,
+                    ...(!hero && wear === (f ? partner : sample).wear
+                      ? { wear: (i ? partner : sample).wear! }
+                      : {}),
+                  });
+              })}
+            </div>
             {options(['Slim', 'Balanced', 'Broad'], [0, 0.5, 1].indexOf(a.build), (i) =>
               update({ build: i / 2 })
             )}
-            <label>
-              Starting build
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={a.build}
-                onChange={(e) => update({ build: Number(e.target.value) })}
-              />
-            </label>
+            <input
+              aria-label="Starting build"
+              type="range"
+              min="0"
+              max="1"
+              step=".05"
+              value={a.build}
+              onChange={(e) => update({ build: Number(e.target.value) })}
+            />
           </>
-        )}
-        {group === 'Hair' && (
-          <div className="rb-hair">
-            {haircuts.map((label, i) => (
-              <button
-                key={label}
-                aria-pressed={a.hairStyle === i}
-                type="button"
-                onClick={() => update({ hairStyle: i })}
-              >
-                <Head look={{ ...a, hairStyle: i }} morph={morph} />
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-        {group === 'Face' && (
+        ) : group === 'Face' ? (
           <>
+            {' '}
             {options(['Tapered', 'Soft', 'Wide'], a.faceShape, (i) => update({ faceShape: i }))}
             {options(['Brown', 'Teal', 'Blue', 'Olive'], a.eyeColor, (i) => update({ eyeColor: i }))}
             <div className="rb-choice">
@@ -270,45 +352,63 @@ export function Customise({
               )}
             </div>
           </>
-        )}
-        {group === 'Kit' && (
-          <>
-            {options(
-              ['Singlet', 'T-shirt', 'Crop top'],
-              ['singlet', 'tee', 'sports-top'].indexOf(wear.top),
-              (i) => update({ wear: { ...wear, top: (['singlet', 'tee', 'sports-top'] as const)[i] } })
+        ) : group === 'Hair' ? (
+          <div className="closet-grid">
+            {haircuts.map((label, i) => (
+              <button
+                aria-label={label}
+                type="button"
+                data-sfx="equip"
+                key={label}
+                aria-pressed={i === a.hairStyle}
+                onClick={() => update({ hairStyle: i })}
+              >
+                <Tile
+                  look={{ ...a, hairStyle: i, wear: { ...wear, headwear: undefined, headset: false } }}
+                  morph={morph}
+                  crop={[40, 15, 39]}
+                />
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="closet-grid">
+            {selected
+              .slice(more ? 5 : 0, more ? 10 : group === 'Accessories' ? 5 : 6)
+              .map(([label, change, on, x, y, w]) => (
+                <button
+                  aria-label={label}
+                  type="button"
+                  key={label}
+                  data-sfx="equip"
+                  aria-pressed={on}
+                  onClick={() => equip(change, on)}
+                >
+                  <Tile look={{ ...a, wear: { ...wear, ...change } }} morph={morph} crop={[x, y, w]} />
+                  {label}
+                </button>
+              ))}
+            {group === 'Accessories' && (
+              <button type="button" onClick={() => expand(!more)}>
+                {more ? '‹ Previous' : 'More ›'}
+              </button>
             )}
-            {options(['Shorts', 'Leggings'], wear.bottom === 'shorts' ? 0 : 1, (i) =>
-              update({ wear: { ...wear, bottom: i ? 'leggings' : 'shorts' } })
-            )}
-          </>
-        )}
-        {group === 'Tint' && (
-          <>
-            {options(Object.keys(colours), Object.keys(colours).indexOf(tone), (i) =>
-              colour(Object.keys(colours)[i])
-            )}
-            {colours[tone as keyof typeof colours]}
-          </>
-        )}
-        {group === 'Gear' && (
-          <>
-            {options(['Classic', 'Wristbands', 'Stud'], wear.band ?? 0, (i) =>
-              update({ wear: { ...wear, band: i } })
-            )}
-            <small>TRAINERS</small>
-            {colours.Shoes}
-          </>
+          </div>
         )}
       </div>
       {!hero && (
         <label className="rb-check">
           <input type="checkbox" name="diary" />
-          Keep a private diary of app actions here. Optional, export or erase in Profile.
+          Keep a private diary of app actions here (optional)
         </label>
       )}
       <button className="rb-main" disabled={!name.trim()}>
-        {hero ? 'Save changes' : 'Create athlete'}
+        {!name.trim() && group !== 'Body'
+          ? 'Add your name in Body'
+          : hero
+            ? 'Save changes'
+            : 'Create athlete'}
       </button>
     </form>
   );

@@ -284,7 +284,7 @@ export function Stage({
       const shadow = x + travel(shot.move, shot.frame);
       const hidden = 'hidden' in shot && shot.hidden;
       if (shot.move !== 'swim' && !hidden) {
-        const width = ['bench', 'pushup', 'brace'].includes(shot.move) ? 54 : 25;
+        const width = ['bench', 'incline', 'pushup', 'brace'].includes(shot.move) ? 54 : 25;
         for (let j = -4; j <= 4; j++) {
           const w = width * Math.sqrt(1 - (j / 5) ** 2);
           r('#15183190', shadow - w, 151 + j, 2 * w, 1);
@@ -496,6 +496,7 @@ export function Camp({
     ambient = useRef(0),
     xNow = useRef(0),
     hit = useRef<HTMLButtonElement>(null);
+  const [hint, guide] = useState(!last);
   const [spot, choose] = useState(-1);
   const [route, send] = useState<Route>({ from: 0, to: 0, move: 'idle', hold: true });
   const [round, game] = useState<Round>();
@@ -561,6 +562,7 @@ export function Camp({
   }, [motion, spot, round, route]);
   function interact(i: number) {
     if (round || (!isAmbient && spot === i)) return;
+    guide(false);
     const x = xNow.current;
     const move = i === 0 ? greeting(count.current++, last) : spots[i][3];
     if (i === 5 || i === 1 || i === 0) onRest();
@@ -619,6 +621,7 @@ export function Camp({
             className="rb-ground"
             aria-hidden="true"
             onClick={(e) => {
+              guide(false);
               const box = e.currentTarget.getBoundingClientRect();
               const to = Math.max(
                 -75,
@@ -674,7 +677,7 @@ export function Camp({
             ? 'On my way…'
             : spot === 9
               ? 'Loosening up'
-              : (spots[spot]?.[5] ?? 'Tap to walk · Hoop to play')}
+              : (spots[spot]?.[5] ?? (hint ? 'Tap to walk · Hoop to play' : ''))}
       </span>
       {round && (
         <>

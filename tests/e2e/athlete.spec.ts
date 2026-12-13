@@ -20,7 +20,7 @@ async function save(page: Page) {
   await button(page, 'Badminton').click();
   await button(page, '45').click();
   await button(page, 'Save workout').click();
-  await expect(page.getByRole('heading', { name: 'Workout saved' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Nice work, River!' })).toBeVisible();
 }
 test('@critical an athlete logs, recovers across reload and exports a private portrait', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -32,6 +32,7 @@ test('@critical an athlete logs, recovers across reload and exports a private po
   await button(page, 'Save workout').click();
   await expect(page.locator('main').getByRole('alert')).toContainText('similar');
   await button(page, 'Me').click();
+  await button(page, 'Progress').click();
   await button(page, 'Timeline').click();
   const pixels = () =>
     page
@@ -48,7 +49,8 @@ test('@critical an athlete logs, recovers across reload and exports a private po
   const png = await readFile(await (await download).path());
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([960, 1080]);
   await expect(page.locator('main')).not.toContainText('River');
-  await button(page, 'Journey').click();
+  await button(page, 'Me').click();
+  await button(page, 'History').click();
   await button(page, 'Full history').click();
   await button(page, 'Correct').click();
   await button(page, '60').click();
@@ -63,8 +65,8 @@ test('@critical a fresh browser restores history, rejects junk and can undo a re
 }) => {
   await create(page);
   await save(page);
-  await button(page, 'Return to Hearth').click();
-  await button(page, 'Profile').click();
+  await button(page, 'Done').click();
+  await button(page, 'Settings').click();
   await button(page, 'Backup & restore').click();
   const download = page.waitForEvent('download');
   await button(page, 'Download backup').click();
@@ -77,7 +79,7 @@ test('@critical a fresh browser restores history, rejects junk and can undo a re
     await upload.setInputFiles(file);
     await button(other, 'Restore athlete').click();
     await expect(button(other, 'Repeat Badminton · 45 min')).toBeVisible();
-    await button(other, 'Profile').click();
+    await button(other, 'Settings').click();
     await button(other, 'Backup & restore').click();
     await upload.setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
     await expect(other.getByRole('status')).toBeVisible();
@@ -91,7 +93,7 @@ test('@critical a fresh browser restores history, rejects junk and can undo a re
     await button(other, 'Replace my history').click();
     await expect(other.getByRole('heading', { name: 'Lake' })).toBeVisible();
     await other.reload();
-    await button(other, 'Profile').click();
+    await button(other, 'Settings').click();
     await button(other, 'Backup & restore').click();
     await button(other, 'Review pre-restore copy').click();
     await button(other, 'Replace my history').click();
@@ -123,11 +125,11 @@ test('the installed athlete shell logs offline and reopens a confirmed workout',
   }
 });
 
-test('creator, Hearth and Mirror fit phone, tablet and desktop widths', async ({ page }) => {
+test('creator, Home and Me fit phone, tablet and desktop widths', async ({ page }) => {
   await create(page);
   for (const width of [360, 390, 430, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const view of ['Train', 'Me', 'Journey', 'Profile']) {
+    for (const view of ['Train', 'Me', 'Home']) {
       await button(page, view).click();
       await expect(button(page, view)).toHaveAttribute('aria-current', 'page');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -166,15 +168,16 @@ test('@critical a rejected IndexedDB write offers recovery and retries without d
   });
   await button(page, 'Save workout').click();
   await expect(page.getByRole('heading', { name: 'Save unconfirmed' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Workout saved' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Nice work, River!' })).toHaveCount(0);
   const download = page.waitForEvent('download');
   await button(page, 'Download recovery file').click();
   const recovery = JSON.parse(await readFile(await (await download).path(), 'utf8'));
   expect(recovery.save.workouts).toHaveLength(1);
   await button(page, 'Retry saving').click();
-  await expect(button(page, 'Return to Hearth')).toBeVisible();
+  await expect(button(page, 'Done')).toBeVisible();
   await page.reload();
-  await button(page, 'Journey').click();
+  await button(page, 'Me').click();
+  await button(page, 'History').click();
   await button(page, 'Full history').click();
   await expect(button(page, 'Correct')).toHaveCount(1);
 });
@@ -188,7 +191,7 @@ test('the opt-in diary exports events without the athlete name and can be erased
   await consent.check();
   await button(page, 'Create athlete').click();
   await button(page, 'Rest').click();
-  await button(page, 'Profile').click();
+  await button(page, 'Settings').click();
   const download = page.waitForEvent('download');
   await button(page, 'Download diary').click();
   const raw = await readFile(await (await download).path(), 'utf8');
@@ -200,7 +203,7 @@ test('the opt-in diary exports events without the athlete name and can be erased
   await expect(page.getByLabel('Keep a local diary')).not.toBeChecked();
   await expect(button(page, 'Download diary')).toHaveCount(0);
   await page.reload();
-  await button(page, 'Profile').click();
+  await button(page, 'Settings').click();
   await expect(page.getByLabel('Keep a local diary')).not.toBeChecked();
 });
 
@@ -224,10 +227,11 @@ test('camp actions cannot stack, long runs need confirmation and replay never lo
   await button(page, 'Skip').click();
   await button(page, 'Replay').click();
   await expect(page.locator('[data-move=run]')).toHaveAttribute('data-phase', 'act');
-  await button(page, 'Return to Hearth').click();
+  await button(page, 'Done').click();
   await page.reload();
   await expect(button(page, 'Repeat Run · 600 min')).toBeVisible();
-  await button(page, 'Journey').click();
+  await button(page, 'Me').click();
+  await button(page, 'History').click();
   await button(page, 'Full history').click();
   await expect(button(page, 'Correct')).toHaveCount(1);
 });
@@ -275,7 +279,7 @@ test('the core game fits short and tall viewports, with creation and navigation 
   await button(page, 'Preview 100 workouts ›').click();
   await button(page, 'Build my athlete').click();
   await page.getByLabel('Athlete name').fill('Rowan');
-  for (const name of ['Body', 'Hair', 'Face', 'Gear', 'Tint', 'Kit']) {
+  for (const name of ['Body', 'Hair', 'Face', 'Accessories', 'Shoes', 'Bottoms', 'Tops']) {
     await button(page, name).click();
     await check(name);
   }
@@ -287,15 +291,16 @@ test('the core game fits short and tall viewports, with creation and navigation 
     'Basketball',
     '30',
     'Save workout',
-    'See my progress',
+    'Progress',
+    'Progress',
     'Stats',
     'Timeline',
-    'Journey',
-    'Hearth',
+    'History',
+    'Home',
     'Train',
   ]) {
     await button(page, name).click();
-    if (name === 'Save workout') await button(page, 'Return to Hearth').waitFor();
+    if (name === 'Save workout') await button(page, 'Done').waitFor();
     await check(name);
   }
   await button(page, 'Sprints').click();
@@ -305,20 +310,26 @@ test('the core game fits short and tall viewports, with creation and navigation 
   await button(page, 'Strength').click();
   await button(page, 'Focus & date').click();
   await check('strength details');
-  await button(page, 'Profile').click();
-  await check('profile');
-  await button(page, 'Edit look').click();
+  await button(page, 'Home').click();
+  await button(page, 'Settings').click();
+  await check('settings');
+  await button(page, 'Me').click();
+  await button(page, 'Change look').click();
   await button(page, 'Female').click();
-  await button(page, 'Gear').click();
+  await button(page, 'Accessories').click();
+  await button(page, 'More ›').click();
   await button(page, 'Stud').click();
   await button(page, 'Save changes').click();
+  await button(page, 'Home').click();
   await button(page, 'Repeat Basketball · 30 min').waitFor();
   await page.reload();
   await expect(button(page, 'Repeat Basketball · 30 min')).toBeVisible();
-  await button(page, 'Profile').click();
-  await button(page, 'Edit look').click();
+  await button(page, 'Settings').click();
+  await button(page, 'Me').click();
+  await button(page, 'Change look').click();
   await expect(button(page, 'Female')).toHaveAttribute('aria-pressed', 'true');
-  await button(page, 'Gear').click();
+  await button(page, 'Accessories').click();
+  await button(page, 'More ›').click();
   await expect(button(page, 'Stud')).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -343,7 +354,7 @@ test('Gym keeps interrupted sets, corrections and routines separate from actual 
   await create(page);
   const tap = (name: string) => button(page, name).click();
   await tap('Train');
-  await tap('Gym mode');
+  await tap('Start a gym workout');
   await tap('＋ Start empty workout');
   await page.getByLabel('Workout name').fill('Push Day');
   for (const [name, weight, reps] of [
@@ -366,7 +377,7 @@ test('Gym keeps interrupted sets, corrections and routines separate from actual 
   await tap('Complete Bench press set 2');
   await page.reload();
   await tap('Train');
-  await tap('Resume gym');
+  await tap('Resume workout');
   await expect(page.getByLabel('Bench press kg 2')).toHaveValue('95');
   await tap('Finish workout');
   await page.getByLabel('Minutes').fill('50');
@@ -374,11 +385,13 @@ test('Gym keeps interrupted sets, corrections and routines separate from actual 
   await expect(page.getByText('6 sets · 3,065 kg lifted')).toBeVisible();
   await tap('Save routine');
   await tap('Me');
+  await tap('Progress');
   await tap('Records');
   await expect(page.getByText('100 kg', { exact: true })).toBeVisible();
   await tap('Next best');
   await expect(page.getByText('50 kg', { exact: true })).toBeVisible();
-  await tap('Journey');
+  await tap('Me');
+  await tap('History');
   await tap('Full history');
   await tap('Correct');
   await page.getByLabel('Bench press kg 2').fill('90');
@@ -389,7 +402,7 @@ test('Gym keeps interrupted sets, corrections and routines separate from actual 
   await expect(page.getByText(/bench press .*7 .*90 kg/i)).toBeVisible();
   await page.reload();
   await tap('Train');
-  await tap('Gym mode');
+  await tap('Start a gym workout');
   await tap('Push Day ›');
   await expect(page.getByLabel('Bench press kg 2')).toHaveValue('95');
   await expect(button(page, 'Complete Bench press set 2')).toHaveAttribute('aria-pressed', 'false');
@@ -412,7 +425,8 @@ test('tap to move and three shots retain a personal score without a workout', as
   await button(page, 'Exit hoops').click();
   await page.reload();
   await expect(page.getByText('0 ACTIVE DAYS')).toBeVisible();
-  await button(page, 'Journey').click();
+  await button(page, 'Me').click();
+  await button(page, 'History').click();
   await button(page, 'Full history').click();
   await expect(page.getByText('Your training journal is empty.')).toBeVisible();
 });
@@ -426,24 +440,25 @@ test('a favourite remembers duration, repeat is editable and deletion recalculat
     'Favourite',
     '60',
     'Save workout',
-    'Return to Hearth',
+    'Done',
     'Repeat Basketball · 60 min',
     '45',
     'Save workout',
-    'Return to Hearth',
+    'Done',
     'Train',
     'Favourites',
     'Basketball',
   ])
     await tap(name);
   await expect(page.getByLabel('Minutes', { exact: true })).toHaveValue('45');
-  await tap('Journey');
+  await tap('Me');
+  await tap('History');
   await tap('Full history');
   await expect(button(page, 'Remove')).toHaveCount(2);
   page.once('dialog', (d) => d.accept());
   await button(page, 'Remove').first().click();
   await expect(button(page, 'Remove')).toHaveCount(1);
-  await tap('Hearth');
+  await tap('Home');
   await expect(button(page, 'Repeat Basketball · 60 min')).toBeVisible();
 });
 
@@ -460,7 +475,7 @@ test('split, contrasting session and Me survive a real reload', async ({ page })
     await tap(split);
     await tap(duration);
     await tap('Save workout');
-    await expect(button(page, 'Return to Hearth')).toBeVisible();
+    await expect(button(page, 'Done')).toBeVisible();
     await page.reload();
     await tap('Repeat Strength · ' + duration + ' min');
     await expect(button(page, split)).toHaveAttribute('aria-pressed', 'true');
@@ -469,9 +484,11 @@ test('split, contrasting session and Me survive a real reload', async ({ page })
   await tap('Rear');
   await tap('Flex');
   await expect(page.getByRole('img', { name: 'Rear view' })).toBeVisible();
+  await tap('Progress');
   await tap('Timeline');
   await expect(page.getByLabel('Earlier session')).toHaveAttribute('max', '1');
-  await tap('Journey');
+  await tap('Me');
+  await tap('History');
   await tap('Weekly recap');
   await expect(page.getByText('Strength ×2')).toBeVisible();
   await tap('Set weekly goal');
@@ -482,7 +499,8 @@ test('two named splits, independent music mute and a three-tap repeat survive re
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await create(page);
   const tap = (name: string) => button(page, name).click();
-  await tap('Hearth music');
+  await tap('Settings');
+  await tap('Music');
   await tap('Train');
   await tap('Strength');
   for (const [split, minutes, name] of [
@@ -498,12 +516,13 @@ test('two named splits, independent music mute and a three-tap repeat survive re
     await tap('Done');
   }
   await page.reload();
-  await expect(button(page, 'Hearth music')).toHaveAttribute('aria-pressed', 'false');
+  await tap('Settings');
+  await expect(button(page, 'Music')).toHaveAttribute('aria-pressed', 'false');
   await tap('Train');
   await tap('Push A · 45 min');
   await expect(button(page, 'Chest & triceps')).toHaveAttribute('aria-pressed', 'true');
   await tap('Save workout');
-  await expect(page.getByText('Strength · 45 min', { exact: true })).toBeVisible();
+  await expect(page.getByText('Chest & triceps · 45 min', { exact: true })).toBeVisible();
   await tap('Train');
   await tap('Strength');
   await tap('My splits');
@@ -534,23 +553,60 @@ test('sample training is separate and rewatching first sessions never rewrites t
     await tap(split);
     await tap(minutes);
     await tap('Save workout');
-    await tap('Return to Hearth');
+    await tap('Done');
   }
   await tap('Train');
   await tap('Strength');
   await tap('Chest & triceps');
   await expect(page.getByLabel('Minutes', { exact: true })).toHaveValue('45');
-  await tap('Hearth');
+  await tap('Home');
   await tap('Open memories');
   await expect(page.getByText('First strength session')).toBeVisible();
-  await expect(button(page, 'Older memory')).toBeDisabled();
+  await expect(button(page, 'Older memory')).toHaveCount(0);
   await tap('View my athlete');
+  await tap('Progress');
   await tap('Timeline');
   await tap('Slide to reveal');
   await page.getByLabel('Reveal starting appearance').fill('85');
   await page.reload();
-  await tap('Journey');
+  await tap('Me');
+  await tap('History');
   await expect(button(page, 'Full history')).toBeVisible();
   await tap('Full history');
   await expect(button(page, 'Remove')).toHaveCount(2);
+});
+
+test('accessories preview, undo, persist and restore without rewriting training', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await create(page);
+  await save(page);
+  const tap = async (...names: string[]) => {
+    for (const name of names) await button(page, name).click();
+  };
+  async function backup() {
+    await tap('Settings', 'Backup & restore');
+    const dl = page.waitForEvent('download');
+    await tap('Download backup');
+    const file = await (await dl).path();
+    return { file, data: JSON.parse(await readFile(file, 'utf8')).save };
+  }
+  await tap('Done');
+  const original = await backup();
+  await page.reload();
+  await tap('Me', 'Change look', 'Accessories', 'Headphones', 'Cap', 'Watch', 'Headphones');
+  await expect(button(page, 'Headphones')).toHaveAttribute('aria-pressed', 'false');
+  await tap('↶ Undo', 'Save changes');
+  await expect(button(page, 'Change look')).toBeVisible();
+  await page.reload();
+  const equipped = await backup();
+  expect(equipped.data.hero.appearance.wear).toMatchObject({ headwear: 'cap', headset: true, watch: true });
+  expect(equipped.data.workouts).toEqual(original.data.workouts);
+  for (const snap of [original, equipped]) {
+    await page.getByLabel('Backup file').setInputFiles(snap.file);
+    await tap('Replace my history');
+    await expect(button(page, 'Repeat Badminton · 45 min')).toBeVisible();
+    const restored = await backup();
+    expect(restored.data.hero.appearance).toEqual(snap.data.hero.appearance);
+    expect(restored.data.workouts).toEqual(original.data.workouts);
+  }
 });

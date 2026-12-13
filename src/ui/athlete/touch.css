@@ -1,0 +1,555 @@
+.rb .rb-main:before,
+.rb header strong:before,
+.rb .rb-hit:after {
+  display: none;
+}
+.rb .rb-dock {
+  grid-template-columns: repeat(3, 1fr);
+}
+.rb .rb-dock button {
+  font-size: 16px;
+  gap: 4px;
+}
+.rb .rb-dock svg,
+.rb .gear-link svg {
+  margin: 0;
+}
+.rb .rb-dock button[aria-current='page']:before {
+  inset-inline: 32%;
+}
+.rb header .gear-link {
+  background: none;
+  border: 0;
+  padding: 4px;
+}
+.gear-link .sig-mark {
+  width: 23px;
+  height: 23px;
+}
+.head-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rb .change-look,
+.rb .backup-link {
+  color: var(--calm);
+  background: #142b38;
+  border: 1px solid #345960;
+}
+.rb .rb-main {
+  font-size: 18px;
+  min-height: clamp(46px, 6.5dvh, 60px);
+}
+.rb .rb-tabs {
+  background: #101f30;
+  display: flex;
+  gap: 3px;
+}
+.rb .rb-tabs button {
+  border-radius: 6px;
+  font-size: 16px;
+  color: #b4c3d9;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+.rb .rb-tabs button[aria-pressed='true'] {
+  background: #273b51;
+  color: #ffbd84;
+  box-shadow: inset 0 -3px #ff9c54;
+}
+.rb .rb-hit:focus-visible,
+.rb .rb-hit[data-active='true'] {
+  box-shadow: 0 0 12px #ffc96870;
+}
+.rb .rb-hit:first-of-type {
+  box-shadow: none;
+}
+.rb[data-screen='home'] fieldset {
+  gap: var(--gap);
+  justify-content: space-evenly;
+}
+.rb .rb-camp {
+  max-width: clamp(
+    246px,
+    calc((100dvh - 344px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.4117),
+    520px
+  );
+}
+.rb .home-action {
+  display: grid;
+  gap: 6px;
+}
+.rb .home-action .rb-main {
+  gap: 8px;
+  font-size: 20px;
+}
+.home-action .rb-main span {
+  order: -1;
+  font: 900 23px/1 system-ui;
+}
+.rb .repeat-line,
+.rb .reel-entry {
+  border: none;
+  border-radius: 0;
+  background: none;
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 2px;
+  font-size: 16px;
+}
+.rb .repeat-line b {
+  color: var(--calm);
+  white-space: nowrap;
+}
+.rb .repeat-line span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rb .rb-scoreline {
+  padding-block: 10px;
+}
+.rb .rb-scoreline > span {
+  font-size: 15px;
+}
+.rb .rb-picker {
+  justify-content: center;
+  gap: clamp(6px, 1.6dvh, 18px);
+}
+.rb .rb-picker h2 {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+  margin-top: 6px;
+}
+.rb .rb-gym-launch {
+  padding: 10px;
+  color: var(--calm);
+  font-size: 18px;
+  min-height: clamp(46px, 7dvh, 72px);
+  background: #15323e;
+}
+.rb .rb-gym-launch span {
+  font-size: 15px;
+}
+.rb .train-repeat {
+  min-height: 44px;
+  color: var(--calm);
+}
+.rb .progress-nav {
+  gap: 6px;
+}
+.rb .progress-nav button {
+  padding: 4px;
+  font-size: 16px;
+}
+.rb .rb-tools button {
+  font-size: 14px;
+  padding-inline: 4px;
+}
+.rb .rb-journey {
+  justify-content: flex-start;
+  gap: clamp(9px, 2dvh, 18px);
+}
+.rb .rb-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  gap: 5px;
+  padding: 6px 0;
+}
+.rb .rb-week span {
+  color: #b2c2d7;
+  background: #17263b;
+  border-radius: 5px;
+  padding: 6px 0;
+  font-size: 15px;
+}
+.rb .rb-week span[data-active='true'] {
+  background: #204946;
+  color: #90efdc;
+}
+.rb .rb-week b {
+  font-size: 17px;
+  color: inherit;
+}
+.story {
+  display: grid;
+  gap: 7px;
+}
+.rb .moment {
+  padding: 4px;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 11px;
+  font-size: 17px;
+  background: #18263b;
+  border: none;
+}
+.rb .moment time {
+  font-weight: 500;
+  font-size: 15px;
+  display: block;
+  margin-top: 5px;
+  color: #b1c9db;
+}
+.play-mark {
+  margin-left: auto;
+  padding-right: 10px;
+  color: #ffad68;
+}
+.postcard {
+  display: grid;
+  place-items: center;
+  min-width: 70px;
+  height: 64px;
+  background: linear-gradient(150deg, #263157 25%, #8e5361 70%, #ffc271 71% 73%, #512f4e 74%);
+  border-radius: 6px;
+}
+.postcard canvas {
+  width: 52px;
+  filter: drop-shadow(1px 4px #16172b);
+}
+.first-story {
+  padding: 20px 12px;
+  text-align: center;
+  background: var(--panel);
+}
+.rb .collection[open] {
+  display: grid;
+  gap: 10px;
+}
+.rb .reel summary {
+  min-height: 44px;
+  display: list-item;
+  text-align: center;
+  color: #adbed5;
+}
+.rb .reel .rb-cycle {
+  justify-content: center;
+}
+.rb .reel .film .rb-scene {
+  max-height: clamp(118px, calc(100dvh - 451px), 355px);
+}
+.rb .rb-reward h2 {
+  font-size: clamp(18px, 5vw, 24px);
+}
+.rb .rb-reward .rb-choice button {
+  padding-inline: 5px;
+  font-size: 16px;
+}
+.rb .rb-reward .rb-choice .rb-main {
+  flex: 1.5;
+}
+.rb[data-screen='reward'] header h1 {
+  font-size: clamp(20px, 5.5vw, 26px);
+}
+.rb[data-screen='reward'] header small {
+  display: none;
+}
+.rb[data-screen='settings'] fieldset {
+  justify-content: flex-start;
+  gap: 9px;
+}
+.rb[data-screen='settings'] details {
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+}
+.rb[data-screen='settings'] summary {
+  padding: 12px;
+  min-height: 46px;
+}
+.rb[data-screen='settings'] fieldset > p {
+  text-align: left;
+  font-size: 15px;
+}
+.rb[data-screen='settings'] .reel-settings > div {
+  padding: 10px;
+}
+/* Keep the preview independent of the number of garments. */
+.rb .rb-page fieldset > .closet {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  gap: clamp(6px, 1.25dvh, 13px);
+  min-width: 0;
+}
+.closet .fitting {
+  flex: 1 0 128px;
+  height: auto;
+}
+.closet .rb-studio {
+  position: absolute;
+  inset: 0;
+}
+.closet .rb-studio canvas {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.try-actions,
+.closet .palette {
+  position: absolute;
+  top: 6px;
+}
+.try-actions {
+  display: grid;
+  right: 6px;
+  gap: 4px;
+}
+.closet .palette {
+  left: 6px;
+}
+.rb .closet .fitting button {
+  color: #ffe7ca;
+  font-size: 14px;
+  background: #101829ed;
+  padding: 5px 7px;
+}
+.closet-cats,
+.closet-grid {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rb .closet-cats {
+  grid-template-columns: 1fr 1fr 1.35fr 1fr;
+}
+.rb .closet button:not(.rb-main) {
+  padding: 4px 1px;
+  font-size: 15px;
+}
+.rb .closet .closet-cats button {
+  background: transparent;
+  border: none;
+  color: #bdcce1;
+  border-radius: 6px;
+}
+.rb .closet .closet-cats button[aria-pressed='true'] {
+  color: #ffe3ca;
+  background: #342535;
+  box-shadow: inset 0 -3px #ff9b50;
+}
+.rb .rack {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 146px;
+  gap: 6px;
+}
+.rb .closet-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rb .closet-grid button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 15px;
+  min-height: 66px;
+  border-radius: 8px;
+}
+.rb .closet-grid button[aria-pressed='true'] {
+  background: #163a43;
+  color: #b7ffec;
+  border-color: #75d7c8;
+  box-shadow: inset 0 -2px var(--calm);
+}
+.rb .closet-grid button[aria-pressed='true']:after {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  color: #83efd0;
+}
+.rb .closet-grid canvas {
+  height: clamp(36px, 6.7dvh, 65px);
+  width: auto;
+}
+.rb .closet .rb-check {
+  font-size: 15px;
+  min-height: 44px;
+}
+.rb .closet input {
+  margin: 0;
+  min-width: 0;
+}
+.body-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.rb .body-row .rb-choice {
+  gap: 4px;
+}
+.closet .rb-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+}
+.closet .rb-swatches:has(:nth-child(8)) {
+  grid-template-columns: repeat(4, 1fr);
+}
+.closet .rb-swatches button {
+  margin: auto;
+}
+@media (max-height: 700px) {
+  .rb .rb-dock button {
+    min-height: 55px;
+    font-size: 14px;
+  }
+  .rb .rb-scoreline {
+    padding-block: 5px;
+  }
+  .rb .rb-picker {
+    gap: 6px;
+  }
+  .rb .rb-picker h2 {
+    font-size: 19px;
+    margin: 0;
+  }
+  .rb .rb-picker .rb-gym-launch {
+    padding-block: 4px;
+  }
+  .rb .rb-reward .rb-recap {
+    padding: 0;
+  }
+  .rb .rb-journey {
+    gap: 7px;
+  }
+  .rb .rb-week span {
+    padding: 2px 0;
+  }
+  .rb .postcard {
+    height: 49px;
+    min-width: 55px;
+  }
+  .rb .postcard canvas {
+    width: 40px;
+  }
+  .rb .moment {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .rb .moment time {
+    font-size: 14px;
+    margin-top: 2px;
+  }
+  .rb .rb-week {
+    padding: 1px;
+  }
+  .rb .story {
+    gap: 4px;
+  }
+}
+@media (max-height: 600px) {
+  .rb .rb-picker .rb-tiles button {
+    min-height: 55px;
+  }
+  .rb .rb-picker .rb-tabs {
+    padding: 0;
+  }
+  .rb .rb-tabs button {
+    min-height: 44px;
+  }
+  .rb .rb-picker {
+    gap: 4px;
+  }
+  .rb .rb-shell {
+    --gap: 5px;
+  }
+  .rb .rb-name h1 {
+    font-size: 20px;
+  }
+  .rb .rb-camp {
+    max-width: 294px;
+    margin-top: 0;
+  }
+  .rb .rb-journey .rb-week {
+    margin: 0;
+  }
+  .rb .rb-reward .rb-name {
+    margin: 0;
+  }
+  .rb .rb-stats {
+    padding: 4px 0;
+  }
+  .rb .rb-reward .rb-choice button {
+    font-size: 15px;
+  }
+  .rb .rb-main {
+    min-height: 44px;
+  }
+  .rb .closet-grid canvas {
+    height: 34px;
+  }
+}
+.rb .postcard {
+  overflow: hidden;
+}
+.rb .postcard canvas {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+}
+.rb .postcard {
+  position: relative;
+}
+.rb .rb-camp span:empty {
+  display: none;
+}
+.rb .closet .fitting button {
+  padding-inline: 7px;
+}
+.rb[data-screen='settings'] .sig-goals {
+  padding: 0;
+}
+.rb[data-screen='settings'] fieldset > details summary {
+  font-size: 17px;
+}
+.rb[data-screen='settings'] fieldset > details:last-child summary {
+  color: #ffb4a3;
+}
+@media (max-height: 660px) {
+  .rb[data-screen='settings'] fieldset {
+    gap: 4px;
+  }
+  .rb[data-screen='settings'] fieldset > details summary {
+    padding: 8px;
+    min-height: 44px;
+  }
+  .rb[data-screen='settings'] fieldset > p {
+    font-size: 14px;
+  }
+}
+.rb .studio-records {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 6px;
+  display: grid;
+  justify-items: center;
+  font-size: 13px;
+  line-height: 1.15;
+  background: #101b2cde;
+}
+.rb .studio-records svg {
+  width: 22px;
+  height: 22px;
+}
+@media (max-height: 620px) {
+  .rb .sig-records .sig-medal {
+    padding-block: 3px;
+  }
+  .rb .sig-records .sig-medal canvas {
+    width: min(100%, 20dvh);
+  }
+  .rb .sig-records .rb-impact {
+    padding: 6px;
+  }
+}

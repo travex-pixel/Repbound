@@ -1,3 +1,5 @@
+import { sanitizeAppearance } from '../../src/core/character/appearance';
+import { pressPath } from '../../src/render/athlete/floor';
 import { highlights } from '../../src/ui/athlete/memories';
 import { expect, it } from 'vitest';
 import { computeProgress } from '../../src/core/progression';
@@ -133,4 +135,23 @@ it('keeps a first sport with partial credit on a mixed day', () => {
   const today = timeline(rows);
   expect(today.now.rewards[1].lines.some((line) => line.kind === 'daily-limit')).toBe(true);
   expect(highlights(today).map((m) => m.index)).toEqual([1, 0]);
+});
+
+it('keeps legacy accessories, rejecting only malformed new options', () => {
+  const wear = { top: 'singlet', bottom: 'shorts', color: 3, band: 2 };
+  const legacy = { ...defaultAppearance(), wear };
+  expect(sanitizeAppearance(legacy).wear).toEqual(wear);
+  const invalid = { ...wear, headset: true, shoeStyle: 8, headwear: 'other', belt: 'on' };
+  expect(sanitizeAppearance({ ...legacy, wear: invalid }).wear).toEqual({ ...wear, headset: true });
+});
+
+it.each([true, false])('keeps the press grips aligned through a full rep (incline %s)', (incline) => {
+  const rep = Array.from({ length: 33 }, (_, i) => pressPath(i, incline));
+  for (const { grip } of rep) {
+    expect(grip(10)[0] - grip(-10)[0]).toBeCloseTo(20);
+    expect(grip(10)[1] - grip(-10)[1]).toBeCloseTo(6.4);
+  }
+  expect(rep[0].grip(0)).toEqual(rep[32].grip(0));
+  expect(rep[15].grip(0)[1]).toBeGreaterThan(rep[0].grip(0)[1]);
+  expect(rep[15].down).toBe(rep[17].down);
 });

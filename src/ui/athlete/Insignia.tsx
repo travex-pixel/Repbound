@@ -1,5 +1,11 @@
 // Dual-tone, 16-unit marks. Always paired with text or an accessible button.
 const marks: Record<string, [string, string, string]> = {
+  Shirt: ['#79e4d2', 'M0 5L5 2L8 4L11 2L16 5L14 9L12 8V15H4V8L2 9Z', 'M5 3L8 5L11 3V5L8 7L5 5ZM9 8H11V10H9Z'],
+  Gear: [
+    '#e0ecf5',
+    'M6 0H10V2L12 3L14 2L16 5L14 7V9L16 11L14 14L12 13L10 14V16H6V14L4 13L2 14L0 11L2 9V7L0 5L2 2L4 3L6 2ZM5 6V10H6V11H10V10H11V6H10V5H6V6Z',
+    'M7 0H9V2H7Z',
+  ],
   Reel: [
     '#ffb859',
     'M1 2h14v12H1zM3 3h2v2H3zM7 3h2v2H7zM11 3h2v2h-2zM3 11h2v2H3zM7 11h2v2H7zM11 11h2v2h-2z',

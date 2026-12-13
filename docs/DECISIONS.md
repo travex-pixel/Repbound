@@ -142,3 +142,9 @@ from the ledger.
 that workout with current rules and the current outfit. A replay has no write callback, and an
 edit or deletion can change which workout was first. Sample looks on the welcome screen use a
 separate illustration function with no access to persistence. Classic and save formats are unchanged.
+
+**D26 — Athlete navigation and wardrobe.** Home, Train and Me share the same local save.
+History and memories belong to Me. Settings are available via the gear. A workout in progress
+can be resumed from Home. Outfit previews stay local until Save changes. Optional equipment
+fields travel with the existing appearance in backups. Neither the outfit nor replays grant
+training credit. The previous stud and wristband values remain readable.

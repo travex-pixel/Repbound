@@ -1,0 +1,120 @@
+import type { TrainingWear } from '../../core/types';
+import { paintTools, type Brush } from './landscape';
+import { disk } from './actions';
+
+const ink = '#12142a',
+  steel = '#455375',
+  ice = '#91f6eb',
+  white = '#fff3d0';
+export function headgear(g: Brush, w: TrainingWear, c: string, rear: boolean) {
+  const { rect: r, poly: p } = paintTools(g, 2);
+  if (w.headwear === 'band') {
+    r(ink, -10, 10, 20, 5);
+    r(c, -10, 10.5, 20, 3.5);
+    r(white, -10, 11, 20, 0.5);
+    r(ink, -2, 12, 4, 1);
+  } else if (w.headwear === 'cap') {
+    p(ink, -11, 12, -11, 6, -7, 2, 5, 1, 10, 5, 11, 13);
+    p(steel, -10, 11, -10, 6, -6, 3, 4, 2, 9, 6, 10, 11);
+    p('#7585ae', -9, 8, -7, 4, 2, 2, -2, 4, -5, 6);
+    r(ink, -10, 10, 20, 3);
+    r(c, -10, 10, 20, 1);
+    if (!rear) {
+      p(ink, -7, 11, 10, 10, 16, 13, 15, 14, 0, 13);
+      r(c, 0, 11, 11, 1);
+      r(white, 1, 5, 2, 3);
+      r(white, 3, 7, 2, 1);
+    } else r(white, -3, 10, 6, 1);
+  }
+  if (w.headset) {
+    p(
+      ink,
+      -13,
+      18,
+      -13,
+      9,
+      -10,
+      4,
+      -6,
+      1,
+      6,
+      1,
+      11,
+      5,
+      13,
+      9,
+      13,
+      18,
+      10,
+      18,
+      10,
+      9,
+      6,
+      4,
+      -6,
+      4,
+      -10,
+      9,
+      -10,
+      18
+    );
+    r(ice, -5, 3, 10, 1);
+    p('#609993', -12, 14, -12, 8, -7, 3, -5, 3, -11, 9, -11, 14);
+    p('#609993', 12, 14, 12, 8, 7, 3, 5, 3, 11, 9, 11, 14);
+    for (const x of [-11, 11]) {
+      disk(g, ink, x, 17, 4);
+      disk(g, steel, x, 17, 3);
+      r(ice, x - 1, 15, 2, 4);
+      r(white, x - 1, 15, 2);
+    }
+  }
+  if (w.shades && !rear) {
+    r(ink, -10, 15, 20, 2);
+    for (const x of [-8, 1]) {
+      p(ink, x, 15, x + 7, 15, x + 6, 20, x + 1, 20);
+      r('#23718b', x + 1, 16, 5, 2);
+      r(ice, x + 1, 16, 5);
+      r(white, x + 2, 16, 1, 2);
+    }
+  }
+  if (w.stud || w.band === 2) r(white, 9, 20, 1.5, 1.5);
+}
+export function wrist(g: Brush, w: TrainingWear, x: number, y: number, near: boolean, c: string) {
+  const { rect: r } = paintTools(g);
+  if (w.band === 1) {
+    r(ink, x - 3, y - 2, 7, 5);
+    r(c, x - 3, y - 1, 7, 3);
+    r(white, x - 2, y, 4);
+  }
+  if (w.watch && near) {
+    r(ink, x - 4, y - 2, 8, 5);
+    r(steel, x - 3, y - 3, 6, 6);
+    r(ink, x - 2, y - 2, 4, 4);
+    r(ice, x - 1, y - 1, 2, 2);
+  }
+}
+export function footwear(g: Brush, w: TrainingWear, x: number, y: number, kx: number, ky: number, c: string) {
+  const { rect: r } = paintTools(g);
+  if (w.sleeves) {
+    r(ink, kx - 5, ky - 4, 10, 9);
+    r(steel, kx - 4, ky - 3, 8, 7);
+    r(c, kx - 4, ky - 3, 8, 1);
+    r(ink, kx - 4, ky + 1, 8, 1);
+  }
+  if (w.socks) {
+    r(white, x - 3, y - 8, 6, 8);
+    r(c, x - 3, y - 7, 6);
+    r(c, x - 3, y - 5, 6);
+  }
+  if (w.shoeStyle === 1) {
+    r(ink, x - 4, y - 3, 8, 6);
+    r(c, x - 3, y - 2, 6, 5);
+    r(white, x - 2, y, 5);
+    r(white, x - 2, y + 2, 5);
+  }
+  if (w.shoeStyle === 2) {
+    r(ink, x - 4, y + 3, 7, 4);
+    r(c, x - 3, y + 4, 6, 2);
+    r(white, x - 2, y, 3, 4);
+  }
+}

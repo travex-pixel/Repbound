@@ -355,7 +355,9 @@ export function Log({
       <button className="rb-main" data-sfx="none" aria-label={editing ? 'Save correction' : 'Save workout'}>
         {editing
           ? 'Save correction'
-          : 'Save workout' + (Number(duration) > 0 ? ' · ' + Number(duration) + ' min' : '')}
+          : Number(duration) > 0
+            ? 'Save · ' + Number(duration) + ' min'
+            : 'Save workout'}
       </button>
     </form>
   );

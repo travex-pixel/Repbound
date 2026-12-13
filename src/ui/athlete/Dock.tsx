@@ -1,10 +1,8 @@
 import { Insignia } from './Insignia';
 const tabs = [
-  ['home', 'Hearth', 'Camp'],
+  ['home', 'Home', 'Camp'],
   ['log', 'Train', 'Strength'],
   ['mirror', 'Me', 'Athlete'],
-  ['history', 'Journey', 'Trophy'],
-  ['settings', 'Profile', 'Tuning'],
 ] as const;
 type Tab = (typeof tabs)[number][0];
 export function Dock({

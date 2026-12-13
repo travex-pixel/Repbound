@@ -140,9 +140,14 @@ export function Activities({
           : catalogue;
   return (
     <div className="rb-stack rb-picker">
-      <button className="rb-gym-launch" aria-label={resume ? 'Resume gym' : 'Gym mode'} onClick={gym}>
-        {resume ? 'Resume gym' : 'Gym mode'} <span>Sets & routines ›</span>
+      <button
+        className="rb-gym-launch"
+        aria-label={resume ? 'Resume workout' : 'Start a gym workout'}
+        onClick={gym}
+      >
+        {resume ? 'Resume workout' : 'Start a gym workout'} <span>Sets & routines ›</span>
       </button>
+      <h2>Log an activity</h2>
       <div className="rb-choice rb-tabs">
         {['All', 'Recent', 'Favourites', 'Sports'].map((x) => (
           <button
@@ -190,7 +195,7 @@ export function Activities({
       )}
       {picked ? (
         <div className="rb-choice">
-          <button className="rb-main" onClick={() => load(picked)}>
+          <button className="train-repeat" onClick={() => load(picked)}>
             {picked.name} · {picked.minutes} min
           </button>
           {plans.length > 1 && (
@@ -201,7 +206,7 @@ export function Activities({
         </div>
       ) : (
         latest?.source.kind === 'manual' && (
-          <button className="rb-main" onClick={() => repeat(latest)}>
+          <button className="train-repeat" onClick={() => repeat(latest)}>
             Repeat {sportOf(latest)} · {latest.durationMin} min
           </button>
         )

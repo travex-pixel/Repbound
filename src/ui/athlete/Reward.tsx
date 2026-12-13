@@ -8,7 +8,7 @@ import { Stage } from './Stage';
 import { focus, sportOf } from './model';
 import { type Move, moves } from './director';
 import { family, nameOf, summary } from './gym';
-import { earned, milestones } from './training';
+import { contribution, reason, milestones } from './training';
 import { play } from '../hooks';
 import { sfx } from '../../audio/sfx';
 
@@ -63,13 +63,17 @@ export function Reward({
   const stageLabel =
     current === 'proud'
       ? 'Set complete'
-      : exercises?.length
-        ? [...new Set(exercises.map((x) => nameOf(x.exerciseId)))].length === 1
-          ? nameOf(exercises[0].exerciseId)
-          : 'Combined sets'
-        : session.targets && current
-          ? labels[session.targets.find((g) => actions[g] === current) ?? 'arms']
-          : sportOf(session);
+      : current === 'bench'
+        ? 'Chest press'
+        : current === 'incline'
+          ? 'Incline press'
+          : exercises?.length
+            ? [...new Set(exercises.map((x) => nameOf(x.exerciseId)))].length === 1
+              ? nameOf(exercises[0].exerciseId)
+              : 'Combined sets'
+            : session.targets && current
+              ? labels[session.targets.find((g) => actions[g] === current) ?? 'arms']
+              : sportOf(session);
 
   const [saved, markSaved] = useState(false);
   const [done, finish] = useState(!motion);
@@ -115,8 +119,12 @@ export function Reward({
       </div>
       <div className="rb-name">
         <h2>
-          {session.exercises?.length && session.title && session.title.length <= 14 ? session.title : sport} ·{' '}
-          {session.durationMin} min
+          {session.targets?.length && session.targets.length <= 2
+            ? session.targets.map((k, i) => (i ? labels[k].toLowerCase() : labels[k])).join(' & ')
+            : session.exercises?.length && session.title && session.title.length <= 14
+              ? session.title
+              : sport}{' '}
+          · {session.durationMin} min
         </h2>
         {motion && (
           <button
@@ -153,7 +161,7 @@ export function Reward({
         <div className="rb-impact" role="status">
           <small>
             {session.distanceKm != null ? session.distanceKm + ' KM · ' : ''}
-            {memory ? 'IN MEMORIES' : 'SAVED ON DEVICE'}
+            {memory ? 'Memory saved' : 'Workout saved'}
           </small>
           {memory && (
             <div className="engraving">
@@ -161,7 +169,11 @@ export function Reward({
               {memory}
             </div>
           )}
-          <h3>{earned(session, credit)} </h3>
+          <h3>
+            {credit?.effort
+              ? contribution[sport] + ' +' + Math.round(credit.effort) + ' pts'
+              : reason(credit)}
+          </h3>
           {!memory && previous !== undefined && (
             <div className="previous">
               {previous
@@ -179,7 +191,7 @@ export function Reward({
                   animationDelay: 0.18 + i * 0.12 + 's',
                 }}
               >
-                {labels[name]} {credit?.effort ? '+' + Number((shares[name] * credit.effort).toFixed(1)) : ''}
+                {labels[name]}
               </span>
             ))}
           </div>
@@ -208,9 +220,9 @@ export function Reward({
             {saved ? 'In routines' : 'Save routine'}
           </button>
         )}
-        <button onClick={progress}>See my progress</button>
+        <button onClick={progress}>Progress</button>
         <button className="rb-main" onClick={home}>
-          Return to Hearth
+          Done
         </button>
       </div>
     </div>

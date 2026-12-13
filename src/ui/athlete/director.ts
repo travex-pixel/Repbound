@@ -18,6 +18,7 @@ export const moves = {
 export type Move =
   | 'pickup'
   | 'bench'
+  | 'incline'
   | 'press'
   | 'row'
   | 'pull'
@@ -53,7 +54,7 @@ export function direct(
   if (c.kind === 'preview') return pose('act', c.move, motion ? (t % 2400) / 75 : 14);
   if (c.kind === 'reward') {
     const sequence = c.montage?.length ? c.montage : [c.move];
-    const length = sequence.length === 1 ? 2400 : sequence.length * 1210;
+    const length = sequence.length === 1 ? 2400 : sequence.length * 1120;
     if (!motion || t >= length + 1460) return pose('cheer', 'proud', 3, 0, true);
     if (t < 320) return pose('ready', 'idle', t / 80);
     if (t < 320 + length) {
@@ -101,7 +102,11 @@ export function routeFrame(route: Route, t: number, motion = true) {
   const pickup = ['curl', 'drink', 'shoot', 'sleep', 'paddle', 'smash', 'serve'].includes(move);
   const delay = pickup ? 360 : move === 'run' ? 420 : 0;
   if (local < delay)
-    return sample('ready', move === 'run' ? 'stretch' : move === 'sleep' ? 'squat' : 'pickup', (32 * local) / delay);
+    return sample(
+      'ready',
+      move === 'run' ? 'stretch' : move === 'sleep' ? 'squat' : 'pickup',
+      (32 * local) / delay
+    );
   const act = local - delay;
   const length = move === 'shoot' ? 1740 : move === 'sleep' ? 1800 : move === 'run' ? 1600 : 2240;
   if (act < length) {

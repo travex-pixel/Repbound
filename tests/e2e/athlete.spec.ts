@@ -101,7 +101,10 @@ test('@critical a fresh browser restores history, rejects junk and can undo a re
   }
 });
 
-test('the installed athlete shell logs offline and reopens a confirmed workout', async ({ page, context }) => {
+test('the installed athlete shell logs offline and reopens a confirmed workout', async ({
+  page,
+  context,
+}) => {
   test.skip(!!process.env.E2E_DEV, 'Service worker needs the production build.');
   await create(page);
   await page.evaluate(async () => {
@@ -201,11 +204,14 @@ test('the opt-in diary exports events without the athlete name and can be erased
   await expect(page.getByLabel('Keep a local diary')).not.toBeChecked();
 });
 
-test('camp actions cannot stack, long runs need confirmation and replay never logs twice', async ({ page }) => {
+test('camp actions cannot stack, long runs need confirmation and replay never logs twice', async ({
+  page,
+}) => {
   await create(page);
   await button(page, 'Dumbbell').click();
   await button(page, 'Rest').click();
-  await expect(page.locator('[data-move=curl]')).toHaveCount(1);
+  await expect(page.locator('[data-move=curl]')).toHaveCount(0);
+  await expect(page.locator('[data-move=sit]')).toHaveCount(1);
   await button(page, 'Train').click();
   await button(page, 'Run').click();
   await expect(page.locator('[data-move=run]')).toHaveCount(1);
@@ -239,7 +245,8 @@ test('the core game fits short and tall viewports, with creation and navigation 
     ]) {
       await page.setViewportSize({ width, height });
       await page.evaluate(
-        () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+        () =>
+          new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
       );
       const result = await page.locator('.rb-page').evaluate((el) => {
         const root = document.documentElement;
@@ -327,7 +334,9 @@ test('two athlete tabs cannot overwrite one another', async ({ page, context }) 
   await second.close();
 });
 
-test('Gym keeps interrupted sets, corrections and routines separate from actual training', async ({ page }) => {
+test('Gym keeps interrupted sets, corrections and routines separate from actual training', async ({
+  page,
+}) => {
   test.setTimeout(90000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await create(page);
@@ -432,18 +441,33 @@ test('a favourite remembers duration, repeat is editable and deletion recalculat
   await expect(button(page, 'Repeat Basketball · 60 min')).toBeVisible();
 });
 
-test('split, contrasting session and Me survive a real reload',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'})
- await create(page)
- const tap=(name:string)=>button(page,name).click()
- for(const [split,duration] of [['Chest & triceps','45'],['Legs','60']]){
- await tap('Train');await tap('Strength');await tap(split);await tap(duration);await tap('Save workout')
- await expect(button(page,'Return to Hearth')).toBeVisible()
- await page.reload()
- await tap('Repeat Strength · '+duration+' min')
- await expect(button(page,split)).toHaveAttribute('aria-pressed','true')
- }
- await tap('Me');await tap('Rear');await tap('Flex')
- await expect(page.getByRole('img',{name:'Rear view'})).toBeVisible()
- await tap('Timeline');await expect(page.getByLabel('Earlier session')).toHaveAttribute('max','1')
-})
+test('split, contrasting session and Me survive a real reload', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await create(page);
+  const tap = (name: string) => button(page, name).click();
+  for (const [split, duration] of [
+    ['Chest & triceps', '45'],
+    ['Legs', '60'],
+  ]) {
+    await tap('Train');
+    await tap('Strength');
+    await tap(split);
+    await tap(duration);
+    await tap('Save workout');
+    await expect(button(page, 'Return to Hearth')).toBeVisible();
+    await page.reload();
+    await tap('Repeat Strength · ' + duration + ' min');
+    await expect(button(page, split)).toHaveAttribute('aria-pressed', 'true');
+  }
+  await tap('Me');
+  await tap('Rear');
+  await tap('Flex');
+  await expect(page.getByRole('img', { name: 'Rear view' })).toBeVisible();
+  await tap('Timeline');
+  await expect(page.getByLabel('Earlier session')).toHaveAttribute('max', '1');
+  await tap('Journey');
+  await tap('Weekly recap');
+  await expect(page.getByText('Strength ×2')).toBeVisible();
+  await tap('Set weekly goal');
+  await expect(button(page, '1 / 1 days · Change')).toBeVisible();
+});

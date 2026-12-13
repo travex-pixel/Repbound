@@ -3,7 +3,17 @@ import type { HeroAppearance, Morphology } from '../../core/types';
 import { landscape, paintTools } from '../../render/athlete/landscape';
 import { hoop, ball, bottle, disk, racket, travel, weight } from '../../render/athlete/actions';
 import { portrait } from '../../render/athlete/portrait';
-import { type Route, routeFrame, aim, points, direct, greeting, moves, type Cue, type Move } from './director';
+import {
+  type Route,
+  routeFrame,
+  aim,
+  points,
+  direct,
+  greeting,
+  moves,
+  type Cue,
+  type Move,
+} from './director';
 import type { Sport } from './model';
 import { play } from '../hooks';
 
@@ -18,6 +28,7 @@ interface StageProps extends Actor {
   move: Move;
   offset?: number;
   flags?: number;
+  souvenirs?: number;
   night?: boolean;
   equipment?: Move;
   onBeat?: (beat: string) => void;
@@ -26,7 +37,7 @@ interface StageProps extends Actor {
 const ink = '#11182c',
   gold = '#ffad55',
   mint = '#8bf4dd';
-function background(flags: number, night: boolean, camp: boolean) {
+function background(flags: number, night: boolean, camp: boolean, souvenirs: number) {
   const layer = document.createElement('canvas');
   layer.width = 240;
   layer.height = 170;
@@ -46,6 +57,31 @@ function background(flags: number, night: boolean, camp: boolean) {
     r('#ffe2a8', x, 95 + (i % 4), 2);
   }
   if (!camp) return layer;
+  // Three sessions of a discipline put a keepsake in the camp.
+  if (souvenirs & 1) {
+    for (const x of [14, 23, 32]) {
+      disk(ctx, ink, x, 125, 8);
+      disk(ctx, x === 23 ? gold : mint, x, 125, 6);
+      disk(ctx, ink, x, 125, 4);
+      r('#e6ece4', x - 1, 124, 3, 3);
+    }
+    r(ink, 5, 133, 36, 3);
+  }
+  if (souvenirs & 2) {
+    for (const x of [36, 45]) {
+      p(ink, x - 5, 58, x + 5, 58, x, 72);
+      p(x === 36 ? mint : '#ff7353', x - 3, 59, x + 3, 59, x, 70);
+      disk(ctx, ink, x, 72, 5);
+      disk(ctx, gold, x, 72, 4);
+      r('#fff6d2', x - 2, 70, 3, 2);
+    }
+  }
+  if (souvenirs & 4) {
+    p(ink, 198, 98, 218, 98, 218, 119, 208, 113, 198, 119);
+    p('#cd483a', 200, 99, 216, 99, 216, 115, 208, 111, 200, 115);
+    r('#fff5d7', 204, 101, 8, 2);
+    r('#fff5d7', 209, 103, 2, 6);
+  }
   r(ink, 193, 75, 3, 61);
   r('#b5836b', 194, 77, 1, 56);
   r(gold, 192, 74, 5, 4);
@@ -97,6 +133,7 @@ export function Stage({
   onAction,
   offset = 0,
   flags = 0,
+  souvenirs = 0,
   night = false,
   equipment,
   onBeat,
@@ -106,8 +143,8 @@ export function Stage({
   const bg = useRef<HTMLCanvasElement | null>(null);
   const [phase, setPhase] = useState('');
   useEffect(() => {
-    bg.current = background(flags, night, kind === 'camp');
-  }, [flags, night, kind]);
+    bg.current = background(flags, night, kind === 'camp', souvenirs);
+  }, [flags, night, kind, souvenirs]);
   useEffect(() => {
     const el = ref.current!,
       g = el.getContext('2d')!;
@@ -172,6 +209,8 @@ export function Stage({
           r('#fff7bd', 202, 82, 10, 1);
         }
 
+        for (let ring = 3; ring > 0; ring--)
+          disk(g, night ? '#ff95251c' : '#ffad540b', 215, 141, ring * 9 + (tick % 3));
         // Low fire on a stone ring
         for (let i = 0; i < 8; i++) r('#353042', 201 + i * 4, 146 + (i % 2) * 2, 5, 5);
         for (let i = 0; i < 5; i++) {
@@ -227,9 +266,11 @@ export function Stage({
             : 1.12
           : burst
             ? 1.14 + Math.sin(Math.min(1, shot.frame / 7) * Math.PI) * 0.07
-            : shot.beat === 'ready'
-              ? 0.95
-              : 1;
+            : shot.beat === 'cheer'
+              ? 1.21
+              : shot.beat === 'ready'
+                ? 0.95
+                : 1;
       if (burst) {
         for (let i = 0; i < 15; i++) {
           const a = (i * Math.PI) / 14;
@@ -245,10 +286,22 @@ export function Stage({
         paint.globalCompositeOperation = 'source-in';
         paint.fillStyle = '#ffe476';
         if (focus) {
+          paint.beginPath();
           for (const part of focus.split(' + ')) {
-            const y = /thighs|glutes/.test(part) ? 102 : part === 'calves' ? 125 : part === 'core' ? 87 : 70;
-            paint.fillRect(0, y, 240, 22);
+            if (part === 'arms' || part === 'forearms') {
+              for (const side of [-1, 1])
+                paint.rect(120 + side * 15, part === 'arms' ? 72 : 57, side * 22, 16);
+              continue;
+            }
+            if (part === 'shoulders') {
+              for (const side of [-1, 1]) paint.rect(120 + side * 9, 74, side * 13, 10);
+              continue;
+            }
+            const y =
+              ({ thighs: 112, glutes: 101, calves: 126, core: 90 } as Record<string, number>)[part] ?? 77;
+            paint.rect(100, y, 40, part === 'core' || part === 'glutes' ? 11 : 14);
           }
+          paint.fill();
         } else paint.fillRect(0, 0, 240, 170);
         paint.restore();
         g.save();
@@ -363,6 +416,7 @@ export function Camp({
   morph,
   motion,
   flags,
+  souvenirs,
   last,
   onFlag,
   onRest,
@@ -370,6 +424,7 @@ export function Camp({
   saveBest,
 }: Actor & {
   flags: number;
+  souvenirs: number;
   last?: Sport;
   onFlag: () => void;
   onRest: () => void;
@@ -444,7 +499,7 @@ export function Camp({
     return () => clearTimeout(timer);
   }, [motion, spot, round, route]);
   function interact(i: number) {
-    if (round || (!isAmbient && spot >= 0 && spot !== 10)) return;
+    if (round || (!isAmbient && spot === i)) return;
     const x = xNow.current;
     const move = i === 0 ? greeting(count.current++, last) : spots[i][3];
     if (i === 5 || i === 1 || i === 0) onRest();
@@ -488,6 +543,7 @@ export function Camp({
         track={position}
         move={route.move}
         flags={flags}
+        souvenirs={souvenirs}
         equipment={moves[sport]}
         night={night}
         look={look}
@@ -503,7 +559,10 @@ export function Camp({
             aria-hidden="true"
             onClick={(e) => {
               const box = e.currentTarget.getBoundingClientRect();
-              const to = Math.max(-75, Math.min(54, Math.round(((e.clientX - box.left) * 240) / box.width - 120)));
+              const to = Math.max(
+                -75,
+                Math.min(54, Math.round(((e.clientX - box.left) * 240) / box.width - 120))
+              );
               choose(10);
               auto(false);
               send({ from: xNow.current, to, move: 'walk', hold: true });
@@ -524,7 +583,12 @@ export function Camp({
                   e.preventDefault();
                   choose(10);
                   auto(false);
-                  send({ from: xNow.current, to: e.key === 'ArrowLeft' ? -52 : 48, move: 'walk', hold: true });
+                  send({
+                    from: xNow.current,
+                    to: e.key === 'ArrowLeft' ? -52 : 48,
+                    move: 'walk',
+                    hold: true,
+                  });
                 }
               }}
             />

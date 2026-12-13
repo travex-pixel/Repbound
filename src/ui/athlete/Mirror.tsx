@@ -58,21 +58,29 @@ interface Props {
   history: ReturnType<typeof timeline>;
   hero: Hero;
 }
-export function Mirror({ statsFirst,wardrobe, ...props }: Props & { statsFirst: boolean;wardrobe?:()=>void }) {
+export function Mirror({
+  statsFirst,
+  wardrobe,
+  ...props
+}: Props & { statsFirst: boolean; wardrobe?: () => void }) {
   const [page, select] = useState(statsFirst ? 'Stats' : 'Physique');
   return (
     <>
       <div className="rb-choice rb-tabs">
-        {['Physique', 'Stats', 'Timeline','Records',...(wardrobe?['Outfit']:[])].map((x) => (
-          <button key={x} onClick={() => x==='Outfit'?wardrobe?.():select(x)} aria-pressed={page === x}>
+        {['Physique', 'Stats', 'Timeline', 'Records', ...(wardrobe ? ['Outfit'] : [])].map((x) => (
+          <button
+            key={x}
+            onClick={() => (x === 'Outfit' ? wardrobe?.() : select(x))}
+            aria-pressed={page === x}
+          >
             {x}
           </button>
         ))}
       </div>
       {page === 'Physique' ? (
         <Body {...props} />
-      ) : page === 'Stats'||page==='Records' ? (
-        <Scores records={page==="Records"} history={props.history} />
+      ) : page === 'Stats' || page === 'Records' ? (
+        <Scores records={page === 'Records'} history={props.history} />
       ) : (
         <Timeline {...props} />
       )}
@@ -87,6 +95,8 @@ function Timeline({ rt, history, hero }: Props) {
   const [message, setMessage] = useState('');
   const ref = useRef<HTMLCanvasElement>(null);
   const before = useMemo(() => computeProgress(history.rows.slice(0, step)).morphology, [history, step]);
+  const months = history.rows.map((w) => w.performedAt.slice(0, 7));
+  const nextMonth = months.findIndex((m, i) => i >= step && i < months.length - 1 && months[i + 1] !== m);
   const title = step ? 'SESSION ' + step : 'START';
   const today = history.now.morphology;
   useEffect(() => {
@@ -110,7 +120,8 @@ function Timeline({ rt, history, hero }: Props) {
       record(rt, 'share_exported');
       setMessage('Card passed to the share sheet.');
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') setMessage('Sharing unavailable here. Download your card instead.');
+      if ((e as Error).name !== 'AbortError')
+        setMessage('Sharing unavailable here. Download your card instead.');
     }
   }
   return (
@@ -126,15 +137,17 @@ function Timeline({ rt, history, hero }: Props) {
             ))}
           </div>
           {history.moments.length > 1 && (
-            <label>
-              {step
-                ? 'Session ' + step + ' · ' + history.rows[step - 1].performedAt.slice(0, 10)
-                : 'Before my first workout'}
-              <button onClick={()=>{
-                const months=history.rows.map(w=>w.performedAt.slice(0,7))
-                const steps=[0,...months.flatMap((m,i)=>i<months.length-1&&months[i+1]!==m?[i+1]:[])]
-                setStep(steps.find(n=>n>step)??0)
-              }}>Next month / reset</button>
+            <div>
+              <p>
+                {step
+                  ? 'Session ' + step + ' · ' + history.rows[step - 1].performedAt.slice(0, 10)
+                  : 'Before my first workout'}
+              </p>
+              {(nextMonth >= 0 || step > 0) && (
+                <button onClick={() => setStep(nextMonth + 1)}>
+                  {nextMonth >= 0 ? 'End of ' + months[nextMonth] : 'Reset comparison'}
+                </button>
+              )}
               <input
                 type="range"
                 aria-label="Earlier session"
@@ -144,7 +157,7 @@ function Timeline({ rt, history, hero }: Props) {
                 value={step}
                 onChange={(e) => setStep(Number(e.target.value))}
               />
-            </label>
+            </div>
           )}
           <p>Same pose and outfit. Your training redrawn with today’s rules.</p>
           {history.rows.length ? (

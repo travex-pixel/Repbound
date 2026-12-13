@@ -10,7 +10,7 @@ export interface Plan {
   star?: boolean;
 }
 export const bookKey = 'repbound:athlete:splits';
-export function readPlans(storage: GameRuntime['storage']): Plan[] | null {
+export function readPlans(storage: Pick<GameRuntime['storage'], 'getItem'>): Plan[] | null {
   const saved = storage.getItem(bookKey);
   if (saved !== null) {
     try {

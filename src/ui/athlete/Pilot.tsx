@@ -1,4 +1,5 @@
 'use client';
+import { Insignia } from './Insignia';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { bootRuntime, requestPersistence, type GameRuntime } from '../../state/boot';
 import type { Workout } from '../../core/types';
@@ -23,6 +24,7 @@ import { Activities } from './Activities';
 import { earned, milestones, training } from './training';
 import type { Sport } from './model';
 import { Dock } from './Dock';
+import { Goals, aspiration } from './Ambition';
 import { Gym } from './Gym';
 import { begin, draftKey, readDraft, favKey, nameOf, type Draft } from './gym';
 import { choices } from './model';
@@ -177,6 +179,30 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [system, setSystem] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const settings = save?.settings;
   const motion = settings?.reducedMotion === 'off' || (!system && settings?.reducedMotion !== 'on');
+  const goalKey = 'repbound:athlete:goal';
+  const [goal, goalSet] = useState(() => Number(storage.getItem(goalKey)) || 0);
+  const target = useMemo(() => aspiration(goal, rows, now), [goal, rows, now]);
+  const musicKey = 'repbound:athlete:music';
+  const [music, volume] = useState(() =>
+    Number(storage.getItem(musicKey) ?? (settings?.sound === false ? 0 : 0.16))
+  );
+  useEffect(() => {
+    sfx.setMusic(music);
+  }, [music]);
+  useEffect(() => {
+    const visibility = () => {
+      if (document.hidden) sfx.suspend();
+      else void sfx.resume();
+    };
+    const pause = () => sfx.suspend();
+    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('pagehide', pause);
+    return () => {
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('pagehide', pause);
+      sfx.setMusic(0);
+    };
+  }, []);
   const sound = useSyncExternalStore(sfx.subscribe, sfx.getState, () => 'unavailable');
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -404,7 +430,32 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               ← Back
             </button>
           ) : (
-            <small>{screen === 'intro' ? 'SEASON ZERO' : screen === 'home' ? 'LAKESIDE' : 'REPBOUND'}</small>
+            <small>
+              {screen === 'intro' ? (
+                'SEASON ZERO'
+              ) : screen === 'home' ? (
+                <button
+                  className="sig-audio"
+                  aria-pressed={music > 0}
+                  aria-label="Hearth music"
+                  disabled={readOnly || busy}
+                  onClick={() => {
+                    const n = music ? 0 : 0.16;
+                    run(
+                      () => storage.setItem(musicKey, String(n)),
+                      () => volume(n)
+                    );
+                  }}
+                >
+                  <svg viewBox="0 0 16 16" width="19" height="19" fill="currentColor" aria-hidden="true">
+                    <path d="M5 3H10V2H15V12H14V13H10V10H13V5H10V6H7V14H6V15H2V11H5Z" />
+                  </svg>
+                  {music ? 'Lakeside' : 'Music off'}
+                </button>
+              ) : (
+                'REPBOUND'
+              )}
+            </small>
           )}
         </header>
         <div ref={panel} className="rb-page">
@@ -492,9 +543,10 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     {current.name}
                   </h1>
                   <small>
-                    {cadence
-                      ? recentDays + ' / ' + cadence + ' DAYS · LAST 7'
-                      : achievement + ' ACTIVE ' + (achievement === 1 ? 'DAY' : 'DAYS')}
+                    {target ||
+                      (cadence
+                        ? recentDays + ' / ' + cadence + ' DAYS · LAST 7'
+                        : achievement + ' ACTIVE ' + (achievement === 1 ? 'DAY' : 'DAYS'))}
                   </small>
                 </div>
                 <Camp
@@ -525,7 +577,10 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   {scores.map(({ name, score }) => (
                     <span key={name}>
                       {name}
-                      <b>{score}</b>
+                      <b>
+                        <Insignia name={name} />
+                        {score}
+                      </b>
                       <i style={{ width: (score / (score + 120)) * 100 + '%' }} />
                     </span>
                   ))}
@@ -811,13 +866,57 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {screen === 'settings' && settings && (
               <>
-                {!readOnly && <button onClick={() => go('look')}>Edit look</button>}
+                {!readOnly && (
+                  <>
+                    <button onClick={() => go('look')}>Edit look</button>
+                    <Goals
+                      id={goal}
+                      choose={(i) =>
+                        run(
+                          () => storage.setItem(goalKey, String(i)),
+                          () => goalSet(i)
+                        )
+                      }
+                    />
+                  </>
+                )}
                 <button className="rb-main" onClick={() => go('backup')}>
                   Backup & restore
                 </button>
                 <p>Stored on this device only. Download a backup after training.</p>
                 {!readOnly && (
                   <div className="rb-box rb-stack">
+                    <div className="rb-choice">
+                      <button
+                        aria-label="Lakeside music"
+                        aria-pressed={music > 0}
+                        onClick={() => {
+                          const n = music ? 0 : 0.16;
+                          run(
+                            () => storage.setItem(musicKey, String(n)),
+                            () => volume(n)
+                          );
+                        }}
+                      >
+                        Lakeside · {music ? 'On' : 'Off'}
+                      </button>
+                      <input
+                        aria-label="Music volume"
+                        type="range"
+                        min="0"
+                        max="1"
+                        step=".01"
+                        value={music}
+                        onChange={(e) => {
+                          const n = Number(e.target.value);
+                          volume(n);
+                          storage.setItem(musicKey, String(n));
+                          void storage.flush().then(() => {
+                            if (storage.lastError) setError('Music preference could not be saved.');
+                          });
+                        }}
+                      />
+                    </div>
                     <label className="rb-check">
                       <input
                         type="checkbox"
@@ -829,7 +928,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                           )
                         }
                       />
-                      Sound · {sound}
+                      Effects · {sound}
                     </label>
                     {typeof navigator.vibrate === 'function' && (
                       <label className="rb-check">

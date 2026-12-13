@@ -48,3 +48,20 @@ it('partitions gym effort and never infers a specific muscle from a generic arm 
   }
   expect(computeProgress([w], { rulesVersion: 2 }).morphology.muscles?.detail).toBeUndefined();
 });
+
+import { readPlans, bookKey } from '../../src/ui/athlete/Splits';
+import { createMemoryStorage } from '../../src/core/save/store';
+
+it('keeps a prior pinned split until explicit replacement and protects unreadable plans', () => {
+  const storage = createMemoryStorage();
+  storage.setItem('repbound:athlete:split', 'chest|arms');
+  expect(readPlans(storage)).toEqual([
+    { name: 'Pinned split', keys: ['chest', 'arms'], minutes: 45, star: true },
+  ]);
+  expect(storage.getItem(bookKey)).toBeNull();
+  storage.setItem(bookKey, '[]');
+  expect(readPlans(storage)).toEqual([]);
+  storage.setItem(bookKey, 'broken');
+  expect(readPlans(storage)).toBeNull();
+  expect(storage.getItem(bookKey)).toBe('broken');
+});

@@ -30,6 +30,11 @@ export function Dock({
         >
           <svg aria-hidden="true" viewBox="0 0 16 16" width={24} height={24} shapeRendering="crispEdges">
             <path fillRule="evenodd" fill="currentColor" d={path} />
+            {tab === 'home' && <path fill="#ff863f" d="M6 14V10H7V8H8V10H10V14Z" />}
+            {tab === 'log' && <path fill="#7ddccd" d="M2 4H4V6H2ZM12 4H14V6H12ZM5 3H7V5H5ZM9 3H11V5H9Z" />}
+            {tab === 'history' && <path fill="#f2c76e" d="M10 3H13V10L11 8H10Z" />}
+            {tab === 'mirror' && <path fill="#76ddc4" d="M5 5H11V6H5ZM6 7H10V10H6Z" />}
+            {tab === 'settings' && <path fill="#ff9957" d="M5 9H11V10H5ZM6 10H10V11H6Z" />}
           </svg>
           {label}
         </button>

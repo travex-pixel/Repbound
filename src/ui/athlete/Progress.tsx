@@ -1,6 +1,7 @@
+import { Insignia } from './Insignia';
 import { useMemo, useState } from 'react';
 import { muscleMorphOf } from '../../core/character/physique';
-import { regionalShares } from '../../core/workouts/muscles';
+import { muscleShares, regionalShares } from '../../core/workouts/muscles';
 import { getExercise } from '../../core/workouts/catalog';
 import type { Hero } from '../../core/types';
 import { sportOf, timeline } from './model';
@@ -36,8 +37,10 @@ export function Body({ history, hero }: { history: History; hero: Hero }) {
     { ...muscleMorphOf(history.now.morphology).size, ...history.now.morphology.muscles?.detail }[key] ?? 0;
   const log = useMemo(() => {
     const effort = new Map(history.now.rewards.map((r) => [r.workoutId, r.effort]));
+    const share = (w: History['rows'][number]) =>
+      key === 'arms' || key === 'thighs' || key === 'back' ? muscleShares(w)[key] : regionalShares(w)[key];
     return history.rows
-      .map((w) => ({ w, points: (effort.get(w.id) ?? 0) * regionalShares(w)[key] }))
+      .map((w) => ({ w, points: (effort.get(w.id) ?? 0) * share(w) }))
       .filter((a) => a.points > 0);
   }, [history, key]);
   const last = log.at(-1);
@@ -115,7 +118,98 @@ function cycle(g: Target, d: number) {
   const keys = Object.keys(labels) as Target[];
   return keys[(keys.indexOf(g) + d + keys.length) % keys.length];
 }
-export function Scores({ history, records }: { history: History; records?: boolean }) {
+export function Records({ history, hero }: { history: History; hero: Hero }) {
+  const [index, select] = useState(0);
+  const entries = useMemo(() => {
+    const marks = new Map<string, { value: number; unit: string; date: string; label: string }>();
+    // The first lift sets a baseline. Only subsequent improvements earn a PB cue.
+    for (const w of history.rows) {
+      for (const set of w.exercises ?? []) {
+        const id = set.exerciseId;
+        const best = history.now.personalBests[id];
+        if (best && set.loadKg === best && !marks.has(id)) {
+          marks.set(id, {
+            value: best,
+            unit: 'kg',
+            date: w.performedAt.slice(0, 10),
+            label: getExercise(id)?.name ?? id,
+          });
+        }
+      }
+      const sport = sportOf(w);
+      if (w.distanceKm && w.distanceKm > (marks.get(sport)?.value ?? 0)) {
+        marks.set(sport, {
+          value: w.distanceKm,
+          unit: 'km',
+          date: w.performedAt.slice(0, 10),
+          label: 'Longest ' + sport.toLowerCase(),
+        });
+      }
+    }
+    return Array.from(marks.values()).sort((a, b) => b.date.localeCompare(a.date));
+  }, [history]);
+  const mark = entries[index % entries.length];
+  return (
+    <div className="rb-stack rb-scores sig-records">
+      <div className="sig-medal">
+        <Picture
+          studio
+          look={hero.appearance}
+          morph={history.now.morphology}
+          motion
+          action={mark ? 'proud' : 'wave'}
+          label="Your athlete in the record room"
+        />
+        <div aria-live="polite">
+          <small>
+            <Insignia name="Trophy" />
+            Recorded bests
+          </small>
+          <h3>{mark?.label ?? 'Your first mark'}</h3>
+          {mark ? (
+            <>
+              <strong>
+                {mark.value} {mark.unit}
+              </strong>
+              <p>{mark.date}</p>
+            </>
+          ) : (
+            <p>Record a lift or distance to put it here.</p>
+          )}
+        </div>
+      </div>
+      {entries.length > 1 ? (
+        <div className="rb-choice rb-cycle">
+          <button
+            aria-label="Previous best"
+            onClick={() => select((index + entries.length - 1) % entries.length)}
+          >
+            ‹
+          </button>
+          <div>
+            {index + 1} / {entries.length} records
+          </div>
+          <button aria-label="Next best" onClick={() => select((index + 1) % entries.length)}>
+            ›
+          </button>
+        </div>
+      ) : null}
+      <div className="rb-impact">
+        <small>In your journal</small>
+        <h3>
+          {history.rows.length} {history.rows.length === 1 ? 'session' : 'sessions'} ·{' '}
+          {Math.round(history.now.totals.minutes)} min
+        </h3>
+        <p>
+          {mark
+            ? 'Heaviest recorded lifts and longest distances by activity.'
+            : 'Use Gym mode for weights or add a distance in Quick log.'}
+        </p>
+      </div>
+    </div>
+  );
+}
+export function Scores({ history }: { history: History }) {
   const [selected, pick] = useState(() =>
     history.latest
       ? ['Strength', 'Speed', 'Endurance', 'Skill'].indexOf(contribution[sportOf(history.latest)])
@@ -130,41 +224,39 @@ export function Scores({ history, records }: { history: History; records?: boole
   const longest = history.rows.filter((w) => w.distanceKm).sort((a, b) => b.distanceKm! - a.distanceKm!)[0];
   return (
     <div className="rb-stack rb-scores">
-      {!records && (
-        <>
-          <div className="rb-scoregrid">
-            {scores.map(({ name, score }, i) => (
-              <button key={name} onClick={() => pick(i)} aria-pressed={selected === i}>
-                <span>{name}</span>
-                <b>{score}</b>
-                <Meter value={score / (score + 120)} />
-              </button>
-            ))}
-          </div>
-          <div className="rb-impact" role="status">
-            <small>
-              {current.count} SESSION{current.count === 1 ? '' : 'S'} ·{' '}
-              {latest ? sportOf(latest) + ' +' + Math.round(credit?.effort ?? 0) + ' LAST' : 'NO POINTS YET'}
-            </small>
-            <p>
-              {(credit && reason(credit)) ||
-                current.sports.join(' · ') ||
-                [
-                  'Strength or bodyweight',
-                  'Sprint practice',
-                  'Run, walk, cycle or swim',
-                  'Sport or mobility',
-                ][selected]}
-            </p>
-          </div>
-          <p>
-            Game points reflect practice time and effort after daily and weekly limits. Check Journey for each
-            session.
-          </p>
-        </>
-      )}
+      <div className="rb-scoregrid">
+        {scores.map(({ name, score }, i) => (
+          <button key={name} onClick={() => pick(i)} aria-pressed={selected === i}>
+            <span>{name}</span>
+            <b>
+              <Insignia name={name} />
+              {score}
+            </b>
+            <Meter value={score / (score + 120)} />
+          </button>
+        ))}
+      </div>
+      <div className="rb-impact" role="status">
+        <small>
+          {current.count} SESSION{current.count === 1 ? '' : 'S'} ·{' '}
+          {latest ? sportOf(latest) + ' +' + Math.round(credit?.effort ?? 0) + ' LAST' : 'NO POINTS YET'}
+        </small>
+        <p>
+          {(credit && reason(credit)) ||
+            current.sports.join(' · ') ||
+            ['Strength or bodyweight', 'Sprint practice', 'Run, walk, cycle or swim', 'Sport or mobility'][
+              selected
+            ]}
+        </p>
+      </div>
+      <p>
+        Game points reflect practice time and effort after daily and weekly limits. Check Journey for each
+        session.
+      </p>
       <div>
-        <small>RECORDED BESTS</small>
+        <small>
+          <Insignia name="Trophy" /> RECORDED BESTS
+        </small>
         {lifts.length > 0 && (
           <button onClick={() => next(record + 1)}>
             {(record % lifts.length) + 1}/{lifts.length} ·{' '}

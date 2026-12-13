@@ -372,6 +372,11 @@ test('Gym keeps interrupted sets, corrections and routines separate from actual 
   await tap('Save workout');
   await expect(page.getByText('6 sets · 3,065 kg lifted')).toBeVisible();
   await tap('Save routine');
+  await tap('Me');
+  await tap('Records');
+  await expect(page.getByText('100 kg', { exact: true })).toBeVisible();
+  await tap('Next best');
+  await expect(page.getByText('50 kg', { exact: true })).toBeVisible();
   await tap('Journey');
   await tap('Full history');
   await tap('Correct');
@@ -470,4 +475,38 @@ test('split, contrasting session and Me survive a real reload', async ({ page })
   await expect(page.getByText('Strength ×2')).toBeVisible();
   await tap('Set weekly goal');
   await expect(button(page, '1 / 1 days · Change')).toBeVisible();
+});
+
+test('two named splits, independent music mute and a three-tap repeat survive reload', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await create(page);
+  const tap = (name: string) => button(page, name).click();
+  await tap('Hearth music');
+  await tap('Train');
+  await tap('Strength');
+  for (const [split, minutes, name] of [
+    ['Chest & triceps', '45', 'Push A'],
+    ['Legs', '60', 'Lower B'],
+  ]) {
+    await tap(split);
+    await tap(minutes);
+    await tap('My splits');
+    await page.getByLabel('Split name').fill(name);
+    await tap('Save split');
+    await expect(button(page, name + ' · ' + minutes + ' min')).toBeVisible();
+    await tap('Done');
+  }
+  await page.reload();
+  await expect(button(page, 'Hearth music')).toHaveAttribute('aria-pressed', 'false');
+  await tap('Train');
+  await tap('Push A · 45 min');
+  await expect(button(page, 'Chest & triceps')).toHaveAttribute('aria-pressed', 'true');
+  await tap('Save workout');
+  await expect(page.getByText('Strength · 45 min', { exact: true })).toBeVisible();
+  await tap('Train');
+  await tap('Strength');
+  await tap('My splits');
+  await tap('Lower B · 60 min');
+  await expect(button(page, 'Legs')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Minutes', { exact: true })).toHaveValue('60');
 });

@@ -153,6 +153,7 @@ export function Stage({
       last = performance.now(),
       previous = '',
       ended = false;
+    let ballFrame = -1;
     const { rect: r, poly: p } = paintTools(g);
     const sprite = document.createElement('canvas');
     sprite.width = 480;
@@ -169,6 +170,12 @@ export function Stage({
       const shot = route
         ? routeFrame(route, elapsed, motion)
         : direct({ kind, move, offset, montage }, elapsed, motion);
+      // Crossings, not equality, keep the sound in sync on slower phones.
+      if (motion && kind !== 'preview' && shot.move === 'shoot' && shot.beat === 'act') {
+        if ([3, 9].some((at) => ballFrame < at && shot.frame >= at)) play('bounce');
+        if (ballFrame < 29 && shot.frame >= 29 && !route?.miss) play('net');
+        ballFrame = shot.frame;
+      }
       const shift = route && shot.move === 'shoot' ? 24 : 0;
       track?.(shot.x + shift + travel(shot.move, shot.frame));
       if (el.dataset.action !== shot.move && shot.beat === 'act') onAction?.(shot.move);
@@ -255,7 +262,10 @@ export function Stage({
       const hidden = 'hidden' in shot && shot.hidden;
       if (shot.move !== 'swim' && !hidden) {
         const width = ['bench', 'pushup', 'brace'].includes(shot.move) ? 54 : 25;
-        r('#251f35aa', shadow - width, 148, width * 2, 5);
+        for (let j = -4; j <= 4; j++) {
+          const w = width * Math.sqrt(1 - (j / 5) ** 2);
+          r('#15183190', shadow - w, 151 + j, 2 * w, 1);
+        }
         r(ink, shadow - 19, 151, 38, 3);
       }
       paint.clearRect(0, 0, 240, 170);

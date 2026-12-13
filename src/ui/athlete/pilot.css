@@ -462,7 +462,7 @@
 .rb button:active:enabled {
   box-shadow: none;
 }
-.rb[data-motion='off'] button:active:enabled {
+.rb[data-motion='off'] button:not(.rb-hit):active:enabled {
   transform: none;
 }
 .rb .rb-choice {
@@ -1725,7 +1725,7 @@
     background-color 0.13s ease,
     box-shadow 0.13s ease;
 }
-.rb button:enabled:active {
+.rb button:not(.rb-hit):enabled:active {
   transform: translateY(2px) scale(0.97);
 }
 .rb .rb-main {
@@ -1882,4 +1882,104 @@
 }
 .rb .rb-splitlist .sig-split {
   width: 100%;
+}
+.rb .sig-audio {
+  color: var(--calm);
+  padding: 4px 9px;
+  background: #102031;
+  border: 1px solid #38516e;
+  font-size: 15px;
+  gap: 7px;
+}
+.rb .sig-goals {
+  background: #19293f;
+  padding: 6px 12px;
+  border-left: 3px solid var(--calm);
+}
+.rb .sig-goals summary {
+  cursor: pointer;
+  line-height: 44px;
+  font-weight: bold;
+}
+.rb .sig-goals .rb-parts button {
+  justify-content: center;
+  font-size: 16px;
+}
+.rb .rb-name small {
+  max-width: 56%;
+  text-align: right;
+}
+.rb .rb-timeline .rb-card {
+  max-height: clamp(154px, calc(100dvh - 466px), 440px);
+  object-fit: contain;
+}
+.rb .rb-choice input[aria-label='Music volume'] {
+  width: 46%;
+  min-width: 0;
+}
+.rb .rb-picker .rb-tiles button {
+  border-bottom: 3px solid #425774;
+}
+.rb .rb-dock button[aria-current='page']:before {
+  background: var(--glow);
+}
+
+.rb .sig-mark {
+  vertical-align: middle;
+  margin-right: 5px;
+  filter: drop-shadow(0 2px #070f1c);
+}
+.rb-scoreline b,
+.rb-scoregrid b {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rb-scoreline .sig-mark {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.rb .rb-pulses span {
+  background-image: linear-gradient(90deg, #63d4bd, #b8ffdd);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  padding-bottom: 6px;
+}
+.rb .rb-impact strong:has(.sig-mark) {
+  color: #f2c76e;
+}
+.rb .sig-mark {
+  display: inline-block;
+}
+.sig-medal {
+  display: grid;
+  grid-template-columns: 48% 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 15px 12px 0;
+  border-block: 2px solid #9b7048;
+  background: linear-gradient(115deg, #4b3026, #1d2941 62%, #121f32);
+}
+.sig-medal .rb-studio {
+  background: radial-gradient(ellipse, #d977446e, transparent 70%);
+}
+.sig-medal .rb-studio canvas {
+  width: min(100%, 23dvh);
+  height: auto;
+}
+.rb .sig-medal small {
+  color: #f2c76e;
+}
+.rb .sig-medal strong {
+  font: 500 clamp(24px, 4dvh, 36px) var(--font-pixel);
+  color: #fff0d5;
+}
+.sig-medal h3 {
+  margin-block: 9px;
+}
+.sig-medal p {
+  font-size: 16px;
+  color: #c5d4e8;
 }

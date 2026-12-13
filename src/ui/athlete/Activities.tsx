@@ -166,7 +166,7 @@ export function Activities({
       )}
       <div className="rb-tiles">
         {options.slice(page * 9, page * 9 + 9).map((sport) => (
-          <button key={sport} onClick={() => pick(sport)}>
+          <button data-sfx="equip" key={sport} onClick={() => pick(sport)}>
             <Badge sport={sport} />
             {sport}
           </button>

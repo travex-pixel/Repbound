@@ -15,6 +15,7 @@ Object.assign(window,{computeProgress,portrait})
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.on('console', (m) => console.log(m.text()));
   await page.addScriptTag({ content: code });
   const data = await page.evaluate(() => {
     const outputs = {},
@@ -28,10 +29,10 @@ try {
     sg.fillRect(0, 0, 390, 434);
     sg.imageSmoothingEnabled = false;
     for (const [f, frame] of ['male', 'female'].entries()) {
-      const board = canvas(1080, 2010),
+      const board = canvas(1080, 2990),
         ctx = board.getContext('2d');
       ctx.fillStyle = '#111c2d';
-      ctx.fillRect(0, 0, 1080, 2010);
+      ctx.fillRect(0, 0, 1080, 2990);
       ctx.font = 'bold 18px sans-serif';
       ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = '#ffad62';
@@ -43,14 +44,18 @@ try {
         30
       );
       for (const [i, title] of [
-        'Chest + arms',
-        'Back + arms',
+        'Chest + triceps',
+        'Back + biceps',
         'Shoulders + arms',
         'Lower body',
         'Powerlifting',
         'Running',
         'Court',
         'Hybrid',
+        'Biceps',
+        'Triceps',
+        'Quads',
+        'Posterior chain',
       ].entries()) {
         const rows = Array.from({ length: 200 }, (_, n) => {
           const date = new Date(Date.UTC(2024, 0, 1 + Math.floor((n * 7) / 3), 12)).toISOString();
@@ -64,10 +69,18 @@ try {
             rpe: 6 + (n % 3),
             source: { kind: 'manual' },
             targets: [
-              ['chest', 'arms'],
-              ['back', 'arms'],
-              ['shoulders', 'arms'],
-              ['thighs', 'glutes', 'calves'],
+              ['chest', 'triceps'],
+              ['upperBack', 'lats', 'biceps'],
+              ['shoulders', 'triceps', 'biceps'],
+              ['quads', 'hamstrings', 'glutes', 'calves'],
+              undefined,
+              undefined,
+              undefined,
+              undefined,
+              ['biceps'],
+              ['triceps'],
+              ['quads'],
+              ['hamstrings', 'glutes'],
             ][type],
             exercises:
               type === 4
@@ -84,18 +97,17 @@ try {
         ctx.fillStyle = '#88e4d3';
         ctx.fillText(title, 18, i * 245 + 60);
         for (const [col, n] of [0, 10, 30, 60, 100, 200].entries()) {
-          const c = canvas(80, 112),
+          const c = canvas(160, 224),
             g = c.getContext('2d');
-          window.portrait(
-            g,
-            { frame, hairStyle: 1, skinTone: 1, build: 0.5, hairColor: 0, eyeColor: 0, mark: 1 },
-            window.computeProgress(rows.slice(0, n)).morphology
-          );
-          const a = g.getImageData(0, 0, 80, 112).data.filter((_, i) => i % 4 === 3);
+          const look = { frame, hairStyle: 1, skinTone: 2, build: 0.5, hairColor: 0, eyeColor: 0, mark: 1 };
+          const morph = window.computeProgress(rows.slice(0, n)).morphology;
+          g.scale(2, 2);
+          window.portrait(g, look, morph, 'idle', 0, false, [1, 9, 11].includes(i));
+          const a = g.getImageData(0, 0, 160, 224).data.filter((_, i) => i % 4 === 3);
           base ??= a;
-          const area = (y, h) => a.slice(y * 80, (y + h) * 80).filter(Boolean).length;
+          const area = (y, h) => a.slice(y * 320, (y + h) * 320).filter(Boolean).length;
           const span = (y) => {
-            const line = a.slice(y * 80, y * 80 + 80);
+            const line = a.slice(y * 320, y * 320 + 160);
             return line.findLastIndex(Boolean) - line.findIndex(Boolean) + 1;
           };
           metrics.push(
@@ -113,11 +125,18 @@ try {
           );
           ctx.drawImage(c, 10 + 180 * col, 61 + 245 * i, 160, 224);
           if (i === 7 && n === 100)
-            for (const [j, h] of [64, 96, 128].entries()) {
+            for (const [j, h] of [112, 168, 224].entries()) {
               const sub = canvas(Math.round((h * 80) / 112), h),
                 z = sub.getContext('2d');
               z.imageSmoothingEnabled = false;
-              z.drawImage(c, 0, 0, sub.width, h);
+              z.scale(h / 112, h / 112);
+              const t = performance.now();
+              for (let tick = 0; tick < 80; tick++) {
+                z.clearRect(0, 0, 80, 112);
+                window.portrait(z, look, morph, 'idle', tick % 16);
+              }
+              z.getImageData(0, 0, sub.width, h);
+              console.log(frame, h, 'ms/draw', (performance.now() - t) / 80);
               sg.fillStyle = '#fff3df';
               sg.font = '14px sans-serif';
               sg.fillText(h + ' px', 39 + j * 130, 18 + f * 215);

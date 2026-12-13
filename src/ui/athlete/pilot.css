@@ -1983,3 +1983,48 @@
   font-size: 16px;
   color: #c5d4e8;
 }
+/* Measure the room left after safe areas, the header and the dock. */
+.rb .rb-page:has(.rb-split) {
+  container: quick / size;
+}
+@container quick (max-height: 645px) {
+  .rb .rb-split {
+    height: clamp(232px, 100cqh - 272px, 380px);
+  }
+}
+@container quick (max-height: 495px) {
+  .rb .rb-quick:has(.rb-split):not(:has([role='alert'])) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+    align-content: start;
+  }
+  .rb .rb-quick:has(.rb-split):not(:has([role='alert'])) > .rb-stack {
+    display: contents;
+  }
+  .rb .rb-quick:has(.rb-split) > :is(.rb-choice:first-child, .rb-split, .rb-focus),
+  .rb .rb-quick:has(.rb-split) .rb-duration {
+    grid-column: 1/-1;
+  }
+  .rb .rb-quick:has(.rb-split) .rb-main {
+    min-height: 44px;
+    padding: 4px;
+  }
+}
+.rb[data-screen='quick'] .rb-shell:has(.rb-split) {
+  container: quick-shell / size;
+}
+@container quick-shell (max-height: 535px) {
+  .rb[data-screen='quick'] header:not(:has(button)) {
+    min-height: 0;
+    height: 1px;
+    padding: 0;
+  }
+  .rb[data-screen='quick'] header:not(:has(button)) > * {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

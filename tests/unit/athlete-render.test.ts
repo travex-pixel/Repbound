@@ -18,19 +18,22 @@ it.skipIf(!hasChromium)(
     const canvas=document.createElement('canvas');
     canvas.width=80;canvas.height=112;
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
-    function session(region,n){
+    function session(region,n,targets){
       return computeProgress(Array.from({length:n},(_,i)=>{
         const dt=new Date(Date.UTC(2023,0,i*2+1)).toISOString();
-        return {id:'w'+i,category:'strength',region,durationMin:50,performedAt:dt,loggedAt:dt,source:{kind:'manual'}};
+        return {id:'w'+i,category:'strength',region,targets,durationMin:50,performedAt:dt,loggedAt:dt,source:{kind:'manual'}};
       })).morphology;
     }
     const upper=session('upper',100), lower=session('lower',100), novice=session('full',0);
+    const push=session('upper',200,['chest','arms'])
+    const pull=session('upper',200,['back','arms'])
+    const arms=session('upper',200,['shoulders','arms'])
     const rows=[];
     for (const frame of ['male','female'])for(const build of [0,.5,1]){
       const a={frame,build,skinTone:3,hairStyle:4,hairColor:2,eyeColor:0,height:build};
-      function draw(m,action='idle',index=0){
+      function draw(m,action='idle',index=0,rear=false){
         ctx.clearRect(0,0,80,112);
-        portrait(ctx,a,m,action,index);
+        portrait(ctx,a,m,action,index,false,rear);
         const data=ctx.getImageData(0,0,80,112).data;
         let shoulders=0, legs=0;
         for(let i=0;i<data.length;i+=4){
@@ -41,6 +44,10 @@ it.skipIf(!hasChromium)(
           if(y>=65&&y<97)legs++;
         }
         return {shoulders,legs};
+      }
+      for(const m of [push,pull,arms]){
+        if(draw(m).shoulders<=draw(novice).shoulders)throw Error('no upper growth');
+        for(const rear of [true,false])for(const action of ['idle','proud'])draw(m,action,0,rear);
       }
       rows.push({novice:draw(novice),upper:draw(upper),lower:draw(lower)});
       for(const pose of ['wave','proud','stride','rest'])for(const i of [0,4,12])draw(upper,pose,i);

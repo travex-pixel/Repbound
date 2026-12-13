@@ -48,8 +48,8 @@ export function proportions(a: HeroAppearance, m: Morphology) {
     shoulder: Math.round((f ? 11 : 13) + b) + growth(0.62 * s.shoulders + 0.25 * s.back + 0.13 * s.chest, 10),
     waist: Math.round((f ? 8 : 11) + b) + growth(s.core, 3),
     hip: Math.round((f ? 13 : 12) + b) + growth(s.glutes, 7),
-    arm: Math.round((f ? 6 : 7) + b * 0.4) + growth(s.arms, 9),
-    forearm: Math.round(5 + b * 0.35) + growth(s.forearms, 7),
+    arm: Math.round((f ? 6 : 7) + b * 0.4) + growth(s.arms, 7),
+    forearm: Math.round(5 + b * 0.35) + growth(s.forearms, 6),
     thigh: Math.round((f ? 12 : 10) + b * 0.6) + growth(s.thighs, 10),
     calf: Math.round(7 + b * 0.4) + growth(s.calves, 7),
   };
@@ -275,7 +275,7 @@ export function portrait(
   const tee = a.wear.top === 'tee';
   sides((right) => {
     if (right ? pose.right : pose.left) return;
-    const x = Math.min(shoulder + (f ? 0 : 1), 38 - arm - (tee ? 1 : 0)),
+    const x = Math.min(shoulder + (f ? 0 : 1), 34 - arm - (tee ? 1 : 0)),
       elbow = x + Math.round(arm / 2) + 1;
     const raised = action === 'wave' && right;
     const flex = action === 'proud';
@@ -376,17 +376,72 @@ export function portrait(
       r(accent, wrist - 3, wy + 1, 6, 2);
       return;
     }
-    p(ink, 4, 28, x, 31, x + arm, 35, x + arm + 1, 42, far, 48, inner - 1, 49, x - 3, 40, 0, 39);
-    p(base, 4, 29, x, 32, x + arm - 1, 36, x + arm, 42, far - 1, 47, inner, 48, x - 2, 39, 0, 38);
-    p(shade, x - 1, 34, x + 2, 41, elbow, 46, inner, 48, x - 2, 41);
-    r(tone, x + 1, 35, 3, 2);
-    p(light, x + 1, 34, x + arm - 2, 37, x + arm - 2, 39, x + 2, 36);
-    p(shade, x + 1, 38, x + arm - 2, 40, x + arm - 3, 41, x + 2, 40);
-    if (size.arms > 0.05) p(light, elbow, 41, x + arm - 2, 41, elbow + 1, 45);
-    r(light, x + arm - 2, 39, 1, 4);
-    r(shade, elbow - 2, 43, 2, 2);
+    // Separate deltoid and upper arm contours, tapering down into the elbow.
+    const outer = x + arm;
+    p(
+      ink,
+      4,
+      28,
+      x + 1,
+      30,
+      outer - 2,
+      33,
+      outer,
+      37,
+      outer,
+      40,
+      outer - 1,
+      41,
+      outer - 1,
+      44,
+      far,
+      49,
+      inner - 2,
+      49,
+      x - 1,
+      44,
+      x - 1,
+      40,
+      0,
+      38
+    );
+    p(
+      base,
+      5,
+      29,
+      x,
+      31,
+      outer - 3,
+      34,
+      outer - 1,
+      37,
+      outer - 1,
+      40,
+      outer - 2,
+      41,
+      outer - 2,
+      44,
+      far - 1,
+      48,
+      inner - 1,
+      48,
+      x,
+      44,
+      x,
+      39,
+      3,
+      37
+    );
+    p(shade, x - 1, 35, x + 2, 39, elbow, 46, inner, 48, x, 44);
+    p(light, x + 1, 33, outer - 3, 35, outer - 2, 38, elbow, 36, x + 1, 36);
+    p(shade, x + 1, 39, outer - 2, 38, outer - 3, 40, elbow, 41);
+    if (size.arms > 0.05) {
+      p(light, elbow, 41, outer - 3, 40, outer - 3, 43, elbow + 1, 45);
+      p(dark, x + 1, 41, elbow, 46, inner, 47);
+    }
+    r(tone, outer - 2, 37, 1, 3);
     {
-      const wrist = elbow + 1 + (right ? stride : -stride);
+      const wrist = elbow + 1 - Math.round(size.arms * 3) + (right ? stride : -stride);
       p(
         ink,
         inner - 1,
@@ -789,9 +844,10 @@ export function portrait(
       p(locks, 1, 17, 6, 15, 8, 16, 3, 17);
       r(ink, 3, 17, 4);
       // A single catchlight leaves the pupil readable on small displays.
+      r(cream, 2, 18, 5, 3);
       r(ink, 3, 18, 3, f ? 4 : 3);
       r(iris, 4, f ? 21 : 20, 2);
-      r(cream, 3, 18);
+      r('#ffffff', 3, 18);
       if (f) r(blush, 6, 22, 2);
 
       r(shade, 7, 22, 2);

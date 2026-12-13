@@ -121,3 +121,16 @@ it('keeps only real, credited firsts and PBs, recomputing when an older session 
   expect(highlights(timeline(rows)).map((m) => m.index)).toEqual([4, 3, 1]);
   expect(highlights(timeline([]))).toEqual([]);
 });
+
+it('keeps a first sport with partial credit on a mixed day', () => {
+  const rows = history(2);
+  rows[1] = {
+    ...rows[1],
+    performedAt: rows[0].performedAt.replace('T00', 'T08'),
+    category: 'sport',
+    title: 'Basketball',
+  };
+  const today = timeline(rows);
+  expect(today.now.rewards[1].lines.some((line) => line.kind === 'daily-limit')).toBe(true);
+  expect(highlights(today).map((m) => m.index)).toEqual([1, 0]);
+});

@@ -269,7 +269,7 @@
 }
 .rb .reel {
   margin: auto 0;
-  gap: clamp(6px, 2.4dvh, 24px);
+  gap: clamp(6px, calc(7dvh - 38px), 24px);
 }
 .rb .film {
   position: relative;
@@ -290,7 +290,7 @@
   display: flex;
   gap: 15px;
   align-items: center;
-  padding: 14px 12px;
+  padding: clamp(6px, calc(4dvh - 21px), 14px) 10px;
 }
 .rb .film-caption h3 {
   color: #ffda92;
@@ -440,5 +440,31 @@
   }
   .rb .rb-timeline p {
     font-size: 14px;
+  }
+}
+.rb[data-screen='settings'] fieldset {
+  justify-content: center;
+  gap: clamp(4px, 1.5dvh, 14px);
+}
+.rb[data-screen='settings'] fieldset:has(details[open]) {
+  justify-content: flex-start;
+}
+.rb[data-screen='settings'] fieldset > p {
+  font-size: 16px;
+  text-align: center;
+}
+.rb[data-screen='settings'] summary {
+  text-align: left;
+  background-color: var(--panel);
+}
+.reel-settings > div {
+  padding-inline: 8px;
+}
+@media (max-height: 665px) {
+  .rb[data-screen='settings'] fieldset {
+    gap: 4px;
+  }
+  .rb[data-screen='settings'] .rb-classic {
+    padding-block: 4px;
   }
 }

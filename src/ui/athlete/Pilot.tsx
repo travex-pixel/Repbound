@@ -610,7 +610,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                       <button className="reel-entry" aria-label="Open memories" onClick={() => go('reel')}>
                         <Insignia name="Reel" />
                         <span>{feature.titles[0]}</span>
-                        <b>Replay ›</b>
+                        <b>{motion ? 'Replay' : 'View'} ›</b>
                       </button>
                     )}
                     <div className="session-row">
@@ -941,9 +941,9 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 <button className="rb-main" onClick={() => go('backup')}>
                   Backup & restore
                 </button>
-                <p>Stored on this device only. Download a backup after training.</p>
+                <p>Local save only. Back up your training here.</p>
                 {!readOnly && (
-                  <div className="rb-box rb-stack">
+                  <>
                     <div className="rb-choice">
                       <button
                         aria-label="Lakeside music"
@@ -975,147 +975,155 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         }}
                       />
                     </div>
-                    <label className="rb-check">
-                      <input
-                        type="checkbox"
-                        checked={settings.sound}
-                        onChange={(e) =>
-                          run(
-                            () => store.updateSettings({ sound: e.target.checked }),
-                            () => {}
-                          )
-                        }
-                      />
-                      Effects · {sound}
-                    </label>
-                    {typeof navigator.vibrate === 'function' && (
-                      <label className="rb-check">
-                        <input
-                          type="checkbox"
-                          checked={haptics}
-                          onChange={(e) => {
-                            const yes = e.target.checked;
-                            run(
-                              () => (yes ? storage.setItem(hapticKey, 'yes') : storage.removeItem(hapticKey)),
-                              () => {}
-                            );
-                          }}
-                        />
-                        Try a vibration on save with motion on
-                      </label>
-                    )}
-                    <label>
-                      Volume
-                      <input
-                        type="range"
-                        min="0"
-                        max="1"
-                        step=".05"
-                        value={settings.soundVolume}
-                        onChange={(e) => {
-                          // Dragging can start a newer transaction before an older one settles.
-                          const sequence = ++writeSequence.current;
-                          store.updateSettings({ soundVolume: +e.target.value });
-                          void confirmWrite(rt).then((error) => {
-                            if (error && sequence === writeSequence.current) {
-                              retry.current = () => {};
-                              setFailed(true);
+                    <details className="reel-settings">
+                      <summary>Effects, motion &amp; build</summary>
+                      <div className="rb-stack">
+                        <label className="rb-check">
+                          <input
+                            type="checkbox"
+                            checked={settings.sound}
+                            onChange={(e) =>
+                              run(
+                                () => store.updateSettings({ sound: e.target.checked }),
+                                () => {}
+                              )
                             }
-                          });
-                        }}
-                      />
-                    </label>
-                    {settings.sound && !settings.soundVolume && <p>Raise the volume to test sound.</p>}
-                    <button
-                      data-sfx="none"
-                      disabled={!settings.sound || !settings.soundVolume}
-                      onClick={async () => {
-                        await sfx.unlock();
-                        play('ui_confirm');
-                      }}
-                    >
-                      Test sound
-                    </button>
+                          />
+                          Effects · {sound}
+                        </label>
+                        {typeof navigator.vibrate === 'function' && (
+                          <label className="rb-check">
+                            <input
+                              type="checkbox"
+                              checked={haptics}
+                              onChange={(e) => {
+                                const yes = e.target.checked;
+                                run(
+                                  () =>
+                                    yes ? storage.setItem(hapticKey, 'yes') : storage.removeItem(hapticKey),
+                                  () => {}
+                                );
+                              }}
+                            />
+                            Try a vibration on save with motion on
+                          </label>
+                        )}
+                        <label>
+                          Volume
+                          <input
+                            type="range"
+                            min="0"
+                            max="1"
+                            step=".05"
+                            value={settings.soundVolume}
+                            onChange={(e) => {
+                              // Dragging can start a newer transaction before an older one settles.
+                              const sequence = ++writeSequence.current;
+                              store.updateSettings({ soundVolume: +e.target.value });
+                              void confirmWrite(rt).then((error) => {
+                                if (error && sequence === writeSequence.current) {
+                                  retry.current = () => {};
+                                  setFailed(true);
+                                }
+                              });
+                            }}
+                          />
+                        </label>
+                        {settings.sound && !settings.soundVolume && <p>Raise the volume to test sound.</p>}
+                        <button
+                          data-sfx="none"
+                          disabled={!settings.sound || !settings.soundVolume}
+                          onClick={async () => {
+                            await sfx.unlock();
+                            play('ui_confirm');
+                          }}
+                        >
+                          Test sound
+                        </button>
+                        <label className="rb-check">
+                          <input
+                            type="checkbox"
+                            checked={fixedBuild}
+                            onChange={() =>
+                              run(
+                                () => storage.setItem('repbound:athlete:fixed', fixedBuild ? 'no' : 'yes'),
+                                () => freeze(!fixedBuild)
+                              )
+                            }
+                          />
+                          Keep my starting build outside progress views
+                        </label>
+                        <div role="group" aria-label="Reduced motion">
+                          <p>Reduced motion</p>
+                          <div className="rb-choice">
+                            {(['system', 'on', 'off'] as const).map((value) => (
+                              <button
+                                key={value}
+                                aria-pressed={settings.reducedMotion === value}
+                                onClick={() =>
+                                  run(
+                                    () => store.updateSettings({ reducedMotion: value }),
+                                    () => {}
+                                  )
+                                }
+                              >
+                                {value === 'system' ? 'Device' : value === 'on' ? 'On' : 'Off'}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </>
+                )}
+                <details className="reel-settings" open={diary}>
+                  <summary>Optional pilot diary</summary>
+                  <div className="rb-stack">
+                    <p>
+                      Keep dates and actions like opening Me here. Nothing is sent. Turning this off erases
+                      the diary.
+                    </p>
                     <label className="rb-check">
                       <input
                         type="checkbox"
-                        checked={fixedBuild}
-                        onChange={() =>
+                        checked={diary}
+                        onChange={(e) => {
+                          const enable = e.target.checked;
                           run(
-                            () => storage.setItem('repbound:athlete:fixed', fixedBuild ? 'no' : 'yes'),
-                            () => freeze(!fixedBuild)
-                          )
-                        }
-                      />
-                      Keep my starting build outside progress views
-                    </label>
-                    <label>
-                      Reduced motion
-                      <select
-                        value={settings.reducedMotion}
-                        onChange={(e) =>
-                          run(
-                            () =>
-                              store.updateSettings({
-                                reducedMotion: e.target.value as typeof settings.reducedMotion,
-                              }),
-                            () => {}
-                          )
-                        }
-                      >
-                        <option value="system">Use device setting</option>
-                        <option value="on">On</option>
-                        <option value="off">Off</option>
-                      </select>
-                    </label>
-                  </div>
-                )}
-                <div className="rb-box rb-stack">
-                  <h2>Optional pilot diary</h2>
-                  <p>
-                    Keep dates and actions like opening Me here. Nothing is sent. Turning this off erases the
-                    diary.
-                  </p>
-                  <label className="rb-check">
-                    <input
-                      type="checkbox"
-                      checked={diary}
-                      onChange={(e) => {
-                        const enable = e.target.checked;
-                        run(
-                          () => {
-                            if (enable) storage.setItem(diaryKey, '[]');
-                            else storage.removeItem(diaryKey);
-                          },
-                          () => setDiary(enable)
-                        );
-                      }}
-                    />
-                    Keep a local diary
-                  </label>
-                  {diary && (
-                    <>
-                      <button
-                        onClick={() =>
-                          download(
-                            new Blob([storage.getItem(diaryKey) ?? '[]'], { type: 'application/json' }),
-                            'repbound-diary.json'
-                          )
-                        }
-                      >
-                        Download diary
-                      </button>
-                      <button
-                        onClick={() => {
-                          record(rt, 'display_interest');
-                          setMessage('Interest recorded in your local diary.');
+                            () => {
+                              if (enable) storage.setItem(diaryKey, '[]');
+                              else storage.removeItem(diaryKey);
+                            },
+                            () => setDiary(enable)
+                          );
                         }}
-                      >
-                        I’d try a desk display
-                      </button>
-                    </>
-                  )}
-                </div>
+                      />
+                      Keep a local diary
+                    </label>
+                    {diary && (
+                      <>
+                        <button
+                          onClick={() =>
+                            download(
+                              new Blob([storage.getItem(diaryKey) ?? '[]'], { type: 'application/json' }),
+                              'repbound-diary.json'
+                            )
+                          }
+                        >
+                          Download diary
+                        </button>
+                        <button
+                          onClick={() => {
+                            record(rt, 'display_interest');
+                            setMessage('Interest recorded in your local diary.');
+                          }}
+                        >
+                          I’d try a desk display
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </details>
                 {/* A full navigation releases the exclusive writer lock before Classic reopens IndexedDB. */}
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                 <a className="rb-classic" href="/">

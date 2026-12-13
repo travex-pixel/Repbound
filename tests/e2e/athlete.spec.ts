@@ -306,6 +306,7 @@ test('the core game fits short and tall viewports, with creation and navigation 
   await button(page, 'Focus & date').click();
   await check('strength details');
   await button(page, 'Profile').click();
+  await check('profile');
   await button(page, 'Edit look').click();
   await button(page, 'Female').click();
   await button(page, 'Gear').click();

@@ -1,6 +1,5 @@
 import { sportOf, type timeline } from './model';
 import { nameOf } from './gym';
-import { reason } from './training';
 
 export type History = ReturnType<typeof timeline>;
 
@@ -13,7 +12,8 @@ export function highlights({ rows, now }: History) {
   return rows
     .flatMap((workout, index) => {
       const credit = credits.get(workout.id);
-      if (!credit?.effort || reason(credit)) return [];
+      // A limit may reduce credit without cancelling a real session.
+      if (!credit?.effort) return [];
       const sport = sportOf(workout);
       const titles: string[] = [];
       if (!seen.has(sport)) titles.push('First ' + sport.toLowerCase() + ' session');

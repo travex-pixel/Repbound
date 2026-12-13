@@ -1,0 +1,908 @@
+'use client';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { bootRuntime, requestPersistence, type GameRuntime } from '../../state/boot';
+import type { Workout } from '../../core/types';
+import { SAVE_PREFIX, BACKUP_PREFIX } from '../../core/save/store';
+import { registerItems } from '../../core/items/inventory';
+import { loadRegistry } from '../../assets/registry';
+import { RULES } from '../../core/progression';
+import { sfx } from '../../audio/sfx';
+import { installTapSounds, play } from '../hooks';
+import { BootScreen } from '../BootScreen';
+import { Customise, sample, partner } from './Customise';
+import { Journey } from './Progress';
+import { Mirror } from './Mirror';
+import { Log, type Session } from './Log';
+import { Backup } from './Backup';
+import { Picture, download } from './Picture';
+import { confirmWrite, consentKey, diaryKey, record, sportOf, timeline } from './model';
+import { Camp } from './Stage';
+import { Reward } from './Reward';
+import { Activities } from './Activities';
+import { earned, milestones, training } from './training';
+import type { Sport } from './model';
+import { Dock } from './Dock';
+import { Gym } from './Gym';
+import { begin, draftKey, readDraft, favKey, nameOf, type Draft } from './gym';
+import { choices } from './model';
+import './pilot.css';
+
+const titles = {
+  intro: 'Your training. Your athlete.',
+  home: 'Hearth',
+  look: 'Make it yours',
+  log: 'Quick log',
+  gym: 'Gym mode',
+  quick: 'Log workout',
+  edit: 'Correct a workout',
+  mirror: 'The Mirror',
+  history: 'Journey',
+  journal: 'Training journal',
+  settings: 'Profile',
+  backup: 'Your history',
+  reward: 'Workout saved',
+};
+type Screen = keyof typeof titles;
+let shared: Promise<GameRuntime> | undefined;
+async function open() {
+  const rt = await bootRuntime();
+  if (rt.storage.backend !== 'indexeddb')
+    throw Error(
+      'Reliable device storage is unavailable. Open in a regular Safari or Chrome tab with storage enabled.'
+    );
+  // A linked Classic save can upload automatically when Classic opens again.
+  // Do not put local pilot records into an account's existing upload stream.
+  for (let i = 0; i < rt.storage.length; i++) {
+    const key = rt.storage.key(i);
+    if (key?.startsWith('repbound:linked:') && rt.storage.getItem(key) === 'player')
+      throw Error('This browser is linked to an online account. Use a separate browser for the local pilot.');
+  }
+  registerItems((await loadRegistry()).items());
+  rt.store.boot();
+  if (rt.store.getState().isDemo) rt.store.exitDemo();
+  const save = rt.store.getState().save;
+  if (
+    (!save && [SAVE_PREFIX, BACKUP_PREFIX].some((k) => rt.storage.getItem(k + 'player') !== null)) ||
+    (save && save.slot !== 'player')
+  )
+    throw Error('Your existing history could not be read safely. Keep this browser data and contact the organiser.');
+  if (save && rt.storage.getItem(consentKey)) record(rt, 'return');
+  return rt;
+}
+
+// A separate, explicitly labelled example. No store or player input.
+function Introduction({ motion }: { motion: boolean }) {
+  const [trained, show] = useState(false);
+  const morph = useMemo(
+    () =>
+      timeline(
+        Array.from({ length: trained ? 100 : 0 }, (_, i) => {
+          const when = new Date(Date.UTC(2025, 0, 1 + 2 * i)).toISOString();
+          return {
+            id: 'preview-' + i,
+            category: 'strength',
+            region: 'full',
+            durationMin: 50,
+            performedAt: when,
+            loggedAt: when,
+            source: { kind: 'manual' },
+          };
+        })
+      ).now.morphology,
+    [trained]
+  );
+  return (
+    <div className="rb-example">
+      <Picture motion={motion} label="Athletes at a lakeside camp" companion={partner} look={sample} morph={morph} />
+      <button aria-pressed={trained} onClick={() => show(!trained)}>
+        {trained ? '100 sample sessions · Reset' : 'Preview 100 workouts ›'}
+      </button>
+    </div>
+  );
+}
+export function Pilot() {
+  const [runtime, setRuntime] = useState<GameRuntime>();
+  const [failure, setFailure] = useState('');
+  useEffect(() => {
+    let live = true;
+    (shared ??= open()).then(
+      (rt) => {
+        if (live) setRuntime(rt);
+      },
+      (e) => {
+        if (live) setFailure(String(e));
+      }
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (failure) return <BootScreen message={failure} />;
+  return runtime ? <Dashboard rt={runtime} /> : <BootScreen />;
+}
+
+function Dashboard({ rt }: { rt: GameRuntime }) {
+  const { store, storage } = rt;
+  const game = useSyncExternalStore(store.subscribe, store.getState);
+  const { save, readOnly } = game;
+  const current = save?.hero;
+  const history = useMemo(() => timeline(save?.workouts ?? []), [save?.workouts]);
+  const { rows, now, latest } = history;
+  const [screen, setScreen] = useState<Screen>(() =>
+    !storage.getItem(consentKey) ? 'intro' : save ? 'home' : 'look'
+  );
+  const [statsFirst, openStats] = useState(false);
+  const [selected, select] = useState<Workout>();
+  const [reaction, setReaction] = useState<Workout>();
+  const [flag, setFlag] = useState(false);
+  const [best, setBest] = useState(() => Number(storage.getItem('repbound:athlete:hoops')) || 0);
+  const [pr, setPr] = useState(false);
+  const [choice, pick] = useState<Sport>('Strength');
+  const hapticKey = 'repbound:athlete:haptics';
+  const haptics = storage.getItem(hapticKey) === 'yes';
+  const [adult, setAdult] = useState(false);
+  const [diary, setDiary] = useState(() => !!storage.getItem(diaryKey));
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const inFlight = useRef(false);
+  const writeSequence = useRef(0);
+  const retry = useRef<() => void>(() => {});
+  const panel = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [system, setSystem] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const settings = save?.settings;
+  const motion = settings?.reducedMotion === 'off' || (!system && settings?.reducedMotion !== 'on');
+  const sound = useSyncExternalStore(sfx.subscribe, sfx.getState, () => 'unavailable');
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    function fit() {
+      const shell = panel.current?.parentElement;
+      if (!shell || !viewport) return;
+      const keyboard = viewport.scale === 1 && viewport.height < window.innerHeight - 90;
+      shell.dataset.keyboard = keyboard ? 'open' : 'closed';
+      shell.style.height = keyboard ? viewport.height + 'px' : '';
+      if (
+        keyboard &&
+        (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement)
+      )
+        document.activeElement.scrollIntoView({ block: 'center' });
+    }
+    viewport?.addEventListener('resize', fit);
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setSystem(media.matches);
+    media.addEventListener('change', onChange);
+    const stop = installTapSounds();
+    return () => {
+      viewport?.removeEventListener('resize', fit);
+      stop();
+      media.removeEventListener('change', onChange);
+    };
+  }, []);
+  useEffect(() => {
+    sfx.setEnabled(settings?.sound ?? true);
+    sfx.setMasterVolume(settings?.soundVolume ?? 0.7);
+    sfx.setReduced(!motion);
+  }, [settings, motion]);
+  useEffect(() => {
+    panel.current?.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+    if (screen === 'home') record(rt, 'view');
+    if (screen === 'mirror') record(rt, 'mirror');
+    if (screen === 'reward') record(rt, 'reaction');
+  }, [screen, rt]);
+  function go(next: Screen, stats = false) {
+    openStats(stats);
+    setError('');
+    setMessage('');
+
+    setScreen(next);
+  }
+  const home = () => go(save ? 'home' : 'look');
+  async function run(write: () => void, success: () => void) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    writeSequence.current++;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      write();
+      if (await confirmWrite(rt)) {
+        retry.current = success;
+        setFailed(true);
+        record(rt, 'save_error');
+        return;
+      }
+      setFailed(false);
+      success();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not complete this action.');
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }
+  const owner = save?.createdAt ?? '';
+  const [raw, setRaw] = useState(() => storage.getItem(draftKey));
+  const draft = useMemo(() => readDraft(raw, owner), [raw, owner]);
+  const [pins, pin] = useState(() => storage.getItem(favKey)?.split('|') ?? []);
+  const favourites = choices.filter((s) => pins.includes(s));
+  function update(d?: Draft) {
+    const data = d ? JSON.stringify(d) : null;
+    if (data) storage.setItem(draftKey, data);
+    else storage.removeItem(draftKey);
+    setRaw(data);
+    void storage.flush().then(() => {
+      if (storage.lastError) setError('Draft write failed. Keep this tab open and retry.');
+    });
+  }
+  function start(source?: Parameters<typeof begin>[2], edit?: Workout) {
+    if (raw) {
+      go('gym');
+      setMessage('Finish or discard the current draft first.');
+      return;
+    }
+    try {
+      update(begin(owner, rt.clock(), source, edit));
+      go('gym');
+    } catch {
+      setError('Could not read this routine. Your history is unchanged.');
+    }
+  }
+  function log(session: Session, gym?: Draft) {
+    if (readOnly) return;
+    const edit = gym?.edit ? rows.find((w) => w.id === gym.edit!.id) : screen === 'edit' && selected;
+    if (gym?.edit && !edit) return setError('This session no longer exists.');
+    if (edit && edit.source.kind !== 'manual') return;
+    const similar = rows.some(
+      (w) =>
+        w.id !== (edit ? edit.id : null) &&
+        w.category === session.category &&
+        Math.abs(Date.parse(w.performedAt) - Date.parse(session.performedAt)) <= RULES.duplicate.windowMin * 60000 &&
+        Math.abs(w.durationMin - session.durationMin) <= w.durationMin * RULES.duplicate.durationTolerance
+    );
+    if (similar)
+      return setError(
+        'A similar session is already in your journal within ten minutes of this one. Review it before logging again.'
+      );
+    run(
+      () => {
+        const result = edit
+          ? store.editWorkout(edit.id, session)
+          : store.logWorkout(gym ? { ...session, id: gym.id } : session);
+        if (!result.ok) throw Error(result.errors.join(' '));
+        if (gym && !store.getState().storageError) {
+          storage.removeItem(draftKey);
+          setRaw(null);
+        }
+        const { reward } = result;
+        store.consumeReward(reward.id);
+        setReaction(reward.workout ?? undefined);
+        setFlag(
+          milestones.some((m) => m[0] === reward.after.totals.activeDays) &&
+            reward.before.totals.activeDays < reward.after.totals.activeDays
+        );
+        setPr(!!reward.after.rewards.find((r) => r.workoutId === reward.workout?.id)?.personalBests.length);
+        if (!edit) record(rt, 'logged');
+      },
+      () => {
+        if (edit) {
+          go('journal');
+          setMessage('Correction saved.');
+        } else {
+          go('reward');
+          if (haptics && motion && typeof navigator.vibrate === 'function') {
+            try {
+              navigator.vibrate(22);
+            } catch {
+              /* Optional device feedback */
+            }
+          }
+        }
+      }
+    );
+  }
+  const look = current?.appearance ?? sample;
+  const achievement = now.totals.activeDays;
+  const flags = [1, 5, 20].filter((days) => achievement >= days).length;
+  const scores = useMemo(() => training(rows, now), [rows, now]);
+  function repeat(w: Workout) {
+    if (w.exercises?.length) return start(w);
+    select(w);
+    go('quick');
+  }
+  const overview = screen === 'intro' || screen === 'home';
+  const stats = (
+    <div className="rb-stats">
+      {[
+        [now.totals.sessions, 'Sessions'],
+        [Math.round(now.totals.minutes), 'Minutes'],
+        [achievement, 'Active days'],
+      ].map(([v, k]) => (
+        <div key={k}>
+          <strong>{v}</strong>
+          <span>{k}</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  const active =
+    screen === 'edit' || screen === 'journal'
+      ? 'history'
+      : screen === 'quick' || screen === 'gym' || screen === 'reward'
+        ? 'log'
+        : ['backup', 'look'].includes(screen)
+          ? 'settings'
+          : screen;
+  const detail = ['edit', 'backup', 'look'].includes(screen);
+  return (
+    <main className="rb" data-motion={motion ? 'on' : 'off'} data-screen={screen}>
+      <div className="rb-shell">
+        <header>
+          {overview ? (
+            <strong>
+              REP<span>BOUND</span>
+            </strong>
+          ) : (
+            <h1 ref={heading} tabIndex={-1}>
+              {screen === 'reward' && pr ? 'Personal best!' : titles[screen]}
+            </h1>
+          )}
+          {detail ? (
+            <button
+              disabled={failed || busy}
+              onClick={() =>
+                go(
+                  screen === 'edit'
+                    ? 'journal'
+                    : screen === 'backup'
+                      ? save
+                        ? 'settings'
+                        : 'look'
+                      : screen === 'look'
+                        ? save
+                          ? 'settings'
+                          : 'intro'
+                        : 'home'
+                )
+              }
+            >
+              ← Back
+            </button>
+          ) : (
+            <small>{screen === 'intro' ? 'SEASON ZERO' : screen === 'home' ? 'LAKESIDE' : 'REPBOUND'}</small>
+          )}
+        </header>
+        <div ref={panel} className="rb-page">
+          {failed && (
+            <div ref={(el) => el?.scrollIntoView({ block: 'nearest' })} role="alert" className="rb-box rb-stack">
+              <h2>Save unconfirmed</h2>
+              <p>Keep this tab open. Your latest changes are in memory. Free some device space and try again.</p>
+              <button onClick={() => run(() => {}, retry.current)}>Retry saving</button>
+              {save && (
+                <button
+                  onClick={() => {
+                    const text = store.exportSave();
+                    if (text) download(new Blob([text], { type: 'application/json' }), 'repbound-recovery.json');
+                  }}
+                >
+                  Download recovery file
+                </button>
+              )}
+            </div>
+          )}
+          {busy && <p role="status">Saving on this device…</p>}
+          {error && (
+            <p ref={(el) => el?.scrollIntoView({ block: 'nearest' })} className="rb-error" role="alert">
+              {error}
+            </p>
+          )}
+          {message && (
+            <p ref={(el) => el?.scrollIntoView({ block: 'nearest' })} role="status" className="rb-notice">
+              {message}
+            </p>
+          )}
+          <fieldset disabled={busy || failed} className="rb-stack">
+            {screen === 'intro' && (
+              <>
+                <Introduction motion={motion} />
+                <div className="rb-stack rb-intro">
+                  <h1 ref={heading} tabIndex={-1}>
+                    Your training.
+                    <br />
+                    <em>Your athlete.</em>
+                  </h1>
+                  <p>
+                    {save
+                      ? 'This opens your Classic player. Both modes share your look, settings and training journal.'
+                      : 'Log real workouts. Watch your pixel athlete change with the way you train.'}
+                  </p>
+                  <label className="rb-check">
+                    <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+                    I’m 18 or older. I understand my history is kept in this browser and I need to back it up.
+                  </label>
+                  <button
+                    className="rb-main"
+                    disabled={!adult}
+                    onClick={() => run(() => storage.setItem(consentKey, 'yes'), home)}
+                  >
+                    {save ? 'Open my athlete' : 'Build my athlete'}
+                  </button>
+                  {!save && (
+                    <button
+                      disabled={!adult}
+                      onClick={() =>
+                        run(
+                          () => storage.setItem(consentKey, 'yes'),
+                          () => go('backup')
+                        )
+                      }
+                    >
+                      Restore a backup
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+            {screen === 'home' && current && (
+              <>
+                <div className="rb-name">
+                  <h1 tabIndex={-1} ref={heading}>
+                    {current.name}
+                  </h1>
+                  <small>
+                    {achievement} ACTIVE {achievement === 1 ? 'DAY' : 'DAYS'}
+                  </small>
+                </div>
+                <Camp
+                  best={best}
+                  saveBest={(value) => {
+                    if (!readOnly) {
+                      setBest(value);
+                      storage.setItem('repbound:athlete:hoops', String(value));
+                    }
+                  }}
+                  flags={flags}
+                  last={latest ? sportOf(latest) : undefined}
+                  motion={motion}
+                  look={look}
+                  morph={now.morphology}
+                  onFlag={() => go('history')}
+                  onRest={() => {
+                    if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10)) record(rt, 'rest_interaction');
+                  }}
+                />
+                <button className="rb-scoreline" aria-label="Training statistics" onClick={() => go('mirror', true)}>
+                  {scores.map(({ name, score }) => (
+                    <span key={name}>
+                      {name}
+                      <b>{score}</b>
+                      <i style={{ width: (score / (score + 120)) * 100 + '%' }} />
+                    </span>
+                  ))}
+                </button>
+                {game.repaired.length > 0 && <p role="status">{game.repaired.join(' ')}</p>}
+                {readOnly ? (
+                  <p role="alert">Newer save opened read-only. Export your original from Settings.</p>
+                ) : (
+                  <>
+                    <button
+                      className="rb-main"
+                      onClick={() => {
+                        select(undefined);
+                        go('log');
+                      }}
+                    >
+                      ＋ Log workout
+                    </button>
+                    {latest?.source.kind === 'manual' ? (
+                      <button className="rb-last" onClick={() => repeat(latest)}>
+                        Repeat {sportOf(latest)} · {latest.durationMin} min
+                      </button>
+                    ) : (
+                      <p className="rb-caption">Quick log a session or build a gym routine.</p>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+            {screen === 'look' && !readOnly && (
+              <Customise
+                hero={current}
+                morph={now.morphology}
+                motion={motion}
+                submit={(name, a, keepDiary) => {
+                  void requestPersistence();
+                  run(
+                    () => {
+                      if (current) store.personalise(name, a);
+                      else {
+                        store.createHero({ name, appearance: a });
+                        store.completeOnboarding();
+                        if (keepDiary && !storage.getItem(diaryKey)) {
+                          storage.setItem(diaryKey, '[]');
+                          setDiary(true);
+                        }
+                        record(rt, 'created');
+                      }
+                    },
+                    () => go('home')
+                  );
+                }}
+              />
+            )}
+            {screen === 'log' && readOnly && <p role="alert">This newer save is read-only.</p>}
+            {!readOnly && screen === 'log' && (
+              <Activities
+                favourites={favourites}
+                resume={!!raw}
+                gym={() => go('gym')}
+                rows={rows}
+                pick={(s) => {
+                  select(undefined);
+                  pick(s);
+                  go('quick');
+                }}
+                repeat={repeat}
+              />
+            )}
+            {!readOnly && (screen === 'quick' || screen === 'edit') && (
+              <Log
+                remembered={rows.findLast((w) => sportOf(w) === choice)?.durationMin}
+                favourite={favourites.includes(selected ? sportOf(selected) : choice)}
+                star={() => {
+                  const id = selected ? sportOf(selected) : choice;
+                  const next = favourites.includes(id) ? favourites.filter((x) => x !== id) : [id, ...favourites];
+                  storage.setItem(favKey, next.join('|'));
+                  pin(next);
+                }}
+                initial={selected}
+                editing={screen === 'edit'}
+                choice={choice}
+                look={look}
+                morph={now.morphology}
+                motion={motion}
+                change={() => {
+                  select(undefined);
+                  go('log');
+                }}
+                submit={log}
+                now={store.clock}
+              />
+            )}
+            {!readOnly &&
+              screen === 'gym' &&
+              (raw && !draft ? (
+                <>
+                  <p>This draft could not be opened for this athlete.</p>
+                  <button
+                    onClick={() => {
+                      if (confirm('Permanently discard this device draft?')) update();
+                    }}
+                  >
+                    Discard draft
+                  </button>
+                </>
+              ) : (
+                <Gym
+                  remove={(t) => {
+                    if (confirm('Remove the routine ' + t.name + '? Your sessions will stay in Journey.'))
+                      run(
+                        () => store.removeRoutine(t),
+                        () => setMessage('Routine removed.')
+                      );
+                  }}
+                  draft={draft}
+                  routines={save?.templates ?? []}
+                  now={store.clock}
+                  start={start}
+                  update={update}
+                  save={log}
+                  rows={rows}
+                  look={look}
+                  morph={now.morphology}
+                  motion={motion}
+                />
+              ))}
+            {screen === 'reward' && reaction && (
+              <Reward
+                look={look}
+                morph={now.morphology}
+                motion={motion}
+                session={reaction}
+                routine={(done) => run(() => store.saveRoutine(reaction.id, reaction.title || 'Gym workout'), done)}
+                credit={now.rewards.find((r) => r.workoutId === reaction.id)}
+                flag={flag}
+                days={achievement}
+                home={home}
+                progress={() => go('mirror')}
+              />
+            )}
+            {screen === 'history' && (
+              <>
+                {stats}
+                <Journey history={history} today={rt.clock()} open={() => go('journal')} />
+              </>
+            )}
+            {screen === 'journal' && (
+              <>
+                {stats}
+                {!rows.length && <p>Your training journal is empty.</p>}
+                {[...rows].reverse().map((w) => (
+                  <div className="rb-box rb-stack" key={w.id}>
+                    <small>
+                      {w.performedAt.slice(0, 10)} · {w.source.kind === 'manual' ? 'SELF-REPORTED' : 'IMPORTED'}
+                    </small>
+                    <h3>
+                      {w.title || sportOf(w)} · {w.durationMin} min
+                      {w.distanceKm != null ? ' · ' + w.distanceKm + ' km' : ''}
+                    </h3>
+                    <p>
+                      {earned(
+                        w,
+                        now.rewards.find((r) => r.workoutId === w.id)
+                      )}
+                    </p>
+                    {!!w.exercises?.length && w.source.kind === 'manual' && !readOnly && (
+                      <button
+                        onClick={() =>
+                          run(
+                            () => store.saveRoutine(w.id, w.title || 'Gym workout'),
+                            () => setMessage('Routine saved in Gym mode.')
+                          )
+                        }
+                      >
+                        Save as routine
+                      </button>
+                    )}
+                    {w.notes && <p>{w.notes}</p>}
+                    {w.exercises?.map((x, i) => (
+                      <p key={i}>
+                        {nameOf(x.exerciseId)} · {x.sets} × {x.reps}
+                        {x.loadKg != null ? ' · ' + x.loadKg + ' kg' : ''}
+                      </p>
+                    ))}
+                    {!readOnly && w.source.kind === 'manual' && (
+                      <div className="rb-choice">
+                        <button
+                          onClick={() => {
+                            if (w.exercises?.length) return start(w, w);
+                            select(w);
+                            go('edit');
+                          }}
+                        >
+                          Correct
+                        </button>
+                        <button
+                          className="rb-warn"
+                          onClick={() => {
+                            if (
+                              !window.confirm(
+                                'Remove ' +
+                                  sportOf(w) +
+                                  ' on ' +
+                                  w.performedAt.slice(0, 10) +
+                                  '? Your timeline will be recalculated.'
+                              )
+                            )
+                              return;
+                            run(
+                              () => {
+                                const event = store.deleteWorkout(w.id);
+                                if (event) store.consumeReward(event.id);
+                              },
+                              () => setMessage('Session removed.')
+                            );
+                          }}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
+            {screen === 'mirror' && current && (
+              <Mirror statsFirst={statsFirst} rt={rt} history={history} hero={current} />
+            )}
+            {screen === 'backup' && (
+              <Backup
+                rt={rt}
+                run={run}
+                done={() => {
+                  go('home');
+                  setMessage('Backup restored on this device.');
+                }}
+              />
+            )}
+            {screen === 'settings' && settings && (
+              <>
+                {!readOnly && <button onClick={() => go('look')}>Edit look</button>}
+                <button className="rb-main" onClick={() => go('backup')}>
+                  Backup & restore
+                </button>
+                <p>Stored on this device only. Download a backup after training.</p>
+                {!readOnly && (
+                  <div className="rb-box rb-stack">
+                    <label className="rb-check">
+                      <input
+                        type="checkbox"
+                        checked={settings.sound}
+                        onChange={(e) =>
+                          run(
+                            () => store.updateSettings({ sound: e.target.checked }),
+                            () => {}
+                          )
+                        }
+                      />
+                      Sound · {sound}
+                    </label>
+                    {typeof navigator.vibrate === 'function' && (
+                      <label className="rb-check">
+                        <input
+                          type="checkbox"
+                          checked={haptics}
+                          onChange={(e) => {
+                            const yes = e.target.checked;
+                            run(
+                              () => (yes ? storage.setItem(hapticKey, 'yes') : storage.removeItem(hapticKey)),
+                              () => {}
+                            );
+                          }}
+                        />
+                        Try a vibration on save with motion on
+                      </label>
+                    )}
+                    <label>
+                      Volume
+                      <input
+                        type="range"
+                        min="0"
+                        max="1"
+                        step=".05"
+                        value={settings.soundVolume}
+                        onChange={(e) => {
+                          // Dragging can start a newer transaction before an older one settles.
+                          const sequence = ++writeSequence.current;
+                          store.updateSettings({ soundVolume: +e.target.value });
+                          void confirmWrite(rt).then((error) => {
+                            if (error && sequence === writeSequence.current) {
+                              retry.current = () => {};
+                              setFailed(true);
+                            }
+                          });
+                        }}
+                      />
+                    </label>
+                    {settings.sound && !settings.soundVolume && <p>Raise the volume to test sound.</p>}
+                    <button
+                      data-sfx="none"
+                      disabled={!settings.sound || !settings.soundVolume}
+                      onClick={async () => {
+                        await sfx.unlock();
+                        play('ui_confirm');
+                      }}
+                    >
+                      Test sound
+                    </button>
+                    <label>
+                      Reduced motion
+                      <select
+                        value={settings.reducedMotion}
+                        onChange={(e) =>
+                          run(
+                            () =>
+                              store.updateSettings({
+                                reducedMotion: e.target.value as typeof settings.reducedMotion,
+                              }),
+                            () => {}
+                          )
+                        }
+                      >
+                        <option value="system">Use device setting</option>
+                        <option value="on">On</option>
+                        <option value="off">Off</option>
+                      </select>
+                    </label>
+                  </div>
+                )}
+                <div className="rb-box rb-stack">
+                  <h2>Optional pilot diary</h2>
+                  <p>
+                    Keep dates and actions like opening the Mirror here. Nothing is sent. Turning this off erases the
+                    diary.
+                  </p>
+                  <label className="rb-check">
+                    <input
+                      type="checkbox"
+                      checked={diary}
+                      onChange={(e) => {
+                        const enable = e.target.checked;
+                        run(
+                          () => {
+                            if (enable) storage.setItem(diaryKey, '[]');
+                            else storage.removeItem(diaryKey);
+                          },
+                          () => setDiary(enable)
+                        );
+                      }}
+                    />
+                    Keep a local diary
+                  </label>
+                  {diary && (
+                    <>
+                      <button
+                        onClick={() =>
+                          download(
+                            new Blob([storage.getItem(diaryKey) ?? '[]'], { type: 'application/json' }),
+                            'repbound-diary.json'
+                          )
+                        }
+                      >
+                        Download diary
+                      </button>
+                      <button
+                        onClick={() => {
+                          record(rt, 'display_interest');
+                          setMessage('Interest recorded in your local diary.');
+                        }}
+                      >
+                        I’d try a desk display
+                      </button>
+                    </>
+                  )}
+                </div>
+                {/* A full navigation releases the exclusive writer lock before Classic reopens IndexedDB. */}
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a className="rb-classic" href="/">
+                  Open Classic
+                </a>
+                {!readOnly && (
+                  <details>
+                    <summary>Remove my data</summary>
+                    <div className="rb-stack">
+                      <p>
+                        This deletes your local player in both modes, your backup copy and diary. Download an external
+                        backup first.
+                      </p>
+                      <button
+                        className="rb-warn"
+                        onClick={() => {
+                          if (
+                            window.prompt('Type DELETE to erase this player and local backups from both modes.') !==
+                            'DELETE'
+                          )
+                            return;
+                          run(
+                            () => store.resetPlayer(),
+                            () => window.location.reload()
+                          );
+                        }}
+                      >
+                        Erase this player
+                      </button>
+                    </div>
+                  </details>
+                )}
+              </>
+            )}
+          </fieldset>
+        </div>
+        {current && screen !== 'intro' && (
+          <Dock
+            locked={busy || failed}
+            active={active}
+            change={(tab) => {
+              if (tab === 'log') select(undefined);
+              go(tab);
+            }}
+          />
+        )}
+      </div>
+    </main>
+  );
+}

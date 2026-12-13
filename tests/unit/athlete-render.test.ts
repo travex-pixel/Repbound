@@ -1,0 +1,89 @@
+import { build } from 'esbuild';
+import { chromium } from 'playwright';
+import { expect, it } from 'vitest';
+import { hasChromium } from './helpers/silhouette';
+
+it.skipIf(!hasChromium)(
+  'front portraits fit the cell and grow in the trained region on both frames',
+  async () => {
+    const bundle = await build({
+      write: false,
+      bundle: true,
+      stdin: {
+        resolveDir: process.cwd(),
+        contents: `
+    import {moves} from './src/ui/athlete/director';
+    import {portrait} from './src/render/athlete/portrait';
+    import {computeProgress} from './src/core/progression';
+    const canvas=document.createElement('canvas');
+    canvas.width=80;canvas.height=112;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    function session(region,n){
+      return computeProgress(Array.from({length:n},(_,i)=>{
+        const dt=new Date(Date.UTC(2023,0,i*2+1)).toISOString();
+        return {id:'w'+i,category:'strength',region,durationMin:50,performedAt:dt,loggedAt:dt,source:{kind:'manual'}};
+      })).morphology;
+    }
+    const upper=session('upper',100), lower=session('lower',100), novice=session('full',0);
+    const rows=[];
+    for (const frame of ['male','female'])for(const build of [0,.5,1]){
+      const a={frame,build,skinTone:3,hairStyle:4,hairColor:2,eyeColor:0,height:build};
+      function draw(m,action='idle',index=0){
+        ctx.clearRect(0,0,80,112);
+        portrait(ctx,a,m,action,index);
+        const data=ctx.getImageData(0,0,80,112).data;
+        let shoulders=0, legs=0;
+        for(let i=0;i<data.length;i+=4){
+          if(!data[i+3])continue;
+          const x=i/4%80,y=Math.floor(i/320);
+          if(x===0||x===79||y===0||y===111)throw Error('clipped '+frame+' '+action+' '+build);
+          if(y>=32&&y<45)shoulders++;
+          if(y>=65&&y<97)legs++;
+        }
+        return {shoulders,legs};
+      }
+      rows.push({novice:draw(novice),upper:draw(upper),lower:draw(lower)});
+      for(const pose of ['wave','proud','stride','rest'])for(const i of [0,4,12])draw(upper,pose,i);
+    }
+    canvas.width=240;canvas.height=170;
+    for(const frame of ['male','female']){
+      const signatures=new Set();
+      const look={frame,build:.5,skinTone:3,hairStyle:4,hairColor:2,eyeColor:0};
+      for(const move of Object.values(moves)){
+        const frames=new Set();
+        for(const index of [0,7,15,21,29]){
+          ctx.clearRect(0,0,240,170);
+          ctx.save();ctx.translate(80,45);
+          portrait(ctx,look,upper,move,index);
+          ctx.restore();
+          frames.add(canvas.toDataURL());
+        }
+        if(frames.size<3)throw Error('static action '+frame+' '+move);
+        signatures.add([...frames].join('|'));
+      }
+      if(signatures.size!==14)throw Error('duplicate actions on '+frame);
+    }
+    window.masks=rows;
+  `,
+      },
+    });
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.addScriptTag({ content: bundle.outputFiles[0].text });
+      expect(errors).toEqual([]);
+      type Row = Record<'upper' | 'lower' | 'novice', { shoulders: number; legs: number }>;
+      const rows = await page.evaluate(() => (window as unknown as { masks: Row[] }).masks);
+      expect(rows).toHaveLength(6);
+      for (const row of rows) {
+        expect(row.upper.shoulders).toBeGreaterThan(row.novice.shoulders);
+        expect(row.lower.legs).toBeGreaterThan(row.upper.legs);
+      }
+    } finally {
+      await browser.close();
+    }
+  },
+  15000
+);

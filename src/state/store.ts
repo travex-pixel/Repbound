@@ -23,6 +23,8 @@ import { forecast } from '../core/combat/forecast';
 import { hashSeed } from '../core/rng';
 import { newId, type Clock } from './clock';
 
+export const READ_ONLY_TRAINING = 'Open the newer version of REPBOUND to log or change workouts.';
+
 export const BOSS_TIERS = [
   { tier: 1 as const, name: 'Dormant', minLevel: 1 },
   { tier: 2 as const, name: 'Awakened', minLevel: 6 },
@@ -191,8 +193,27 @@ export class GameStore {
   }
 
   // ───────── workouts ─────────
+  removeRoutine(template: SaveData['templates'][number]) {
+    const save = this.requireSave();
+    if (this.state.isDemo || this.state.readOnly || template.builtIn) return;
+    this.commit({ ...save, templates: save.templates.filter(t => t !== template) });
+  }
+
+  saveRoutine(workoutId: string, name: string) {
+    const save = this.requireSave();
+    const w = save.workouts.find(row => row.id === workoutId);
+    if (this.state.isDemo || this.state.readOnly || w?.source.kind !== 'manual' || !w.exercises?.length || !name.trim()) {
+      throw Error('Choose a completed gym session and give the routine a name.');
+    }
+    this.commit({ ...save, templates: [...save.templates, {
+      id: newId('routine'), name: name.trim().slice(0, 80), category: w.category, durationMin: w.durationMin,
+      exercises: w.exercises.map(set => ({ ...set })), builtIn: false,
+    }] });
+  }
+
   logWorkout(draft: Omit<Workout, 'id' | 'loggedAt' | 'source'> & { id?: string }):
     { ok: true; reward: RewardEvent } | { ok: false; errors: string[] } {
+    if (this.state.readOnly) return { ok: false, errors: [READ_ONLY_TRAINING] };
     const save = this.requireSave();
     const now = this.clock();
     const candidate: Workout = {
@@ -207,6 +228,7 @@ export class GameStore {
 
   editWorkout(id: string, patch: Partial<Omit<Workout, 'id' | 'source'>>):
     { ok: true; reward: RewardEvent } | { ok: false; errors: string[] } {
+    if (this.state.readOnly) return { ok: false, errors: [READ_ONLY_TRAINING] };
     const save = this.requireSave();
     const old = save.workouts.find((w) => w.id === id);
     if (!old) return { ok: false, errors: ['That workout no longer exists.'] };
@@ -218,6 +240,7 @@ export class GameStore {
   }
 
   deleteWorkout(id: string): RewardEvent | null {
+    if (this.state.readOnly) return null;
     const save = this.requireSave();
     if (!save.workouts.some((w) => w.id === id)) return null;
     return this.applyLedger(save, save.workouts.filter((w) => w.id !== id), 'deleted', null);
@@ -337,6 +360,12 @@ export class GameStore {
     keys.forEach((k) => seen.add(k));
     this.commit({ ...save, seenUnlocks: [...seen] });
   }
+  personalise(name: string, appearance: Hero['appearance']) {
+    if (this.state.readOnly || this.state.isDemo) return;
+    const save = this.requireSave();
+    this.commit({ ...save, hero: { ...save.hero, name: name.trim().slice(0, 24) || save.hero.name, appearance } });
+  }
+
   renameHero(name: string) {
     const save = this.requireSave();
     this.commit({ ...save, hero: { ...save.hero, name: name.trim().slice(0, 24) || save.hero.name } });
@@ -350,6 +379,7 @@ export class GameStore {
   }
   resetPlayer() {
     this.saves.deleteSlot(PLAYER_SLOT);
+    for (const key of ['repbound:before-athlete-restore','repbound:athlete-diary','repbound:athlete-adult-v1','repbound:athlete:gym','repbound:athlete:favourites','repbound:athlete:hoops']) this.storage.removeItem(key);
     this.set({ phase: 'new', slot: PLAYER_SLOT, isDemo: false, save: null, derived: null, rewards: [] });
   }
 

@@ -5,6 +5,7 @@
 import type { SaveData } from '../types';
 import { SAVE_SCHEMA } from '../types';
 import { migrate, rawSchemaOf } from './migrations';
+import { defaultAppearance, newSave } from './schema';
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -24,6 +25,8 @@ export interface LoadResult {
   repaired: string[];
   readOnly: boolean;
   source: 'primary' | 'backup';
+  /** Original JSON for lossless export when this build can only read a partial view. */
+  readOnlyJson?: string;
 }
 
 export type SaveOutcome =
@@ -52,6 +55,19 @@ function parse(text: string | null): unknown {
   try { return JSON.parse(text); } catch { return undefined; }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** An import needs something to restore beyond defaults supplied during repair. */
+function hasPlayerData(body: unknown, save: SaveData): boolean {
+  if (!isRecord(body)) return false;
+  const hero = rawSchemaOf(body) === 0 ? body.player : body.hero;
+  return (isRecord(hero) && typeof hero.name === 'string' && hero.name.trim().length > 0)
+    || save.workouts.length > 0 || save.inventory.length > 0 || save.battles.length > 0
+    || save.templates.length > 0 || save.seenUnlocks.length > 0 || Object.keys(save.bossesDefeated).length > 0;
+}
+
 export class SaveStore {
   constructor(private readonly storage: StorageLike) {}
 
@@ -60,7 +76,12 @@ export class SaveStore {
     const rawPrimary = this.storage.getItem(SAVE_PREFIX + slot);
     if (rawPrimary !== null) {
       const res = migrate(parse(rawPrimary), nowIso);
-      if (res.save) return { save: res.save, repaired: res.repaired, readOnly: res.readOnly, source: 'primary' };
+      if (res.save) {
+        return {
+          save: res.save, repaired: res.repaired, readOnly: res.readOnly, source: 'primary',
+          readOnlyJson: res.readOnly ? rawPrimary : undefined,
+        };
+      }
     }
     const rawBackup = this.storage.getItem(BACKUP_PREFIX + slot);
     if (rawBackup !== null) {
@@ -131,6 +152,10 @@ export class SaveStore {
   exportJson(slot: string, nowIso: string): string | null {
     const loaded = this.load(slot, nowIso);
     if (!loaded) return null;
+    if (loaded.readOnlyJson !== undefined) {
+      // Keep the validated JSON verbatim, including numeric literals this build cannot represent.
+      return `{"format":"${EXPORT_FORMAT}","schema":${loaded.save.schema},"save":${loaded.readOnlyJson}}`;
+    }
     return JSON.stringify({ format: EXPORT_FORMAT, schema: loaded.save.schema, save: loaded.save }, null, 2);
   }
 
@@ -138,23 +163,35 @@ export class SaveStore {
   importJson(text: string, nowIso: string, slot?: string): ImportOutcome {
     const parsed = parse(text);
     if (parsed === undefined) return { ok: false, error: 'Not valid JSON.' };
-    const body = typeof parsed === 'object' && parsed !== null && (parsed as Record<string, unknown>).format === EXPORT_FORMAT
-      ? (parsed as Record<string, unknown>).save
-      : parsed;
+    const body = isRecord(parsed) && parsed.format === EXPORT_FORMAT ? parsed.save : parsed;
     const res = migrate(body, nowIso);
     if (!res.save) return { ok: false, error: res.error ?? 'Save could not be read.' };
     if (res.readOnly) return { ok: false, error: 'This save is from a newer version of the game and cannot be imported.' };
     let target: SaveData = slot ? { ...res.save, slot } : res.save;
     const repaired = [...res.repaired];
-    // Demonstration workouts stay demonstrations: a demo save imported into a real slot keeps none of them, so
-    // demo progress can never be uploaded or shown to friends as the player's own.
     if (!target.slot.startsWith('demo:')) {
-      const kept = target.workouts.filter((w) => w.source.kind !== 'demo');
-      const dropped = target.workouts.length - kept.length;
-      if (dropped) {
-        target = { ...target, workouts: kept };
-        repaired.push(`${dropped} demonstration workout${dropped === 1 ? ' was' : 's were'} not imported into your own hero.`);
+      const demoExport = res.save.slot.startsWith('demo:');
+      const demoCount = target.workouts.filter((w) => w.source.kind === 'demo').length;
+      if (demoCount) repaired.push(`${demoCount} demonstration workout${demoCount === 1 ? ' was' : 's were'} not imported into your own hero.`);
+      if (demoExport) {
+        const manual = target.workouts.filter((w) => w.source.kind === 'manual');
+        if (!manual.length) return { ok: false, error: 'This is a demo hero. Choose a player save to import.' };
+        // Older mixed files can contain real sessions. Recover just those sessions into the player's own save.
+        const player = this.load(target.slot, nowIso)?.save ?? {
+          ...newSave(target.slot, { name: 'Wanderer', appearance: defaultAppearance(), createdAt: nowIso }, nowIso),
+          onboarded: true,
+        };
+        const existing = new Set(player.workouts.map((w) => w.id));
+        const added = manual.filter((w) => !existing.has(w.id));
+        repaired.push(`Recovered ${added.length} new manually logged workout${added.length === 1 ? '' : 's'} from the demo file. Demo battles, gear and unlocks were left out.`);
+        if (!added.length && player.schema === SAVE_SCHEMA) return { ok: true, save: player, repaired };
+        target = { ...player, workouts: [...player.workouts, ...added] };
+      } else if (demoCount) {
+        target = { ...target, workouts: target.workouts.filter((w) => w.source.kind !== 'demo') };
       }
+    }
+    if (!hasPlayerData(body, target)) {
+      return { ok: false, error: 'No hero or progress could be restored. Choose a REPBOUND save file.' };
     }
     const out = this.save(target, nowIso, { forceBackup: true });
     if (!out.ok) return { ok: false, error: out.message };

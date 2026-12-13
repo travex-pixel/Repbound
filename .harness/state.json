@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Repbound",
-  "updated": "2026-12-09T20:33Z",
+  "updated": "2026-12-12T23:54Z",
   "objective": {
     "summary": "Build REPBOUND: a mobile-first fantasy RPG where real workouts forge an evolving hero (sanctuary, logging, progression, evolution, combat, boss, rivalry, Artist Studio, balance lab)",
     "request": "REPBOUND — Autonomous Flagship Development Mission. \"Every rep shapes your legend.\" Build REPBOUND, an exceptional standalone fantasy RPG where real-world workouts forge a living, evolving game character (RuneScape × Tamagotchi × Strava). Do not deliver a generic fitness dashboard with gamification attached. Build an actual game. Development-Harness and ASCEND/Stickman are READ-ONLY; REPBOUND is the primary write target. Use Opus as studio director and Sonnet/Haiku-class specialist agents extensively (approx. 20–30 work packets, 4–6 concurrent). Waves A–G: discovery, foundations, Minimum Viable Wow (meet character → log workout → animated reward → visible progression → equip reward → battle boss → persist), diversity and rivalry, independent quality assault, refinement, release readiness. [The full 28-section brief was given in the conversation of 2026-12-09; the orchestrator's faithful condensation is docs/MISSION.md.]",
@@ -205,18 +205,42 @@
     {
       "id": "T38",
       "title": "Link preview for Messenger, Messages (iMessage) and WhatsApp: 1200x630 og:image rendered from the real game, Open Graph and Twitter tags with absolute URLs, apple-touch-icon; verified on the live site",
-      "status": "todo",
+      "status": "doing",
       "deps": [],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "OG and Twitter tags, 1200x630 live render and icons implemented. In-app previews NOT VERIFIED."
     },
     {
       "id": "T39",
       "title": "Sound on Android: no sound reported by the owner; make Web Audio unlock and resume on every gesture and after backgrounding; diagnostic line in Settings; verify on a real Android phone",
-      "status": "todo",
+      "status": "doing",
       "deps": [],
       "owner": "hx-engineer",
-      "notes": ""
+      "notes": "Gesture retries, foreground recovery and Settings test implemented. Audible playback on Galaxy S23 NOT VERIFIED."
+    },
+    {
+      "id": "T40",
+      "title": "Local Athlete route, private journey cards, durable offline workout logging and tested recovery",
+      "status": "done",
+      "deps": [],
+      "owner": "hx-engineer",
+      "notes": "npm run verify passed with 618 unit tests. Six Athlete Chromium specs passed on next start including offline, restore, failed transaction and diary erasure. Physical devices NOT VERIFIED."
+    },
+    {
+      "id": "T41",
+      "title": "Interactive Athlete campsite, portrait actions, workout celebrations and mobile progression views",
+      "status": "done",
+      "deps": [],
+      "owner": "hx-engineer",
+      "notes": "621 unit tests, 42 Chromium regressions, nine Athlete cases repeated on the final local build. Live capture docs/qa/game-play.mp4 uses synthetic data. Physical phones and preview smoke NOT VERIFIED."
+    },
+    {
+      "id": "T42",
+      "title": "Quick log, persistent gym sessions, Hearth movement and timed basketball",
+      "status": "done",
+      "deps": [],
+      "owner": "hx-engineer",
+      "notes": "627 unit tests, 45 Chromium checks on the interaction build and 12 Athlete cases repeated after layout and motion fixes. Offline Gym draft, routine restore and PB checked in Chromium. Recording docs/qa/athlete-gym/operation.mp4 uses synthetic sessions. Physical phone checks NOT VERIFIED."
     }
   ],
   "failed": [],
@@ -267,7 +291,7 @@
   "attempts": {},
   "seq": {
     "A": 8,
-    "T": 39,
+    "T": 42,
     "D": 5,
     "R": 0
   },

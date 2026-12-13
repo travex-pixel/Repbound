@@ -25,11 +25,11 @@ interface Booted { runtime: GameRuntime; director: PixiDirector; assetProblems: 
 
 let booting: Promise<Booted> | null = null;
 
-async function boot(): Promise<Booted> {
-  const runtime = await bootRuntime();
-  setNetRuntime({ outbox: runtime.outbox, storage: runtime.storage });
+async function boot(sessionOnly: boolean): Promise<Booted> {
+  const runtime = await bootRuntime({ sessionOnly });
+  setNetRuntime(sessionOnly ? null : { outbox: runtime.outbox, storage: runtime.storage });
   // Multiplayer sync loads only in a configured build; Local Demo Mode never pulls in the network client.
-  if (getSupabaseConfig()) void import('../net/startSync').then((m) => m.startNetSync(runtime)).catch(() => { /* stays local */ });
+  if (!sessionOnly && getSupabaseConfig()) void import('../net/startSync').then((m) => m.startNetSync(runtime)).catch(() => { /* stays local */ });
   const assetProblems: string[] = [];
   try {
     const reg = await loadRegistry();
@@ -61,6 +61,7 @@ function installTestHook(runtime: GameRuntime, director: PixiDirector): void {
   w.__REPBOUND_TEST__ = {
     ...prev,
     store: runtime.store,
+    outbox: runtime.outbox,
     clock: runtime.clock,
     storage: { backend: runtime.storage.backend, flush: () => runtime.storage.flush(), pending: () => runtime.storage.pending },
     canvas: {
@@ -75,15 +76,15 @@ function installTestHook(runtime: GameRuntime, director: PixiDirector): void {
   };
 }
 
-export function GameRoot() {
+export function GameRoot({ temporary }: { temporary: boolean }) {
   const [booted, setBooted] = useState<Booted | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
-    (booting ??= boot()).then((b) => { if (alive) setBooted(b); }, (e: unknown) => { if (alive) setError((e as Error)?.message ?? String(e)); });
+    (booting ??= boot(temporary)).then((b) => { if (alive) setBooted(b); }, (e: unknown) => { if (alive) setError((e as Error)?.message ?? String(e)); });
     return () => { alive = false; };
-  }, []);
+  }, [temporary]);
   if (error) return <BootScreen message={`REPBOUND could not start: ${error}`} />;
   if (!booted) return <BootScreen />;
-  return <GameApp store={booted.runtime.store} director={booted.director} />;
+  return <GameApp store={booted.runtime.store} director={booted.director} temporary={temporary} />;
 }

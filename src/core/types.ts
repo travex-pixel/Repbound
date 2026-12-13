@@ -273,6 +273,8 @@ export type TrainingBottom = 'shorts' | 'leggings' | 'trousers';
 
 /** Training clothes worn in the sanctuary and on inspection. Combat always shows equipped gear. */
 export interface TrainingWear {
+  shoes?: number; // trainer palette, default matches top
+  band?: number; // optional cosmetic trim
   top: TrainingTop;
   bottom: TrainingBottom;
   color: number; // index into the wear palette

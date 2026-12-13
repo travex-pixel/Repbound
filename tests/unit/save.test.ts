@@ -158,6 +158,21 @@ describe('SaveStore', () => {
     expect(mem.getItem(SAVE_PREFIX + 'player')).toBe(future);
   });
 
+  it('exports the original newer-schema payload without dropping or rounding unknown fields', () => {
+    const { mem, store } = mk();
+    const base = newSave('player', hero, NOW);
+    const raw = JSON.stringify({ ...base, schema: SAVE_SCHEMA + 1, hero: { ...hero, futureTitle: 'Keeper' } })
+      .replace(/}$/, ',"futureCounter":9007199254740993}');
+    mem.setItem(SAVE_PREFIX + 'player', raw);
+
+    const exported = store.exportJson('player', NOW)!;
+    expect(JSON.parse(exported)).toMatchObject({
+      format: 'repbound-save', schema: SAVE_SCHEMA + 1, save: { hero: { futureTitle: 'Keeper' } },
+    });
+    expect(exported).toContain(raw);
+    expect(mem.getItem(SAVE_PREFIX + 'player')).toBe(raw);
+  });
+
   it('exports and imports round-trip, and rejects bad input', () => {
     const { store } = mk();
     const s: SaveData = { ...newSave('player', hero, NOW), workouts: [workout('w1'), workout('w2')], onboarded: true };
@@ -168,9 +183,33 @@ describe('SaveStore', () => {
     expect(imp.ok).toBe(true);
     expect(other.load('player', NOW)?.save).toEqual({ ...s, updatedAt: at(5) });
     expect(other.importJson('not json', NOW)).toMatchObject({ ok: false });
-    expect(other.importJson('{"hello":1}', NOW)).toMatchObject({ ok: true }); // unversioned objects are repaired, not trusted
     expect(other.importJson('[1,2]', NOW)).toMatchObject({ ok: false });
     expect(store.exportJson('nope', NOW)).toBeNull();
+  });
+
+  it('rejects unrelated files without changing the player or rotating the backup', () => {
+    const { store, mem } = mk();
+    const s = newSave('player', hero, NOW);
+    store.save(s, at(0));
+    store.save({ ...s, workouts: [workout('w1')] }, at(100));
+    const before = mem.dump();
+    const inputs = [
+      {}, { hello: 1 }, { schema: 1 }, { schema: 1, workouts: ['broken'] },
+      { format: 'repbound-save', save: {} },
+      { schema: 1, workouts: [{ ...workout('demo'), source: { kind: 'demo' } }] },
+    ];
+    for (const input of inputs) {
+      expect(store.importJson(JSON.stringify(input), at(200), 'player')).toMatchObject({ ok: false });
+      expect(mem.dump()).toEqual(before);
+    }
+  });
+
+  it('still imports unversioned legacy heroes and recoverable workout-only saves', () => {
+    const { store } = mk();
+    const old = store.importJson(JSON.stringify({ player: { name: 'Legacy' } }), NOW);
+    expect(old).toMatchObject({ ok: true, save: { hero: { name: 'Legacy' } } });
+    const partial = store.importJson(JSON.stringify({ schema: 1, workouts: [workout('kept')] }), NOW);
+    expect(partial).toMatchObject({ ok: true, save: { workouts: [{ id: 'kept' }] } });
   });
 
   it('a demo save imported into the player slot keeps none of its demonstration workouts', () => {
@@ -184,10 +223,23 @@ describe('SaveStore', () => {
     expect(imp.ok).toBe(true);
     const saved = other.load('player', NOW)?.save;
     expect(saved?.workouts.map((w) => w.id)).toEqual(['own']);
+    expect(saved?.hero.name).toBe('Wanderer');
+    expect(saved?.onboarded).toBe(true);
+    expect(saved?.inventory.every((item) => item.source === 'starter')).toBe(true);
     expect(imp.ok && imp.repaired.join(' ')).toMatch(/1 demonstration workout was not imported/);
     // into a demo slot they stay as they are
     const back = mk().store;
     expect(back.importJson(json, at(6), 'demo:iron-week2').ok).toBe(true);
     expect(back.load('demo:iron-week2', NOW)?.save.workouts).toHaveLength(2);
   });
+  it('keeps unlabelled demo sessions out of recovery in current and prototype files', () => {
+    const { store } = mk();
+    const modern = { ...newSave('demo:day1', hero, NOW), workouts: [{ ...workout('old'), source: undefined }] };
+    const prototype = { version: 0, slot: 'demo:day1', log: [{ id: 'old', date: NOW, type: 'run', minutes: 30 }] };
+    for (const file of [modern, prototype]) {
+      expect(store.importJson(JSON.stringify(file), NOW, 'player')).toMatchObject({ ok: false });
+    }
+    expect(store.listSlots()).toEqual([]);
+  });
+
 });

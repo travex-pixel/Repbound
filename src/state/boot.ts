@@ -15,10 +15,14 @@ export interface GameRuntime {
   dispose(): void;
 }
 
-export async function bootRuntime(opts: { clock?: Clock; indexedDB?: IDBFactory | null } = {}): Promise<GameRuntime> {
+export async function bootRuntime(opts: { clock?: Clock; sessionOnly?: boolean; indexedDB?: IDBFactory | null } = {}): Promise<GameRuntime> {
   const warnings: string[] = [];
   const note = (m: string) => { if (!warnings.includes(m)) warnings.push(m); };
-  const storage = await openPersistentStorage({ indexedDB: opts.indexedDB, onError: note });
+  let indexedDB = opts.indexedDB;
+  if (indexedDB === undefined) {
+    try { indexedDB = globalThis.indexedDB; } catch { indexedDB = null; }
+  }
+  const storage = await openPersistentStorage({ indexedDB, sessionOnly: opts.sessionOnly, onError: note });
   if (storage.backend === 'memory') note('This browser is not letting REPBOUND save (private mode or storage blocked). Progress lasts until the tab closes; use Export in Settings to keep it.');
   const clock = opts.clock ?? createClock();
   const store = new GameStore(storage, clock);

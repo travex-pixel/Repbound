@@ -12,7 +12,7 @@ test('reduced motion: forge and a battle still complete without errors', async (
   await page.getByTestId('input-name').fill('Calder');
   await page.getByTestId('btn-look-next').click();
   await page.getByTestId('btn-premise-next').click();
-  await page.getByTestId('btn-sample-session').click();
+  await page.getByTestId('tpl-full-body').click();
   await page.getByTestId('btn-forge-it').click();
   await expect(page.getByTestId('forge-overlay')).toBeVisible();
   await expect(page.getByTestId('gain-xp')).toBeVisible({ timeout: 30_000 });

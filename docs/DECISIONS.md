@@ -108,3 +108,31 @@ the 64 px nav and the measured bottom safe-area inset) in `src/render/pixi/frami
 fraction (47% of the height) put the fighters' feet under the dock (D-012). *Cost:* the numbers are
 duplicated between CSS and TypeScript; `tests/unit/framing.test.ts` mirrors them and the comment in
 `framing.ts` names the CSS rule, so a change to one must change both.
+
+**D21 — One player across two views.** Athlete is an opt-in route at `/athlete`. Its portrait uses
+the player's appearance and replays real workout prefixes with the current rules. Comparisons
+hold clothing and pose constant. Classic keeps its rig and progression. There is no second ledger
+or schema conversion. Corrections therefore affect both views and can change past comparisons.
+
+**D22 — Confirm local writes before celebrating.** Athlete requires an exclusive writer and
+IndexedDB. A failed transaction offers an export and retry. Restore needs explicit confirmation
+and saves the previous player in the same batch. A browser-local backup cannot protect against
+site data deletion. Keep a separate file outside the browser. The optional diary is separate
+from save exports and journey images. Neither the diary nor the image is uploaded by the app.
+
+**D23 — Separate animation from workout writes.** The front-facing rig shares hand anchors and
+clothing across previews, Hearth actions and celebration clips. A finite cue samples elapsed
+time. Replay restarts only the clip. No motion state is stored in a save. Training points allocate
+each workout's credited effort to one practice category in the UI. Changing this mapping affects
+the presentation of history, never the saved ledger or Classic attributes. Revisit if a sport
+needs measured performance records beyond distance and lift load.
+
+**D24 — Keep a Gym session as one workout.** The exercise list can contain repeated IDs with
+different loads. A checked row becomes one entry with `sets: 1`. Expanding a grouped exercise
+preserves the set count, muscle allocation and the duration floor. Repeats and routines initialise
+unchecked rows. Corrections open existing completed sets, and changing a value unchecks its row.
+Drafts stay in a separate IndexedDB key scoped to the save creation time. A new session uses
+its draft ID, and the confirmed save and draft removal use the same storage batch. A correction
+checks the source ID and timestamp. The routine list uses existing player templates. No change
+to progression rules or save schema. The high score, movement and reward playback are separate
+from the ledger.

@@ -1,0 +1,678 @@
+import { stroke, disk, choreography } from './actions';
+import type { Move } from '../../ui/athlete/director';
+// A front elevation of the same saved athlete. Coordinates are in a local 80 x 112
+// cell, relative to the centre line. Shapes share anchors with the clothing.
+import type { HeroAppearance, Morphology } from '../../core/types';
+import { appearanceOf } from '../../core/character/appearance';
+import { muscleMorphOf } from '../../core/character/physique';
+import { paintTools, type Brush } from './landscape';
+
+export const skin = [
+  ['#ffdeaf', '#efaf81', '#c67458', '#803e3a'],
+  ['#fff0cf', '#ffcca0', '#db9171', '#88433e'],
+  ['#ffcf8f', '#db8f5b', '#ae5d42', '#743639'],
+  ['#ecaa74', '#bd704d', '#884733', '#542d33'],
+  ['#ce9364', '#96583b', '#6e372e', '#462634'],
+  ['#ad7356', '#784233', '#562d2b', '#341e29'],
+  ['#8f5f50', '#643c36', '#462831', '#301d29'],
+  ['#ffd3b6', '#e99b82', '#be685d', '#873d42'],
+];
+export const kits = [
+  ['#ffe6ab', '#ff873e', '#c44b28'],
+  ['#c6fff0', '#45d6bf', '#137484'],
+  ['#fff7db', '#ffda5f', '#d18e37'],
+  ['#ffe2e3', '#fc6a80', '#ac3657'],
+  ['#ebf7ff', '#77acff', '#485ca4'],
+  ['#fff9ff', '#c998fa', '#7c56ac'],
+];
+export const hair = [
+  ['#19172a', '#30263b', '#49405a'],
+  ['#3e2431', '#703831', '#9c5d3c'],
+  ['#884a2e', '#c37740', '#ffa855'],
+  ['#975e3e', '#e4aa5a', '#ffde8c'],
+  ['#7d3131', '#b34a2e', '#f47a3d'],
+  ['#54506a', '#85859d', '#cfced4'],
+  ['#392949', '#623971', '#a667a4'],
+  ['#20374a', '#335b6d', '#55939d'],
+];
+export type Action = Move | 'idle' | 'proud' | 'stride' | 'wave' | 'rest' | 'smile';
+
+// Early changes survive rounding. Later development tapers without a cut-off.
+// These are visual proportions, never estimates of actual body composition.
+export function proportions(a: HeroAppearance, m: Morphology) {
+  const { size: s } = muscleMorphOf(m);
+  const f = a.frame === 'female',
+    b = (a.build - 0.5) * 5;
+  const growth = (v: number, max: number) => Math.round(max * Math.sqrt(v));
+  return {
+    shoulder: Math.round((f ? 11 : 13) + b) + growth(0.55 * s.shoulders + 0.25 * s.back + 0.2 * s.chest, 7),
+    waist: Math.round((f ? 8 : 11) + b) + growth(s.core, 3),
+    hip: Math.round((f ? 13 : 12) + b) + growth(s.glutes, 3),
+    arm: Math.round((f ? 6 : 7) + b * 0.4) + growth(s.arms, 6),
+    forearm: Math.round(5 + b * 0.35) + growth(s.forearms, 4),
+    thigh: Math.round((f ? 12 : 10) + b * 0.6) + growth(s.thighs, 6),
+    calf: Math.round(7 + b * 0.4) + growth(s.calves, 5),
+  };
+}
+
+const ink = '#17172b',
+  navy = '#272b45',
+  slate = '#424e6b',
+  cream = '#fff2d2';
+
+export function portrait(
+  ctx: Brush,
+  appearance: HeroAppearance,
+  morphology: Morphology,
+  action: Action = 'idle',
+  frame = 0,
+  miss = false
+) {
+  const a = appearanceOf(appearance);
+  const f = a.frame === 'female';
+  const [light, base, shade, dark] = skin[a.skinTone % skin.length];
+  const [shine, accent, seam] = kits[a.wear.color % kits.length];
+  const [locks, tuft, glint] = hair[a.hairColor % hair.length];
+  const { rect: r, poly: p } = paintTools(ctx);
+  const { shoulder, waist, hip, arm, forearm, thigh, calf } = proportions(a, morphology);
+  const phase = Math.sin((frame * Math.PI) / 8);
+  const stride = action === 'stride' ? Math.round(phase * 3) : 0;
+  const cheer = action === 'proud' || action === 'wave';
+  const dip = action === 'rest' ? 2 : Math.round(phase * 0.8);
+  const bob = Math.max(-1, dip + Math.round((0.5 - a.height) * 2));
+  const sides = (draw: (right: boolean) => void) => {
+    for (const sign of [-1, 1]) {
+      ctx.save();
+      ctx.scale(sign, 1);
+      draw(sign === 1);
+      ctx.restore();
+    }
+  };
+  ctx.save();
+  const pose = choreography(action === 'stride' ? 'walk' : action === 'rest' ? 'sit' : action, frame, shoulder, miss);
+  ctx.translate(40 + Math.round(pose.dx), Math.round(pose.dy));
+  if (action === 'bench' || action === 'brace' || action === 'pushup') ctx.transform(0, 1, 1, 0, 0, 0);
+  pose.back?.(ctx);
+  if (pose.legs) {
+    for (const [index, [knee, ankle]] of pose.legs.entries()) {
+      const sign = index ? 1 : -1;
+      const joint: [number, number] = [sign * Math.ceil(hip / 2), 56];
+      const tights = a.wear.bottom !== 'shorts';
+      const [x, y] = ankle;
+      for (const outline of [true, false]) {
+        const extra = outline ? 2 : 0;
+        const col = outline ? ink : tights ? navy : base;
+        stroke(ctx, col, joint, knee, thigh + extra);
+        stroke(ctx, col, knee, ankle, calf + extra);
+        disk(ctx, col, ...knee, Math.ceil(calf / 2) + extra / 2);
+        stroke(ctx, outline ? ink : navy, joint, [(joint[0] + knee[0]) / 2, (56 + knee[1]) / 2], thigh + extra + 1);
+      }
+      // Keep the compression seam, sock and edge light attached to a bent leg.
+      stroke(ctx, tights ? ink : shade, [knee[0] - 2, knee[1]], [x - 2, y], 2);
+      stroke(
+        ctx,
+        tights ? slate : shade,
+        [(joint[0] + knee[0]) * 0.5 - 2, (56 + knee[1]) * 0.5],
+        [knee[0] - 2, knee[1]],
+        2
+      );
+      r(tights ? slate : light, knee[0], knee[1] - 2, 3, 2);
+      if (!tights) r(cream, x - 3, y - 5, 7, 4);
+      stroke(ctx, tights ? slate : light, [knee[0] + 2, knee[1]], [x + 2, y], 1);
+      r(ink, x - 6, y - 2, 13, 8);
+      r(kits[(a.wear.shoes ?? a.wear.color) % 6][1], x - 5, y - 1, 11, 5);
+      r(cream, x - 5, y + 3, 11, 2);
+      r(cream, x - 2, y, 4);
+    }
+    r(navy, -hip, 54, hip * 2, 9);
+  } else
+    sides((right) => {
+      const step = Math.max(0, right ? stride : -stride);
+      const foot = Math.ceil(thigh / 2) + 5 + (stride ? step : 0);
+      const leg = a.wear.bottom !== 'shorts';
+      const c = leg ? navy : base,
+        edge = leg ? ink : shade;
+      const outer = Math.max(hip, thigh + 2);
+      const knee = foot - 2;
+      const shin = knee + Math.floor(calf / 2);
+      // Quads, knee and calf share a contour under both shorts and tights.
+      p(
+        ink,
+        0,
+        56,
+        hip,
+        56,
+        outer + 1,
+        65,
+        outer,
+        73,
+        knee + 4,
+        81,
+        shin + 1,
+        87,
+        foot + 3,
+        99,
+        foot - 3,
+        99,
+        knee - Math.ceil(calf / 2),
+        87,
+        knee - 4,
+        80,
+        1,
+        72
+      );
+      p(
+        c,
+        1,
+        58,
+        hip - 1,
+        58,
+        outer,
+        65,
+        outer - 1,
+        73,
+        knee + 3,
+        81,
+        shin,
+        87,
+        foot + 2,
+        98,
+        foot - 2,
+        98,
+        knee - Math.ceil(calf / 2) + 1,
+        87,
+        knee - 3,
+        80,
+        2,
+        72
+      );
+      p(
+        edge,
+        2,
+        65,
+        6,
+        73,
+        knee - 1,
+        80,
+        knee,
+        88,
+        foot - 1,
+        96,
+        foot - 2,
+        96,
+        knee - Math.ceil(calf / 2) + 1,
+        87,
+        knee - 3,
+        80,
+        2,
+        72
+      );
+      r(leg ? slate : light, outer - 4, 69, 2, 6);
+      r(leg ? slate : light, shin - 2, 85, 1, 5);
+      r(edge, knee - 2, 80, 4, 1);
+      if (leg) r(accent, outer - 2, 65, 1, 7);
+      const y = 98 - step * 2;
+      const shoe = kits[(a.wear.shoes ?? a.wear.color) % kits.length][1];
+      r(cream, foot - 2, y - 4, 5, 5);
+      r(accent, foot - 2, y - 3, 5);
+      p(ink, foot - 4, y - 1, foot + 3, y - 1, foot + 5, y + 1, foot + 9, y + 3, foot + 9, y + 7, foot - 4, y + 7);
+      r(slate, foot - 3, y, 6, 3);
+      r(shoe, foot - 3, y + 1, 6, 3);
+      r(shoe, foot + 3, y + 2, 4, 2);
+      r(cream, foot - 1, y + 1, 4);
+      r(cream, foot + 1, y + 2, 3);
+      r(cream, foot - 3, y + 4, 11, 2);
+      r(cream, foot + 1, y + 1, 3);
+      r(ink, foot + 6, y + 5, 2);
+      if (!leg) {
+        p(ink, 0, 53, hip, 53, outer + 1, 68, 2, 71, 0, 66);
+        p(navy, 0, 55, hip - 1, 55, outer, 67, 3, 69, 0, 64);
+        p(slate, hip - 4, 57, hip - 1, 57, outer - 1, 66, outer - 4, 67);
+        r(accent, outer - 3, 63, 2, 4);
+        p(accent, 3, 68, outer - 1, 66, outer - 1, 67, 3, 69);
+        r(slate, 3, 61, 1, 3);
+        r(ink, 4, 60, 1, 4);
+      }
+    });
+  ctx.translate(0, bob);
+  // Neck and shoulder girdle
+  r(ink, -5, 23, 10, 12);
+  r(shade, -4, 24, 8, 10);
+  r(dark, -4, 26, 8, 3);
+  const crop = a.wear.top === 'sports-top';
+  const tee = a.wear.top === 'tee';
+  sides((right) => {
+    if (right ? pose.right : pose.left) return;
+    const x = shoulder + (f ? 0 : 1),
+      elbow = x + Math.round(arm / 2) + 1;
+    const raised = action === 'wave' && right;
+    const flex = action === 'proud';
+    const inner = elbow - Math.floor(forearm / 2);
+    const far = elbow + Math.ceil(forearm / 2);
+    const tone = right ? light : base;
+    // Raise the upper arm as well as the wrist, keeping a solid elbow seam.
+    if (flex || raised) {
+      const y = flex ? 33 - Math.round(phase) : 38;
+      const e = Math.min(33, x + 13);
+      const radius = Math.round(arm / 2) + 1;
+      const wrist = raised ? Math.min(35, e + Math.round(phase * 2)) : e - 3;
+      const wy = y - 13;
+      p(
+        ink,
+        4,
+        28,
+        x + 1,
+        30,
+        e - 6,
+        y - radius,
+        e + 2,
+        y - 3,
+        e + 3,
+        y + 3,
+        e - 6,
+        y + radius + 1,
+        x - 1,
+        41,
+        4,
+        39
+      );
+      p(base, 4, 29, x, 31, e - 6, y - radius + 1, e + 2, y - 1, e + 2, y + 2, e - 6, y + radius, x, 40, 4, 38);
+      p(shade, x - 2, 35, e - 6, y + 2, e, y + 1, e - 6, y + radius, x, 40);
+      r(light, e - 8, y - radius + 2, 4, 1);
+      if (tee) {
+        p(ink, x - 6, 29, x + 4, 30, x + 3, 41, x - 2, 41);
+        p(accent, x - 6, 30, x + 3, 31, x + 2, 40, x - 2, 40);
+      }
+      const radiusF = Math.min(5, Math.ceil(forearm / 2));
+      p(ink, e - radiusF, y - 2, wrist - 3, wy, wrist + 3, wy, e + radiusF, y - 5, e + 3, y + 3, e - 2, y + 4);
+      p(
+        base,
+        e - radiusF + 1,
+        y - 2,
+        wrist - 2,
+        wy,
+        wrist + 2,
+        wy,
+        e + radiusF - 1,
+        y - 5,
+        e + 2,
+        y + 2,
+        e - 2,
+        y + 3
+      );
+      r(tone, e + 1, y - 6, 1, 6);
+      r(ink, wrist - 4, wy - 5, 8, 8);
+      r(base, wrist - 3, wy - 4, 6, 5);
+      r(shade, wrist - 3, wy - 1, 5, 2);
+      r(light, wrist - 2, wy - 4, 4, 1);
+      if (raised) {
+        r(ink, wrist - 4, wy - 8, 7, 5);
+        r(light, wrist - 3, wy - 7, 5, 4);
+      }
+      r(accent, wrist - 3, wy + 1, 6, 2);
+      return;
+    }
+    p(ink, 4, 28, x, 31, x + arm, 35, x + arm + 1, 42, far, 48, inner - 1, 49, x - 3, 40, 0, 39);
+    p(base, 4, 29, x, 32, x + arm - 1, 36, x + arm, 42, far - 1, 47, inner, 48, x - 2, 39, 0, 38);
+    p(shade, x - 1, 34, x + 2, 41, elbow, 46, inner, 48, x - 2, 41);
+    r(tone, x + 1, 35, 3, 2);
+    r(light, x + arm - 2, 39, 1, 4);
+    r(shade, elbow - 2, 43, 2, 2);
+    {
+      const wrist = elbow + 1 + (right ? stride : -stride);
+      p(
+        ink,
+        inner - 1,
+        46,
+        far,
+        45,
+        far + 1,
+        51,
+        wrist + 3,
+        59,
+        wrist + 4,
+        65,
+        wrist,
+        68,
+        wrist - 4,
+        66,
+        wrist - 3,
+        58,
+        inner - 2,
+        51
+      );
+      p(
+        base,
+        inner,
+        47,
+        far - 1,
+        46,
+        far,
+        51,
+        wrist + 2,
+        59,
+        wrist + 3,
+        64,
+        wrist,
+        67,
+        wrist - 3,
+        65,
+        wrist - 2,
+        58,
+        inner - 1,
+        51
+      );
+      r(shade, inner, 48, 2, 5);
+      r(tone, far - 2, 48, 1, 5);
+      r(shade, wrist - 2, 62, 2, 3);
+      r(dark, wrist - 1, 65, 3);
+      r(base, inner, 46, Math.max(2, far - inner - 1), 3);
+      r(ink, wrist - 3, 57, 6, 4);
+      r(a.wear.band === 1 ? accent : slate, wrist - 3, 58, 6, 2);
+      r(light, wrist + 1, 61, 2, 3);
+      r(shade, wrist - 2, 64, 3, 1);
+    }
+    if (tee) {
+      p(ink, x - 4, 31, x + arm, 34, x + arm + 2, 42, x - 1, 43);
+      p(accent, x - 4, 31, x + arm - 1, 35, x + arm + 1, 41, x - 1, 42);
+    }
+  });
+  sides((right) => {
+    const x = shoulder;
+    const bottom = 55 - bob;
+    const under = crop ? base : accent;
+    p(ink, 0, 34, 7, 28, x - 1, 30, x + 1, 40, waist + 1, 50, hip, 58 - bob, 0, 58 - bob);
+    p(under, 0, 35, 7, 29, x - 2, 31, x, 40, waist, 50, hip - 1, bottom, 0, bottom);
+    p(crop ? shade : seam, x - 4, 38, x, 40, waist, 50, hip - 1, bottom, waist - 3, bottom, waist - 3, 48);
+    if (crop) {
+      p(accent, 0, 34, 7, 29, x - 2, 31, x, 40, x - 2, 44, 0, 44);
+      r(navy, 0, 43, x - 2, 3);
+      r(shade, 0, 50, 1, 2);
+    }
+    if (!crop) {
+      p(seam, waist - 1, 49, waist - 1, bottom, 2, bottom, 5, 52, 3, 52);
+      if (right) p(shine, x - 3, 38, x - 1, 37, x - 2, 43, waist - 3, 47);
+      else p(seam, 1, 42, x - 3, 40, x - 3, 44, 4, 44);
+    }
+    p(right ? shine : seam, 7, 29, x - 2, 31, x - 4, 35, 8, 32);
+    p(ink, 0, 34, 6, 29, 7, 29, 6, 34, 2, 36, 0, 36);
+    p(shade, 0, 30, 6, 29, 5, 33, 1, 35, 0, 35);
+    p(shine, x - 4, 31, x - 2, 31, x - 2, 35);
+    if (f) {
+      p(seam, 0, 42, 4, 43, x - 2, 41, x - 3, 44, 0, 44);
+      if (crop) {
+        r(light, 2, 47, 1, 3);
+        r(dark, 0, 52);
+      }
+    } else {
+      p(seam, 1, 42, 6, 42, x - 2, 40, x - 4, 43, 5, 44);
+      r(shine, x - 2, 34, 1, 4);
+    }
+    r(slate, 0, bottom, hip - 1, 2);
+  });
+  r(accent, -2, 55 - bob, 4, 2);
+  r(cream, 4, 38, 3, 2);
+  r(cream, 5, 37);
+
+  // Moving limbs share the same proportions, clothing and wrist anchors as the standing portrait.
+  for (const side of [-1, 1]) {
+    const path = side === 1 ? pose.right : pose.left;
+    if (!path) continue;
+    const [e, w] = path,
+      joint: [number, number] = [side * (shoulder - 1), 35];
+    for (const border of [true, false]) {
+      const col = border ? ink : base,
+        d = border ? 2 : 0;
+      stroke(ctx, col, joint, e, arm + d);
+      stroke(ctx, col, e, w, forearm + d);
+      disk(ctx, col, ...joint, Math.ceil(arm / 2) + d / 2);
+      disk(ctx, col, ...e, Math.ceil(forearm / 2) + d / 2);
+      disk(ctx, col, ...w, 3 + d / 2);
+      if (tee) stroke(ctx, border ? ink : accent, joint, [(joint[0] + e[0]) / 2, (35 + e[1]) / 2], arm + 1 + d);
+    }
+    stroke(ctx, tee ? shine : light, [joint[0], 33], [(joint[0] + e[0]) / 2, (35 + e[1]) / 2 - 2], 2);
+    stroke(ctx, shade, e, [w[0], w[1] + 1], 2);
+    disk(ctx, a.wear.band === 1 ? accent : slate, e[0] * 0.27 + w[0] * 0.73, e[1] * 0.27 + w[1] * 0.73, 3);
+    disk(ctx, base, ...w, 3);
+    r(light, w[0] - 1, w[1] - 2, 3, 1);
+  }
+  // A common head anchor keeps the eyes, jaw and hairline registered on every pose.
+  ctx.translate(action === 'wave' ? 1 : 0, action === 'rest' ? 1 : 0);
+  const style = a.hairStyle % 6;
+  const long = f && [0, 1, 3, 5].includes(style);
+  const jaw = (f ? 5 : 6) + [0, 1, 2, 0][a.faceShape % 4];
+  const blush = ['#fc9979', '#ed9277', '#d47a5c', '#ae5643', '#9b4f43', '#834333', '#672f29', '#d57c6a'][
+    a.skinTone % 8
+  ];
+  const blink = action === 'sleep' || action === 'rest' || frame % 49 === 38;
+  const joy = cheer || action === 'smile';
+  const iris = ['#744333', '#30818a', '#4779ac', '#5e8241', '#ae6333', '#866aa7'][a.eyeColor % 6];
+  if (style === 4 || (style === 2 && f)) {
+    const swing = action === 'idle' ? 0 : Math.round(phase * 2);
+    if (style === 4) {
+      // A high tied tail with wind-swept tips.
+      p(
+        ink,
+        -5,
+        10,
+        -6,
+        5,
+        -11,
+        5,
+        -16,
+        9,
+        -18,
+        17,
+        -17 + swing,
+        23,
+        -21 + swing,
+        30,
+        -15 + swing,
+        28,
+        -13 + swing,
+        31,
+        -10,
+        23,
+        -12,
+        15
+      );
+      p(
+        locks,
+        -7,
+        9,
+        -10,
+        6,
+        -15,
+        10,
+        -17,
+        16,
+        -16 + swing,
+        24,
+        -19 + swing,
+        28,
+        -15 + swing,
+        26,
+        -14 + swing,
+        28,
+        -11,
+        23,
+        -13,
+        15
+      );
+      p(tuft, -7, 7, -12, 8, -16, 14, -15, 20, -13, 14);
+      r(glint, -15, 12, 2, 2);
+      r(tuft, -16 + swing, 22, 2, 4);
+      r(accent, -10, 7, 3, 3);
+    } else {
+      p(ink, -7, 10, -7, 6, -4, 3, 4, 3, 7, 5, 7, 10);
+      r(locks, -6, 6, 12, 5);
+      r(tuft, -4, 4, 8, 3);
+      r(glint, -3, 4, 3);
+      r(accent, -6, 8, 12, 2);
+    }
+  }
+  sides((right) => {
+    if (long) {
+      const end = style === 3 ? 25 : style === 0 ? 34 : 28;
+      p(ink, 3, 10, 10, 12, 12, 20, 14, end - 1, 10, end - 2, 9, end, 5, 23);
+      p(locks, 6, 12, 10, 15, 11, 20, 12, end - 3, 8, end - 5);
+      r(tuft, 10, 17, 1, end - 20);
+    }
+    p(ink, 0, 8, 8, 10, 10, 14, 10, 18, 11, 18, 11, 22, 9, 22, jaw, 26, 3, 28, 0, 28);
+    p(shade, 0, 9, 7, 10, 9, 15, 9, 19, 10, 19, 10, 21, 8, 21, jaw - 1, 25, 3, 27, 0, 27);
+    p(base, 0, 11, 7, 11, 8, 16, 8, 21, jaw - 1, 24, 3, 26, 0, 26);
+    r(light, 1, 15, 2, 1);
+    if (!blink && !joy) {
+      const brow = a.eyeShape === 1 ? 1 : 0;
+      r(locks, 2, 15 + brow, 4);
+      r(locks, 5, 15, 2);
+      r(ink, 2, 17, 5);
+      r(cream, 2, 18, 5, f ? 4 : 3);
+      r(ink, 3, 18, 3, f ? 4 : 3);
+      r(iris, 4, f ? 21 : 20, 2);
+      r('#ffffff', 3, 18);
+      if (f) {
+        r(ink, 6, 16, 2);
+        r(ink, 7, 17);
+        r(blush, 6, 22, 2);
+      } else {
+        r(ink, 2, 16, 2);
+        r(ink, 6, 18);
+      }
+    } else {
+      r(locks, 3, 16, 4);
+      r(ink, 2, joy ? 18 : 20, 5);
+      r(ink, 2, 19);
+      r(ink, 6, 19);
+      r(blush, 5, 21, 2);
+    }
+    if (a.mark === 2) {
+      r(dark, 5, 22);
+      r(dark, 7, 21);
+    }
+    if (a.facialHair) {
+      p(locks, 8, 21, jaw, 26, 3, 28, 0, 28, 0, 26, 4, 25);
+      if (a.facialHair > 1) r(locks, 0, 23, 4);
+    }
+    if (right && a.wear.band === 2) {
+      r('#ffe899', 9, 21, 2, 2);
+      r(cream, 10, 21);
+    }
+  });
+  r(shade, 0, 21, 1, 2);
+  r(dark, -2, 24, 4);
+  r(dark, 2, 23);
+  if (joy) {
+    r(ink, -3, 23, 6, 3);
+    r(cream, -2, 23, 4);
+    r(blush, -1, 25, 3);
+  }
+  if (f && style === 1) {
+    for (let i = 0; i < 5; i++) {
+      const x = 9 + (i % 2),
+        y = 22 + i * 3;
+      r(ink, x - 2, y, 6, 5);
+      r(tuft, x - 1, y + 1, 4, 3);
+      r(glint, x, y + 1, 2);
+    }
+    r(accent, 8, 36, 5, 2);
+  }
+  if (!f && style === 3) {
+    p(ink, -10, 19, -11, 12, -8, 8, 7, 8, 11, 11, 10, 19, 8, 18, 7, 13, -7, 13, -8, 19);
+    r(locks, -9, 11, 18, 2);
+    r(tuft, -7, 9, 14, 2);
+    r(glint, -6, 9, 4);
+  } else {
+    const y = f && style === 2 ? 8 : 6;
+    p(
+      ink,
+      -10,
+      19,
+      -12,
+      13,
+      -10,
+      9,
+      -6,
+      y,
+      3,
+      y - 1,
+      8,
+      y + 1,
+      11,
+      11,
+      10,
+      19,
+      8,
+      18,
+      6,
+      13,
+      2,
+      14,
+      3,
+      12,
+      -4,
+      15,
+      -3,
+      13,
+      -7,
+      16,
+      -8,
+      20
+    );
+    p(
+      locks,
+      -10,
+      17,
+      -11,
+      13,
+      -9,
+      10,
+      -6,
+      y + 1,
+      3,
+      y,
+      7,
+      y + 2,
+      10,
+      11,
+      9,
+      17,
+      6,
+      12,
+      2,
+      13,
+      3,
+      10,
+      -4,
+      14,
+      -3,
+      12,
+      -8,
+      15
+    );
+    p(tuft, -10, 13, -7, 9, -3, y + 1, 4, y + 1, 0, 10, -5, 12, -3, 10);
+    p(tuft, 4, y + 1, 8, 10, 9, 14, 5, 11);
+    r(glint, -7, 10, 3);
+    r(glint, -4, 9, 2);
+    r(glint, 7, 10);
+    if (!f && style === 1) {
+      p(ink, -10, 11, -12, 7, -7, 8, -8, 4, -2, 6, 2, 4, 5, 6, 10, 5, 9, 9, 12, 10, 10, 13, 6, 9, -3, 9);
+      p(locks, -9, 10, -10, 8, -6, 9, -6, 6, -2, 7, 2, 5, 5, 8, 9, 6, 8, 10);
+      r(tuft, 0, 7, 3);
+      r(glint, -4, 8, 2);
+    }
+    if (!f && style === 2) {
+      for (const x of [-9, -5, -1, 3, 7]) {
+        r(ink, x, 5 + ((x + 9) % 3), 4, 5);
+        r(tuft, x, 6 + ((x + 9) % 3), 3, 2);
+      }
+    }
+    if (style === 5) {
+      r(ink, -10, 11, 20, 4);
+      r(accent, -10, 12, 20, 2);
+      r(shine, 3, 12, 5);
+    }
+  }
+  pose.prop?.(ctx);
+  ctx.restore();
+}

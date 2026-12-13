@@ -6,7 +6,7 @@ export const CACHE_PREFIX = 'repbound';
 export const PRECACHE_CACHE = `${CACHE_PREFIX}-precache`;
 export const STATIC_CACHE = `${CACHE_PREFIX}-static-v1`;
 /** Routes precached as the navigable shell (HTML). */
-export const SHELL_URLS = ['/', '/artist-preview', '/~offline'] as const;
+export const SHELL_URLS = ['/', '/athlete', '/athlete/manifest.webmanifest', '/artist-preview', '/~offline'] as const;
 export const OFFLINE_URL = '/~offline';
 
 interface Match {

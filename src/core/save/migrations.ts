@@ -65,7 +65,7 @@ function migrate0to1(raw: Raw): Raw {
       durationMin: x.minutes,
       rpe: x.rpe,
       distanceKm: x.km,
-      source: { kind: 'manual' },
+      source: { kind: typeof raw.slot === 'string' && raw.slot.startsWith('demo:') ? 'demo' : 'manual' },
     };
   });
   const bossesDefeated: Record<string, string> = {};

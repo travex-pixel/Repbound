@@ -1,5 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
+import { READ_ONLY_TRAINING } from '../../state/store';
 import { useGame, useStore } from '../../state/react';
 import type { ActivityCategory, Workout, WorkoutTemplate } from '../../core/types';
 import { BUILT_IN_TEMPLATES } from '../../core/workouts';
@@ -12,7 +13,7 @@ import {
 } from './SessionForm';
 
 type Mode =
-  | { kind: 'confirm'; draft: Draft; sample?: boolean }
+  | { kind: 'confirm'; draft: Draft }
   | { kind: 'custom-pick' }
   | { kind: 'custom'; draft: Draft }
   | { kind: 'edit'; workout: Workout; draft: Draft }
@@ -31,6 +32,7 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
   } : null, [g.derived?.look]);
 
   const save = g.save!;
+  const HistoryRow = g.readOnly ? 'div' : 'button';
   const templates: WorkoutTemplate[] = [...BUILT_IN_TEMPLATES, ...save.templates];
   const history = useMemo(
     () => groupHistoryByDay(save.workouts, g.derived!.progress.rewards, store.clock()),
@@ -51,48 +53,44 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
   };
   const remove = (w: Workout) => { store.deleteWorkout(w.id); close(); };
 
-  const sampleTemplate = BUILT_IN_TEMPLATES.find((t) => t.id === 'full-body')!;
 
   return (
     <>
       <Dock title={onboarding ? 'Your first session' : 'Train'} testid="train-dock" startTall={onboarding}
-        right={!onboarding && (
+        right={!onboarding && !g.readOnly && (
           <div className="row" style={{ gap: 6 }}>
             {last && <button className="btn small ghost" data-testid="btn-repeat-last" onClick={() => setMode({ kind: 'confirm', draft: draftFromWorkout(last) })}><IconRepeat width={18} height={18} />Repeat last</button>}
             <button className="btn small" data-testid="btn-custom" onClick={() => setMode({ kind: 'custom-pick' })}><IconPlus width={18} height={18} />Custom</button>
           </div>
         )}>
-        {onboarding && (
+        {onboarding && !g.readOnly && (
           <div className="stack" style={{ marginBottom: 12 }}>
-            <button className="tile hl" data-testid="btn-sample-session" style={{ width: '100%' }}
-              onClick={() => setMode({ kind: 'confirm', sample: true, draft: draftFromTemplate(sampleTemplate, 'Sample session') })}>
-              <CategoryIcon category="strength" />
-              <span className="t-name">Sample session</span>
-              <span className="fine">Log a sample session to see how it works. You can delete it later.</span>
-            </button>
-            <p className="muted">Or log your own, below.</p>
-            <button className="btn ghost" data-testid="btn-custom" onClick={() => setMode({ kind: 'custom-pick' })}><IconPlus width={18} height={18} />Log my own session</button>
+            <p>Log a workout you finished. Pick a template below or enter your own session.</p>
+            <button className="btn primary" data-testid="btn-custom" onClick={() => setMode({ kind: 'custom-pick' })}><IconPlus width={18} height={18} />Log my workout</button>
+            <button className="btn ghost" data-testid="btn-practice-demo" onClick={() => store.enterDemo('day1')}>Practise with a demo hero</button>
           </div>
         )}
-        <div className="tiles" data-testid="template-grid">
-          {templates.map((t) => (
-            <button key={t.id} className="tile" data-testid={`tpl-${t.id}`} onClick={() => setMode({ kind: 'confirm', draft: draftFromTemplate(t) })}>
-              <CategoryIcon category={t.category} />
-              <span className="t-name">{t.name}</span>
-              <span className="t-sub">{formatDuration(t.durationMin)}{t.distanceKm ? ` · ${formatKm(t.distanceKm)}` : ''}</span>
-            </button>
-          ))}
-        </div>
+        {g.readOnly ? <p className="fine gold" role="status">Read-only save. {READ_ONLY_TRAINING}</p> : (
+          <div className="tiles" data-testid="template-grid">
+            {templates.map((t) => (
+              <button key={t.id} className="tile" data-testid={`tpl-${t.id}`} onClick={() => setMode({ kind: 'confirm', draft: draftFromTemplate(t) })}>
+                <CategoryIcon category={t.category} />
+                <span className="t-name">{t.name}</span>
+                <span className="t-sub">{formatDuration(t.durationMin)}{t.distanceKm ? ` · ${formatKm(t.distanceKm)}` : ''}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <h3 className="label" style={{ margin: '18px 0 0' }}>History</h3>
-        {history.length === 0 && <p className="muted" style={{ marginTop: 8 }}>Nothing logged yet. Your first session starts the story.</p>}
+        {history.length === 0 && <p className="muted" style={{ marginTop: 8 }}>{g.readOnly ? 'No sessions in this history.' : 'Nothing logged yet. Your first session starts the story.'}</p>}
         <div data-testid="history">
           {history.map((day) => (
             <div key={day.dayKey}>
               <div className="day-head"><b>{day.label}</b><span className="num jade">+{day.xp} XP</span></div>
               <div className="list">
                 {day.entries.map(({ workout: w, xp, notes }) => (
-                  <button key={w.id} className="li" data-testid={`hist-${w.id}`} style={{ alignItems: 'flex-start' }}
-                    onClick={() => setMode({ kind: 'edit', workout: w, draft: draftFromWorkout(w) })}>
+                  <HistoryRow key={w.id} className="li" data-testid={`hist-${w.id}`} style={{ alignItems: 'flex-start' }}
+                    onClick={g.readOnly ? undefined : () => setMode({ kind: 'edit', workout: w, draft: draftFromWorkout(w) })}>
                     <CategoryIcon category={w.category} />
                     <span className="main">
                       <b>{w.title ?? CATEGORY_LABEL[w.category]}</b>
@@ -100,7 +98,7 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
                       {notes.map((n) => <span className="note" key={n}>{n}</span>)}
                     </span>
                     <span className="num jade" data-testid="hist-xp">+{xp}</span>
-                  </button>
+                  </HistoryRow>
                 ))}
               </div>
             </div>
@@ -108,14 +106,13 @@ export function TrainScreen({ onboarding }: { onboarding?: boolean }) {
         </div>
       </Dock>
 
-      <Sheet open={mode?.kind === 'confirm'} onClose={close} title={mode?.kind === 'confirm' && mode.sample ? 'Sample session' : 'Confirm session'} initial="full" testid="confirm-sheet"
+      <Sheet open={mode?.kind === 'confirm'} onClose={close} title="Confirm session" initial="full" testid="confirm-sheet"
         footer={mode?.kind === 'confirm' && (
           <button className="btn primary block" data-sfx="confirm" data-testid="btn-forge-it" onClick={() => forge(mode.draft)}>Forge it</button>
         )}>
         {mode?.kind === 'confirm' && (
           <div className="stack">
             <div className="row"><CategoryIcon category={mode.draft.category} /><b>{mode.draft.title ?? CATEGORY_LABEL[mode.draft.category]}</b></div>
-            {mode.sample && <p className="fine gold">Sample session, labelled as such. You can delete it later.</p>}
             <SessionForm draft={mode.draft} onChange={(draft) => setMode({ ...mode, draft })} />
             {errors.map((e) => <p className="err" key={e}>{e}</p>)}
           </div>

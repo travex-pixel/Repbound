@@ -1,5 +1,6 @@
 // Field-by-field save repair. Never throws; every fix is reported in `repairs` so the UI can say so.
 // Unrecoverable input (not an object) yields save: null.
+import { validTargets } from '../workouts/muscles';
 import type {
   ActivityCategory, BodyRegion, BattleRecord, ExerciseSet, Hero, Loadout, OwnedItem, SaveData, Settings,
   Tactic, Workout, WorkoutSource, WorkoutTemplate,
@@ -207,6 +208,10 @@ export function sanitizeWorkout(w: unknown, index = 0, fallbackSource: 'manual' 
   if (w.distanceKm !== undefined) {
     if (isNum(w.distanceKm) && w.distanceKm >= 0 && w.distanceKm <= 1000) out.distanceKm = w.distanceKm;
     else notes.push(`workout ${id}: distanceKm invalid, removed`);
+  }
+  if (w.targets !== undefined) {
+    if (w.category === 'strength' && validTargets(w.targets) && !(Array.isArray(w.exercises) && w.exercises.length)) out.targets = [...w.targets];
+    else notes.push('Invalid strength targets removed');
   }
   if (w.region !== undefined) {
     if (REGIONS.includes(w.region as BodyRegion)) out.region = w.region as BodyRegion; else notes.push(`workout ${id}: region invalid, removed`);

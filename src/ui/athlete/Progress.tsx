@@ -5,10 +5,11 @@ import { getExercise } from '../../core/workouts/catalog';
 import type { Hero } from '../../core/types';
 import { sportOf, timeline } from './model';
 import { contribution, milestones, training, reason } from './training';
-import { Picture } from './Picture';
+import {MapView, labels} from './Regions'
+import { computeProgress } from '../../core/progression'
+import type { MuscleGroup } from '../../core/types'
 
 type History = ReturnType<typeof timeline>;
-const regions = ['arms', 'shoulders', 'chest', 'core', 'thighs', 'calves'] as const;
 function Meter({ value }: { value: number }) {
   return (
     <span className="rb-meter">
@@ -17,50 +18,40 @@ function Meter({ value }: { value: number }) {
   );
 }
 export function Body({ history, hero }: { history: History; hero: Hero }) {
-  const [flex, pose] = useState(false);
-  const [key, inspect] = useState<(typeof regions)[number]>('arms');
-  const morph = history.now.morphology;
-  const { size, definition } = muscleMorphOf(morph);
-  const top = history.rows
-    .map((w) => ({ name: sportOf(w), share: muscleShares(w)[key] }))
-    .filter((s) => s.share > 0)
-    .sort((a, b) => b.share - a.share)[0];
-  return (
-    <div className="rb-body rb-stack">
-      <div className="rb-bodyview">
-        <Picture
-          label={flex ? 'Front · flexed' : 'Front · relaxed'}
-          studio
-          look={hero.appearance}
-          morph={morph}
-          motion={false}
-          action={flex ? 'proud' : 'idle'}
-        />
-        <div className="rb-region">
-          {regions.map((r) => (
-            <button key={r} aria-pressed={key === r} onClick={() => inspect(r)}>
-              {r}
-              <Meter value={size[r]} />
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="rb-choice">
-        {['Relaxed', 'Flex'].map((label, i) => (
-          <button aria-pressed={flex === !!i} key={label} onClick={() => pose(!!i)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className="rb-impact" role="status">
-        <small>{key.toUpperCase()} · DEFINITION</small>
-        <Meter value={definition[key]} />
-        <p>{top ? 'Focus · ' + top.name + '.' : 'No training here yet.'} Illustrative only.</p>
-      </div>
-    </div>
-  );
+  const [flex,pose]=useState(false)
+  const [rear,turn]=useState(false)
+  const [start,compare]=useState(false)
+  const [key,pick]=useState<MuscleGroup>('arms')
+  const [lit,light]=useState(false)
+  const baseline=useMemo(()=>computeProgress([]).morphology,[])
+  const size=muscleMorphOf(history.now.morphology).size[key]
+  const log=useMemo(()=>{
+    const effort=new Map(history.now.rewards.map(r=>[r.workoutId,r.effort]))
+    return history.rows.map(w=>({w,points:(effort.get(w.id)??0)*muscleShares(w)[key]})).filter(a=>a.points>0)
+  },[history,key])
+  const last=log.at(-1)
+  function inspect(k:MuscleGroup){pick(k);light(true);if(k==='back'||k==='glutes')turn(true);if(k==='chest')turn(false)}
+  return <div className="rb-stack rb-body">
+  <div className="rb-inspect">
+  <MapView look={hero.appearance} morph={start?baseline:history.now.morphology} focus={lit?[key]:[]} rear={rear} flex={flex} tap={inspect}/>
+  <div className="rb-tools">
+  <button aria-pressed={rear} onClick={()=>turn(!rear)}>{rear?'Front':'Rear'}</button>
+  <button aria-pressed={flex} onClick={()=>pose(!flex)}>Flex</button>
+  <button aria-pressed={start} onClick={()=>compare(!start)}>{start?'Today':'Start'}</button>
+  <button aria-pressed={lit} onClick={()=>light(!lit)}>Light</button>
+  </div>
+  </div>
+  <div className="rb-choice rb-cycle"><button aria-label="Previous region" onClick={()=>inspect(cycle(key,-1))}>‹</button>
+  <div>{start?'Start · ':''}{labels[key]} · {log.length} session{log.length===1?'':'s'}<Meter value={start?0:size}/></div>
+  <button aria-label="Next region" onClick={()=>inspect(cycle(key,1))}>›</button></div>
+  <p className="rb-caption" role="status">{last? sportOf(last.w)+' · '+last.w.performedAt.slice(0,10)+' · '+Number(last.points.toFixed(1))+' focus pts':'Tap your athlete to inspect a region'}</p>
+  </div>
 }
-export function Scores({ history }: { history: History }) {
+function cycle(g:MuscleGroup,d:number){
+ const keys=Object.keys(labels) as MuscleGroup[]
+ return keys[(keys.indexOf(g)+d+keys.length)%keys.length]
+}
+export function Scores({ history,records }: { history: History;records?:boolean }) {
   const [selected, pick] = useState(() =>
     history.latest ? ['Strength', 'Speed', 'Endurance', 'Skill'].indexOf(contribution[sportOf(history.latest)]) : 0
   );
@@ -73,7 +64,7 @@ export function Scores({ history }: { history: History }) {
   const longest = history.rows.filter((w) => w.distanceKm).sort((a, b) => b.distanceKm! - a.distanceKm!)[0];
   return (
     <div className="rb-stack rb-scores">
-      <div className="rb-scoregrid">
+      {!records&&<><div className="rb-scoregrid">
         {scores.map(({ name, score }, i) => (
           <button key={name} onClick={() => pick(i)} aria-pressed={selected === i}>
             <span>{name}</span>
@@ -96,7 +87,7 @@ export function Scores({ history }: { history: History }) {
       <p>
         Game points reflect practice time and effort after daily and weekly limits. Check Journey for each session.
       </p>
-      <div>
+      </>}<div>
         <small>RECORDED BESTS</small>
         {lifts.length > 0 && (
           <button onClick={() => next(record + 1)}>

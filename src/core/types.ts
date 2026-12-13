@@ -46,6 +46,7 @@ export interface Workout {
   rpe?: number;
   distanceKm?: number; // run, walk, cycle, swim
   exercises?: ExerciseSet[]; // strength, bodyweight
+  targets?: MuscleGroup[]; // quick strength only, in selection order
   region?: BodyRegion; // override; otherwise derived from exercises
   notes?: string;
   source: WorkoutSource;

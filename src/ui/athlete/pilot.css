@@ -1464,3 +1464,37 @@
     padding-bottom: 6px;
   }
 }
+.rb-map{height:100%;position:relative;aspect-ratio:80/112;max-width:100%;margin:auto}
+.rb .rb-map .rb-studio,.rb .rb-map button{position:absolute;inset:0;background:none;box-shadow:none;border:none;width:100%;height:100%}
+.rb .rb-map .rb-studio canvas{height:100%;width:100%;object-fit:contain;image-rendering:pixelated}
+.rb-inspect,.rb-split{position:relative;isolation:isolate;border:1px solid #40536e;border-radius:14px;background:radial-gradient(ellipse 39% 4% at 44% 92%,#b57546 0%,#432f34 78%,#ef9956 82%,transparent 90%),linear-gradient(transparent 81%,#171f34 81%,#0e1727),repeating-linear-gradient(90deg,#161d3000 0 46px,#16223766 46px 49px),radial-gradient(ellipse at 43% 50%,#ac6352,#503d50 42%,#15233b 78%)}
+.rb-inspect{height:clamp(208px,calc(100dvh - 338px),530px);padding-right:13%}
+.rb-inspect:before{content:'';position:absolute;inset:8% 6% 20%;border-inline:4px solid #ffce85;box-shadow:0 0 22px #ff935166;z-index:-1}
+.rb-tools{display:grid;gap:6px;position:absolute;right:3%;top:50%;transform:translateY(-50%)}
+.rb .rb-tools button{font-size:15px;min-width:56px;padding:4px}
+.rb .rb-cycle>button{flex:0 0 48px;font-size:26px}
+.rb-cycle>div{text-align:center}
+.rb .rb-body{justify-content:center;gap:6px}
+.rb .rb-body p{min-height:22px;margin:0}
+.rb[data-screen="mirror"] .rb-tabs button{font-size:clamp(13px,3.85vw,17px);padding:1px}
+.rb-split{display:grid;grid-template-columns:42% 58%;height:clamp(232px,calc(100dvh - 390px),380px);padding:5px}
+.rb-splitlist{display:flex;flex-direction:column;gap:2px;justify-content:center}
+.rb .rb-splitlist button{padding:1px 3px;font-size:15px;min-height:44px}
+.rb-parts{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.rb .rb-splitlist .rb-choice{gap:2px}
+.rb .rb-focus{text-align:center;font-size:14px;color:var(--calm)}
+.rb .rb-quick:has(.rb-split){gap:4px;justify-content:center}
+.rb .rb-quick:has(.rb-split)>.rb-stack{gap:4px}
+.rb .rb-quick:has(.rb-split) [hidden]{display:none}
+.rb .rb-shell[data-keyboard=open] .rb-split,.rb .rb-shell[data-keyboard=open] .rb-focus{display:none}
+@media(max-height:600px){.rb .rb-quick:has(.rb-split) .rb-duration label{font-size:0}.rb .rb-quick:has(.rb-split) .rb-main{min-height:44px;padding:4px}}
+.rb-inspect .rb-map .rb-studio canvas{object-position:bottom}
+.rb .rb-inspect .rb-map{height:100%;max-width:100%}
+.rb .rb-map .rb-studio canvas{object-position:50% 100%}
+.rb .rb-split{background:radial-gradient(ellipse at 19% 51%,#885744,#38374e 29%,#131f32 70%)}
+.rb .rb-split .rb-map .rb-studio canvas{object-position:center}
+.rb .rb-split .rb-map{height:min(100%,60vw)}
+.rb-pulses{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.rb-pulses span{color:var(--calm);background:#143b42;border-left:3px solid var(--calm);padding:2px 6px;text-transform:capitalize;font-size:16px}
+.rb[data-motion=on] .rb-reward[data-reveal=true] .rb-pulses span{animation:rb-show .3s backwards}
+@media(max-height:600px){.rb .rb-quick:has(.rb-split){gap:2px}.rb .rb-split{padding:1px}.rb .rb-inspect{height:203px}}

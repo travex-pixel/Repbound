@@ -31,7 +31,7 @@ test('@critical an athlete logs, recovers across reload and exports a private po
   await button(page, 'Repeat Badminton · 45 min').click();
   await button(page, 'Save workout').click();
   await expect(page.locator('main').getByRole('alert')).toContainText('similar');
-  await button(page, 'Mirror').click();
+  await button(page, 'Me').click();
   await button(page, 'Timeline').click();
   const pixels = () =>
     page
@@ -124,7 +124,7 @@ test('creator, Hearth and Mirror fit phone, tablet and desktop widths', async ({
   await create(page);
   for (const width of [360, 390, 430, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const view of ['Train', 'Mirror', 'Journey', 'Profile']) {
+    for (const view of ['Train', 'Me', 'Journey', 'Profile']) {
       await button(page, view).click();
       await expect(button(page, view)).toHaveAttribute('aria-current', 'page');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -431,3 +431,19 @@ test('a favourite remembers duration, repeat is editable and deletion recalculat
   await tap('Hearth');
   await expect(button(page, 'Repeat Basketball · 60 min')).toBeVisible();
 });
+
+test('split, contrasting session and Me survive a real reload',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await create(page)
+ const tap=(name:string)=>button(page,name).click()
+ for(const [split,duration] of [['Chest & triceps','45'],['Legs','60']]){
+ await tap('Train');await tap('Strength');await tap(split);await tap(duration);await tap('Save workout')
+ await expect(button(page,'Return to Hearth')).toBeVisible()
+ await page.reload()
+ await tap('Repeat Strength · '+duration+' min')
+ await expect(button(page,split)).toHaveAttribute('aria-pressed','true')
+ }
+ await tap('Me');await tap('Rear');await tap('Flex')
+ await expect(page.getByRole('img',{name:'Rear view'})).toBeVisible()
+ await tap('Timeline');await expect(page.getByLabel('Earlier session')).toHaveAttribute('max','1')
+})

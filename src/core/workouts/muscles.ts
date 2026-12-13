@@ -110,10 +110,18 @@ function volume(sets: number, reps: number, loadKg?: number): number {
   return s * r * (1 + 0.5 * load);
 }
 
+export function validTargets(value: unknown): value is MuscleGroup[] {
+  return Array.isArray(value) && value.length > 0 && value.length <= MUSCLE_GROUPS.length &&
+    new Set(value).size === value.length && value.every(key => MUSCLE_GROUPS.includes(key));
+}
+
 /** Split a workout across muscle groups. Result sums to 1. */
 export function muscleShares(w: Workout): MuscleRecord {
   const lifting = w.category === 'strength' || w.category === 'bodyweight';
   const fallback = categoryShares(w.category, w.region);
+  if (w.category === 'strength' && !w.exercises?.length && validTargets(w.targets)) {
+    return normalise(Object.fromEntries(w.targets.map(g => [g, 1])));
+  }
   if (!lifting || !w.exercises?.length) return fallback;
   const acc: Record<string, number> = Object.fromEntries(MUSCLE_GROUPS.map((g) => [g, 0]));
   let total = 0;

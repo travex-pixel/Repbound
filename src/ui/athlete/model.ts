@@ -40,7 +40,7 @@ export function sportOf(w: Workout): Sport {
 export function focus(w: Workout) {
   const shares = Object.entries(muscleShares(w)).sort((a, b) => b[1] - a[1]);
   return shares
-    .slice(0, 2)
+    .filter(([,v])=>v>0).slice(0, w.targets?4:2)
     .map(([key]) => key)
     .join(' + ');
 }

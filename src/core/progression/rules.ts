@@ -1,7 +1,7 @@
 import type { ActivityCategory, AttributeId, FamilyId } from '../types';
 
 /** Bump when any number below changes behaviour; saves re-derive from the ledger under the current version. */
-export const RULES_VERSION = 1;
+export const RULES_VERSION = 2;
 
 type Weights<K extends string> = Record<ActivityCategory, Record<K, number>>;
 const attr = (power: number, fortitude: number, agility: number, endurance: number, dexterity: number) =>

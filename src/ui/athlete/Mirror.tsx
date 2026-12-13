@@ -58,21 +58,21 @@ interface Props {
   history: ReturnType<typeof timeline>;
   hero: Hero;
 }
-export function Mirror({ statsFirst, ...props }: Props & { statsFirst: boolean }) {
+export function Mirror({ statsFirst,wardrobe, ...props }: Props & { statsFirst: boolean;wardrobe?:()=>void }) {
   const [page, select] = useState(statsFirst ? 'Stats' : 'Physique');
   return (
     <>
       <div className="rb-choice rb-tabs">
-        {['Physique', 'Stats', 'Timeline'].map((x) => (
-          <button key={x} onClick={() => select(x)} aria-pressed={page === x}>
+        {['Physique', 'Stats', 'Timeline','Records',...(wardrobe?['Outfit']:[])].map((x) => (
+          <button key={x} onClick={() => x==='Outfit'?wardrobe?.():select(x)} aria-pressed={page === x}>
             {x}
           </button>
         ))}
       </div>
       {page === 'Physique' ? (
         <Body {...props} />
-      ) : page === 'Stats' ? (
-        <Scores history={props.history} />
+      ) : page === 'Stats'||page==='Records' ? (
+        <Scores records={page==="Records"} history={props.history} />
       ) : (
         <Timeline {...props} />
       )}
@@ -130,6 +130,11 @@ function Timeline({ rt, history, hero }: Props) {
               {step
                 ? 'Session ' + step + ' · ' + history.rows[step - 1].performedAt.slice(0, 10)
                 : 'Before my first workout'}
+              <button onClick={()=>{
+                const months=history.rows.map(w=>w.performedAt.slice(0,7))
+                const steps=[0,...months.flatMap((m,i)=>i<months.length-1&&months[i+1]!==m?[i+1]:[])]
+                setStep(steps.find(n=>n>step)??0)
+              }}>Next month / reset</button>
               <input
                 type="range"
                 aria-label="Earlier session"

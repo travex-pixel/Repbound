@@ -1,3 +1,4 @@
+import {actions,labels} from './Regions'
 import { useMemo, useState, useCallback, useRef } from 'react';
 import type { HeroAppearance, Morphology, Workout, WorkoutReward } from '../../core/types';
 import { Stage } from './Stage';
@@ -31,7 +32,7 @@ export function Reward({
   progress: () => void;
 }) {
   const montage = useMemo(
-    () => [...new Set(session.exercises?.map((s) => family(s.exerciseId)))].slice(0, 3),
+    () => [...new Set(session.exercises?.map((s) => family(s.exerciseId)) ?? session.targets?.map(g=>g==='arms'&&session.targets?.includes('chest')?'extend':actions[g]))].slice(0, 3),
     [session]
   );
   const [current, setCurrent] = useState<Move>();
@@ -43,7 +44,7 @@ export function Reward({
         ? [...new Set(exercises.map((x) => nameOf(x.exerciseId)))].length === 1
           ? nameOf(exercises[0].exerciseId)
           : 'Combined sets'
-        : sportOf(session);
+        : session.targets && current ? labels[session.targets.find(g=>actions[g]===current)??'arms'] : sportOf(session);
 
   const [saved, markSaved] = useState(false);
   const [done, finish] = useState(!motion);
@@ -106,7 +107,7 @@ export function Reward({
       <div className="rb-recap">
         {!reveal && (
           <div className="rb-now" key={stageLabel}>
-            <small>{montage.length ? 'GYM REPLAY' : 'SESSION REPLAY'}</small>
+            <small>{session.exercises?.length ? 'GYM REPLAY' : 'SESSION REPLAY'}</small>
             <h3>{stageLabel}</h3>
             <p>{exercises?.length ? summary(exercises) : 'Focus · ' + focus(session)}</p>
             <div className="rb-reel">
@@ -120,7 +121,7 @@ export function Reward({
           <small>{session.distanceKm != null ? session.distanceKm + ' KM · ' : ''}SAVED ON DEVICE</small>
           <h3>{earned(session, credit)} </h3>
           {!!session.exercises?.length && <strong>{summary(session.exercises)}</strong>}
-          <p>Focus · {focus(session)}</p>
+          <div className="rb-pulses">{focus(session).split(' + ').map((name,i)=><span key={name} style={{animationDelay:(.18+i*.12)+'s'}}>{name}</span>)}</div>
           {credit?.personalBests.length ? (
             <p>
               ★ {nameOf(credit.personalBests[0].exerciseId)} · {credit.personalBests[0].newBestKg} kg

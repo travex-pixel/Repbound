@@ -35,7 +35,7 @@ const titles = {
   gym: 'Gym mode',
   quick: 'Log workout',
   edit: 'Correct a workout',
-  mirror: 'The Mirror',
+  mirror: 'Me',
   history: 'Journey',
   journal: 'Training journal',
   settings: 'Profile',
@@ -551,7 +551,10 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {!readOnly && (screen === 'quick' || screen === 'edit') && (
               <Log
-                remembered={rows.findLast((w) => sportOf(w) === choice)?.durationMin}
+                previous={rows.findLast(w=>w.category==='strength'&&!w.exercises?.length)}
+custom={(storage.getItem('rb:split')?.split('|')??[]) as import('../../core/types').MuscleGroup[]}
+pin={keys=>{storage.setItem('rb:split',keys.join('|'));setMessage('Split pinned on this device.')}}
+remembered={rows.findLast((w) => sportOf(w) === choice)?.durationMin}
                 favourite={favourites.includes(selected ? sportOf(selected) : choice)}
                 star={() => {
                   const id = selected ? sportOf(selected) : choice;
@@ -707,7 +710,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               </>
             )}
             {screen === 'mirror' && current && (
-              <Mirror statsFirst={statsFirst} rt={rt} history={history} hero={current} />
+              <Mirror wardrobe={readOnly?undefined:()=>go('look')} statsFirst={statsFirst} rt={rt} history={history} hero={current} />
             )}
             {screen === 'backup' && (
               <Backup
@@ -813,7 +816,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 <div className="rb-box rb-stack">
                   <h2>Optional pilot diary</h2>
                   <p>
-                    Keep dates and actions like opening the Mirror here. Nothing is sent. Turning this off erases the
+                    Keep dates and actions like opening Me here. Nothing is sent. Turning this off erases the
                     diary.
                   </p>
                   <label className="rb-check">

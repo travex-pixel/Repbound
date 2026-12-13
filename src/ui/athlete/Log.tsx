@@ -1,3 +1,6 @@
+import {Split,labels} from './Regions'
+import {validTargets} from '../../core/workouts/muscles'
+import type {MuscleGroup} from '../../core/types'
 import { useState } from 'react';
 import type { Workout, BodyRegion, HeroAppearance, Morphology } from '../../core/types';
 
@@ -8,7 +11,7 @@ import { regions, sports, sportOf, type Sport } from './model';
 
 export type Session = Omit<Workout, 'id' | 'source' | 'loggedAt'>;
 export function Log({
-  remembered,
+  previous,custom,pin,remembered,
   favourite,
   star,
   initial,
@@ -21,7 +24,7 @@ export function Log({
   now,
   submit,
 }: {
-  remembered?: number;
+  previous?: Workout;custom:MuscleGroup[];pin:(keys:MuscleGroup[])=>void;remembered?: number;
   favourite: boolean;
   star: () => void;
   initial?: Workout;
@@ -41,7 +44,11 @@ export function Log({
   const [duration, setDuration] = useState(
     initial ? String(initial.durationMin) : remembered ? String(remembered) : ''
   );
-  const [region, setRegion] = useState<BodyRegion>(initial?.region ?? 'full');
+  const [region, setRegion] = useState<BodyRegion>(initial?.region ?? (sport==='Strength'&&!initial?previous?.region:undefined) ?? 'full');
+const [targets,select]=useState<MuscleGroup[]>((initial??previous)?.targets??[])
+const [pinned,store]=useState(validTargets(custom)?custom:[])
+const strength=sport==='Strength'
+
   const [distance, setDistance] = useState(initial?.distanceKm?.toString() ?? '');
   const [date, setDate] = useState(editing ? initial!.performedAt.slice(0, 10) : now().slice(0, 10));
   const [error, setError] = useState('');
@@ -96,7 +103,8 @@ export function Log({
               : editing && !(sport === 'Sprints' && /^Sprint intervals: \d+$/.test(initial?.notes ?? ''))
                 ? initial?.notes
                 : undefined,
-          region: lifting ? region : unchanged ? initial.region : undefined,
+          targets:strength&&targets.length?targets:undefined,
+region: strength&&targets.length?(targets.every(g=>['thighs','glutes','calves'].includes(g))?'lower':targets.every(g=>!['thighs','glutes','calves','core'].includes(g))?'upper':targets.join()==='core'?'core':'full'):lifting ? region : unchanged ? initial.region : undefined,
         });
       }}
     >
@@ -117,7 +125,8 @@ export function Log({
           </button>
         )}
       </div>
-      {!detail && <Stage kind="preview" look={look} morph={morph} move={moves[sport]} motion={motion} />}
+      {!detail && strength && <><Split look={look} morph={morph} focus={targets} set={v=>{select(v);setRegion('full')}} custom={pinned} save={()=>{store(targets);pin(targets)}}/><small className="rb-focus">{targets.length?targets.map(g=>labels[g]).join(' · '):regions[region]}</small></>}
+      {!detail && !strength && <Stage kind="preview" look={look} morph={morph} move={moves[sport]} motion={motion} />}
       <div className="rb-stack">
         <div className="rb-duration">
           <label>
@@ -152,7 +161,7 @@ export function Log({
             ))}
           </div>
         </div>
-        <div hidden={detail} className="rb-stack">
+        <div hidden={detail||strength} className="rb-stack">
           <div className="rb-caption">Effort · {effort ? effort + '/10' : 'optional'}</div>
           <div className="rb-choice">
             {[
@@ -201,8 +210,8 @@ export function Log({
                 <button
                   type="button"
                   key={key}
-                  aria-pressed={key === region}
-                  onClick={() => setRegion(key as BodyRegion)}
+                  aria-pressed={!targets.length&&key === region}
+                  onClick={() => {select([]);setRegion(key as BodyRegion)}}
                 >
                   {value}
                 </button>

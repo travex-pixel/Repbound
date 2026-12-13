@@ -105,6 +105,8 @@ export function Mirror({
   );
 }
 function Timeline({ rt, history, hero }: Props) {
+  const [wipe, toggle] = useState(false);
+  const [split, slide] = useState(50);
   const [step, setStep] = useState(0);
   const [show, setShow] = useState(false);
   const [solo, change] = useState(false);
@@ -146,14 +148,50 @@ function Timeline({ rt, history, hero }: Props) {
     <div className="rb-stack rb-timeline">
       {!show ? (
         <>
-          <div className="rb-compare">
-            {[before, today].map((m, i) => (
-              <div key={i}>
-                <Picture studio label={i ? 'Today' : title} look={hero.appearance} morph={m} motion={false} />
-                <b>{i ? 'TODAY' : title}</b>
+          {history.rows.length > 0 && (
+            <div className="rb-choice compare-mode">
+              <button aria-pressed={!wipe} onClick={() => toggle(false)}>
+                Side by side
+              </button>
+              <button aria-pressed={wipe} onClick={() => toggle(true)}>
+                Slide to reveal
+              </button>
+            </div>
+          )}
+          {wipe ? (
+            <div className="reveal-board">
+              <Picture studio label="Today" look={hero.appearance} morph={today} motion={false} />
+              <div style={{ clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' }}>
+                <Picture studio label={title} look={hero.appearance} morph={before} motion={false} />
               </div>
-            ))}
-          </div>
+              <span className="wipe-line" style={{ left: split + '%' }} />
+              <small>{title}</small>
+              <small>TODAY</small>
+              <input
+                aria-label="Reveal starting appearance"
+                type="range"
+                min="0"
+                max="100"
+                value={split}
+                onChange={(e) => slide(Number(e.target.value))}
+              />
+            </div>
+          ) : (
+            <div className="rb-compare">
+              {[before, today].map((m, i) => (
+                <div key={i}>
+                  <Picture
+                    studio
+                    label={i ? 'Today' : title}
+                    look={hero.appearance}
+                    morph={m}
+                    motion={false}
+                  />
+                  <b>{i ? 'TODAY' : title}</b>
+                </div>
+              ))}
+            </div>
+          )}
           {history.moments.length > 1 && (
             <div>
               <p>
@@ -177,7 +215,7 @@ function Timeline({ rt, history, hero }: Props) {
               />
             </div>
           )}
-          <p>Same pose and outfit. Your training redrawn with today’s rules.</p>
+          <p>Same outfit and pose · Rebuilt with today’s rules</p>
           {history.rows.length ? (
             <button
               className="rb-main"

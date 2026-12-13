@@ -510,3 +510,46 @@ test('two named splits, independent music mute and a three-tap repeat survive re
   await expect(button(page, 'Legs')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Minutes', { exact: true })).toHaveValue('60');
 });
+
+test('sample training is separate and rewatching first sessions never rewrites the ledger', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const tap = (name: string) => button(page, name).click();
+  await join(page);
+  await tap('Upper');
+  await expect(page.getByRole('status')).toContainText('Demo');
+  await tap('Build my athlete');
+  await page.getByLabel('Athlete name').fill('Ash');
+  await tap('Create athlete');
+  await expect(page.getByText('0 ACTIVE DAYS')).toBeVisible();
+  await expect(button(page, 'Open memories')).toHaveCount(0);
+  for (const [split, minutes] of [
+    ['Chest & triceps', '45'],
+    ['Legs', '60'],
+  ]) {
+    await tap('Train');
+    await tap('Strength');
+    await tap(split);
+    await tap(minutes);
+    await tap('Save workout');
+    await tap('Return to Hearth');
+  }
+  await tap('Train');
+  await tap('Strength');
+  await tap('Chest & triceps');
+  await expect(page.getByLabel('Minutes', { exact: true })).toHaveValue('45');
+  await tap('Hearth');
+  await tap('Open memories');
+  await expect(page.getByText('First strength session')).toBeVisible();
+  await expect(button(page, 'Older memory')).toBeDisabled();
+  await tap('View my athlete');
+  await tap('Timeline');
+  await tap('Slide to reveal');
+  await page.getByLabel('Reveal starting appearance').fill('85');
+  await page.reload();
+  await tap('Journey');
+  await expect(button(page, 'Full history')).toBeVisible();
+  await tap('Full history');
+  await expect(button(page, 'Remove')).toHaveCount(2);
+});

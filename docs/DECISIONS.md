@@ -136,3 +136,9 @@ its draft ID, and the confirmed save and draft removal use the same storage batc
 checks the source ID and timestamp. The routine list uses existing player templates. No change
 to progression rules or save schema. The high score, movement and reward playback are separate
 from the ledger.
+
+**D25 — Memories follow the journal.** Rebuild sport firsts, the first recorded run of at least
+5 km and improved lifting records from the ordered, credited history. Replay the prefix ending at
+that workout with current rules and the current outfit. A replay has no write callback, and an
+edit or deletion can change which workout was first. Sample looks on the welcome screen use a
+separate illustration function with no access to persistence. Classic and save formats are unchanged.

@@ -44,9 +44,9 @@ try {
         30
       );
       for (const [i, title] of [
-        'Chest + triceps',
+        'Chest + shoulders',
         'Back + biceps',
-        'Shoulders + arms',
+        'Recreation',
         'Lower body',
         'Powerlifting',
         'Running',
@@ -59,17 +59,26 @@ try {
       ].entries()) {
         const rows = Array.from({ length: 200 }, (_, n) => {
           const date = new Date(Date.UTC(2024, 0, 1 + Math.floor((n * 7) / 3), 12)).toISOString();
-          const type = i === 7 ? [0, 3, 5, 6][n % 4] : i;
+          const type = i === 2 ? [5, 6, 12, 13][n % 4] : i === 7 ? [0, 3, 5, 6][n % 4] : i;
           return {
             id: 'w' + n,
             performedAt: date,
             loggedAt: date,
-            category: type === 5 ? 'run' : type === 6 ? 'sport' : 'strength',
+            category:
+              type === 12
+                ? 'walk'
+                : type === 13
+                  ? 'mobility'
+                  : type === 5
+                    ? 'run'
+                    : type === 6
+                      ? 'sport'
+                      : 'strength',
             durationMin: [40, 50, 55][n % 3],
             rpe: 6 + (n % 3),
             source: { kind: 'manual' },
             targets: [
-              ['chest', 'triceps'],
+              ['chest', 'shoulders'],
               ['upperBack', 'lats', 'biceps'],
               ['shoulders', 'triceps', 'biceps'],
               ['quads', 'hamstrings', 'glutes', 'calves'],

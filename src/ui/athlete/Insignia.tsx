@@ -1,5 +1,21 @@
 // Dual-tone, 16-unit marks. Always paired with text or an accessible button.
 const marks: Record<string, [string, string, string]> = {
+  Reel: [
+    '#ffb859',
+    'M1 2h14v12H1zM3 3h2v2H3zM7 3h2v2H7zM11 3h2v2h-2zM3 11h2v2H3zM7 11h2v2H7zM11 11h2v2h-2z',
+    'M6 5v6l5-3z',
+  ],
+  Camp: [
+    '#fc713b',
+    'M1 14v-2h14v2H1zM3 10V6l2 1 2-6 4 4v2l2-2v5l-2 2H5z',
+    'M6 10l2-5 2 5-1 2H7zM2 13h3v1H2z',
+  ],
+  Athlete: [
+    '#74decc',
+    'M5 1h6v1h1v5l-2 2H6L4 7V2h1zM1 15v-4l4-2 3 2 3-2 4 2v4z',
+    'M5 5V3h2V2h3v1H7v2zM3 14v-3h2v3zM11 11h2v3h-2z',
+  ],
+  Tuning: ['#8cafef', 'M1 3h14v2H1zM1 8h14v2H1zM1 13h14v2H1z', 'M4 2h3v4H4zM10 7h3v4h-3zM5 12h3v4H5z'],
   Strength: [
     '#ff9656',
     'M1 4h2v8H1zM4 2h2v12H4zM10 2h2v12h-2zM13 4h2v8h-2z',

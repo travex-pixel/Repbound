@@ -1,3 +1,4 @@
+import { highlights } from '../../src/ui/athlete/memories';
 import { expect, it } from 'vitest';
 import { computeProgress } from '../../src/core/progression';
 import type { Workout, HeroAppearance } from '../../src/core/types';
@@ -78,7 +79,10 @@ it('checks an import without writing the primary or rotating any backup', () => 
   const original = storage.dump();
   const raw = JSON.parse(store.exportSave()!);
   raw.save.hero.name = 'Replacement';
-  expect(checkImport(rt, JSON.stringify(raw))).toMatchObject({ ok: true, save: { hero: { name: 'Replacement' } } });
+  expect(checkImport(rt, JSON.stringify(raw))).toMatchObject({
+    ok: true,
+    save: { hero: { name: 'Replacement' } },
+  });
   expect(checkImport(rt, '{}').ok).toBe(false);
   expect(storage.dump()).toEqual(original);
 });
@@ -99,4 +103,21 @@ it('the diary defaults off and stores only the local day and action', () => {
   expect(JSON.parse(storage.getItem(diaryKey)!)).toEqual([['2026-12-01', 'logged']]);
   store.resetPlayer();
   expect(storage.getItem(diaryKey)).toBeNull();
+});
+
+it('keeps only real, credited firsts and PBs, recomputing when an older session changes', () => {
+  const rows = history(7);
+  for (const [i, w] of rows.entries()) {
+    if (i < 3) {
+      w.category = 'run';
+      w.distanceKm = [3, 5, 8][i];
+    } else w.exercises = [{ exerciseId: 'bench-press', sets: 3, reps: 8, loadKg: [40, 45, 45, 45][i - 3] }];
+  }
+  expect(highlights(timeline(rows)).map((m) => m.index)).toEqual([4, 3, 1, 0]);
+  rows[0].distanceKm = 6;
+  expect(highlights(timeline(rows)).map((m) => m.index)).toEqual([4, 3, 0]);
+  rows[0].durationMin = 1;
+  delete rows[0].distanceKm;
+  expect(highlights(timeline(rows)).map((m) => m.index)).toEqual([4, 3, 1]);
+  expect(highlights(timeline([]))).toEqual([]);
 });

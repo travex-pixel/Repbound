@@ -166,9 +166,14 @@ export function Activities({
       )}
       <div className="rb-tiles">
         {options.slice(page * 9, page * 9 + 9).map((sport) => (
-          <button data-sfx="equip" key={sport} onClick={() => pick(sport)}>
+          <button data-sfx="equip" aria-label={sport} key={sport} onClick={() => pick(sport)}>
             <Badge sport={sport} />
             {sport}
+            {recent.includes(sport) && (
+              <span className="last-duration">
+                {rows.findLast((w) => sportOf(w) === sport)?.durationMin}m
+              </span>
+            )}
           </button>
         ))}
       </div>

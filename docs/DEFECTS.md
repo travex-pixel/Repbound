@@ -43,3 +43,12 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
+
+### Athlete regression notes
+
+- P2 · A broad athlete's walking elbow could touch the edge of the portrait after increasing
+  shoulder definition. Constrained the walking hand anchor. Checked by the stride sweep in
+  `tests/unit/athlete-render.test.ts`.
+- P2 · Switching between quick strength splits reused the last strength duration even when it
+  belonged to another split. Recall the last matching targets until the user edits the minutes.
+  Covered by the sample and memory journey in `tests/e2e/athlete.spec.ts`.

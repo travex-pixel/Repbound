@@ -1,3 +1,4 @@
+import { Skylight } from './Skylight';
 import { useRef, useEffect, useState } from 'react';
 import { appearanceOf } from '../../core/character/appearance';
 import type { Hero, Morphology } from '../../core/types';
@@ -108,9 +109,21 @@ export function Customise({
     );
   }
   const colours = {
-    Skin: <Swatches palette={skin} name="Skin tone" index={a.skinTone} select={(skinTone) => update({ skinTone })} />,
+    Skin: (
+      <Swatches
+        palette={skin}
+        name="Skin tone"
+        index={a.skinTone}
+        select={(skinTone) => update({ skinTone })}
+      />
+    ),
     Locks: (
-      <Swatches palette={hair} name="Hair colour" index={a.hairColor} select={(hairColor) => update({ hairColor })} />
+      <Swatches
+        palette={hair}
+        name="Hair colour"
+        index={a.hairColor}
+        select={(hairColor) => update({ hairColor })}
+      />
     ),
     Fabric: (
       <Swatches
@@ -148,14 +161,17 @@ export function Customise({
       }}
     >
       <div className="rb-preview">
-        <Picture
-          studio
-          label="Your athlete preview"
-          look={a}
-          morph={morph}
-          motion={motion}
-          action={motion && changed ? 'smile' : 'idle'}
-        />
+        <div className="fitting">
+          <Skylight />
+          <Picture
+            studio
+            label="Your athlete preview"
+            look={a}
+            morph={morph}
+            motion={motion}
+            action={motion && changed ? 'smile' : 'idle'}
+          />
+        </div>
         <div className="rb-stack">
           <input
             required
@@ -181,7 +197,10 @@ export function Customise({
             <button type="button" onClick={shuffle}>
               Shuffle
             </button>
-            <button type="button" onClick={() => update(appearanceOf(hero?.appearance ?? (f ? partner : sample)))}>
+            <button
+              type="button"
+              onClick={() => update(appearanceOf(hero?.appearance ?? (f ? partner : sample)))}
+            >
               Reset
             </button>
           </div>
@@ -197,7 +216,9 @@ export function Customise({
       <div className="rb-stack rb-options">
         {group === 'Body' && (
           <>
-            {options(['Slim', 'Balanced', 'Broad'], [0, 0.5, 1].indexOf(a.build), (i) => update({ build: i / 2 }))}
+            {options(['Slim', 'Balanced', 'Broad'], [0, 0.5, 1].indexOf(a.build), (i) =>
+              update({ build: i / 2 })
+            )}
             <label>
               Starting build
               <input
@@ -252,8 +273,10 @@ export function Customise({
         )}
         {group === 'Kit' && (
           <>
-            {options(['Singlet', 'T-shirt', 'Crop top'], ['singlet', 'tee', 'sports-top'].indexOf(wear.top), (i) =>
-              update({ wear: { ...wear, top: (['singlet', 'tee', 'sports-top'] as const)[i] } })
+            {options(
+              ['Singlet', 'T-shirt', 'Crop top'],
+              ['singlet', 'tee', 'sports-top'].indexOf(wear.top),
+              (i) => update({ wear: { ...wear, top: (['singlet', 'tee', 'sports-top'] as const)[i] } })
             )}
             {options(['Shorts', 'Leggings'], wear.bottom === 'shorts' ? 0 : 1, (i) =>
               update({ wear: { ...wear, bottom: i ? 'leggings' : 'shorts' } })

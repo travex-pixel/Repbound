@@ -179,7 +179,7 @@ export function Stage({
       const shift = route && shot.move === 'shoot' ? 24 : 0;
       track?.(shot.x + shift + travel(shot.move, shot.frame));
       if (el.dataset.action !== shot.move && shot.beat === 'act') onAction?.(shot.move);
-      el.dataset.action = shot.move;
+      if (el.dataset.action !== shot.move) el.dataset.action = shot.move;
       el.dataset.x = String(shot.x);
       if (shot.beat !== previous) {
         previous = shot.beat;
@@ -188,6 +188,29 @@ export function Stage({
       }
       const tick = motion ? Math.floor(elapsed / 165) : 0;
       g.drawImage(bg.current!, 0, 0);
+      // Animated track lanes and a sunrise frame on a saved finish.
+      if (kind === 'reward' && shot.beat === 'cheer') {
+        r('#19172f6b', 0, 0, 240, 170);
+        const pull = shot.done ? 1 : Math.min(1, shot.frame / 6);
+        for (const sign of [-1, 1]) {
+          const edge = 120 + sign * (106 - 34 * pull);
+          for (let i = 0; i < 3; i++) {
+            const sx = edge + sign * i * 8;
+            p(
+              i === 0 ? '#ffb55c' : i === 1 ? '#ff7247ba' : '#ffbd643d',
+              sx,
+              0,
+              sx + sign * 6,
+              0,
+              sx + sign * 30,
+              170,
+              sx + sign * 24,
+              170
+            );
+          }
+          for (let i = 0; i < 10; i++) r('#ffda91', 120 + sign * (84 + (i % 2) * 3), 13 + i * 13, 2, 1);
+        }
+      }
       for (let i = 0; i < 12; i++)
         r(i % 2 ? '#ffe093' : '#72bebd', 60 + ((i * 19 + tick) % 118), 96 + ((i * 7) % 36), 3 + (i % 5));
       if (kind === 'camp') {
@@ -293,9 +316,9 @@ export function Stage({
             ? 1
             : 1.12
           : burst
-            ? 1.14 + Math.sin(Math.min(1, shot.frame / 7) * Math.PI) * 0.07
+            ? 1.24 + Math.sin(Math.min(1, shot.frame / 7) * Math.PI) * 0.09
             : shot.beat === 'cheer'
-              ? 1.21
+              ? 1.24
               : shot.beat === 'ready'
                 ? 0.95
                 : 1;
@@ -633,7 +656,7 @@ export function Camp({
           ))}
           {spot === 6 && (
             <button className="rb-trophies" onClick={onFlag}>
-              Journey ›
+              View keepsakes ›
             </button>
           )}
         </>

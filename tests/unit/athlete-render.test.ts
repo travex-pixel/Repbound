@@ -39,7 +39,7 @@ it.skipIf(!hasChromium)(
         for(let i=0;i<data.length;i+=4){
           if(!data[i+3])continue;
           const x=i/4%80,y=Math.floor(i/320);
-          if(x===0||x===79||y===0||y===111)throw Error('clipped '+frame+' '+action+' '+build);
+          if(x===0||x===79||y===0||y===111)throw Error('clipped '+frame+' '+action+' '+build+' at '+x+','+y+' '+index);
           if(y>=32&&y<45)shoulders++;
           if(y>=65&&y<97)legs++;
         }
@@ -49,6 +49,8 @@ it.skipIf(!hasChromium)(
         if(draw(m).shoulders<=draw(novice).shoulders)throw Error('no upper growth');
         for(const rear of [true,false])for(const action of ['idle','proud'])draw(m,action,0,rear);
       }
+      if(draw(session('upper',100,['biceps'])).shoulders===draw(session('upper',100,['triceps'])).shoulders) throw Error('identical arm area');
+      if(draw(session('lower',100,['quads'])).legs===draw(session('lower',100,['hamstrings'])).legs) throw Error('identical thigh area');
       rows.push({novice:draw(novice),upper:draw(upper),lower:draw(lower)});
       for(const pose of ['wave','proud','stride','rest'])for(const i of [0,4,12])draw(upper,pose,i);
     }

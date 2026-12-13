@@ -10,8 +10,19 @@ import { type Move, moves } from './director';
 import { family, nameOf, summary } from './gym';
 import { earned, milestones } from './training';
 import { play } from '../hooks';
+import { sfx } from '../../audio/sfx';
 
+export function montageOf(session: Workout) {
+  return [
+    ...new Set(
+      session.exercises?.map((s) => family(s.exerciseId)) ?? session.targets?.map((g) => actions[g])
+    ),
+  ].slice(0, 3);
+}
 export function Reward({
+  memory,
+  count,
+  previous,
   routine,
   session,
   credit,
@@ -23,6 +34,9 @@ export function Reward({
   home,
   progress,
 }: {
+  previous?: number;
+  memory?: string;
+  count: number;
   routine: (done: () => void) => void;
   session: Workout;
   credit?: WorkoutReward;
@@ -34,16 +48,17 @@ export function Reward({
   home: () => void;
   progress: () => void;
 }) {
-  const montage = useMemo(
-    () =>
-      [
-        ...new Set(
-          session.exercises?.map((s) => family(s.exerciseId)) ?? session.targets?.map((g) => actions[g])
-        ),
-      ].slice(0, 3),
-    [session]
-  );
+  const montage = useMemo(() => montageOf(session), [session]);
   const [current, setCurrent] = useState<Move>();
+  const action = useCallback(
+    (move: Move) => {
+      setCurrent(move);
+      // Cue the changes between exercises. No additional timers or sources survive navigation.
+      const step = montage.indexOf(move);
+      if (step > 0) sfx.play('equip', { volume: 0.45, pitch: step === 1 ? 1.125 : 1.5 });
+    },
+    [montage]
+  );
   const exercises = session.exercises?.filter((s) => family(s.exerciseId) === current);
   const stageLabel =
     current === 'proud'
@@ -80,19 +95,24 @@ export function Reward({
     mark = milestones.find((m) => m[0] === days);
   return (
     <div className="rb-reward rb-stack" data-reveal={reveal}>
-      <Stage
-        key={run}
-        kind="reward"
-        montage={montage}
-        onAction={setCurrent}
-        focus={focus(session)}
-        move={moves[sport]}
-        look={look}
-        morph={morph}
-        motion={!done && motion}
-        onEnd={end}
-        onBeat={beat}
-      />
+      <div className="film-shot">
+        <Stage
+          key={run}
+          kind="reward"
+          montage={montage}
+          onAction={action}
+          focus={focus(session)}
+          move={moves[sport]}
+          look={look}
+          morph={morph}
+          motion={!done && motion}
+          onEnd={end}
+          onBeat={beat}
+        />
+        <div className="frame-mark" aria-hidden="true">
+          {reveal ? '✦' : '▸'} {String(count).padStart(2, '0')}
+        </div>
+      </div>
       <div className="rb-name">
         <h2>
           {session.exercises?.length && session.title && session.title.length <= 14 ? session.title : sport} ·{' '}
@@ -120,7 +140,7 @@ export function Reward({
       <div className="rb-recap">
         {!reveal && (
           <div className="rb-now" key={stageLabel}>
-            <small>{session.exercises?.length ? 'GYM REPLAY' : 'SESSION REPLAY'}</small>
+            <small>{session.exercises?.length ? 'GYM REPLAY' : 'IN MOTION'}</small>
             <h3>{stageLabel}</h3>
             <p>{exercises?.length ? summary(exercises) : parts.map((k) => labels[k]).join(' · ')}</p>
             <div className="rb-reel">
@@ -131,8 +151,24 @@ export function Reward({
           </div>
         )}
         <div className="rb-impact" role="status">
-          <small>{session.distanceKm != null ? session.distanceKm + ' KM · ' : ''}SAVED ON DEVICE</small>
+          <small>
+            {session.distanceKm != null ? session.distanceKm + ' KM · ' : ''}
+            {memory ? 'IN MEMORIES' : 'SAVED ON DEVICE'}
+          </small>
+          {memory && (
+            <div className="engraving">
+              <Insignia name="Reel" />
+              {memory}
+            </div>
+          )}
           <h3>{earned(session, credit)} </h3>
+          {!memory && previous !== undefined && (
+            <div className="previous">
+              {previous
+                ? previous + ' previous ' + sport.toLowerCase() + (previous === 1 ? ' session' : ' sessions')
+                : 'First entry for this activity'}
+            </div>
+          )}
           {!!session.exercises?.length && <strong>{summary(session.exercises)}</strong>}
           <div className="rb-pulses">
             {parts.map((name, i) => (

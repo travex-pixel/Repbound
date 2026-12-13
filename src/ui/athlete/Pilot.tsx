@@ -28,7 +28,12 @@ import { Goals, aspiration } from './Ambition';
 import { Gym } from './Gym';
 import { begin, draftKey, readDraft, favKey, nameOf, type Draft } from './gym';
 import { choices } from './model';
+import { illustration, routes, type Route } from './illustration';
+import { Memories } from './Memories';
+import { highlights } from './memories';
+import { labels } from './Regions';
 import './pilot.css';
+import './reel.css';
 
 const titles = {
   intro: 'Your training. Your athlete.',
@@ -44,6 +49,7 @@ const titles = {
   settings: 'Profile',
   backup: 'Your history',
   reward: 'Workout saved',
+  reel: 'Memories',
 };
 type Screen = keyof typeof titles;
 let shared: Promise<GameRuntime> | undefined;
@@ -77,25 +83,8 @@ async function open() {
 
 // A separate, explicitly labelled example. No store or player input.
 function Introduction({ motion }: { motion: boolean }) {
-  const [trained, show] = useState(false);
-  const morph = useMemo(
-    () =>
-      timeline(
-        Array.from({ length: trained ? 100 : 0 }, (_, i) => {
-          const when = new Date(Date.UTC(2025, 0, 1 + 2 * i)).toISOString();
-          return {
-            id: 'preview-' + i,
-            category: 'strength',
-            region: 'full',
-            durationMin: 50,
-            performedAt: when,
-            loggedAt: when,
-            source: { kind: 'manual' },
-          };
-        })
-      ).now.morphology,
-    [trained]
-  );
+  const [route, show] = useState<Route>();
+  const morph = useMemo(() => illustration(route), [route]);
   return (
     <div className="rb-example">
       <Picture
@@ -105,9 +94,25 @@ function Introduction({ motion }: { motion: boolean }) {
         look={sample}
         morph={morph}
       />
-      <button aria-pressed={trained} onClick={() => show(!trained)}>
-        {trained ? '100 sample sessions · Reset' : 'Preview 100 workouts ›'}
-      </button>
+      <div className="demo-switch">
+        <button
+          aria-label={route ? 'Reset preview' : 'Preview 100 workouts ›'}
+          aria-pressed={!route}
+          onClick={() => show(route ? undefined : 'Upper')}
+        >
+          {route ? 'Reset' : 'Try 100 sessions'}
+        </button>
+        {routes.map((r) => (
+          <button key={r} aria-pressed={route === r} onClick={() => show(r)}>
+            {r}
+          </button>
+        ))}
+      </div>
+      {route && (
+        <span className="demo-note" role="status">
+          Demo · 100 {route.toLowerCase()} sessions
+        </span>
+      )}
     </div>
   );
 }
@@ -139,6 +144,9 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const current = save?.hero;
   const history = useMemo(() => timeline(save?.workouts ?? []), [save?.workouts]);
   const { rows, now, latest } = history;
+  const reel = useMemo(() => highlights(history), [history]);
+  const feature = reel[0];
+  const away = latest && Date.parse(rt.clock()) - Date.parse(latest.performedAt) >= 14 * 86400000;
   const [screen, setScreen] = useState<Screen>(() =>
     !storage.getItem(consentKey) ? 'intro' : save ? 'home' : 'look'
   );
@@ -387,13 +395,15 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   );
 
   const active =
-    screen === 'edit' || screen === 'journal'
-      ? 'history'
-      : screen === 'quick' || screen === 'gym' || screen === 'reward'
-        ? 'log'
-        : ['backup', 'look'].includes(screen)
-          ? 'settings'
-          : screen;
+    screen === 'reel'
+      ? 'mirror'
+      : screen === 'edit' || screen === 'journal'
+        ? 'history'
+        : screen === 'quick' || screen === 'gym' || screen === 'reward'
+          ? 'log'
+          : ['backup', 'look'].includes(screen)
+            ? 'settings'
+            : screen;
   const detail = ['edit', 'backup', 'look'].includes(screen);
   return (
     <main className="rb" data-motion={motion ? 'on' : 'off'} data-screen={screen}>
@@ -408,7 +418,11 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               {screen === 'reward' && pr ? 'Personal best!' : titles[screen]}
             </h1>
           )}
-          {detail ? (
+          {screen === 'mirror' && feature ? (
+            <button className="reel-link" onClick={() => go('reel')}>
+              <Insignia name="Reel" /> Memories
+            </button>
+          ) : detail ? (
             <button
               disabled={failed || busy}
               onClick={() =>
@@ -507,7 +521,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   <p>
                     {save
                       ? 'This opens your Classic player. Both modes share your look, settings and training journal.'
-                      : 'Log real workouts. Watch your pixel athlete change with the way you train.'}
+                      : 'Try a training style above. Your own story starts with your first real workout.'}
                   </p>
                   <label className="rb-check">
                     <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
@@ -543,10 +557,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     {current.name}
                   </h1>
                   <small>
-                    {target ||
-                      (cadence
-                        ? recentDays + ' / ' + cadence + ' DAYS · LAST 7'
-                        : achievement + ' ACTIVE ' + (achievement === 1 ? 'DAY' : 'DAYS'))}
+                    {away
+                      ? 'Welcome back'
+                      : target ||
+                        (cadence
+                          ? recentDays + ' / ' + cadence + ' DAYS · LAST 7'
+                          : achievement + ' ACTIVE ' + (achievement === 1 ? 'DAY' : 'DAYS'))}
                   </small>
                 </div>
                 <Camp
@@ -563,7 +579,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   motion={motion}
                   look={look}
                   morph={appearanceMorph}
-                  onFlag={() => go('history')}
+                  onFlag={() => go(feature ? 'reel' : 'history')}
                   onRest={() => {
                     if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10))
                       record(rt, 'rest_interaction');
@@ -590,22 +606,43 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   <p role="alert">Newer save opened read-only. Export your original from Settings.</p>
                 ) : (
                   <>
-                    <button
-                      className="rb-main"
-                      onClick={() => {
-                        select(undefined);
-                        go('log');
-                      }}
-                    >
-                      ＋ Log workout
-                    </button>
-                    {latest?.source.kind === 'manual' ? (
-                      <button className="rb-last" onClick={() => repeat(latest)}>
-                        Repeat {sportOf(latest)} · {latest.durationMin} min
+                    {feature && (
+                      <button className="reel-entry" aria-label="Open memories" onClick={() => go('reel')}>
+                        <Insignia name="Reel" />
+                        <span>{feature.titles[0]}</span>
+                        <b>Replay ›</b>
                       </button>
-                    ) : (
-                      <p className="rb-caption">Quick log a session or build a gym routine.</p>
                     )}
+                    <div className="session-row">
+                      <button
+                        className="rb-main"
+                        onClick={() => {
+                          select(undefined);
+                          go('log');
+                        }}
+                      >
+                        ＋ Log workout
+                      </button>
+                      {latest?.source.kind === 'manual' ? (
+                        <button
+                          className="rb-last"
+                          aria-label={'Repeat ' + sportOf(latest) + ' · ' + latest.durationMin + ' min'}
+                          onClick={() => repeat(latest)}
+                        >
+                          <span>Repeat · {latest.durationMin} min</span>
+                          {latest.targets?.length
+                            ? latest.targets
+                                .slice(0, 2)
+                                .map((k) => labels[k])
+                                .join(' + ') + (latest.targets.length > 2 ? ' +…' : '')
+                            : sportOf(latest)}
+                        </button>
+                      ) : (
+                        <button className="rb-last" onClick={() => go('mirror')}>
+                          Explore my physique ›
+                        </button>
+                      )}
+                    </div>
                   </>
                 )}
               </>
@@ -660,6 +697,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {!readOnly && (screen === 'quick' || screen === 'edit') && (
               <Log
+                sessions={rows}
                 previous={rows.findLast((w) => w.category === 'strength' && !w.exercises?.length)}
                 custom={plans}
                 pin={(v) =>
@@ -670,7 +708,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 }
                 key={preset?.name}
                 preset={screen === 'quick' && !selected && choice === 'Strength' ? preset : undefined}
-                remembered={rows.findLast((w) => sportOf(w) === choice)?.durationMin}
+                remembered={rows.findLast((w) => sportOf(w) === choice && !w.exercises?.length)?.durationMin}
                 favourite={favourites.includes(selected ? sportOf(selected) : choice)}
                 star={() => {
                   const id = selected ? sportOf(selected) : choice;
@@ -730,6 +768,16 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               ))}
             {screen === 'reward' && reaction && (
               <Reward
+                count={rows.length}
+                previous={
+                  rows.filter(
+                    (w) =>
+                      w.id !== reaction.id &&
+                      sportOf(w) === sportOf(reaction) &&
+                      Date.parse(w.performedAt) <= Date.parse(reaction.performedAt)
+                  ).length
+                }
+                memory={reel.find((m) => m.workout.id === reaction.id)?.titles[0]}
                 look={look}
                 morph={appearanceMorph}
                 motion={motion}
@@ -844,6 +892,16 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   </div>
                 ))}
               </>
+            )}
+            {screen === 'reel' && feature && (
+              <Memories
+                history={history}
+                reel={reel}
+                look={look}
+                motion={motion}
+                fixed={fixedBuild}
+                inspect={() => go('mirror')}
+              />
             )}
             {screen === 'mirror' && current && (
               <Mirror

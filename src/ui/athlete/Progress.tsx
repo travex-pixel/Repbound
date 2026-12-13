@@ -1,3 +1,4 @@
+import { Skylight } from './Skylight';
 import { Insignia } from './Insignia';
 import { useMemo, useState } from 'react';
 import { muscleMorphOf } from '../../core/character/physique';
@@ -53,6 +54,13 @@ export function Body({ history, hero }: { history: History; hero: Hero }) {
   return (
     <div className="rb-stack rb-body">
       <div className="rb-inspect">
+        <Skylight />
+        <div className="studio-title">
+          <small>
+            {start ? 'START' : rear ? 'REAR' : 'FRONT'} / {flex ? 'FLEX' : 'RELAXED'}
+          </small>
+          <b>{hero.name}</b>
+        </div>
         <MapView
           animate
           look={hero.appearance}

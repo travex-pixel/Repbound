@@ -46,7 +46,7 @@ export interface Workout {
   rpe?: number;
   distanceKm?: number; // run, walk, cycle, swim
   exercises?: ExerciseSet[]; // strength, bodyweight
-  targets?: MuscleGroup[]; // quick strength only, in selection order
+  targets?: Target[]; // quick strength only, in selection order
   region?: BodyRegion; // override; otherwise derived from exercises
   notes?: string;
   source: WorkoutSource;
@@ -121,7 +121,11 @@ export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
 export type MuscleRecord = Record<MuscleGroup, number>;
 
 /** Each value 0..1. Size is developed volume; definition is how crisply the stylised shape lines read. */
+export const DETAIL = ['biceps','triceps','lats','upperBack','traps','quads','hamstrings'] as const
+export type Detail = typeof DETAIL[number]
+export type Target = MuscleGroup | Detail
 export interface Physique {
+  detail?: Record<Detail,number>
   size: MuscleRecord;
   definition: MuscleRecord;
 }

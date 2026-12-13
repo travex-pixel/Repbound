@@ -155,9 +155,11 @@ export function Stage({
       ended = false;
     const { rect: r, poly: p } = paintTools(g);
     const sprite = document.createElement('canvas');
-    sprite.width = 240;
-    sprite.height = 170;
+    sprite.width = 480;
+    sprite.height = 340;
     const paint = sprite.getContext('2d')!;
+    g.setTransform(2, 0, 0, 2, 0, 0);
+    paint.setTransform(2, 0, 0, 2, 0, 0);
     g.imageSmoothingEnabled = false;
     function draw() {
       if (document.hidden) return;
@@ -182,6 +184,22 @@ export function Stage({
       for (let i = 0; i < 12; i++)
         r(i % 2 ? '#ffe093' : '#72bebd', 60 + ((i * 19 + tick) % 118), 96 + ((i * 7) % 36), 3 + (i % 5));
       if (kind === 'camp') {
+        for (let i = 0; i < 8; i++) {
+          const u = (tick + i * 9) % 58,
+            dy = 110 + ((i * 23) % 20);
+          r(i % 2 ? '#fff9c9' : '#9fffee', 70 + u * 1.5, dy, 2 + (u % 6), 1);
+        }
+        for (let i = 0; i < 12; i++) {
+          const u = (tick + i * 7) % 56;
+          if (u < 40)
+            r(
+              night ? '#ffdf87' : '#fff4da',
+              i % 2 ? 8 + i * 6 + Math.sin(tick / 4) * 3 : 230 - i * 4,
+              128 - u,
+              1,
+              1
+            );
+        }
         // Court and a pair of shoes hanging by the laces.
         if (shot.move !== 'shoot') {
           g.save();
@@ -288,9 +306,9 @@ export function Stage({
         if (focus) {
           paint.beginPath();
           for (const part of focus.split(' + ')) {
-            if (part === 'arms' || part === 'forearms') {
+            if (['arms', 'triceps', 'biceps', 'forearms'].includes(part)) {
               for (const side of [-1, 1])
-                paint.rect(120 + side * 15, part === 'arms' ? 72 : 57, side * 22, 16);
+                paint.rect(120 + side * 15, part === 'forearms' ? 57 : 72, side * 22, 16);
               continue;
             }
             if (part === 'shoulders') {
@@ -298,7 +316,17 @@ export function Stage({
               continue;
             }
             const y =
-              ({ thighs: 112, glutes: 101, calves: 126, core: 90 } as Record<string, number>)[part] ?? 77;
+              (
+                {
+                  quads: 112,
+                  hamstrings: 112,
+                  traps: 72,
+                  thighs: 112,
+                  glutes: 101,
+                  calves: 126,
+                  core: 90,
+                } as Record<string, number>
+              )[part] ?? 77;
             paint.rect(100, y, 40, part === 'core' || part === 'glutes' ? 11 : 14);
           }
           paint.fill();
@@ -333,7 +361,7 @@ export function Stage({
         return;
       }
       if (motion || (kind === 'camp' && move !== 'idle'))
-        timer = window.setTimeout(draw, motion ? (move === 'idle' ? 180 : 50) : 1320);
+        timer = window.setTimeout(draw, motion ? (move === 'idle' ? 160 : 32) : 1320);
     }
     function visibility() {
       clearTimeout(timer);
@@ -370,8 +398,8 @@ export function Stage({
     <canvas
       className="rb-scene"
       ref={ref}
-      width={240}
-      height={170}
+      width={480}
+      height={340}
       data-move={move}
       data-phase={phase}
       aria-label={'Athlete · ' + move}

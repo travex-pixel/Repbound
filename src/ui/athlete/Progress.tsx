@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { muscleMorphOf } from '../../core/character/physique';
-import { muscleShares } from '../../core/workouts/muscles';
+import { regionalShares } from '../../core/workouts/muscles';
 import { getExercise } from '../../core/workouts/catalog';
 import type { Hero } from '../../core/types';
 import { sportOf, timeline } from './model';
@@ -8,7 +8,7 @@ import { contribution, milestones, training, reason } from './training';
 import { Picture } from './Picture';
 import { MapView, labels } from './Regions';
 import { computeProgress } from '../../core/progression';
-import type { MuscleGroup } from '../../core/types';
+import type { Target } from '../../core/types';
 
 type History = ReturnType<typeof timeline>;
 function Meter({ value }: { value: number }) {
@@ -20,29 +20,38 @@ function Meter({ value }: { value: number }) {
 }
 export function Body({ history, hero }: { history: History; hero: Hero }) {
   const [flex, pose] = useState(false);
-  const [rear, turn] = useState(false);
+
   const [start, compare] = useState(false);
-  const [key, pick] = useState<MuscleGroup>('arms');
+  const [key, pick] = useState<Target>(() =>
+    history.latest
+      ? (Object.entries(regionalShares(history.latest)).sort((a, b) => b[1] - a[1])[0][0] as Target)
+      : 'chest'
+  );
+  const [rear, turn] = useState(() =>
+    ['triceps', 'back', 'lats', 'upperBack', 'traps', 'hamstrings', 'glutes'].includes(key)
+  );
   const [lit, light] = useState(false);
   const baseline = useMemo(() => computeProgress([]).morphology, []);
-  const size = muscleMorphOf(history.now.morphology).size[key];
+  const size =
+    { ...muscleMorphOf(history.now.morphology).size, ...history.now.morphology.muscles?.detail }[key] ?? 0;
   const log = useMemo(() => {
     const effort = new Map(history.now.rewards.map((r) => [r.workoutId, r.effort]));
     return history.rows
-      .map((w) => ({ w, points: (effort.get(w.id) ?? 0) * muscleShares(w)[key] }))
+      .map((w) => ({ w, points: (effort.get(w.id) ?? 0) * regionalShares(w)[key] }))
       .filter((a) => a.points > 0);
   }, [history, key]);
   const last = log.at(-1);
-  function inspect(k: MuscleGroup) {
+  function inspect(k: Target) {
     pick(k);
     light(true);
-    if (k === 'back' || k === 'glutes') turn(true);
-    if (k === 'chest') turn(false);
+    if (['back', 'glutes', 'lats', 'triceps', 'traps', 'hamstrings', 'upperBack'].includes(k)) turn(true);
+    if (['chest', 'biceps', 'quads', 'core'].includes(k)) turn(false);
   }
   return (
     <div className="rb-stack rb-body">
       <div className="rb-inspect">
         <MapView
+          animate
           look={hero.appearance}
           morph={start ? baseline : history.now.morphology}
           focus={lit ? [key] : []}
@@ -56,7 +65,9 @@ export function Body({ history, hero }: { history: History; hero: Hero }) {
             onClick={() => {
               turn(!rear);
               if (key === 'chest' || key === 'back') pick(rear ? 'chest' : 'back');
-              if (key === 'glutes' && rear) pick('thighs');
+              if (['glutes', 'hamstrings', 'quads'].includes(key)) pick(rear ? 'quads' : 'hamstrings');
+              if (['lats', 'traps', 'upperBack'].includes(key)) pick('chest');
+              if (key === 'triceps' || key === 'biceps') pick(rear ? 'biceps' : 'triceps');
             }}
           >
             {rear ? 'Front' : 'Rear'}
@@ -100,8 +111,8 @@ export function Body({ history, hero }: { history: History; hero: Hero }) {
     </div>
   );
 }
-function cycle(g: MuscleGroup, d: number) {
-  const keys = Object.keys(labels) as MuscleGroup[];
+function cycle(g: Target, d: number) {
+  const keys = Object.keys(labels) as Target[];
   return keys[(keys.indexOf(g) + d + keys.length) % keys.length];
 }
 export function Scores({ history, records }: { history: History; records?: boolean }) {
@@ -212,7 +223,7 @@ export function Journey({
       const r = credits.get(w.id);
       best += r?.personalBests.length ?? 0;
       sports.set(sportOf(w), (sports.get(sportOf(w)) ?? 0) + 1);
-      for (const [k, v] of Object.entries(muscleShares(w))) {
+      for (const [k, v] of Object.entries(regionalShares(w))) {
         const pts = (r?.effort ?? 0) * v;
         if (pts > 0) parts.set(k, (parts.get(k) ?? 0) + pts);
       }
@@ -249,7 +260,7 @@ export function Journey({
           </strong>
           <p>
             {top(parts)
-              .map(([k]) => labels[k as MuscleGroup])
+              .map(([k]) => labels[k as Target])
               .join(' · ') || 'Rest is part of training.'}
           </p>
         </div>

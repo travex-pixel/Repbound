@@ -1,3 +1,4 @@
+import type { Plan } from './Splits';
 import { useRef, useEffect, useState } from 'react';
 import { choices, sportOf, type Sport } from './model';
 import { ball, disk, weight, racket, stroke } from '../../render/athlete/actions';
@@ -102,6 +103,8 @@ const list: Sport[] = [
 ];
 const catalogue = [...list, ...choices.filter((s) => !list.includes(s))];
 export function Activities({
+  plans,
+  load,
   favourites,
   gym,
   resume,
@@ -109,6 +112,8 @@ export function Activities({
   pick,
   repeat,
 }: {
+  plans: Plan[];
+  load: (p: Plan) => void;
   favourites: Sport[];
   gym: () => void;
   resume: boolean;
@@ -119,6 +124,9 @@ export function Activities({
   const [filter, set] = useState('All');
   const [page, turn] = useState(0);
   const latest = rows.at(-1);
+  const sorted = [...plans].sort((a, b) => Number(!!b.star) - Number(!!a.star));
+  const [index, cycle] = useState(0);
+  const picked = sorted[index % sorted.length];
   const recent = [...new Set([...rows].reverse().map(sportOf))];
   const options =
     filter === 'Favourites'
@@ -175,10 +183,23 @@ export function Activities({
           </button>
         </div>
       )}
-      {latest?.source.kind === 'manual' && (
-        <button className="rb-main" onClick={() => repeat(latest)}>
-          Repeat {sportOf(latest)} · {latest.durationMin} min
-        </button>
+      {picked ? (
+        <div className="rb-choice">
+          <button className="rb-main" onClick={() => load(picked)}>
+            {picked.name} · {picked.minutes} min
+          </button>
+          {plans.length > 1 && (
+            <button aria-label="Next split" onClick={() => cycle(index + 1)}>
+              ›
+            </button>
+          )}
+        </div>
+      ) : (
+        latest?.source.kind === 'manual' && (
+          <button className="rb-main" onClick={() => repeat(latest)}>
+            Repeat {sportOf(latest)} · {latest.durationMin} min
+          </button>
+        )
       )}
     </div>
   );

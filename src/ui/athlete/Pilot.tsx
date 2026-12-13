@@ -12,6 +12,7 @@ import { BootScreen } from '../BootScreen';
 import { Customise, sample, partner } from './Customise';
 import { Journey } from './Progress';
 import { Mirror } from './Mirror';
+import { readPlans, bookKey, type Plan } from './Splits';
 import { Log, type Session } from './Log';
 import { Backup } from './Backup';
 import { Picture, download } from './Picture';
@@ -250,6 +251,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const owner = save?.createdAt ?? '';
   const [raw, setRaw] = useState(() => storage.getItem(draftKey));
   const draft = useMemo(() => readDraft(raw, owner), [raw, owner]);
+  const [plans, setPlans] = useState(() => readPlans(storage));
+  const [preset, loadPlan] = useState<Plan>();
   const [pins, pin] = useState(() => storage.getItem(favKey)?.split('|') ?? []);
   const favourites = choices.filter((s) => pins.includes(s));
   function update(d?: Draft) {
@@ -580,12 +583,20 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             {screen === 'log' && readOnly && <p role="alert">This newer save is read-only.</p>}
             {!readOnly && screen === 'log' && (
               <Activities
+                plans={plans ?? []}
+                load={(p) => {
+                  select(undefined);
+                  pick('Strength');
+                  loadPlan(p);
+                  go('quick');
+                }}
                 favourites={favourites}
                 resume={!!raw}
                 gym={() => go('gym')}
                 rows={rows}
                 pick={(s) => {
                   select(undefined);
+                  loadPlan(undefined);
                   pick(s);
                   go('quick');
                 }}
@@ -595,14 +606,15 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             {!readOnly && (screen === 'quick' || screen === 'edit') && (
               <Log
                 previous={rows.findLast((w) => w.category === 'strength' && !w.exercises?.length)}
-                custom={
-                  (storage.getItem('repbound:athlete:split')?.split('|') ??
-                    []) as import('../../core/types').MuscleGroup[]
+                custom={plans}
+                pin={(v) =>
+                  run(
+                    () => storage.setItem(bookKey, JSON.stringify(v)),
+                    () => setPlans(v)
+                  )
                 }
-                pin={(keys) => {
-                  storage.setItem('repbound:athlete:split', keys.join('|'));
-                  setMessage('Split pinned on this device.');
-                }}
+                key={preset?.name}
+                preset={screen === 'quick' && !selected && choice === 'Strength' ? preset : undefined}
                 remembered={rows.findLast((w) => sportOf(w) === choice)?.durationMin}
                 favourite={favourites.includes(selected ? sportOf(selected) : choice)}
                 star={() => {

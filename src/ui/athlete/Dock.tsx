@@ -10,7 +10,15 @@ const tabs = [
   ['settings', 'Profile', 'M6 1H10V2H12V6H10V8H6V6H4V2H6ZM3 9H6V10H10V9H13V11H15V15H1V11H3Z'],
 ] as const;
 type Tab = (typeof tabs)[number][0];
-export function Dock({ active, change, locked }: { active: string; change: (tab: Tab) => void; locked: boolean }) {
+export function Dock({
+  active,
+  change,
+  locked,
+}: {
+  active: string;
+  change: (tab: Tab) => void;
+  locked: boolean;
+}) {
   return (
     <nav aria-label="Game" className="rb-dock">
       {tabs.map(([tab, label, path]) => (

@@ -1,5 +1,5 @@
-import { muscleShares } from '../../core/workouts/muscles';
-import type { MuscleGroup } from '../../core/types';
+import { regionalShares } from '../../core/workouts/muscles';
+import type { Target } from '../../core/types';
 import { actions, labels } from './Regions';
 import { useMemo, useState, useCallback, useRef } from 'react';
 import type { HeroAppearance, Morphology, Workout, WorkoutReward } from '../../core/types';
@@ -75,7 +75,7 @@ export function Reward({
     },
     [flag, motion]
   );
-  const shares = muscleShares(session);
+  const shares = regionalShares(session);
   const sport = sportOf(session),
     mark = milestones.find((m) => m[0] === days);
   return (
@@ -139,10 +139,8 @@ export function Reward({
               .split(' + ')
               .map((name, i) => (
                 <span key={name} style={{ animationDelay: 0.18 + i * 0.12 + 's' }}>
-                  {labels[name as MuscleGroup]}{' '}
-                  {credit?.effort
-                    ? '+' + Number((shares[name as MuscleGroup] * credit.effort).toFixed(1))
-                    : ''}
+                  {labels[name as Target]}{' '}
+                  {credit?.effort ? '+' + Number((shares[name as Target] * credit.effort).toFixed(1)) : ''}
                 </span>
               ))}
           </div>

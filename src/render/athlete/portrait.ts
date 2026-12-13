@@ -74,7 +74,17 @@ export function portrait(
   const [light, base, shade, dark] = skin[a.skinTone % skin.length];
   const [shine, accent, seam] = kits[a.wear.color % kits.length];
   const [locks, tuft, glint] = hair[a.hairColor % hair.length];
-  const { rect: r, poly: p } = paintTools(ctx);
+  const density = Math.max(1, Math.abs(ctx.getTransform().a));
+  const { rect: r, poly: p } = paintTools(ctx, density);
+  const detail = morphology.muscles?.detail;
+  const bump = (v = 0) => Math.round(8 * Math.sqrt(v)) / 2;
+  const bi = bump(detail?.biceps),
+    tri = bump(detail?.triceps),
+    quad = bump(detail?.quads),
+    ham = bump(detail?.hamstrings);
+  const wings = bump(detail?.lats),
+    scap = bump(detail?.upperBack),
+    trap = bump(detail?.traps);
   const { shoulder, waist, hip, arm, forearm, thigh, calf } = proportions(a, morphology);
   const { size, definition } = muscleMorphOf(morphology);
   const pec = Math.round(5 * Math.sqrt(size.chest));
@@ -147,7 +157,7 @@ export function portrait(
       const leg = a.wear.bottom !== 'shorts';
       const c = leg ? navy : base,
         edge = leg ? ink : shade;
-      const outer = Math.max(hip, thigh + 2);
+      const outer = Math.max(hip, thigh + 2) + (rear ? ham : quad) * 0.65;
       const knee = foot - 2;
       const shin = knee + Math.floor(calf / 2);
       // Quads, knee and calf share a contour under both shorts and tights.
@@ -227,6 +237,13 @@ export function portrait(
       if (size.calves > 0.03) p(leg ? slate : light, shin - 3, 84, shin - 1, 87, foot + 1, 92);
       r(leg ? slate : light, outer - 4, 69, 2, 4);
       r(leg ? slate : light, shin - 2, 85, 1, 5);
+      if (rear && ham) {
+        p(edge, 3, 68, 6 + ham, 71, knee, 80, knee - ham, 78);
+        p(leg ? slate : light, outer - 5, 68, outer - 1, 70, knee + 2, 78);
+      } else if (!rear && quad) {
+        p(edge, outer - 6, 68, outer - 5 + quad, 70, knee + 1, 78, knee + 1, 76);
+        p(leg ? slate : light, knee - 4, 72, knee, 77, knee - 2, 79);
+      }
       r(edge, knee - 2, 80, 4, 1);
       if (leg) r(accent, outer - 2, 65, 1, 7);
       const y = 98 - step * 2;
@@ -296,13 +313,13 @@ export function portrait(
         x + 1,
         30,
         e - 6,
-        y - radius,
+        y - radius - bi * 0.75,
         e + 2,
         y - 3,
         e + 3,
         y + 3,
         e - 6,
-        y + radius + 1,
+        y + radius + tri * 0.75 + 1,
         x - 1,
         41,
         4,
@@ -315,19 +332,19 @@ export function portrait(
         x,
         31,
         e - 6,
-        y - radius + 1,
+        y - radius - bi * 0.75 + 1,
         e + 2,
         y - 1,
         e + 2,
         y + 2,
         e - 6,
-        y + radius,
+        y + radius + tri * 0.75,
         x,
         40,
         4,
         38
       );
-      p(shade, x - 2, 35, e - 6, y + 2, e, y + 1, e - 6, y + radius, x, 40);
+      p(shade, x - 2, 35, e - 6, y + 2, e, y + 1, e - 6, y + radius + tri * 0.75, x, 40);
       r(light, e - 8, y - radius + 2, 4, 1);
       if (tee) {
         p(ink, x - 6, 29, x + 4, 30, x + 3, 41, x - 2, 41);
@@ -377,7 +394,8 @@ export function portrait(
       return;
     }
     // Separate deltoid and upper arm contours, tapering down into the elbow.
-    const outer = x + arm;
+    const outer = Math.min(36, x + arm + tri * 0.5);
+    const peak = Math.min(37, outer + bi * 0.55);
     p(
       ink,
       4,
@@ -388,7 +406,7 @@ export function portrait(
       33,
       outer,
       37,
-      outer,
+      peak,
       40,
       outer - 1,
       41,
@@ -415,7 +433,7 @@ export function portrait(
       34,
       outer - 1,
       37,
-      outer - 1,
+      peak - 1,
       40,
       outer - 2,
       41,
@@ -438,6 +456,14 @@ export function portrait(
     if (size.arms > 0.05) {
       p(light, elbow, 41, outer - 3, 40, outer - 3, 43, elbow + 1, 45);
       p(dark, x + 1, 41, elbow, 46, inner, 47);
+    }
+    if (bi && !rear) {
+      p(shade, x, 40, elbow + 1, 43, outer - 2, 41, elbow, 46, x + 1, 44);
+      p(light, elbow - 2, 40, peak - 2, 39, elbow + 1, 43);
+    }
+    if (tri) {
+      p(shade, outer - 3, 37, outer - 1, 40, far, 46, elbow, 47, outer - 4 - tri, 41);
+      p(rear ? light : base, outer - 4, 39, outer - 2, 41, far - 1, 45);
     }
     r(tone, outer - 2, 37, 1, 3);
     {
@@ -502,7 +528,12 @@ export function portrait(
     }
   });
   sides((right) => {
-    const x = Math.max(shoulder, (f ? 11 : 13) + Math.max(pec, lat));
+    const x = Math.max(shoulder, (f ? 11 : 13) + Math.max(pec, lat)) + wings * 0.75;
+    if (trap || scap) {
+      p(ink, 3, 24, 6 + trap, 28 - trap * 0.6, x + scap, 30, x + 1, 36, 5, 34);
+      p(base, 4, 26, 6 + trap, 29 - trap * 0.6, x + scap - 1, 31, x, 35, 6, 33);
+      p(light, 6, 28, 8 + trap, 29 - trap * 0.5, x, 32);
+    }
     const bottom = 55 - bob;
     const under = crop ? base : accent;
     p(ink, 0, 34, 7, 28, x - 1, 30, x + 1, 40, waist + 1, 50, hip, 58 - bob, 0, 58 - bob);
@@ -546,6 +577,8 @@ export function portrait(
       p(seam, 0, 32, x - 4, 35, x - 2, 38, 4, 44, 1, 49);
       p(under, 1, 34, x - 4, 36, 3, 40);
       p(shine, 6, 29, x - 2, 31, x - 3, 33, 6, 31);
+      if (scap) p(shine, 1, 33, 5 + scap, 31, x - 2, 34, 5, 36 + scap, 2, 36);
+      if (wings) p(seam, x - 1, 36, waist, 48, waist - 4, 48, waist - 3, 44);
       r(navy, 1, 56, hip - 2, 3);
       p(slate, 1, 60, hip - 3, 59, hip - 4, 62, 4, 63);
       r(ink, 1, 67, Math.max(6, hip - 3));
@@ -854,6 +887,37 @@ export function portrait(
     });
     r(light, -1, 21, 2);
     r(shade, -1, 26, 3);
+  }
+  if (density > 1) {
+    // Half-cell locks, edge lighting and a distinct iris layer on dense surfaces.
+    if (style !== 3) {
+      p(tuft, -8, 12, -5, 8, 0, 7, -4, 8.5);
+      p(glint, -7, 11, -5, 8.5, -3, 8, -5, 9.5);
+      p(tuft, 1, 9, 3, 7.5, 7, 9.5, 8, 12, 5, 9.5);
+      p(glint, 2, 8.5, 3, 8, 5, 9.5);
+    }
+    if (!rear) {
+      sides((right) => {
+        if (!joy && !blink) {
+          p(ink, 1.5, 17.5, 5.5, 16.5, 7.5, 16.5, 6.5, 18, 2, 18.5);
+          r(cream, 2, 18, 4.5, 2.5);
+          r(ink, 3, 17.5, 3, f ? 4 : 3.5);
+          r(iris, 3.5, 19.5, 2, 1.5);
+          r(ink, 4, 18, 1, 2);
+          r('#fffdf2', 3, 18, 1, 1);
+          r(shine, 5, 20, 0.5, 0.5);
+          p(locks, 1.5, f ? 15 : 16, 6, 14.5, 7.5, 15, 3, 16);
+          if (f) r(blush, 5.5, 22, 2, 0.5);
+        }
+        if (right) r(light, 7.5, 20, 0.5, 2);
+      });
+      if (!joy && !a.facialHair) {
+        r(shade, -0.5, 21, 1, 1.5);
+        r(light, -1, 21, 1, 0.5);
+        r(dark, -1.5, 24, 3, 0.5);
+        r(dark, 1.5, 23.5, 1, 0.5);
+      }
+    }
   }
   pose.prop?.(ctx);
   ctx.restore();

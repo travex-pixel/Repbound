@@ -89,7 +89,7 @@ function emptyReward(id: string, lines: RewardLine[]): WorkoutReward {
 }
 
 export function replayLedger(workouts: readonly Workout[], opts: ComputeOptions = {}): ReplayResult {
-  if (opts.rulesVersion !== undefined && opts.rulesVersion !== 1 && opts.rulesVersion !== RULES_VERSION) {
+  if (opts.rulesVersion !== undefined && opts.rulesVersion !== 1 && opts.rulesVersion !== 2 && opts.rulesVersion !== RULES_VERSION) {
     throw new RangeError(`Unsupported rules version ${opts.rulesVersion}; this build implements ${RULES_VERSION}.`);
   }
   const entries = prepare(opts.rulesVersion === 1 ? workouts.map(w => ({ ...w, targets: undefined })) : workouts);
@@ -115,7 +115,7 @@ export function replayLedger(workouts: readonly Workout[], opts: ComputeOptions 
   let lastTrainDay: string | null = null;
   let rekindleLeft = 0;
   const morph = { upper: 0, lower: 0, bw: 0, cycle: 0, run: 0, swim: 0, racket: 0, sport: 0, flow: 0 };
-  const physique = createPhysiqueAccumulator();
+  const physique = createPhysiqueAccumulator((opts.rulesVersion??RULES_VERSION)>=3);
   let stage: Stage = 0;
   const tiers = zeroFam();
 

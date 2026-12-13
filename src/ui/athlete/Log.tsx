@@ -1,6 +1,6 @@
 import { Split, labels } from './Regions';
-import { validTargets } from '../../core/workouts/muscles';
-import type { MuscleGroup } from '../../core/types';
+import { Library, type Plan } from './Splits';
+import type { Target } from '../../core/types';
 import { useState } from 'react';
 import type { Workout, BodyRegion, HeroAppearance, Morphology } from '../../core/types';
 
@@ -11,6 +11,7 @@ import { regions, sports, sportOf, type Sport } from './model';
 
 export type Session = Omit<Workout, 'id' | 'source' | 'loggedAt'>;
 export function Log({
+  preset,
   previous,
   custom,
   pin,
@@ -27,9 +28,10 @@ export function Log({
   now,
   submit,
 }: {
+  preset?: Plan;
   previous?: Workout;
-  custom: MuscleGroup[];
-  pin: (keys: MuscleGroup[]) => void;
+  custom: Plan[] | null;
+  pin: (keys: Plan[]) => void;
   remembered?: number;
   favourite: boolean;
   star: () => void;
@@ -48,13 +50,21 @@ export function Log({
   const [detail, expand] = useState(false);
   const [intervals, interval] = useState(initial?.notes?.match(/^Sprint intervals: (\d+)$/)?.[1] ?? '');
   const [duration, setDuration] = useState(
-    initial ? String(initial.durationMin) : remembered ? String(remembered) : ''
+    preset
+      ? String(preset.minutes)
+      : initial
+        ? String(initial.durationMin)
+        : remembered
+          ? String(remembered)
+          : ''
   );
   const [region, setRegion] = useState<BodyRegion>(
-    initial?.region ?? (sport === 'Strength' && !initial ? previous?.region : undefined) ?? 'full'
+    preset
+      ? 'full'
+      : (initial?.region ?? (sport === 'Strength' && !initial ? previous?.region : undefined) ?? 'full')
   );
-  const [targets, select] = useState<MuscleGroup[]>((initial ?? previous)?.targets ?? []);
-  const [pinned, store] = useState(validTargets(custom) ? custom : []);
+  const [targets, select] = useState<Target[]>(preset?.keys ?? (initial ?? previous)?.targets ?? []);
+  const [book, open] = useState(false);
   const strength = sport === 'Strength';
 
   const [distance, setDistance] = useState(initial?.distanceKm?.toString() ?? '');
@@ -115,9 +125,11 @@ export function Log({
           targets: strength && targets.length ? targets : undefined,
           region:
             strength && targets.length
-              ? targets.every((g) => ['thighs', 'glutes', 'calves'].includes(g))
+              ? targets.every((g) => ['thighs', 'quads', 'hamstrings', 'glutes', 'calves'].includes(g))
                 ? 'lower'
-                : targets.every((g) => !['thighs', 'glutes', 'calves', 'core'].includes(g))
+                : targets.every(
+                      (g) => !['thighs', 'quads', 'hamstrings', 'glutes', 'calves', 'core'].includes(g)
+                    )
                   ? 'upper'
                   : targets.join() === 'core'
                     ? 'core'
@@ -157,14 +169,29 @@ export function Log({
               select(v);
               setRegion('full');
             }}
-            custom={pinned}
-            save={() => {
-              store(targets);
-              pin(targets);
-            }}
+            open={() => open(true)}
           />
+          {book && (
+            <Library
+              plans={custom}
+              keys={targets}
+              minutes={Number(duration)}
+              close={() => open(false)}
+              write={pin}
+              use={(p) => {
+                select(p.keys);
+                setRegion('full');
+                setDuration(String(p.minutes));
+                open(false);
+              }}
+            />
+          )}
           <small className="rb-focus">
-            {targets.length ? targets.map((g) => labels[g]).join(' · ') : regions[region]}
+            {targets.length
+              ? targets.length > 3
+                ? targets.length + ' regions selected'
+                : targets.map((g) => labels[g]).join(' · ')
+              : regions[region]}
           </small>
         </>
       )}

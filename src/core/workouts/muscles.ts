@@ -1,6 +1,6 @@
 // Which muscle groups a workout works, as shares that sum to 1. Pure data plus one pure function.
 import type { BodyRegion, MuscleGroup, MuscleRecord, Workout } from '../types';
-import { MUSCLE_GROUPS } from '../types';
+import { DETAIL,type Detail,type Target, MUSCLE_GROUPS } from '../types';
 import { EXERCISES, getExercise } from './catalog';
 
 type Weights = Partial<Record<MuscleGroup, number>>;
@@ -110,9 +110,9 @@ function volume(sets: number, reps: number, loadKg?: number): number {
   return s * r * (1 + 0.5 * load);
 }
 
-export function validTargets(value: unknown): value is MuscleGroup[] {
-  return Array.isArray(value) && value.length > 0 && value.length <= MUSCLE_GROUPS.length &&
-    new Set(value).size === value.length && value.every(key => MUSCLE_GROUPS.includes(key));
+export function validTargets(value: unknown): value is Target[] {
+  return Array.isArray(value) && value.length > 0 && value.length <= MUSCLE_GROUPS.length+DETAIL.length &&
+    new Set(value).size === value.length && value.every(key => MUSCLE_GROUPS.includes(key)||DETAIL.includes(key));
 }
 
 /** Split a workout across muscle groups. Result sums to 1. */
@@ -120,7 +120,12 @@ export function muscleShares(w: Workout): MuscleRecord {
   const lifting = w.category === 'strength' || w.category === 'bodyweight';
   const fallback = categoryShares(w.category, w.region);
   if (w.category === 'strength' && !w.exercises?.length && validTargets(w.targets)) {
-    return normalise(Object.fromEntries(w.targets.map(g => [g, 1])));
+    const weights:Weights={}
+    for(const key of w.targets){
+      const g=parent(key)
+      weights[g]=(weights[g]??0)+1
+    }
+    return normalise(weights);
   }
   if (!lifting || !w.exercises?.length) return fallback;
   const acc: Record<string, number> = Object.fromEntries(MUSCLE_GROUPS.map((g) => [g, 0]));
@@ -134,4 +139,44 @@ export function muscleShares(w: Workout): MuscleRecord {
   }
   if (total <= 0) return fallback;
   return normalise(Object.fromEntries(MUSCLE_GROUPS.map((g) => [g, acc[g] / total])));
+}
+
+export const parents: Record<Detail,MuscleGroup>={biceps:'arms',triceps:'arms',lats:'back',upperBack:'back',traps:'back',quads:'thighs',hamstrings:'thighs'}
+export const parent=(g:Target):MuscleGroup=>DETAIL.includes(g as Detail)?parents[g as Detail]:g as MuscleGroup
+
+// Partition only documented exercise work. Broad log entries remain broad.
+export function regionalShares(w:Workout){
+ const result=Object.fromEntries([...MUSCLE_GROUPS,...DETAIL].map(g=>[g,0])) as Record<Target,number>
+ if(w.category==='strength'&&!w.exercises?.length&&validTargets(w.targets)){
+   for(const g of w.targets)result[g]=1/w.targets.length
+   return result
+ }
+ if(!w.exercises?.length||!['strength','bodyweight'].includes(w.category))return Object.assign(result,muscleShares(w))
+ let total=0
+ for(const x of w.exercises){
+  const v=volume(x.sets,x.reps,x.loadKg)
+  if(!(v>0))continue
+  total+=v
+  const id=x.exerciseId, shares=exerciseShares(id,w.category,w.region)
+  const part=(g:Detail,fraction=1)=>{
+    const p=parents[g], amount=shares[p]*fraction
+    result[g]+=amount*v
+    result[p]-=amount*v
+  }
+  for(const g of MUSCLE_GROUPS)result[g]+=shares[g]*v
+  if(!Object.hasOwn(EXERCISE_WEIGHTS,id))continue
+  if(/row|chin-up|pull-up|pulldown|bicep|muscle-up/.test(id))part('biceps')
+  else if(/press|push-up|dip|tricep/.test(id))part('triceps')
+  if(/row|face-pull/.test(id)){part('upperBack',.6);part('lats',.25);part('traps',.15)}
+  else if(/chin-up|pull-up|pulldown|muscle-up/.test(id)){part('lats',.8);part('upperBack',.2)}
+  else if(/carry|deadlift|clean-and-press/.test(id)){part('traps',.6);part('upperBack',.4)}
+  if(/squat|lunge|leg-press|box-jump/.test(id)){part('quads',.8);part('hamstrings',.2)}
+  else if(/leg-curl|deadlift|hip-thrust|swing|glute-bridge/.test(id)){
+    const q=id==='deadlift'?.25:0
+    part('hamstrings',1-q);part('quads',q)
+  }
+ }
+ if(!total)return Object.assign(result,muscleShares(w))
+ for(const k of Object.keys(result) as Target[])result[k]=result[k]<1e-9?0:result[k]/total
+ return result
 }

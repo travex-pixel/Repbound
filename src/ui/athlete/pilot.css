@@ -1711,3 +1711,175 @@
     display: block;
   }
 }
+.rb {
+  --sky: #0b1320;
+  --panel: #1b2b40;
+  --rule: #39506a;
+  --paper: #fff0d5;
+  --glow: #ff9b50;
+  --calm: #76ddc4;
+}
+.rb button {
+  transition:
+    transform 0.09s ease,
+    background-color 0.13s ease,
+    box-shadow 0.13s ease;
+}
+.rb button:enabled:active {
+  transform: translateY(2px) scale(0.97);
+}
+.rb .rb-main {
+  box-shadow:
+    inset 0 2px #ffd39b,
+    inset 0 -4px #cb5828,
+    0 3px #050f19;
+  letter-spacing: 0.01em;
+}
+.rb header {
+  border-bottom: 1px solid #293855;
+  background: linear-gradient(105deg, #1e3046, #101a29 65%);
+  padding-inline: var(--edge);
+}
+.rb header strong {
+  font-weight: 900;
+  letter-spacing: -0.05em;
+}
+.rb .rb-inspect {
+  background:
+    radial-gradient(ellipse 42% 4% at 44% 93%, #ffb56a88, #543c39 72%, #f4b65d 75%, transparent 82%),
+    linear-gradient(transparent 78%, #0b1223 78%, #223049 79%, #101725),
+    repeating-linear-gradient(90deg, #10172744 0 5px, transparent 5px 45px),
+    radial-gradient(ellipse at 43% 62%, #ffb377, #714549 39%, #272c45 65%, #10182a);
+  border-radius: 4px;
+}
+.rb-inspect:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    110deg,
+    transparent 15%,
+    #ffc79015 15% 31%,
+    transparent 31% 34%,
+    #ffcb8d12 34% 39%,
+    transparent 39%
+  );
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 0 78%);
+}
+.rb .rb-tiles button {
+  background: linear-gradient(150deg, #263b54, #132135);
+  box-shadow:
+    inset 0 -3px #0a1424,
+    inset 0 1px #466485;
+  border: 1px solid #293c54;
+  border-radius: 8px;
+}
+.rb .rb-tiles canvas {
+  filter: drop-shadow(0 3px #081322);
+}
+.sig-model {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 44px;
+  min-height: 0;
+}
+.rb .sig-model .rb-map {
+  height: 100%;
+  width: 100%;
+}
+.rb .sig-model > button {
+  margin-inline: 8px;
+  font-size: 15px;
+}
+.rb .sig-split,
+.rb .rb-parts button {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+}
+.rb .rb-parts button {
+  font-size: 14px;
+  line-height: 1;
+}
+.rb .rb-parts svg {
+  flex: none;
+  width: 16px;
+}
+.rb .rb-splitlist {
+  min-width: 0;
+}
+.rb .rb-splitlist .rb-choice button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.rb .rb-split {
+  padding: 1px;
+  grid-template-columns: 40% 60%;
+}
+.rb .sig-book {
+  background: #101c2c;
+  color: var(--paper);
+  border: 1px solid #52718a;
+  width: min(95%, 410px);
+  max-height: 80dvh;
+  margin: auto;
+  padding: 14px;
+  overflow: auto;
+  border-radius: 12px;
+}
+.sig-book::backdrop {
+  background: #020911ba;
+}
+.rb .sig-book section {
+  margin-top: 12px;
+  border-top: 1px solid var(--rule);
+  padding-top: 8px;
+}
+.rb .sig-book p {
+  margin-block: 7px;
+  font-size: 16px;
+  color: var(--calm);
+}
+.rb .sig-book input {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.rb .sig-book section button {
+  padding: 3px;
+  min-width: 44px;
+}
+.rb .sig-book .rb-choice {
+  gap: 4px;
+}
+.rb .sig-book section > button {
+  width: 100%;
+}
+.rb .rb-dock [aria-current='page'] {
+  background: linear-gradient(#ff984525, transparent);
+  color: var(--glow);
+}
+.rb .rb-dock svg {
+  filter: drop-shadow(0 2px #060b17);
+}
+.rb[data-motion='on'] .rb-page fieldset {
+  animation: rb-show 0.17s ease-out;
+}
+.rb[data-motion='off'] button {
+  transition: none;
+}
+.rb .rb-shell[data-keyboard='open'] .rb-split {
+  display: none;
+}
+.rb .sig-model {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.rb .sig-model .rb-map {
+  aspect-ratio: auto;
+  min-width: 0;
+}
+.rb .rb-splitlist .sig-split {
+  width: 100%;
+}

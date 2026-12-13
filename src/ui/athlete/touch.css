@@ -715,16 +715,9 @@
   line-height: 1.15;
   color: var(--paper);
 }
-.rb .rb-camp .rb-hit .lake-art {
-  position: absolute;
+.rb .rb-camp .buddy .lake-art {
   pointer-events: none;
-  top: 10%;
-  left: 96%;
-  width: 49%;
   filter: drop-shadow(0 2px #070c24aa);
-}
-.rb .rb-camp [data-edge='right'] .lake-art {
-  left: -45%;
 }
 .rb[data-motion='on'] .rb-hit .lake-art {
   animation: lake-float 2.6s ease-in-out infinite;
@@ -978,5 +971,392 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Keep the companion within reach without adding a control to the dock. */
+.rb .rb-camp .buddy {
+  left: var(--friend-x, 67%);
+  top: 42%;
+  width: clamp(44px, 13%, 64px);
+  height: auto;
+  overflow: visible;
+}
+.rb .rb-camp .buddy .lake-art {
+  position: static;
+  width: 85%;
+}
+.rb .rb-camp .buddy i {
+  position: absolute;
+  top: -28%;
+  color: #ffed95;
+  text-shadow: 1px 2px #342453;
+  font: 700 17px/1 var(--font-pixel);
+  white-space: nowrap;
+}
+.rb[data-motion='on'] .rb-camp .buddy {
+  transition: left 0.18s ease-out;
+}
+.rb[data-motion='on'] .buddy[data-trick='flip'] .lake-art {
+  animation: buddy-flip 0.9s ease-in-out;
+}
+.rb[data-motion='on'] .buddy[data-trick='stars'] .lake-art {
+  animation: buddy-hop 0.7s ease-in-out 2 alternate;
+}
+.rb[data-motion='on'] .buddy[data-trick='hop'] .lake-art {
+  animation: buddy-hop 0.45s ease-in-out 3;
+}
+.rb[data-motion='on'] .buddy[data-trick='nap'] .lake-art {
+  animation: buddy-nap 1s ease-out forwards;
+}
+.rb[data-motion='on'] .buddy[data-trick='sip'] .lake-art {
+  animation: buddy-sip 0.65s ease-in-out 3;
+}
+.rb[data-motion='on'] .buddy[data-trick='race'] .lake-art {
+  animation: buddy-dash 0.65s ease-in-out 3;
+}
+.rb[data-motion='on'] .buddy[data-trick='stars'] i {
+  animation: star-trail 1.6s ease-out forwards;
+}
+@keyframes buddy-nap {
+  to {
+    transform: translateY(60%) rotate(-22deg) scale(0.95, 0.76);
+  }
+}
+@keyframes buddy-flip {
+  15% {
+    transform: translateY(13%) scale(1.15, 0.75);
+  }
+  50% {
+    transform: translateY(-66%) rotate(-180deg);
+  }
+  89% {
+    transform: rotate(-360deg) scale(1.1, 0.92);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes buddy-hop {
+  50% {
+    transform: translateY(-48%) rotate(10deg);
+  }
+}
+@keyframes buddy-dash {
+  50% {
+    transform: translateX(-35%) rotate(-20deg);
+  }
+}
+@keyframes buddy-sip {
+  50% {
+    transform: rotate(28deg) translateY(18%);
+  }
+}
+@keyframes star-trail {
+  from {
+    opacity: 0;
+    transform: translate(85%, -130%) scale(0.3);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-95%, 80%);
+  }
+}
+
+.rb .lake-garland {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  left: 0;
+}
+.rb[data-motion='on'] .lake-garland g:nth-child(odd) circle {
+  animation: lake-sparkle 2.2s ease infinite alternate;
+}
+@keyframes lake-sparkle {
+  to {
+    opacity: 0.65;
+  }
+}
+.rb .lake-album .lake-head .rb-tabs {
+  flex: 1;
+  margin-right: 8px;
+  padding: 0;
+}
+.rb .lake-head .rb-tabs button {
+  padding: 4px;
+  white-space: nowrap;
+}
+.rb .lake-head .rb-tabs button:last-child {
+  flex: 1.5;
+}
+.rb .lake-album .edition-link {
+  font-size: 16px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--calm);
+  margin-bottom: 5px;
+}
+.rb .lake-album .edition-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+  gap: 8px;
+}
+.rb .edition-row div {
+  flex: 1;
+}
+.rb .edition-row button {
+  font-size: 24px;
+  padding: 0;
+}
+.rb .edition-row small {
+  font: 600 15px/1.1 var(--font-pixel);
+  color: var(--calm);
+}
+.rb .lake-album .edition-scene {
+  grid-template-rows: minmax(0, 1fr);
+  height: clamp(116px, 25dvh, 224px);
+  overflow: hidden;
+}
+.rb .edition-scene .rb-studio {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  align-items: flex-start;
+}
+.rb .edition-scene .rb-studio canvas {
+  height: 105%;
+  width: auto;
+}
+.rb .edition-scene[data-piece='lakeBand'] canvas {
+  height: 300%;
+}
+.rb .edition-scene .lake-garland {
+  width: 100%;
+  animation: none;
+  filter: none;
+}
+.rb .edition-scene[data-piece='lights'] .lake-art {
+  height: 54%;
+  margin-top: 10%;
+  width: auto;
+}
+.rb .stamp-tray {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.rb .stamp-tray button {
+  color: var(--paper);
+  padding: 6px 0;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.15;
+  background: #1b2b42;
+}
+.rb .stamp-tray svg {
+  width: clamp(34px, 6dvh, 50px);
+}
+.rb .stamp-tray small {
+  font-size: 14px;
+  color: #a7c6de;
+}
+.rb .stamp-tray button[aria-pressed='true'] {
+  background: #3e2d32;
+  border-color: #ffae68;
+  box-shadow: inset 0 -3px #ff9b50;
+}
+.rb .stamp-tray button[aria-pressed='true'] small {
+  color: #ffe5b9;
+}
+.rb .lake-album .rb-main:disabled {
+  background: #24354c;
+  color: #cbd9eb;
+  box-shadow: none;
+  opacity: 1;
+}
+@media (max-height: 680px) {
+  .rb .lake-album .lake-scene {
+    margin: 6px 0;
+    height: clamp(106px, 23dvh, 150px);
+  }
+  .rb .lake-album p {
+    margin: 5px 0;
+  }
+  .rb .lake-album .lake-shelf {
+    margin-block: 5px;
+  }
+  .rb .lake-album .edition-row {
+    margin-top: 3px;
+  }
+}
+.rb .lake-album {
+  max-width: calc(100vw - 8px);
+}
+.rb .lake-album small {
+  max-width: none;
+  text-align: center;
+}
+.rb .stamp-tray small {
+  font-family: var(--font-body);
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+.rb .lake-head .rb-tabs button:first-child {
+  flex: 1;
+}
+.rb .lake-album .edition-link {
+  width: 100%;
+  margin: 0 0 5px;
+}
+.rb .lake-album .edition-scene[data-piece='lights'] .lake-art {
+  margin-top: 0;
+  align-self: end;
+  margin-bottom: 2%;
+}
+
+.rb .lake-album[open] {
+  display: flex;
+  flex-direction: column;
+  height: min(92dvh, 590px);
+}
+.rb .lake-album > * {
+  flex-shrink: 0;
+}
+.rb .lake-album .lake-scene {
+  flex: 1 0 112px;
+}
+.rb .lake-album .lake-scene .lake-art {
+  max-height: 100%;
+}
+.rb .lake-album .stamp-tray button {
+  border-radius: 9px;
+}
+.rb[data-motion='on'] .buddy[data-trick='soar'] .lake-art {
+  animation: soar 1.6s ease-in-out;
+}
+.rb[data-motion='on'] .buddy[data-trick='hang'] .lake-art {
+  animation: hang 2s ease-in-out;
+}
+.rb[data-motion='on'] .buddy[data-trick='roar'] .lake-art {
+  animation: roar 0.6s ease-in-out 2;
+}
+@keyframes soar {
+  45% {
+    transform: translate(-65%, -96%) rotate(32deg);
+  }
+  65% {
+    transform: translate(22%, -48%) rotate(-20deg);
+  }
+}
+@keyframes hang {
+  25%,
+  75% {
+    transform: translateY(-27%) rotate(180deg);
+  }
+}
+@keyframes roar {
+  35% {
+    transform: scale(1.22) rotate(-12deg);
+  }
+  55% {
+    transform: scale(1.25) rotate(12deg);
+  }
+}
+.rb .falling-star {
+  position: absolute;
+  pointer-events: none;
+  top: 17%;
+  left: var(--friend-x);
+  height: 3px;
+  width: 60px;
+  background: linear-gradient(90deg, #fff7d5, #f8b3ff00);
+  transform: rotate(-26deg);
+}
+.rb .falling-star:after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 7px;
+  height: 7px;
+  background: #fff8c6;
+  box-shadow: 0 0 8px #ffc670;
+}
+.rb[data-motion='on'] .falling-star {
+  animation: meteor 1s ease-out forwards;
+}
+@keyframes meteor {
+  from {
+    transform: translate(30%, -25px) rotate(-26deg);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-10%, 22px) rotate(-26deg);
+    opacity: 0;
+  }
+}
+.rb .friend-cheer {
+  position: absolute;
+  width: 15%;
+  max-width: 66px;
+  right: 14%;
+  bottom: 16%;
+  pointer-events: none;
+  filter: drop-shadow(0 3px #10152f66);
+}
+.rb .friend-cheer i {
+  display: block;
+  background: #ff6980;
+  margin: 0 auto 5%;
+  width: 35%;
+  aspect-ratio: 1;
+  clip-path: polygon(
+    0 20%,
+    20% 20%,
+    20% 0,
+    40% 0,
+    40% 20%,
+    60% 20%,
+    60% 0,
+    80% 0,
+    80% 20%,
+    100% 20%,
+    100% 60%,
+    50% 100%,
+    0 60%
+  );
+}
+.rb[data-motion='on'] .friend-cheer {
+  animation: friend-leap 1.24s ease-out both;
+}
+@keyframes friend-leap {
+  0% {
+    opacity: 0;
+    transform: translate(40%, 18%) scale(0.72);
+  }
+  34% {
+    opacity: 1;
+    transform: translate(-25%, -42%) rotate(-16deg);
+  }
+  55% {
+    transform: translateY(8%) scale(1.08, 0.9);
+  }
+  76% {
+    transform: translateY(-19%) rotate(9deg);
+  }
+  100% {
+    transform: none;
   }
 }

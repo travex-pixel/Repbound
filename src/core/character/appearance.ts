@@ -97,6 +97,11 @@ export function sanitizeAppearance(raw: unknown, fix: (msg: string) => void = ()
       if (typeof w[key] === 'boolean') out.wear[key] = w[key];
       else if (w[key] !== undefined) fix(`${path}.wear.${key} invalid: reset`);
     }
+    for (const k of ['lakeKit', 'lakeBand'] as const) {
+      const v = w[k];
+      if (isNum(v) && Number.isInteger(v) && v >= 1 && v <= 12) out.wear[k] = v;
+      else if (v !== undefined) fix('Invalid lake clothing');
+    }
     if (w.headwear === 'cap' || w.headwear === 'band') out.wear.headwear = w.headwear;
     else if (w.headwear !== undefined) fix(`${path}.wear.headwear invalid: reset`);
     if (w.shoeStyle === 0 || w.shoeStyle === 1 || w.shoeStyle === 2) out.wear.shoeStyle = w.shoeStyle;

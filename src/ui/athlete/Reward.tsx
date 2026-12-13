@@ -1,3 +1,5 @@
+import { LakeArt } from './LakeArt';
+import type { LakeVisits } from '../../core/types';
 import { Insignia } from './Insignia';
 import { regionalShares } from '../../core/workouts/muscles';
 import type { Target } from '../../core/types';
@@ -20,6 +22,7 @@ export function montageOf(session: Workout) {
   ].slice(0, 3);
 }
 export function Reward({
+  lake,
   memory,
   count,
   previous,
@@ -34,6 +37,7 @@ export function Reward({
   home,
   progress,
 }: {
+  lake?: LakeVisits;
   previous?: number;
   memory?: string;
   count: number;
@@ -113,6 +117,12 @@ export function Reward({
           onEnd={end}
           onBeat={beat}
         />
+        {reveal && lake?.active != null && (
+          <div className="friend-cheer" aria-hidden="true">
+            <i />
+            <LakeArt id={lake.active} coat={lake.coat} />
+          </div>
+        )}
         <div className="frame-mark" aria-hidden="true">
           {reveal ? '✦' : '▸'} {String(count).padStart(2, '0')}
         </div>

@@ -586,12 +586,18 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                               ? recentDays + ' / ' + cadence + ' DAYS · LAST 7'
                               : achievement + ' ACTIVE ' + (achievement === 1 ? 'DAY' : 'DAYS'))
                       }
-                      log={current.lake}
+                      hero={current}
+                      morph={appearanceMorph}
                       clock={store.clock}
                       choose={(action) =>
                         run(
                           () => store.visitLake(action),
-                          () => play(action === 'invite' ? 'item_unlock' : 'equip')
+                          () =>
+                            play(
+                              action === 'collect' || (typeof action === 'object' && action?.claim)
+                                ? 'item_unlock'
+                                : 'equip'
+                            )
                         )
                       }
                     />
@@ -605,6 +611,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 <div className="lake-frame">
                   <Camp
                     friend={current.lake?.active}
+                    coat={current.lake?.coat}
+                    lights={current.lake?.lights}
                     best={best}
                     saveBest={(value) => {
                       if (!readOnly) {
@@ -802,6 +810,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               ))}
             {screen === 'reward' && reaction && (
               <Reward
+                lake={current?.lake}
                 count={rows.length}
                 previous={
                   rows.filter(

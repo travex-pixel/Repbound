@@ -12,7 +12,7 @@ export function visitLake(log: LakeVisits | undefined, now: string, action: 'inv
     const lastDay = localDayKey(now);
     if (!giftReady(log, lastDay)) return log;
     const active = log?.count ?? 0;
-    return { count: active + 1, active, lastDay };
+    return { ...log, count: active + 1, active, lastDay };
   }
   if (!log || action === log.active || !owns(action, log.count)) return log;
   return { ...log, active: action };
@@ -25,7 +25,7 @@ function owns(index: unknown, count: number) {
 
 export function readVisits(raw: unknown, fix: (reason: string) => void): LakeVisits | undefined {
   if (raw === undefined) return;
-  const { count, lastDay, active } = (raw ?? {}) as Partial<LakeVisits>;
+  const { count, lastDay, active, book, lights, coat } = (raw ?? {}) as Partial<LakeVisits>;
   if (
     typeof count !== 'number' ||
     !Number.isInteger(count) ||
@@ -38,9 +38,28 @@ export function readVisits(raw: unknown, fix: (reason: string) => void): LakeVis
     fix('Invalid lake collection');
     return;
   }
-  if (!owns(active, count)) {
-    fix('Unknown companion unequipped');
-    return { count, lastDay, active: null };
-  }
-  return { count, lastDay, active: active ?? null };
+  const log: LakeVisits = { count, lastDay, active: owns(active, count) ? active! : null };
+  if (active !== log.active) fix('Unknown companion unequipped');
+  if (Array.isArray(book)) {
+    const pages = new Map<number, number>();
+    for (const page of book) {
+      if (
+        page &&
+        Number.isInteger(page.month) &&
+        page.month >= 1 &&
+        page.month <= 12 &&
+        Number.isInteger(page.stamps) &&
+        page.stamps >= 1 &&
+        page.stamps <= 4
+      ) {
+        if (pages.has(page.month)) fix('Merged repeated collection page');
+        pages.set(page.month, Math.max(page.stamps, pages.get(page.month) ?? 0));
+      } else fix('Invalid collection page');
+    }
+    if (pages.size) log.book = Array.from(pages, ([month, stamps]) => ({ month, stamps }));
+    if (lights !== undefined && pages.has(lights)) log.lights = lights;
+    if (coat !== undefined && pages.get(coat) === 4) log.coat = coat;
+  } else if (book !== undefined) fix('Invalid collection book');
+  if (log.lights !== lights || log.coat !== coat) fix('Unknown lake item unequipped');
+  return log;
 }

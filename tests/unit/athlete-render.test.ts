@@ -51,6 +51,15 @@ it.skipIf(!hasChromium)(
       }
       if(draw(session('upper',100,['biceps'])).shoulders===draw(session('upper',100,['triceps'])).shoulders) throw Error('identical arm area');
       if(draw(session('lower',100,['quads'])).legs===draw(session('lower',100,['hamstrings'])).legs) throw Error('identical thigh area');
+      const colours = new Set();
+      for (let month=1; month<=12; month++){
+        a.wear={top:frame==='female'?'sports-top':'tee',bottom:'shorts',color:0,lakeKit:month,lakeBand:month};
+        draw(upper);
+        colours.add(canvas.toDataURL());
+        draw(lower,'proud',0,true);
+      }
+      if(colours.size!==12)throw Error('indistinguishable editions '+frame);
+      delete a.wear;
       rows.push({novice:draw(novice),upper:draw(upper),lower:draw(lower)});
       for(const pose of ['wave','proud','stride','rest'])for(const i of [0,4,12])draw(upper,pose,i);
     }

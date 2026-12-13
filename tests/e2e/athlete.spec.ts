@@ -693,3 +693,74 @@ test('a rest day can unlock a lake friend without a workout, and backups preserv
   await gift.click();
   await expect(button(page, 'Invite Pip home')).toBeVisible();
 });
+
+test('the book, wearable rewards and companion survive a backup without training credit', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 560 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const tap = (name: string) => button(page, name).click();
+  const lake = page.locator('.lake-link');
+  const dialog = page.getByRole('dialog', { name: 'Lakeside collection' });
+  const day = async (n: number) => page.clock.setFixedTime(new Date(Date.UTC(2026, 11, 12 + n, 12)));
+  await day(0);
+  await create(page);
+  for (const [index, action] of [
+    'Collect & hang lights',
+    'Collect & wear headband',
+    'Collect & wear race kit',
+    'Collect & use rare coat',
+  ].entries()) {
+    if (index) {
+      await day(index);
+      await page.reload();
+    }
+    await lake.click();
+    const top = await button(page, 'Monthly book').evaluate((el) => el.getBoundingClientRect().top);
+    await tap('Monthly book');
+    await expect(dialog).toContainText('Starfall');
+    expect(await button(page, 'Monthly book').evaluate((el) => el.getBoundingClientRect().top)).toBe(top);
+    expect(
+      await dialog.evaluate((el) => [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight])
+    ).toEqual([0, 0]);
+    await tap(action);
+    await expect(lake).toContainText(index + 1 + '/7');
+    await expect(page.locator('.rb-camp .lake-garland')).toBeVisible();
+  }
+  await tap('Play with Skye');
+  await expect(page.locator('.buddy')).toHaveAttribute('data-trick', 'soar');
+  await tap('Rest');
+  await expect(page.locator('.buddy')).toHaveAttribute('data-trick', 'nap');
+  await tap('Settings');
+  await tap('Backup & restore');
+  const dl = page.waitForEvent('download');
+  await tap('Download backup');
+  const path = await (await dl).path();
+  const { save: snap } = JSON.parse(await readFile(path, 'utf8'));
+  expect(snap.workouts).toEqual([]);
+  expect(snap.hero.lake).toMatchObject({ coat: 12, lights: 12, book: [{ month: 12, stamps: 4 }] });
+  expect(snap.hero.appearance.wear).toMatchObject({ lakeKit: 12, lakeBand: 12 });
+  await page.reload();
+  await tap('Me');
+  await tap('Change look');
+  await tap('Tops');
+  await expect(button(page, 'Starfall')).toHaveAttribute('aria-pressed', 'true');
+  await tap('Starfall');
+  await tap('Save changes');
+  await tap('Home');
+  await tap('Settings');
+  await tap('Backup & restore');
+  await page.getByLabel('Backup file').setInputFiles(path);
+  await tap('Replace my history');
+  await lake.click();
+  await tap('Monthly book');
+  await tap('Race kit');
+  await expect(button(page, 'Remove race kit')).toBeVisible();
+  await tap('Close');
+  await save(page);
+  await expect(page.locator('.friend-cheer')).toBeVisible();
+  await tap('Done');
+  await lake.click();
+  await tap('Monthly book');
+  await expect(dialog).toContainText('4/4');
+});

@@ -8,6 +8,7 @@ import type {
 import { EQUIP_SLOTS, SAVE_SCHEMA } from '../types';
 import { getItem } from '../items/inventory';
 import { sanitizeAppearance } from '../character/appearance';
+import { collected } from '../character/book';
 import { readVisits } from '../character/visits';
 import { BATTLE_HISTORY_CAP, defaultAppearance, defaultLoadout, defaultSettings } from './schema';
 
@@ -60,6 +61,13 @@ export function sanitizeSave(raw: unknown, nowIso: string): SanitizeResult {
     const h = raw.hero;
     const appearance = sanitizeAppearance(h.appearance, fix);
     const lake = readVisits(h.lake, fix);
+    for (const key of ['lakeKit', 'lakeBand'] as const) {
+      const month = appearance.wear?.[key];
+      if (month && !collected(lake, month, key)) {
+        delete appearance.wear![key];
+        fix('Unknown lake clothing unequipped');
+      }
+    }
     let name = 'Wanderer';
     if (isStr(h.name) && h.name.trim()) name = h.name.trim().slice(0, 24);
     else fix('hero.name invalid: reset to "Wanderer"');

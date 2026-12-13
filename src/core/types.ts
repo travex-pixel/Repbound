@@ -278,6 +278,8 @@ export type TrainingBottom = 'shorts' | 'leggings' | 'trousers';
 
 /** Training clothes worn in the sanctuary and on inspection. Combat always shows equipped gear. */
 export interface TrainingWear {
+  lakeKit?: number; // Seasonal overlays keep the underlying kit intact.
+  lakeBand?: number;
   headwear?: 'cap' | 'band';
   shades?: boolean;
   headset?: boolean;
@@ -318,7 +320,14 @@ export interface HeroAppearance {
   wear?: TrainingWear;
 }
 
-export interface LakeVisits { count: number; lastDay: string; active: number | null }
+export interface LakeVisits {
+  count: number;
+  lastDay: string;
+  active: number | null;
+  book?: { month: number; stamps: number }[];
+  lights?: number;
+  coat?: number;
+}
 
 export interface Hero {
   lake?: LakeVisits;

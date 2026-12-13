@@ -9,7 +9,7 @@ import type {
 import { SIM_VERSION } from '../core/types';
 import { computeProgress, computeVitality, diffProgress, type ProgressDiff } from '../core/progression';
 import { buildHeroLook } from '../core/character';
-import { visitLake } from '../core/character/visits';
+import { updateLake, type LakeAction } from '../core/character/book';
 import { validateWorkout } from '../core/workouts';
 import {
   availableAbilities, equipItem, equippedItemDefs, getItem, grantItem, allItems, syncProgressionItems,
@@ -361,11 +361,11 @@ export class GameStore {
     keys.forEach((k) => seen.add(k));
     this.commit({ ...save, seenUnlocks: [...seen] });
   }
-  visitLake(action: 'invite' | number | null) {
+  visitLake(action: LakeAction) {
     if (this.state.readOnly || this.state.isDemo) return;
     const save = this.requireSave();
-    const lake = visitLake(save.hero.lake, this.clock(), action);
-    if (lake !== save.hero.lake) this.commit({ ...save, hero: { ...save.hero, lake } });
+    const hero = updateLake(save.hero, this.clock(), action);
+    if (hero !== save.hero) this.commit({ ...save, hero });
   }
 
   personalise(name: string, appearance: Hero['appearance']) {

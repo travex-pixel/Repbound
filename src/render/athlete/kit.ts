@@ -1,3 +1,4 @@
+import { edition } from './seasons';
 import type { TrainingWear } from '../../core/types';
 import { paintTools, type Brush } from './landscape';
 import { disk } from './actions';
@@ -8,7 +9,22 @@ const ink = '#12142a',
   white = '#fff3d0';
 export function headgear(g: Brush, w: TrainingWear, c: string, rear: boolean) {
   const { rect: r, poly: p } = paintTools(g, 2);
-  if (w.headwear === 'band') {
+  if (w.lakeBand) {
+    const t = edition(w.lakeBand);
+    p(ink, -10, 9, 8, 8, 12, 12, 11, 15, -11, 15);
+    r(t.shadow, -10, 10, 20, 4);
+    r(t.main, -10, 10, 20, 3);
+    r(t.light, -10, 10, 20);
+    r(t.trim, -10, 13, 20);
+    r(ink, -3, 10, 6, 4);
+    r(t.trim, -1, 9, 2, 6);
+    r(white, -2, 11, 4, 2);
+    if (!w.headset) {
+      p(ink, 8, 10, 17, 7, 15, 13, 19, 18, 12, 17, 9, 13);
+      p(t.main, 9, 11, 16, 8, 14, 12, 17, 17, 13, 16);
+      r(t.trim, 11, 11, 3, 2);
+    }
+  } else if (w.headwear === 'band') {
     r(ink, -10, 10, 20, 5);
     r(c, -10, 10.5, 20, 3.5);
     r(white, -10, 11, 20, 0.5);

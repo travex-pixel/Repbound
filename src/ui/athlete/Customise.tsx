@@ -1,3 +1,4 @@
+import { edition } from '../../render/athlete/seasons';
 import { Skylight } from './Skylight';
 import { useRef, useEffect, useState } from 'react';
 import { appearanceOf } from '../../core/character/appearance';
@@ -88,7 +89,7 @@ export function Customise({
   const [group, tab] = useState('Body');
   const [tone, colour] = useState('');
   const [undo, remember] = useState<Look[]>([]);
-  const [more, expand] = useState(false);
+  const [page, pageTo] = useState(0);
   const [changed, react] = useState(0);
   useEffect(() => {
     if (!changed) return;
@@ -138,7 +139,7 @@ export function Customise({
         palette={kits}
         name="Kit colour"
         index={wear.color}
-        select={(color) => update({ wear: { ...wear, color } })}
+        select={(color) => update({ wear: { ...wear, color, lakeKit: undefined } })}
       />
     ),
     Shoes: (
@@ -200,7 +201,21 @@ export function Customise({
       ['Stud', { stud: true }, !!wear.stud || wear.band === 2, 49, 20, 15],
     ],
   };
+  for (const [, change] of allItems.Tops) {
+    if (wear.lakeKit) change.lakeKit = undefined;
+  }
+  for (const [, change] of allItems.Accessories) {
+    if (change.headwear && wear.lakeBand) change.lakeBand = undefined;
+  }
+  for (const { month, stamps } of hero?.lake?.book ?? []) {
+    const name = edition(month).name;
+    if (stamps >= 2)
+      allItems.Accessories.splice(4, 0, [name, { lakeBand: month }, wear.lakeBand === month, 40, 12, 39]);
+    if (stamps >= 3)
+      allItems.Tops.splice(4, 0, [name, { lakeKit: month }, wear.lakeKit === month, 40, 42, 49]);
+  }
   const selected = allItems[group];
+  const pages = selected && selected.length > 6 ? Math.ceil(selected.length / 5) : 1;
   const palette =
     group === 'Body'
       ? 'Skin'
@@ -213,7 +228,7 @@ export function Customise({
             : '';
   function equip(changes: Partial<Wear>, on: boolean) {
     const updated = { ...wear };
-    if (group === 'Accessories' && on) {
+    if ((group === 'Accessories' || changes.lakeKit) && on) {
       for (const k of Object.keys(changes) as (keyof Wear)[]) delete updated[k];
       if (changes.stud && wear.band === 2) delete updated.band;
     } else {
@@ -271,7 +286,7 @@ export function Customise({
             onClick={() => {
               tab(x);
               colour('');
-              expand(false);
+              pageTo(0);
             }}
           >
             {x}
@@ -364,7 +379,11 @@ export function Customise({
                 onClick={() => update({ hairStyle: i })}
               >
                 <Tile
-                  look={{ ...a, hairStyle: i, wear: { ...wear, headwear: undefined, headset: false } }}
+                  look={{
+                    ...a,
+                    hairStyle: i,
+                    wear: { ...wear, headwear: undefined, lakeBand: undefined, headset: false },
+                  }}
                   morph={morph}
                   crop={[40, 15, 39]}
                 />
@@ -374,24 +393,28 @@ export function Customise({
           </div>
         ) : (
           <div className="closet-grid">
-            {selected
-              .slice(more ? 5 : 0, more ? 10 : group === 'Accessories' ? 5 : 6)
-              .map(([label, change, on, x, y, w]) => (
-                <button
-                  aria-label={label}
-                  type="button"
-                  key={label}
-                  data-sfx="equip"
-                  aria-pressed={on}
-                  onClick={() => equip(change, on)}
-                >
-                  <Tile look={{ ...a, wear: { ...wear, ...change } }} morph={morph} crop={[x, y, w]} />
-                  {label}
-                </button>
-              ))}
-            {group === 'Accessories' && (
-              <button type="button" onClick={() => expand(!more)}>
-                {more ? '‹ Previous' : 'More ›'}
+            {selected.slice(page * 5, pages === 1 ? 6 : page * 5 + 5).map(([label, change, on, x, y, w]) => (
+              <button
+                aria-label={label}
+                type="button"
+                key={label}
+                data-sfx="equip"
+                aria-pressed={on && !(change.headwear && wear.lakeBand) && !(change.top && wear.lakeKit)}
+                onClick={() => equip(change, on && !(change.headwear && wear.lakeBand))}
+              >
+                <Tile look={{ ...a, wear: { ...wear, ...change } }} morph={morph} crop={[x, y, w]} />
+                {label}
+              </button>
+            ))}
+            {pages > 1 && (
+              <button type="button" onClick={() => pageTo((page + 1) % pages)}>
+                {page === 0
+                  ? 'More ›'
+                  : pages === 2
+                    ? '‹ Previous'
+                    : page + 1 === pages
+                      ? 'First'
+                      : page + 1 + '/' + pages + ' ›'}
               </button>
             )}
           </div>

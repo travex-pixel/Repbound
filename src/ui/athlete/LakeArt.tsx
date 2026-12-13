@@ -1,3 +1,4 @@
+import { edition } from '../../render/athlete/seasons';
 // Original 18px designs, shared by the shelf, invitation and the little trail companion.
 // Each palette runs from deep shadow through body, highlight and blush.
 const sprites = [
@@ -192,12 +193,16 @@ const art = sprites.map(([ramp, bitmap]) => {
         paths[i] += 'M' + run.index + ' ' + y + 'h' + run[0].length + 'v1h-' + run[0].length + 'z';
       }
     });
-  return paths.map((d, i) => d && <path key={i} fill={colours[i]} d={d} />);
+  return { paths, colours };
 });
-export function LakeArt({ id }: { id: number }) {
+export function LakeArt({ id, coat }: { id: number; coat?: number }) {
+  const { paths, colours } = art[id];
+  const t = coat && edition(coat);
+  const palette = t ? [...colours.slice(0, 4), t.shadow, t.main, t.light, t.trim] : colours;
   return (
     <svg aria-hidden="true" className="lake-art" viewBox="0 0 19 18" shapeRendering="crispEdges">
-      {art[id]}
+      {paths.map((d, i) => d && <path key={i} fill={palette[i]} d={d} />)}
+      {t && <path fill={t.trim} d="M16 0h1v4h-1zM15 1h3v2h-3zM1 12h1v3H1zM0 13h3v1H0z" />}
     </svg>
   );
 }

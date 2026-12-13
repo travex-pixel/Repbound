@@ -154,3 +154,11 @@ local calendar date. The collection stores a count, the last invitation date and
 selection on the saved hero. No earlier visit history is inferred. Rest days count for
 invitations. Only workouts count for athletic progress and active days. The collection
 is independent of wardrobe changes and travels with the standard local backup.
+
+**D28 — Monthly book.** A manual visit can add one stamp alongside the existing
+companion invitation. Four distinct visit days complete a page. Each calendar
+month has a returning edition. Finish a started page after a break before opening
+the current one. The archive stores up to twelve month numbers and stamp counts
+with no additional visit dates. Seasonal clothing, lake lights and coat colours
+are optional cosmetics saved with the athlete. They have no effect on workouts,
+training credit or records.

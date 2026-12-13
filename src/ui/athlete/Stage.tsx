@@ -1,3 +1,5 @@
+import { Garland } from './Garland';
+import { companions } from '../../core/character/visits';
 import { Canopy } from './Canopy';
 import { LakeArt } from './LakeArt';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -476,6 +478,8 @@ function Meter({ round, motion, fire }: { round: Round; motion: boolean; fire: (
 }
 export function Camp({
   friend,
+  coat,
+  lights,
   look,
   morph,
   motion,
@@ -492,10 +496,14 @@ export function Camp({
   last?: Sport;
   onFlag: () => void;
   friend?: number | null;
+  coat?: number;
+  lights?: number;
   onRest: () => void;
   best: number;
   saveBest: (value: number) => void;
 }) {
+  const [trick, perform] = useState(0);
+  const [playing, playWithFriend] = useState(false);
   const count = useRef(0),
     ambient = useRef(0),
     xNow = useRef(0),
@@ -532,7 +540,10 @@ export function Camp({
     xNow.current = x;
     if (hit.current) {
       hit.current.style.left = (120 + x) / 2.4 + '%';
-      hit.current.dataset.edge = x > 53 ? 'right' : 'left';
+      hit.current.parentElement?.style.setProperty(
+        '--friend-x',
+        Math.min(70, Math.max(28, (120 + x) / 2.4 + (x > 10 ? -17 : 17))) + '%'
+      );
     }
   }, []);
   const finish = useCallback(() => {
@@ -567,9 +578,11 @@ export function Camp({
     );
     return () => clearTimeout(timer);
   }, [motion, spot, round, route]);
-  function interact(i: number) {
-    if (round || (!isAmbient && spot === i)) return;
+  function interact(i: number, withFriend = false) {
+    if (round || (!isAmbient && spot === i && (i !== 0 || withFriend === playing))) return;
     guide(false);
+    playWithFriend(withFriend);
+    if (withFriend) perform((n) => n + 1);
     const x = xNow.current;
     const move = i === 0 ? greeting(count.current++, last) : spots[i][3];
     if (i === 5 || i === 1 || i === 0) onRest();
@@ -596,6 +609,12 @@ export function Camp({
     },
     [isAmbient, route]
   );
+  const buddy = companions[friend ?? 0];
+  const gameWithFriend = spot === 0 && playing && !isAmbient;
+  const specialty = ['flip', 'hop', 'sip', 'soar', 'nap', 'hang', 'roar'][friend ?? 0];
+  const tricks = ['stars', specialty, specialty === 'hop' ? 'flip' : 'hop'];
+  const reactions: Record<number, string> = { 2: 'hop', 3: 'sip', 5: 'nap', 7: 'race' };
+  const secret = gameWithFriend ? tricks[trick % tricks.length] : (reactions[spot] ?? '');
   const complete = round && round.tries === 3 && spot === -1;
   const result =
     round?.result === undefined
@@ -625,6 +644,8 @@ export function Camp({
           onEnd={finish}
           onBeat={sound}
         />
+        {!!lights && <Garland month={lights} />}
+        {secret === 'stars' && <i className="falling-star" aria-hidden="true" />}
         {!round && (
           <>
             <div
@@ -665,10 +686,24 @@ export function Camp({
                     });
                   }
                 }}
-              >
-                {i === 0 && friend != null && spot !== 1 && <LakeArt id={friend} />}
-              </button>
+              />
             ))}
+            {friend != null && spot !== 1 && (
+              <button
+                className="rb-hit buddy"
+                data-trick={secret}
+                aria-label={'Play with ' + buddy}
+                data-sfx="none"
+                onClick={() => interact(0, true)}
+              >
+                <LakeArt id={friend} coat={coat} />
+                {secret && (
+                  <i aria-hidden="true">
+                    {secret === 'nap' ? 'z Z' : secret === 'sip' ? '°º' : secret === 'stars' ? '✦ ✦ ✦' : '✦'}
+                  </i>
+                )}
+              </button>
+            )}
             {spot === 6 && (
               <button className="rb-trophies" onClick={onFlag}>
                 View keepsakes ›
@@ -685,11 +720,27 @@ export function Camp({
                 : round.tries
                   ? 'Shot ' + round.tries + ' / 3'
                   : 'Three shots · Aim for gold'
-            : spot === 10
-              ? 'On my way…'
-              : spot === 9
-                ? 'Loosening up'
-                : (spots[spot]?.[5] ?? (hint ? 'Tap to walk · Hoop to play' : ''))}
+            : gameWithFriend
+              ? buddy +
+                (secret === 'stars'
+                  ? ' found a shooting star!'
+                  : secret === 'nap'
+                    ? ' needs a little nap'
+                    : secret === 'roar'
+                      ? ' lets out a tiny roar!'
+                      : secret === 'hang'
+                        ? ' likes it upside down!'
+                        : ' says hello!')
+              : spot === 10
+                ? 'On my way…'
+                : spot === 9
+                  ? 'Loosening up'
+                  : (spots[spot]?.[5] ??
+                    (hint
+                      ? friend != null
+                        ? 'Tap ' + buddy + ' to play'
+                        : 'Tap to walk · Hoop to play'
+                      : ''))}
         </span>
         {round && (
           <>

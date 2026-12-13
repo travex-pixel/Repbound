@@ -1,3 +1,4 @@
+import { edition } from './seasons';
 import { floorPose } from './floor';
 import { headgear, wrist as wristwear, footwear } from './kit';
 import { stroke, disk, choreography } from './actions';
@@ -78,7 +79,14 @@ export function portrait(
   const a = appearanceOf(appearance);
   const f = a.frame === 'female';
   const [light, base, shade, dark] = skin[a.skinTone % skin.length];
-  const [shine, accent, seam] = kits[a.wear.color % kits.length];
+  const season = a.wear.lakeKit && edition(a.wear.lakeKit);
+  const [shine, accent, seam] = season
+    ? [season.light, season.main, season.shadow]
+    : kits[a.wear.color % kits.length];
+  const trainer =
+    season && a.wear.shoes === undefined
+      ? season.trim
+      : kits[(a.wear.shoes ?? a.wear.color) % kits.length][1];
   const [locks, tuft, glint] = hair[a.hairColor % hair.length];
   const density = sourceDensity ?? Math.max(1, Math.abs(ctx.getTransform().a));
   const { rect: r, poly: p } = paintTools(ctx, density);
@@ -419,7 +427,7 @@ export function portrait(
       proportions(a, morphology),
       [light, base, shade],
       [shine, accent, seam],
-      kits[(a.wear.shoes ?? a.wear.color) % kits.length][1],
+      trainer,
       head
     );
     ctx.restore();
@@ -468,7 +476,7 @@ export function portrait(
       if (!tights) r(cream, x - 3, y - 5, 7, 4);
       stroke(ctx, tights ? slate : light, [knee[0] + 2, knee[1]], [x + 2, y], 1);
       r(ink, x - 6, y - 2, 13, 8);
-      r(kits[(a.wear.shoes ?? a.wear.color) % 6][1], x - 5, y - 1, 11, 5);
+      r(trainer, x - 5, y - 1, 11, 5);
       r(cream, x - 5, y + 3, 11, 2);
       r(cream, x - 2, y, 4);
       footwear(ctx, a.wear, x, y, ...knee, accent);
@@ -582,7 +590,7 @@ export function portrait(
       r(edge, knee - 2, 80, 4, 1);
       if (leg) r(accent, outer - 2, 65, 1, 7);
       const y = 98 - step * 2;
-      const shoe = kits[(a.wear.shoes ?? a.wear.color) % kits.length][1];
+      const shoe = trainer;
       r(cream, foot - 2, y - 4, 5, 5);
       r(accent, foot - 2, y - 3, 5);
       p(
@@ -954,6 +962,31 @@ export function portrait(
       r(shine, 1, 33, 1, 19);
       p(navy, 4, 48, 8, 44, 8, 46, 4, 50);
     });
+  }
+  if (season) {
+    // The seasonal jersey follows the existing garment cut, including crops.
+    sides(() => {
+      const edge = Math.min(10, waist);
+      if (season.pattern === 'stripe') {
+        r(navy, 0, 37, edge, 5);
+        r(season.trim, 0, 37, edge);
+        r(season.trim, 0, 41, edge);
+      } else if (season.pattern === 'wings') {
+        p(navy, 1, 38, edge, 35, edge - 2, 39, 2, 42);
+        p(season.trim, 1, 39, edge, 36, edge - 1, 37, 1, 40);
+        p(season.trim, 3, 42, edge, 39, edge - 2, 42, 3, 43);
+      } else {
+        p(navy, 0, 41, edge, 36, edge, 40, 0, 45);
+        p(season.trim, 0, 42, edge, 37, edge, 38, 0, 43);
+      }
+      if (!crop) {
+        p(seam, 0, 46, edge - 2, 42, edge - 4, 45, 0, 48);
+        r(season.trim, 0, 52, waist - 1, 1);
+      }
+    });
+    p(ink, -3, 39, 0, 36, 3, 39, 0, 42);
+    r(season.trim, -0.5, 37, 1, 4);
+    r(cream, -1.5, 38.5, 3, 1);
   }
   if (a.wear.belt) {
     r(ink, -waist - 1, 48, waist * 2 + 2, 7);

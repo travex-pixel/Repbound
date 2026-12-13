@@ -61,3 +61,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
   pixels respectively. At 393 × 724 empty Favourites moved the filter bar by 176 pixels.
   Budget the remaining space for the scene and activity grid. The returning-athlete test
   in `tests/e2e/athlete.spec.ts` checks the filter position and scroll extents.
+- P2 · Small collection previews inherited the Home label width and broke short
+  words across lines at 360 px. Scope the label alignment inside the dialog
+  and keep its two tabs in the same place. The monthly book flow in
+  `tests/e2e/athlete.spec.ts` checks for overflow and tab movement at 360 × 560.

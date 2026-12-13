@@ -1,7 +1,7 @@
 // Per-muscle-group physique. Pure and deterministic.
 import type { Morphology, MuscleGroup, MuscleRecord, Physique, Workout } from '../types';
-import { MUSCLE_GROUPS } from '../types';
-import { muscleShares } from '../workouts/muscles';
+import { DETAIL,type Detail,MUSCLE_GROUPS } from '../types';
+import { muscleShares,parents,regionalShares } from '../workouts/muscles';
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0));
 
@@ -65,8 +65,9 @@ export interface PhysiqueAccumulator {
 }
 
 /** Feed workouts in chronological order. Size and definition only ever grow. */
-export function createPhysiqueAccumulator(): PhysiqueAccumulator {
+export function createPhysiqueAccumulator(precise=false): PhysiqueAccumulator {
   const P = PHYSIQUE;
+  const fine=Object.fromEntries(DETAIL.map(k=>[k,0])) as Record<Detail,number>
   const stim = Object.fromEntries(MUSCLE_GROUPS.map((g) => [g, 0])) as MuscleRecord;
   const weekBank = new Map<string, MuscleRecord>();
   const last = new Map<MuscleGroup, { ms: number; stim: number }>();
@@ -79,6 +80,7 @@ export function createPhysiqueAccumulator(): PhysiqueAccumulator {
       if (!(effort > 0)) return;
       weeks.add(week);
       const shares = muscleShares(w);
+      const parts=precise?regionalShares(w):null
       const sf = P.sizeFactor[w.category] ?? 1;
       let bank = weekBank.get(week);
       if (!bank) weekBank.set(week, (bank = muscleRecord(() => 0)));
@@ -92,6 +94,8 @@ export function createPhysiqueAccumulator(): PhysiqueAccumulator {
         const credit = Math.min(s, room);
         bank[g] += credit;
         stim[g] += credit;
+        // Divide the existing capped budget. Never award an extra set of points.
+        if(parts)for(const k of DETAIL)if(parents[k]===g)fine[k]+=credit*parts[k]/shares[g]
       }
       if (P.aerobic.includes(w.category)) {
         const used = aeroWeek.get(week) ?? 0;
@@ -104,7 +108,8 @@ export function createPhysiqueAccumulator(): PhysiqueAccumulator {
       const size = muscleRecord((g) => 1 - Math.exp(-stim[g] / P.sizeK));
       const lean = 1 - Math.exp(-aero / P.leanK);
       const consistency = 1 - Math.exp(-weeks.size / P.weeksK);
-      return { size, definition: muscleRecord((g) => P.wLean * lean + P.wWeeks * consistency + P.wSize * size[g]) };
+      const detail=Object.fromEntries(DETAIL.map(k=>[k,1-Math.exp(-fine[k]/P.sizeK)])) as Record<Detail,number>
+      return { ...(precise?{detail}:{}),size, definition: muscleRecord((g) => P.wLean * lean + P.wWeeks * consistency + P.wSize * size[g]) };
     },
   };
 }

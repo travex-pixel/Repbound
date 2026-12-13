@@ -13,6 +13,9 @@
 export const SFX_SAMPLE_RATE = 22050;
 
 export const SFX_NAMES = [
+  "bounce",
+  "net",
+  "best",
   "ui_tap",
   "ui_confirm",
   "ui_back",
@@ -178,6 +181,28 @@ const D6 = 1174.66;
 const A6 = 1760;
 
 const RECIPES: Record<Exclude<SfxName, "hearth_loop">, Recipe> = {
+  // Air cavity resonance and a short, high rubber slap on the boards.
+  bounce: {
+    peak: 0.48,
+    voices: [
+      S(152, { duration: 0.17, attack: 0.002, freqEnd: 96, glide: 0.035, tau: 0.045, gain: 0.7 }),
+      S(310, { duration: 0.09, attack: 0.001, tau: 0.022, gain: 0.18 }),
+      N({ duration: 0.05, attack: 0.001, tau: 0.009, gain: 0.52, filter: { type: "bp", hz: 1700, q: 1.4 } }),
+    ],
+  },
+  net: {
+    peak: 0.42,
+    voices: [
+      N({ duration: 0.28, attack: 0.042, tau: 0.055, gain: 0.8, filter: { type: "bp", hz: 4200, hzEnd: 800, q: 1 } }),
+      ...struck(D6, [[1, 0.12, 0.06]], { delay: 0.08 }),
+    ],
+  },
+  best: {
+    peak: 0.56,
+    voices: [D5, A5, D6, A6].flatMap((freq, i) =>
+      struck(freq, [[1, 0.26, 0.16], [2, 0.04, 0.1]], { delay: [0, 0.095, 0.16, 0.35][i] })
+    ),
+  },
   // Interface: a soft click and a note in the key. Tiny, so it can repeat at once.
   ui_tap: {
     peak: 0.5,

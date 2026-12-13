@@ -1,3 +1,6 @@
+import { Split, labels } from './Regions';
+import { Library, type Plan } from './Splits';
+import type { Target } from '../../core/types';
 import { useState } from 'react';
 import type { Workout, BodyRegion, HeroAppearance, Morphology } from '../../core/types';
 
@@ -8,6 +11,10 @@ import { regions, sports, sportOf, type Sport } from './model';
 
 export type Session = Omit<Workout, 'id' | 'source' | 'loggedAt'>;
 export function Log({
+  preset,
+  previous,
+  custom,
+  pin,
   remembered,
   favourite,
   star,
@@ -21,6 +28,10 @@ export function Log({
   now,
   submit,
 }: {
+  preset?: Plan;
+  previous?: Workout;
+  custom: Plan[] | null;
+  pin: (keys: Plan[]) => void;
   remembered?: number;
   favourite: boolean;
   star: () => void;
@@ -39,9 +50,23 @@ export function Log({
   const [detail, expand] = useState(false);
   const [intervals, interval] = useState(initial?.notes?.match(/^Sprint intervals: (\d+)$/)?.[1] ?? '');
   const [duration, setDuration] = useState(
-    initial ? String(initial.durationMin) : remembered ? String(remembered) : ''
+    preset
+      ? String(preset.minutes)
+      : initial
+        ? String(initial.durationMin)
+        : remembered
+          ? String(remembered)
+          : ''
   );
-  const [region, setRegion] = useState<BodyRegion>(initial?.region ?? 'full');
+  const [region, setRegion] = useState<BodyRegion>(
+    preset
+      ? 'full'
+      : (initial?.region ?? (sport === 'Strength' && !initial ? previous?.region : undefined) ?? 'full')
+  );
+  const [targets, select] = useState<Target[]>(preset?.keys ?? (initial ?? previous)?.targets ?? []);
+  const [book, open] = useState(false);
+  const strength = sport === 'Strength';
+
   const [distance, setDistance] = useState(initial?.distanceKm?.toString() ?? '');
   const [date, setDate] = useState(editing ? initial!.performedAt.slice(0, 10) : now().slice(0, 10));
   const [error, setError] = useState('');
@@ -54,7 +79,8 @@ export function Log({
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        if (!Number.isFinite(+duration) || +duration < 1 || +duration > 600) return setError('Enter 1–600 minutes.');
+        if (!Number.isFinite(+duration) || +duration < 1 || +duration > 600)
+          return setError('Enter 1–600 minutes.');
         if (distance && (!Number.isFinite(+distance) || +distance <= 0 || +distance > 300))
           return setError('Check the distance in km.');
         if (intervals && (!Number.isInteger(+intervals) || +intervals < 1 || +intervals > 999))
@@ -96,7 +122,23 @@ export function Log({
               : editing && !(sport === 'Sprints' && /^Sprint intervals: \d+$/.test(initial?.notes ?? ''))
                 ? initial?.notes
                 : undefined,
-          region: lifting ? region : unchanged ? initial.region : undefined,
+          targets: strength && targets.length ? targets : undefined,
+          region:
+            strength && targets.length
+              ? targets.every((g) => ['thighs', 'quads', 'hamstrings', 'glutes', 'calves'].includes(g))
+                ? 'lower'
+                : targets.every(
+                      (g) => !['thighs', 'quads', 'hamstrings', 'glutes', 'calves', 'core'].includes(g)
+                    )
+                  ? 'upper'
+                  : targets.join() === 'core'
+                    ? 'core'
+                    : 'full'
+              : lifting
+                ? region
+                : unchanged
+                  ? initial.region
+                  : undefined,
         });
       }}
     >
@@ -117,7 +159,45 @@ export function Log({
           </button>
         )}
       </div>
-      {!detail && <Stage kind="preview" look={look} morph={morph} move={moves[sport]} motion={motion} />}
+      {!detail && strength && (
+        <>
+          <Split
+            look={look}
+            morph={morph}
+            focus={targets}
+            set={(v) => {
+              select(v);
+              setRegion('full');
+            }}
+            open={() => open(true)}
+          />
+          {book && (
+            <Library
+              plans={custom}
+              keys={targets}
+              minutes={Number(duration)}
+              close={() => open(false)}
+              write={pin}
+              use={(p) => {
+                select(p.keys);
+                setRegion('full');
+                setDuration(String(p.minutes));
+                open(false);
+              }}
+            />
+          )}
+          <small className="rb-focus">
+            {targets.length
+              ? targets.length > 3
+                ? targets.length + ' regions selected'
+                : targets.map((g) => labels[g]).join(' · ')
+              : regions[region]}
+          </small>
+        </>
+      )}
+      {!detail && !strength && (
+        <Stage kind="preview" look={look} morph={morph} move={moves[sport]} motion={motion} />
+      )}
       <div className="rb-stack">
         <div className="rb-duration">
           <label>
@@ -152,7 +232,7 @@ export function Log({
             ))}
           </div>
         </div>
-        <div hidden={detail} className="rb-stack">
+        <div hidden={detail || strength} className="rb-stack">
           <div className="rb-caption">Effort · {effort ? effort + '/10' : 'optional'}</div>
           <div className="rb-choice">
             {[
@@ -201,8 +281,11 @@ export function Log({
                 <button
                   type="button"
                   key={key}
-                  aria-pressed={key === region}
-                  onClick={() => setRegion(key as BodyRegion)}
+                  aria-pressed={!targets.length && key === region}
+                  onClick={() => {
+                    select([]);
+                    setRegion(key as BodyRegion);
+                  }}
                 >
                   {value}
                 </button>
@@ -240,7 +323,12 @@ export function Log({
               {date !== now().slice(0, 10) && date !== initial?.performedAt.slice(0, 10)
                 ? 'Date · noon'
                 : 'Training date'}
-              <input type="date" value={date} max={now().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />
+              <input
+                type="date"
+                value={date}
+                max={now().slice(0, 10)}
+                onChange={(e) => setDate(e.target.value)}
+              />
             </label>
           </div>
         </div>

@@ -1,4 +1,5 @@
 'use client';
+import { Insignia } from './Insignia';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { bootRuntime, requestPersistence, type GameRuntime } from '../../state/boot';
 import type { Workout } from '../../core/types';
@@ -12,6 +13,7 @@ import { BootScreen } from '../BootScreen';
 import { Customise, sample, partner } from './Customise';
 import { Journey } from './Progress';
 import { Mirror } from './Mirror';
+import { readPlans, bookKey, type Plan } from './Splits';
 import { Log, type Session } from './Log';
 import { Backup } from './Backup';
 import { Picture, download } from './Picture';
@@ -22,6 +24,7 @@ import { Activities } from './Activities';
 import { earned, milestones, training } from './training';
 import type { Sport } from './model';
 import { Dock } from './Dock';
+import { Goals, aspiration } from './Ambition';
 import { Gym } from './Gym';
 import { begin, draftKey, readDraft, favKey, nameOf, type Draft } from './gym';
 import { choices } from './model';
@@ -35,7 +38,7 @@ const titles = {
   gym: 'Gym mode',
   quick: 'Log workout',
   edit: 'Correct a workout',
-  mirror: 'The Mirror',
+  mirror: 'Me',
   history: 'Journey',
   journal: 'Training journal',
   settings: 'Profile',
@@ -65,7 +68,9 @@ async function open() {
     (!save && [SAVE_PREFIX, BACKUP_PREFIX].some((k) => rt.storage.getItem(k + 'player') !== null)) ||
     (save && save.slot !== 'player')
   )
-    throw Error('Your existing history could not be read safely. Keep this browser data and contact the organiser.');
+    throw Error(
+      'Your existing history could not be read safely. Keep this browser data and contact the organiser.'
+    );
   if (save && rt.storage.getItem(consentKey)) record(rt, 'return');
   return rt;
 }
@@ -93,7 +98,13 @@ function Introduction({ motion }: { motion: boolean }) {
   );
   return (
     <div className="rb-example">
-      <Picture motion={motion} label="Athletes at a lakeside camp" companion={partner} look={sample} morph={morph} />
+      <Picture
+        motion={motion}
+        label="Athletes at a lakeside camp"
+        companion={partner}
+        look={sample}
+        morph={morph}
+      />
       <button aria-pressed={trained} onClick={() => show(!trained)}>
         {trained ? '100 sample sessions · Reset' : 'Preview 100 workouts ›'}
       </button>
@@ -135,6 +146,20 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [selected, select] = useState<Workout>();
   const [reaction, setReaction] = useState<Workout>();
   const [flag, setFlag] = useState(false);
+  const [fixedBuild, freeze] = useState(() => storage.getItem('repbound:athlete:fixed') === 'yes');
+  const appearanceMorph = useMemo(
+    () => (fixedBuild ? timeline([]).now.morphology : now.morphology),
+    [fixedBuild, now]
+  );
+  const [cadence, setCadence] = useState(() => Number(storage.getItem('repbound:athlete:cadence')) || 0);
+  const souvenirs = useMemo(
+    () =>
+      ['Strength', 'Run', 'Basketball'].reduce(
+        (mask, name, i) => (rows.filter((w) => sportOf(w) === name).length >= 3 ? mask | (1 << i) : mask),
+        0
+      ),
+    [rows]
+  );
   const [best, setBest] = useState(() => Number(storage.getItem('repbound:athlete:hoops')) || 0);
   const [pr, setPr] = useState(false);
   const [choice, pick] = useState<Sport>('Strength');
@@ -154,6 +179,30 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [system, setSystem] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const settings = save?.settings;
   const motion = settings?.reducedMotion === 'off' || (!system && settings?.reducedMotion !== 'on');
+  const goalKey = 'repbound:athlete:goal';
+  const [goal, goalSet] = useState(() => Number(storage.getItem(goalKey)) || 0);
+  const target = useMemo(() => aspiration(goal, rows, now), [goal, rows, now]);
+  const musicKey = 'repbound:athlete:music';
+  const [music, volume] = useState(() =>
+    Number(storage.getItem(musicKey) ?? (settings?.sound === false ? 0 : 0.16))
+  );
+  useEffect(() => {
+    sfx.setMusic(music);
+  }, [music]);
+  useEffect(() => {
+    const visibility = () => {
+      if (document.hidden) sfx.suspend();
+      else void sfx.resume();
+    };
+    const pause = () => sfx.suspend();
+    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('pagehide', pause);
+    return () => {
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('pagehide', pause);
+      sfx.setMusic(0);
+    };
+  }, []);
   const sound = useSyncExternalStore(sfx.subscribe, sfx.getState, () => 'unavailable');
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -165,7 +214,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       shell.style.height = keyboard ? viewport.height + 'px' : '';
       if (
         keyboard &&
-        (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement)
+        (document.activeElement instanceof HTMLInputElement ||
+          document.activeElement instanceof HTMLTextAreaElement)
       )
         document.activeElement.scrollIntoView({ block: 'center' });
     }
@@ -227,6 +277,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const owner = save?.createdAt ?? '';
   const [raw, setRaw] = useState(() => storage.getItem(draftKey));
   const draft = useMemo(() => readDraft(raw, owner), [raw, owner]);
+  const [plans, setPlans] = useState(() => readPlans(storage));
+  const [preset, loadPlan] = useState<Plan>();
   const [pins, pin] = useState(() => storage.getItem(favKey)?.split('|') ?? []);
   const favourites = choices.filter((s) => pins.includes(s));
   function update(d?: Draft) {
@@ -260,7 +312,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       (w) =>
         w.id !== (edit ? edit.id : null) &&
         w.category === session.category &&
-        Math.abs(Date.parse(w.performedAt) - Date.parse(session.performedAt)) <= RULES.duplicate.windowMin * 60000 &&
+        Math.abs(Date.parse(w.performedAt) - Date.parse(session.performedAt)) <=
+          RULES.duplicate.windowMin * 60000 &&
         Math.abs(w.durationMin - session.durationMin) <= w.durationMin * RULES.duplicate.durationTolerance
     );
     if (similar)
@@ -306,6 +359,10 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   }
   const look = current?.appearance ?? sample;
   const achievement = now.totals.activeDays;
+  const firstDay = new Date(Date.parse(rt.clock().slice(0, 10) + 'T12:00Z') - 6 * 86400000)
+    .toISOString()
+    .slice(0, 10);
+  const recentDays = new Set(rows.map((w) => w.performedAt.slice(0, 10)).filter((d) => d >= firstDay)).size;
   const flags = [1, 5, 20].filter((days) => achievement >= days).length;
   const scores = useMemo(() => training(rows, now), [rows, now]);
   function repeat(w: Workout) {
@@ -373,20 +430,52 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               ← Back
             </button>
           ) : (
-            <small>{screen === 'intro' ? 'SEASON ZERO' : screen === 'home' ? 'LAKESIDE' : 'REPBOUND'}</small>
+            <small>
+              {screen === 'intro' ? (
+                'SEASON ZERO'
+              ) : screen === 'home' ? (
+                <button
+                  className="sig-audio"
+                  aria-pressed={music > 0}
+                  aria-label="Hearth music"
+                  disabled={readOnly || busy}
+                  onClick={() => {
+                    const n = music ? 0 : 0.16;
+                    run(
+                      () => storage.setItem(musicKey, String(n)),
+                      () => volume(n)
+                    );
+                  }}
+                >
+                  <svg viewBox="0 0 16 16" width="19" height="19" fill="currentColor" aria-hidden="true">
+                    <path d="M5 3H10V2H15V12H14V13H10V10H13V5H10V6H7V14H6V15H2V11H5Z" />
+                  </svg>
+                  {music ? 'Lakeside' : 'Music off'}
+                </button>
+              ) : (
+                'REPBOUND'
+              )}
+            </small>
           )}
         </header>
         <div ref={panel} className="rb-page">
           {failed && (
-            <div ref={(el) => el?.scrollIntoView({ block: 'nearest' })} role="alert" className="rb-box rb-stack">
+            <div
+              ref={(el) => el?.scrollIntoView({ block: 'nearest' })}
+              role="alert"
+              className="rb-box rb-stack"
+            >
               <h2>Save unconfirmed</h2>
-              <p>Keep this tab open. Your latest changes are in memory. Free some device space and try again.</p>
+              <p>
+                Keep this tab open. Your latest changes are in memory. Free some device space and try again.
+              </p>
               <button onClick={() => run(() => {}, retry.current)}>Retry saving</button>
               {save && (
                 <button
                   onClick={() => {
                     const text = store.exportSave();
-                    if (text) download(new Blob([text], { type: 'application/json' }), 'repbound-recovery.json');
+                    if (text)
+                      download(new Blob([text], { type: 'application/json' }), 'repbound-recovery.json');
                   }}
                 >
                   Download recovery file
@@ -454,7 +543,10 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     {current.name}
                   </h1>
                   <small>
-                    {achievement} ACTIVE {achievement === 1 ? 'DAY' : 'DAYS'}
+                    {target ||
+                      (cadence
+                        ? recentDays + ' / ' + cadence + ' DAYS · LAST 7'
+                        : achievement + ' ACTIVE ' + (achievement === 1 ? 'DAY' : 'DAYS'))}
                   </small>
                 </div>
                 <Camp
@@ -466,20 +558,29 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     }
                   }}
                   flags={flags}
+                  souvenirs={souvenirs}
                   last={latest ? sportOf(latest) : undefined}
                   motion={motion}
                   look={look}
-                  morph={now.morphology}
+                  morph={appearanceMorph}
                   onFlag={() => go('history')}
                   onRest={() => {
-                    if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10)) record(rt, 'rest_interaction');
+                    if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10))
+                      record(rt, 'rest_interaction');
                   }}
                 />
-                <button className="rb-scoreline" aria-label="Training statistics" onClick={() => go('mirror', true)}>
+                <button
+                  className="rb-scoreline"
+                  aria-label="Training statistics"
+                  onClick={() => go('mirror', true)}
+                >
                   {scores.map(({ name, score }) => (
                     <span key={name}>
                       {name}
-                      <b>{score}</b>
+                      <b>
+                        <Insignia name={name} />
+                        {score}
+                      </b>
                       <i style={{ width: (score / (score + 120)) * 100 + '%' }} />
                     </span>
                   ))}
@@ -512,7 +613,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             {screen === 'look' && !readOnly && (
               <Customise
                 hero={current}
-                morph={now.morphology}
+                morph={appearanceMorph}
                 motion={motion}
                 submit={(name, a, keepDiary) => {
                   void requestPersistence();
@@ -537,12 +638,20 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             {screen === 'log' && readOnly && <p role="alert">This newer save is read-only.</p>}
             {!readOnly && screen === 'log' && (
               <Activities
+                plans={plans ?? []}
+                load={(p) => {
+                  select(undefined);
+                  pick('Strength');
+                  loadPlan(p);
+                  go('quick');
+                }}
                 favourites={favourites}
                 resume={!!raw}
                 gym={() => go('gym')}
                 rows={rows}
                 pick={(s) => {
                   select(undefined);
+                  loadPlan(undefined);
                   pick(s);
                   go('quick');
                 }}
@@ -551,11 +660,23 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {!readOnly && (screen === 'quick' || screen === 'edit') && (
               <Log
+                previous={rows.findLast((w) => w.category === 'strength' && !w.exercises?.length)}
+                custom={plans}
+                pin={(v) =>
+                  run(
+                    () => storage.setItem(bookKey, JSON.stringify(v)),
+                    () => setPlans(v)
+                  )
+                }
+                key={preset?.name}
+                preset={screen === 'quick' && !selected && choice === 'Strength' ? preset : undefined}
                 remembered={rows.findLast((w) => sportOf(w) === choice)?.durationMin}
                 favourite={favourites.includes(selected ? sportOf(selected) : choice)}
                 star={() => {
                   const id = selected ? sportOf(selected) : choice;
-                  const next = favourites.includes(id) ? favourites.filter((x) => x !== id) : [id, ...favourites];
+                  const next = favourites.includes(id)
+                    ? favourites.filter((x) => x !== id)
+                    : [id, ...favourites];
                   storage.setItem(favKey, next.join('|'));
                   pin(next);
                 }}
@@ -563,7 +684,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 editing={screen === 'edit'}
                 choice={choice}
                 look={look}
-                morph={now.morphology}
+                morph={appearanceMorph}
                 motion={motion}
                 change={() => {
                   select(undefined);
@@ -603,17 +724,19 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   save={log}
                   rows={rows}
                   look={look}
-                  morph={now.morphology}
+                  morph={appearanceMorph}
                   motion={motion}
                 />
               ))}
             {screen === 'reward' && reaction && (
               <Reward
                 look={look}
-                morph={now.morphology}
+                morph={appearanceMorph}
                 motion={motion}
                 session={reaction}
-                routine={(done) => run(() => store.saveRoutine(reaction.id, reaction.title || 'Gym workout'), done)}
+                routine={(done) =>
+                  run(() => store.saveRoutine(reaction.id, reaction.title || 'Gym workout'), done)
+                }
                 credit={now.rewards.find((r) => r.workoutId === reaction.id)}
                 flag={flag}
                 days={achievement}
@@ -624,7 +747,22 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             {screen === 'history' && (
               <>
                 {stats}
-                <Journey history={history} today={rt.clock()} open={() => go('journal')} />
+                <Journey
+                  look={look}
+                  cadence={cadence}
+                  setCadence={
+                    readOnly
+                      ? undefined
+                      : (n) =>
+                          run(
+                            () => storage.setItem('repbound:athlete:cadence', String(n)),
+                            () => setCadence(n)
+                          )
+                  }
+                  history={history}
+                  today={rt.clock()}
+                  open={() => go('journal')}
+                />
               </>
             )}
             {screen === 'journal' && (
@@ -634,7 +772,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 {[...rows].reverse().map((w) => (
                   <div className="rb-box rb-stack" key={w.id}>
                     <small>
-                      {w.performedAt.slice(0, 10)} · {w.source.kind === 'manual' ? 'SELF-REPORTED' : 'IMPORTED'}
+                      {w.performedAt.slice(0, 10)} ·{' '}
+                      {w.source.kind === 'manual' ? 'SELF-REPORTED' : 'IMPORTED'}
                     </small>
                     <h3>
                       {w.title || sportOf(w)} · {w.durationMin} min
@@ -707,7 +846,13 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               </>
             )}
             {screen === 'mirror' && current && (
-              <Mirror statsFirst={statsFirst} rt={rt} history={history} hero={current} />
+              <Mirror
+                wardrobe={readOnly ? undefined : () => go('look')}
+                statsFirst={statsFirst}
+                rt={rt}
+                history={history}
+                hero={current}
+              />
             )}
             {screen === 'backup' && (
               <Backup
@@ -721,13 +866,57 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {screen === 'settings' && settings && (
               <>
-                {!readOnly && <button onClick={() => go('look')}>Edit look</button>}
+                {!readOnly && (
+                  <>
+                    <button onClick={() => go('look')}>Edit look</button>
+                    <Goals
+                      id={goal}
+                      choose={(i) =>
+                        run(
+                          () => storage.setItem(goalKey, String(i)),
+                          () => goalSet(i)
+                        )
+                      }
+                    />
+                  </>
+                )}
                 <button className="rb-main" onClick={() => go('backup')}>
                   Backup & restore
                 </button>
                 <p>Stored on this device only. Download a backup after training.</p>
                 {!readOnly && (
                   <div className="rb-box rb-stack">
+                    <div className="rb-choice">
+                      <button
+                        aria-label="Lakeside music"
+                        aria-pressed={music > 0}
+                        onClick={() => {
+                          const n = music ? 0 : 0.16;
+                          run(
+                            () => storage.setItem(musicKey, String(n)),
+                            () => volume(n)
+                          );
+                        }}
+                      >
+                        Lakeside · {music ? 'On' : 'Off'}
+                      </button>
+                      <input
+                        aria-label="Music volume"
+                        type="range"
+                        min="0"
+                        max="1"
+                        step=".01"
+                        value={music}
+                        onChange={(e) => {
+                          const n = Number(e.target.value);
+                          volume(n);
+                          storage.setItem(musicKey, String(n));
+                          void storage.flush().then(() => {
+                            if (storage.lastError) setError('Music preference could not be saved.');
+                          });
+                        }}
+                      />
+                    </div>
                     <label className="rb-check">
                       <input
                         type="checkbox"
@@ -739,7 +928,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                           )
                         }
                       />
-                      Sound · {sound}
+                      Effects · {sound}
                     </label>
                     {typeof navigator.vibrate === 'function' && (
                       <label className="rb-check">
@@ -789,6 +978,19 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     >
                       Test sound
                     </button>
+                    <label className="rb-check">
+                      <input
+                        type="checkbox"
+                        checked={fixedBuild}
+                        onChange={() =>
+                          run(
+                            () => storage.setItem('repbound:athlete:fixed', fixedBuild ? 'no' : 'yes'),
+                            () => freeze(!fixedBuild)
+                          )
+                        }
+                      />
+                      Keep my starting build outside progress views
+                    </label>
                     <label>
                       Reduced motion
                       <select
@@ -813,7 +1015,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 <div className="rb-box rb-stack">
                   <h2>Optional pilot diary</h2>
                   <p>
-                    Keep dates and actions like opening the Mirror here. Nothing is sent. Turning this off erases the
+                    Keep dates and actions like opening Me here. Nothing is sent. Turning this off erases the
                     diary.
                   </p>
                   <label className="rb-check">
@@ -866,15 +1068,16 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     <summary>Remove my data</summary>
                     <div className="rb-stack">
                       <p>
-                        This deletes your local player in both modes, your backup copy and diary. Download an external
-                        backup first.
+                        This deletes your local player in both modes, your backup copy and diary. Download an
+                        external backup first.
                       </p>
                       <button
                         className="rb-warn"
                         onClick={() => {
                           if (
-                            window.prompt('Type DELETE to erase this player and local backups from both modes.') !==
-                            'DELETE'
+                            window.prompt(
+                              'Type DELETE to erase this player and local backups from both modes.'
+                            ) !== 'DELETE'
                           )
                             return;
                           run(

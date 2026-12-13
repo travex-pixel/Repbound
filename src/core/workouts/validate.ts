@@ -1,3 +1,4 @@
+import { validTargets } from './muscles';
 import type { ActivityCategory, BodyRegion, ExerciseSet, Workout, WorkoutSource } from '../types';
 import { isValidIso } from '../time';
 import { ACTIVITY_CATEGORIES, BODY_REGIONS } from './catalog';
@@ -36,6 +37,7 @@ export function validateWorkout(input: unknown): ValidationResult {
   if (w.distanceKm !== undefined) range(errors, 'Distance', w.distanceKm, 0, 300, ' km');
   if (w.title !== undefined && (typeof w.title !== 'string' || w.title.length > 80)) errors.push('Title must be text of at most 80 characters.');
   if (w.notes !== undefined && (typeof w.notes !== 'string' || w.notes.length > 2000)) errors.push('Notes must be text of at most 2000 characters.');
+  if (w.targets !== undefined && (w.category !== 'strength' || !validTargets(w.targets) || (Array.isArray(w.exercises) && w.exercises.length))) errors.push('Invalid strength targets');
   if (w.region !== undefined && !(BODY_REGIONS as readonly string[]).includes(w.region as string)) {
     errors.push(`Region must be one of: ${BODY_REGIONS.join(', ')}.`);
   }
@@ -85,6 +87,7 @@ export function validateWorkout(input: unknown): ValidationResult {
   if (w.rpe !== undefined) workout.rpe = w.rpe as number;
   if (w.distanceKm !== undefined) workout.distanceKm = w.distanceKm as number;
   if (exercises) workout.exercises = exercises;
+  if (validTargets(w.targets)) workout.targets = [...w.targets];
   if (w.region !== undefined) workout.region = w.region as BodyRegion;
   if (w.notes !== undefined) workout.notes = w.notes as string;
   if (w.templateId !== undefined) workout.templateId = w.templateId as string;

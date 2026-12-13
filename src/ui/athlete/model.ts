@@ -1,6 +1,6 @@
 import type { ActivityCategory, BodyRegion, Workout } from '../../core/types';
 import { computeProgress } from '../../core/progression';
-import { muscleShares } from '../../core/workouts/muscles';
+import { regionalShares } from '../../core/workouts/muscles';
 import type { GameRuntime } from '../../state/boot';
 import { createMemoryStorage, SaveStore, SAVE_PREFIX, BACKUP_PREFIX } from '../../core/save/store';
 import { PLAYER_SLOT } from '../../core/save/schema';
@@ -38,9 +38,9 @@ export function sportOf(w: Workout): Sport {
   return matching.find((s) => s === w.title) ?? matching[0];
 }
 export function focus(w: Workout) {
-  const shares = Object.entries(muscleShares(w)).sort((a, b) => b[1] - a[1]);
+  const shares = Object.entries(regionalShares(w)).sort((a, b) => b[1] - a[1]);
   return shares
-    .slice(0, 2)
+    .filter(([,v])=>v>0).slice(0, w.targets?4:2)
     .map(([key]) => key)
     .join(' + ');
 }

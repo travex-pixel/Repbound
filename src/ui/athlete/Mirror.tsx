@@ -4,7 +4,7 @@ import { computeProgress } from '../../core/progression';
 import type { GameRuntime } from '../../state/boot';
 import { landscape } from '../../render/athlete/landscape';
 import { portrait } from '../../render/athlete/portrait';
-import { Body, Scores } from './Progress';
+import { Body, Scores, Records } from './Progress';
 import { download, Picture } from './Picture';
 import { record, type timeline } from './model';
 
@@ -14,43 +14,58 @@ function drawCard(
   before: Morphology,
   today: Morphology,
   title: string,
-  count: number | null
+  count: number | null,
+  solo: boolean
 ) {
-  const scratch = document.createElement('canvas');
-  scratch.width = 240;
-  scratch.height = 170;
-  const ctx = scratch.getContext('2d')!;
-  landscape(ctx);
-  for (const [i, m] of [before, today].entries()) {
-    ctx.save();
-    ctx.translate(i ? 136 : 24, 45);
-    ctx.fillStyle = '#352a40';
-    ctx.fillRect(16, 102, 48, 5);
-    portrait(ctx, hero.appearance, m);
-    ctx.restore();
+  const g = canvas.getContext('2d')!;
+  canvas.height = solo ? 960 : 1080;
+  const h = canvas.height;
+  const stamp = (text: string, y: number, size: number, color: string, x = 480) => {
+    g.textAlign = 'center';
+    g.fillStyle = color;
+    g.font = '900 italic ' + size + 'px system-ui';
+    g.fillText(text, x, y);
+  };
+  g.fillStyle = '#091321';
+  g.fillRect(0, 0, 960, h);
+  const art = document.createElement('canvas');
+  art.width = 240;
+  art.height = 170;
+  landscape(art.getContext('2d')!);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(art, 0, 116, 960, 680);
+  g.fillStyle = '#0e1b30';
+  g.fillRect(0, 792, 960, h - 792);
+  for (let i = 0; i < 2; i++) {
+    g.strokeStyle = i ? '#fff2d6' : '#ec9449';
+    g.lineWidth = i ? 2 : 8;
+    const edge = 14 + i * 12;
+    g.strokeRect(edge, edge, 960 - 2 * edge, h - 2 * edge);
   }
-  const out = canvas.getContext('2d')!;
-  out.imageSmoothingEnabled = false;
-  out.fillStyle = '#101a2c';
-  out.fillRect(0, 0, 960, 1080);
-  out.drawImage(scratch, 0, 156, 960, 680);
-  out.textAlign = 'center';
-  out.fillStyle = '#ffab62';
-  out.font = 'bold 56px sans-serif';
-  out.fillText('REPBOUND', 480, 100);
-  out.fillStyle = '#fff4db';
-  out.font = 'bold 36px sans-serif';
-  out.fillText(title, 256, 900);
-  out.fillText('TODAY', 704, 900);
-  out.fillStyle = '#b1c5d2';
-  out.font = '32px sans-serif';
-  out.fillText(
-    count === null ? 'My training journey' : count + ' logged workout' + (count === 1 ? '' : 's'),
-    480,
-    980
-  );
-  out.font = '25px sans-serif';
-  out.fillText('repbound.vercel.app/athlete', 480, 1036);
+  for (const x of [42, 790])
+    for (let j = 0; j < 4; j++) {
+      g.fillStyle = j % 2 ? '#ff9957' : '#fbca7c';
+      for (let k = 0; k < 12; k++) g.fillRect(x + j * 28 + 24 - k * 2, 54 + 4 * k, 18, 4);
+    }
+  stamp('REPBOUND', 97, 70, '#fff2db');
+  const poses = solo ? [today] : [before, today];
+  poses.forEach((m, i) => {
+    const x = solo ? 480 : i ? 708 : 252;
+    const scale = solo ? 6 : 5;
+    g.fillStyle = '#071027bc';
+    g.fillRect(x - 162, 742, 324, 16);
+    g.save();
+    g.translate(x - 40 * scale, 750 - 105 * scale);
+    g.scale(scale, scale);
+    portrait(g, hero.appearance, m, solo ? 'proud' : 'idle', 0, false, false, 2);
+    g.restore();
+    stamp(solo ? 'MY ATHLETE' : i ? 'TODAY' : title, 862, 52, i || solo ? '#80dfce' : '#ffd095', x);
+  });
+  if (!solo) stamp('›', 600, 92, '#fff0c9');
+  if (count !== null)
+    stamp(count + (count === 1 ? ' SESSION' : ' SESSIONS'), solo ? 904 : 951, solo ? 28 : 44, '#ffab65');
+  else if (!solo) stamp('YOUR TRAINING. YOUR ATHLETE.', 951, 37, '#ffab65');
+  stamp('repbound.vercel.app/athlete', h - 50, solo ? 22 : 28, '#c8d9e6');
 }
 
 interface Props {
@@ -58,19 +73,29 @@ interface Props {
   history: ReturnType<typeof timeline>;
   hero: Hero;
 }
-export function Mirror({ statsFirst, ...props }: Props & { statsFirst: boolean }) {
+export function Mirror({
+  statsFirst,
+  wardrobe,
+  ...props
+}: Props & { statsFirst: boolean; wardrobe?: () => void }) {
   const [page, select] = useState(statsFirst ? 'Stats' : 'Physique');
   return (
     <>
       <div className="rb-choice rb-tabs">
-        {['Physique', 'Stats', 'Timeline'].map((x) => (
-          <button key={x} onClick={() => select(x)} aria-pressed={page === x}>
+        {['Physique', 'Stats', 'Timeline', 'Records', ...(wardrobe ? ['Outfit'] : [])].map((x) => (
+          <button
+            key={x}
+            onClick={() => (x === 'Outfit' ? wardrobe?.() : select(x))}
+            aria-pressed={page === x}
+          >
             {x}
           </button>
         ))}
       </div>
       {page === 'Physique' ? (
         <Body {...props} />
+      ) : page === 'Records' ? (
+        <Records {...props} />
       ) : page === 'Stats' ? (
         <Scores history={props.history} />
       ) : (
@@ -82,18 +107,21 @@ export function Mirror({ statsFirst, ...props }: Props & { statsFirst: boolean }
 function Timeline({ rt, history, hero }: Props) {
   const [step, setStep] = useState(0);
   const [show, setShow] = useState(false);
+  const [solo, change] = useState(false);
   const [count, setCount] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState('');
   const ref = useRef<HTMLCanvasElement>(null);
   const before = useMemo(() => computeProgress(history.rows.slice(0, step)).morphology, [history, step]);
+  const months = history.rows.map((w) => w.performedAt.slice(0, 7));
+  const nextMonth = months.findIndex((m, i) => i >= step && i < months.length - 1 && months[i + 1] !== m);
   const title = step ? 'SESSION ' + step : 'START';
   const today = history.now.morphology;
   useEffect(() => {
     if (!show || !ref.current) return;
     let active = true;
     const canvas = ref.current;
-    drawCard(canvas, hero, before, today, title, count ? history.now.totals.sessions : null);
+    drawCard(canvas, hero, before, today, title, count ? history.now.totals.sessions : null, solo);
     canvas.toBlob((blob) => {
       if (!active) return;
       if (!blob) setMessage('Could not make a PNG. Try again.');
@@ -102,7 +130,7 @@ function Timeline({ rt, history, hero }: Props) {
     return () => {
       active = false;
     };
-  }, [show, count, hero, before, today, title, history]);
+  }, [show, solo, count, hero, before, today, title, history]);
   async function share() {
     if (!file) return;
     try {
@@ -110,7 +138,8 @@ function Timeline({ rt, history, hero }: Props) {
       record(rt, 'share_exported');
       setMessage('Card passed to the share sheet.');
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') setMessage('Sharing unavailable here. Download your card instead.');
+      if ((e as Error).name !== 'AbortError')
+        setMessage('Sharing unavailable here. Download your card instead.');
     }
   }
   return (
@@ -126,10 +155,17 @@ function Timeline({ rt, history, hero }: Props) {
             ))}
           </div>
           {history.moments.length > 1 && (
-            <label>
-              {step
-                ? 'Session ' + step + ' · ' + history.rows[step - 1].performedAt.slice(0, 10)
-                : 'Before my first workout'}
+            <div>
+              <p>
+                {step
+                  ? 'Session ' + step + ' · ' + history.rows[step - 1].performedAt.slice(0, 10)
+                  : 'Before my first workout'}
+              </p>
+              {(nextMonth >= 0 || step > 0) && (
+                <button onClick={() => setStep(nextMonth + 1)}>
+                  {nextMonth >= 0 ? 'End of ' + months[nextMonth] : 'Reset comparison'}
+                </button>
+              )}
               <input
                 type="range"
                 aria-label="Earlier session"
@@ -139,7 +175,7 @@ function Timeline({ rt, history, hero }: Props) {
                 value={step}
                 onChange={(e) => setStep(Number(e.target.value))}
               />
-            </label>
+            </div>
           )}
           <p>Same pose and outfit. Your training redrawn with today’s rules.</p>
           {history.rows.length ? (
@@ -158,6 +194,22 @@ function Timeline({ rt, history, hero }: Props) {
         </>
       ) : (
         <>
+          <div className="rb-choice">
+            {['Transformation', 'Athlete square'].map((name, i) => (
+              <button
+                key={name}
+                aria-pressed={solo === !!i}
+                onClick={() => {
+                  if (solo !== !!i) {
+                    setFile(null);
+                    change(!!i);
+                  }
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
           <canvas className="rb-card" ref={ref} width={960} height={1080} aria-label="Journey card preview" />
           <label className="rb-check">
             <input
@@ -196,7 +248,7 @@ function Timeline({ rt, history, hero }: Props) {
               setMessage('');
             }}
           >
-            Back to Mirror
+            Back to Me
           </button>
         </>
       )}

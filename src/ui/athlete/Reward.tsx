@@ -1,3 +1,7 @@
+import { Insignia } from './Insignia';
+import { regionalShares } from '../../core/workouts/muscles';
+import type { Target } from '../../core/types';
+import { actions, labels } from './Regions';
 import { useMemo, useState, useCallback, useRef } from 'react';
 import type { HeroAppearance, Morphology, Workout, WorkoutReward } from '../../core/types';
 import { Stage } from './Stage';
@@ -31,7 +35,12 @@ export function Reward({
   progress: () => void;
 }) {
   const montage = useMemo(
-    () => [...new Set(session.exercises?.map((s) => family(s.exerciseId)))].slice(0, 3),
+    () =>
+      [
+        ...new Set(
+          session.exercises?.map((s) => family(s.exerciseId)) ?? session.targets?.map((g) => actions[g])
+        ),
+      ].slice(0, 3),
     [session]
   );
   const [current, setCurrent] = useState<Move>();
@@ -43,7 +52,9 @@ export function Reward({
         ? [...new Set(exercises.map((x) => nameOf(x.exerciseId)))].length === 1
           ? nameOf(exercises[0].exerciseId)
           : 'Combined sets'
-        : sportOf(session);
+        : session.targets && current
+          ? labels[session.targets.find((g) => actions[g] === current) ?? 'arms']
+          : sportOf(session);
 
   const [saved, markSaved] = useState(false);
   const [done, finish] = useState(!motion);
@@ -51,17 +62,20 @@ export function Reward({
   const [reveal, show] = useState(!motion);
   const announced = useRef(false);
   const end = useCallback(() => finish(true), []);
+  const personalBest = !!credit?.personalBests.length;
   const beat = useCallback(
     (phase: string) => {
       if (phase === 'act') play('log_stamp');
       if (phase === 'cheer') {
         show(true);
-        if (motion && !announced.current) play(flag ? 'victory' : 'item_unlock');
+        if (motion && !announced.current) play(personalBest ? 'best' : flag ? 'victory' : 'item_unlock');
         announced.current = true;
       }
     },
-    [flag, motion]
+    [flag, motion, personalBest]
   );
+  const shares = regionalShares(session);
+  const parts = focus(session).split(' + ').filter(Boolean) as Target[];
   const sport = sportOf(session),
     mark = milestones.find((m) => m[0] === days);
   return (
@@ -106,9 +120,9 @@ export function Reward({
       <div className="rb-recap">
         {!reveal && (
           <div className="rb-now" key={stageLabel}>
-            <small>{montage.length ? 'GYM REPLAY' : 'SESSION REPLAY'}</small>
+            <small>{session.exercises?.length ? 'GYM REPLAY' : 'SESSION REPLAY'}</small>
             <h3>{stageLabel}</h3>
-            <p>{exercises?.length ? summary(exercises) : 'Focus · ' + focus(session)}</p>
+            <p>{exercises?.length ? summary(exercises) : parts.map((k) => labels[k]).join(' · ')}</p>
             <div className="rb-reel">
               {(montage.length ? montage : [moves[sport]]).map((move) => (
                 <i key={move} data-live={current === move} />
@@ -120,16 +134,29 @@ export function Reward({
           <small>{session.distanceKm != null ? session.distanceKm + ' KM · ' : ''}SAVED ON DEVICE</small>
           <h3>{earned(session, credit)} </h3>
           {!!session.exercises?.length && <strong>{summary(session.exercises)}</strong>}
-          <p>Focus · {focus(session)}</p>
+          <div className="rb-pulses">
+            {parts.map((name, i) => (
+              <span
+                key={name}
+                style={{
+                  backgroundSize: Math.round(shares[name] * 100) + '% 3px',
+                  animationDelay: 0.18 + i * 0.12 + 's',
+                }}
+              >
+                {labels[name]} {credit?.effort ? '+' + Number((shares[name] * credit.effort).toFixed(1)) : ''}
+              </span>
+            ))}
+          </div>
           {credit?.personalBests.length ? (
             <p>
-              ★ {nameOf(credit.personalBests[0].exerciseId)} · {credit.personalBests[0].newBestKg} kg
+              <Insignia name="Trophy" /> {nameOf(credit.personalBests[0].exerciseId)} ·{' '}
+              {credit.personalBests[0].newBestKg} kg
               {credit.personalBests.length > 1 ? ' +' + (credit.personalBests.length - 1) + ' more' : ''}
             </p>
           ) : null}
           {flag && mark && (
             <strong>
-              ★ {mark[1]} · {mark[2]}
+              <Insignia name="Trophy" /> {mark[1]} · {mark[2]}
             </strong>
           )}
         </div>

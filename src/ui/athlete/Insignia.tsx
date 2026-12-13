@@ -1,0 +1,40 @@
+// Dual-tone, 16-unit marks. Always paired with text or an accessible button.
+const marks: Record<string, [string, string, string]> = {
+  Strength: [
+    '#ff9656',
+    'M1 4h2v8H1zM4 2h2v12H4zM10 2h2v12h-2zM13 4h2v8h-2z',
+    'M6 7h4v2H6zM1 4h2v2H1zM4 2h2v2H4zM10 2h2v2h-2zM13 4h2v2h-2z',
+  ],
+  Speed: ['#81dced', 'M7 1h8L9 7h4L2 16l4-7H2z', 'M7 1h7l-2 2H6zM1 5h3v1H1zM0 10h4v1H0z'],
+  Endurance: [
+    '#ff806d',
+    'M1 4h2V2h4v2h2V2h4v2h2v5h-2v2h-2v2H9v2H7v-2H5v-2H3V9H1z',
+    'M0 7h5l2-3 2 5 1-2h6v1h-5l-2 4-2-5-1 1H0z',
+  ],
+  Skill: [
+    '#75e2bc',
+    'M6 1h4v2h3v3h2v4h-2v3h-3v2H6v-2H3v-3H1V6h2V3h3zM6 4H4v8h8V4z',
+    'M7 5h2v2h2v2H9v2H7V9H5V7h2z',
+  ],
+  Trophy: [
+    '#f2c76e',
+    'M4 1h8v2h3v4h-2v2h-2v1H9v3h3v2H4v-2h3v-3H5V9H3V7H1V3h3zM3 4v2h1V4zM12 4v2h1V4z',
+    'M5 2h6v1H7v4H5zM4 13h7v1H4z',
+  ],
+};
+export function Insignia({ name }: { name: string }) {
+  const [fill, base, light] = marks[name] ?? marks.Trophy;
+  return (
+    <svg
+      className="sig-mark"
+      width="18"
+      height="18"
+      viewBox="0 0 16 16"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      <path fill={fill} fillRule="evenodd" d={base} />
+      <path fill="#fff3d5" d={light} />
+    </svg>
+  );
+}

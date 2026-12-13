@@ -2,23 +2,32 @@
 import { Rng } from '../../core/rng';
 export type Brush = CanvasRenderingContext2D;
 
-export function paintTools(ctx: Brush) {
+export function paintTools(ctx: Brush, density = 1) {
   const rect = (c: string, x: number, y: number, w = 1, h = 1) => {
     ctx.fillStyle = c;
-    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    ctx.fillRect(
+      Math.round(x * density) / density,
+      Math.round(y * density) / density,
+      Math.round(w * density) / density,
+      Math.round(h * density) / density
+    );
   };
   // Integer scanlines avoid edge blending in the atlas and on phone displays.
   function poly(c: string, ...points: number[]) {
+    if (density !== 1) points = points.map((n) => n * density);
     const ys = points.filter((_, i) => i % 2).map(Math.round);
     for (let y = Math.min(...ys); y < Math.max(...ys); y++) {
       const xs: number[] = [];
       for (let i = 0; i < ys.length; i++) {
         const j = (i + 1) % ys.length;
         if (ys[i] > y === ys[j] > y) continue;
-        xs.push(Math.round(points[i * 2] + ((points[j * 2] - points[i * 2]) * (y - ys[i])) / (ys[j] - ys[i])));
+        xs.push(
+          Math.round(points[i * 2] + ((points[j * 2] - points[i * 2]) * (y - ys[i])) / (ys[j] - ys[i]))
+        );
       }
       xs.sort((a, b) => a - b);
-      for (let i = 1; i < xs.length; i += 2) rect(c, xs[i - 1], y, xs[i] - xs[i - 1]);
+      for (let i = 1; i < xs.length; i += 2)
+        rect(c, xs[i - 1] / density, y / density, (xs[i] - xs[i - 1]) / density, 1 / density);
     }
   }
   return { rect, poly };

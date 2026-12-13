@@ -15,7 +15,10 @@ export interface PlayOptions {
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 function audioContextCtor(): (new () => AudioContext) | null {
-  const g = globalThis as unknown as { AudioContext?: new () => AudioContext; webkitAudioContext?: new () => AudioContext };
+  const g = globalThis as unknown as {
+    AudioContext?: new () => AudioContext;
+    webkitAudioContext?: new () => AudioContext;
+  };
   return g.AudioContext ?? g.webkitAudioContext ?? null;
 }
 
@@ -31,17 +34,88 @@ export class SfxPlayer {
   private loopSource: AudioBufferSourceNode | null = null;
   private loopGain: GainNode | null = null;
   private enabled = true;
+  private musicVolume = 0;
+  private musicNode?: AudioBufferSourceNode;
+  private musicGain?: GainNode;
+  private pending = false;
+  private retryAt = 0;
+  private duck() {
+    if (!this.musicGain || !this.ctx) return;
+    const time = this.ctx.currentTime,
+      gain = this.musicGain.gain;
+    gain.cancelScheduledValues(time);
+    gain.setTargetAtTime(this.musicVolume * 0.3, time, 0.03);
+    gain.setTargetAtTime(this.musicVolume, time + 0.52, 0.24);
+  }
+  setMusic(volume: number) {
+    this.musicVolume = clamp(volume, 0, 1);
+    if (this.musicGain && this.ctx) {
+      const t = this.ctx.currentTime;
+      this.musicGain.gain.cancelScheduledValues(t);
+      this.musicGain.gain.setTargetAtTime(this.musicVolume, t, 0.04);
+    }
+    if (!this.musicVolume) {
+      this.musicNode?.stop();
+      this.musicNode?.disconnect();
+      this.musicGain?.disconnect();
+      this.musicNode = undefined;
+      this.musicGain = undefined;
+    } else void this.ensureMusic();
+  }
+  private async ensureMusic() {
+    const ctx = this.ctx;
+    if (
+      !this.musicVolume ||
+      !ctx ||
+      ctx.state !== "running" ||
+      this.musicNode ||
+      this.pending ||
+      nowMs() < this.retryAt
+    )
+      return;
+    this.pending = true;
+    try {
+      const response = await fetch("/audio/lakeside.mp3");
+      if (!response.ok) throw Error("Soundtrack unavailable");
+      const audio = await ctx.decodeAudioData(await response.arrayBuffer());
+      if (!this.musicVolume || ctx !== this.ctx) return;
+      // The supplied master is one complete phrase. Ignore encoder padding
+      // on decoders that expose the MP3 priming samples.
+      const length = 1840696 / 44100;
+      const start = audio.duration > length + 0.02 ? 1105 / 44100 : 0;
+      const node = ctx.createBufferSource(),
+        gain = ctx.createGain();
+      node.buffer = audio;
+      node.loop = true;
+      node.loopStart = start;
+      node.loopEnd = Math.min(audio.duration, start + length);
+      gain.gain.value = 0;
+      node.connect(gain).connect(ctx.destination);
+      node.start(0, start);
+      this.musicNode = node;
+      this.musicGain = gain;
+      gain.gain.setTargetAtTime(this.musicVolume, ctx.currentTime, 0.26);
+    } catch {
+      this.retryAt = nowMs() + 10000;
+    } finally {
+      this.pending = false;
+    }
+  }
   private masterVolume = 0.8;
 
   private readonly listeners = new Set<() => void>();
-  private notify = () => { for (const listener of this.listeners) listener(); };
+  private notify = () => {
+    for (const listener of this.listeners) listener();
+  };
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
-    return () => { this.listeners.delete(listener); };
+    return () => {
+      this.listeners.delete(listener);
+    };
   };
 
-  getState = () => this.ctx?.state ?? 'unavailable';
+  getState = () => this.ctx?.state ?? "unavailable";
 
   /** Create the AudioContext. Call from a user gesture (a tap); later calls resume a suspended context. */
   async unlock(): Promise<void> {
@@ -89,6 +163,7 @@ export class SfxPlayer {
     if (!this.enabled || !this.ctx || !this.master || this.ctx.state !== "running") return;
     const category = SFX_CATEGORY[name];
     if (!this.gate.admit({ key: name, category, minInterval: MIN_INTERVAL_MS[category] }, nowMs())) return;
+    if (category === "reward") this.duck();
     const buffer = this.bufferFor(name);
     if (!buffer) return;
     const ctx = this.ctx;
@@ -143,8 +218,13 @@ export class SfxPlayer {
   async resume(): Promise<void> {
     const ctx = this.ctx;
     if (ctx && ctx.state !== "running" && ctx.state !== "closed") {
-      try { await ctx.resume(); } catch { /* Retry on the next trusted gesture. */ }
+      try {
+        await ctx.resume();
+      } catch {
+        /* Retry on the next trusted gesture. */
+      }
     }
+    void this.ensureMusic();
   }
 
   private bufferFor(name: SfxName): AudioBuffer | null {

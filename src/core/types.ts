@@ -318,7 +318,10 @@ export interface HeroAppearance {
   wear?: TrainingWear;
 }
 
+export interface LakeVisits { count: number; lastDay: string; active: number | null }
+
 export interface Hero {
+  lake?: LakeVisits;
   name: string;
   appearance: HeroAppearance;
   createdAt: string;

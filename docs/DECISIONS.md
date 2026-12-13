@@ -148,3 +148,9 @@ History and memories belong to Me. Settings are available via the gear. A workou
 can be resumed from Home. Outfit previews stay local until Save changes. Optional equipment
 fields travel with the existing appearance in backups. Neither the outfit nor replays grant
 training credit. The previous stud and wristband values remain readable.
+
+**D27 — Lake friends.** Each optional invitation unlocks the next companion once per
+local calendar date. The collection stores a count, the last invitation date and a
+selection on the saved hero. No earlier visit history is inferred. Rest days count for
+invitations. Only workouts count for athletic progress and active days. The collection
+is independent of wardrobe changes and travels with the standard local backup.

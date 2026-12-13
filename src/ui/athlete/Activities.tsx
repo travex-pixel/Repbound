@@ -106,6 +106,7 @@ export function Activities({
   plans,
   load,
   favourites,
+  star,
   gym,
   resume,
   rows,
@@ -115,6 +116,7 @@ export function Activities({
   plans: Plan[];
   load: (p: Plan) => void;
   favourites: Sport[];
+  star: (sport: Sport) => void;
   gym: () => void;
   resume: boolean;
   rows: Workout[];
@@ -122,14 +124,17 @@ export function Activities({
   repeat: (w: Workout) => void;
 }) {
   const [filter, set] = useState('All');
+  const [editing, edit] = useState(false);
   const [page, turn] = useState(0);
   const latest = rows.at(-1);
   const sorted = [...plans].sort((a, b) => Number(!!b.star) - Number(!!a.star));
   const [index, cycle] = useState(0);
   const picked = sorted[index % sorted.length];
   const recent = [...new Set([...rows].reverse().map(sportOf))];
-  const options =
-    filter === 'Favourites'
+  const choosing = filter === 'Favourites' && (editing || favourites.length === 0);
+  const options = choosing
+    ? catalogue
+    : filter === 'Favourites'
       ? favourites
       : filter === 'Recent'
         ? recent
@@ -147,7 +152,19 @@ export function Activities({
       >
         {resume ? 'Resume workout' : 'Start a gym workout'} <span>Sets & routines ›</span>
       </button>
-      <h2>Log an activity</h2>
+      <div className="picker-title">
+        <h2>{choosing ? 'Tap to pin favourites' : 'Log an activity'}</h2>
+        {filter === 'Favourites' && favourites.length > 0 && (
+          <button
+            onClick={() => {
+              edit(!editing);
+              turn(0);
+            }}
+          >
+            {editing ? 'Done' : 'Edit'}
+          </button>
+        )}
+      </div>
       <div className="rb-choice rb-tabs">
         {['All', 'Recent', 'Favourites', 'Sports'].map((x) => (
           <button
@@ -155,6 +172,7 @@ export function Activities({
             aria-pressed={filter === x}
             onClick={() => {
               set(x);
+              edit(false);
               turn(0);
             }}
           >
@@ -162,25 +180,45 @@ export function Activities({
           </button>
         ))}
       </div>
-      {options.length === 0 && (
-        <p>
-          {filter === 'Favourites'
-            ? 'Tap ☆ beside an activity to pin it here.'
-            : 'Your recent activities will appear here.'}
-        </p>
-      )}
-      <div className="rb-tiles">
-        {options.slice(page * 9, page * 9 + 9).map((sport) => (
-          <button data-sfx="equip" aria-label={sport} key={sport} onClick={() => pick(sport)}>
-            <Badge sport={sport} />
-            {sport}
-            {recent.includes(sport) && (
-              <span className="last-duration">
-                {rows.findLast((w) => sportOf(w) === sport)?.durationMin}m
-              </span>
-            )}
-          </button>
-        ))}
+      <div className="tile-space">
+        {options.length === 0 ? (
+          <div className="first-log">
+            <Badge sport="Run" />
+            <p>Your activities will appear here after you log them.</p>
+            <button onClick={() => set('All')}>Choose an activity</button>
+          </div>
+        ) : (
+          <div className="rb-tiles">
+            {options.slice(page * 9, page * 9 + 9).map((sport) => (
+              <button
+                data-sfx="equip"
+                aria-label={choosing ? 'Pin ' + sport : sport}
+                aria-pressed={choosing ? favourites.includes(sport) : undefined}
+                key={sport}
+                onClick={() => {
+                  if (choosing) {
+                    edit(true);
+                    star(sport);
+                  } else pick(sport);
+                }}
+              >
+                <Badge sport={sport} />
+                {sport}
+                {choosing ? (
+                  <span aria-hidden className="pin-mark">
+                    {favourites.includes(sport) ? '★' : '☆'}
+                  </span>
+                ) : (
+                  recent.includes(sport) && (
+                    <span className="last-duration">
+                      {rows.findLast((w) => sportOf(w) === sport)?.durationMin}m
+                    </span>
+                  )
+                )}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       {options.length > 9 && (
         <div className="rb-choice">

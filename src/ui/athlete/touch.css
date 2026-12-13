@@ -553,3 +553,430 @@
     padding: 6px;
   }
 }
+
+/* Let the scene take the space actually available after navigation and saved sessions. */
+.rb[data-screen='home'] fieldset {
+  justify-content: flex-start;
+  gap: clamp(4px, 0.85dvh, 10px);
+}
+.rb .lake-frame {
+  container-type: size;
+  flex: 1 0 158px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-inline: calc(-1 * var(--edge));
+  background: linear-gradient(#101b2d, #233956 65%, #111b2a);
+}
+.rb .lake-frame .rb-camp {
+  width: min(100cqw, 141.17cqh);
+  margin: 0;
+  max-width: none;
+}
+.rb .lake-frame .rb-camp:before {
+  content: none;
+}
+.rb .lake-frame .rb-camp span {
+  top: 7px;
+}
+.rb .lake-frame .rb-scene {
+  display: block;
+}
+.rb[data-screen='home'] .rb-scoreline {
+  padding-block: clamp(4px, 1dvh, 9px);
+}
+.rb[data-screen='home'] .rb-name {
+  min-height: 44px;
+}
+.rb[data-screen='home'] .home-action {
+  gap: 3px;
+}
+.rb[data-screen='home'] .rb-page {
+  padding-bottom: 6px;
+}
+.rb[data-screen='log'] .rb-page {
+  container: train / size;
+}
+.rb .rb-picker {
+  justify-content: flex-start;
+  gap: clamp(4px, 1.3cqh, 14px);
+  padding-top: 5px;
+}
+.rb .picker-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.rb .rb-picker h2 {
+  margin: 0;
+}
+.rb .picker-title button {
+  color: var(--calm);
+  padding: 0 12px;
+}
+.rb .tile-space {
+  display: grid;
+  flex: 1 0 170px;
+  container: tiles / size;
+}
+.rb .rb-picker .rb-tiles {
+  grid-template-rows: repeat(3, minmax(min-content, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(4px, 1.5cqh, 10px);
+}
+.rb .rb-picker .rb-tiles button {
+  min-height: 44px;
+  padding: 1px;
+  gap: clamp(1px, 1cqh, 6px);
+  line-height: 1.1;
+}
+.rb .rb-picker .rb-tiles canvas {
+  height: clamp(24px, 17cqh, 73px);
+  max-width: 63%;
+  object-fit: contain;
+}
+.rb .first-log {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+}
+.rb .first-log p {
+  max-width: 25ch;
+  color: #c4d5e6;
+}
+.rb .pin-mark {
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  color: #ffd07e;
+}
+.rb .rb-picker .last-duration {
+  right: 4px;
+  top: 3px;
+}
+@container train (max-height: 530px) {
+  .rb .rb-picker {
+    gap: 4px;
+  }
+  .rb .rb-picker .rb-gym-launch {
+    padding-block: 4px;
+    min-height: 44px;
+  }
+  .rb .rb-picker .rb-tabs {
+    padding: 0;
+  }
+}
+@container tiles (max-height: 270px) {
+  .rb .rb-picker .rb-tiles button {
+    font-size: 15px;
+  }
+  .rb .rb-picker .last-duration {
+    font-size: 12px;
+    right: 2px;
+  }
+  .rb .rb-picker .rb-tiles button:has(.last-duration) canvas {
+    margin-right: 18px;
+  }
+}
+.rb .lake-status {
+  text-align: center;
+  color: var(--calm);
+  font-size: 15px;
+}
+.rb .rb-name .lake-link {
+  border: 1px solid #405069;
+  background: #162539;
+  border-radius: 9px;
+  padding: 3px 8px;
+  display: flex;
+  gap: 7px;
+  text-align: right;
+  max-width: 65%;
+}
+.rb .lake-link svg {
+  width: 33px;
+  flex-shrink: 0;
+}
+.rb .lake-link div {
+  min-width: 0;
+}
+.rb .lake-link small {
+  display: block;
+  max-width: none;
+  font-size: 13px;
+  letter-spacing: 0.7px;
+}
+.rb .lake-link b {
+  font-size: 14px;
+  display: block;
+  line-height: 1.15;
+  color: var(--paper);
+}
+.rb .rb-camp .rb-hit .lake-art {
+  position: absolute;
+  pointer-events: none;
+  top: 10%;
+  left: 96%;
+  width: 49%;
+  filter: drop-shadow(0 2px #070c24aa);
+}
+.rb .rb-camp [data-edge='right'] .lake-art {
+  left: -45%;
+}
+.rb[data-motion='on'] .rb-hit .lake-art {
+  animation: lake-float 2.6s ease-in-out infinite;
+}
+@keyframes lake-float {
+  50% {
+    transform: translateY(-15%);
+  }
+}
+.rb .lake-album {
+  margin: auto;
+  width: min(420px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+  padding: clamp(8px, 3vw, 16px);
+  border: 1px solid #60718c;
+  border-radius: 15px;
+  text-align: center;
+  color: var(--paper);
+  background: #111e31;
+  box-shadow: 0 10px 70px #040a19aa;
+}
+.rb .lake-album::backdrop {
+  background: #030913ba;
+}
+.rb .lake-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rb .lake-head button {
+  padding: 3px 12px;
+}
+.rb .lake-scene {
+  background:
+    radial-gradient(ellipse at 50% 110%, #ffc07c 0%, transparent 64%),
+    linear-gradient(#12284c, #624d85 67%, #ee9189 68%, #80456b 72%, #264366 73%, #183855);
+  margin: 10px 0;
+  height: clamp(114px, 26dvh, 220px);
+  display: grid;
+  justify-items: center;
+  grid-template-rows: 28px 1fr;
+  position: relative;
+  isolation: isolate;
+  border-radius: 6px;
+}
+.rb .lake-scene:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle, #ffecca 1px, transparent 1.6px) 3px 6px/47px 43px,
+    radial-gradient(circle, #fff 1px, transparent 1.4px) 4px 5px/85px 39px;
+  opacity: 0.55;
+}
+.rb .lake-scene:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #182848;
+  clip-path: polygon(
+    0 24%,
+    12% 50%,
+    16% 42%,
+    27% 61%,
+    42% 74%,
+    58% 74%,
+    75% 57%,
+    83% 35%,
+    92% 45%,
+    100% 18%,
+    100% 78%,
+    74% 76%,
+    65% 74%,
+    22% 74%,
+    0 80%
+  );
+  z-index: -1;
+}
+.rb .lake-scene small {
+  padding-top: 9px;
+  color: #ffdda1;
+}
+.rb .lake-scene svg {
+  align-self: center;
+  width: clamp(75px, 17dvh, 150px);
+  filter: drop-shadow(0 7px 0 #0b152842);
+}
+.rb[data-motion='on'] .lake-scene svg {
+  animation: lake-arrive 0.23s ease-out;
+}
+@keyframes lake-arrive {
+  from {
+    transform: scale(0.8) translateY(12%);
+  }
+  72% {
+    transform: scale(1.06);
+  }
+}
+.rb .lake-album h3 {
+  font-size: 23px;
+}
+.rb .lake-album p {
+  color: #c6d7e8;
+  font-size: 16px;
+  line-height: 1.25;
+  margin: 5px 0 10px;
+}
+.rb .lake-album .lake-shelf {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.rb .lake-shelf button {
+  padding: 2px;
+  border-radius: 6px;
+  width: 44px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+}
+.rb .lake-shelf svg {
+  width: 100%;
+}
+.rb .lake-shelf button:disabled svg {
+  width: 16px;
+  color: #bed0ee;
+}
+.rb .lake-album .rb-main {
+  width: 100%;
+}
+
+/* Keep the shelf on one line on 360px phones. Two centred rows at high zoom. */
+.rb .lake-album .lake-shelf {
+  margin-inline: -5px;
+  gap: 2px;
+}
+@media (max-width: 350px) {
+  .rb .lake-album .lake-shelf {
+    max-width: 200px;
+    margin-inline: auto;
+  }
+}
+.rb .lake-album p {
+  min-height: 2.5em;
+}
+.rb .lake-album .lake-scene {
+  border: 1px solid #465578;
+}
+.rb .lake-album .lake-head button {
+  min-width: 60px;
+}
+.rb .lake-album .lake-shelf button[aria-pressed='true'] {
+  border-color: var(--glow);
+  background: #493133;
+  box-shadow: inset 0 -2px #ff9b50;
+}
+.rb .rb-camp .rb-hit:first-of-type[data-active='true']::after {
+  content: '';
+  display: block;
+  position: absolute;
+  right: -20%;
+  top: -9%;
+  width: 16%;
+  height: 17%;
+  background: #ff807b;
+  pointer-events: none;
+  clip-path: polygon(
+    0 20%,
+    20% 20%,
+    20% 0,
+    40% 0,
+    40% 20%,
+    60% 20%,
+    60% 0,
+    80% 0,
+    80% 20%,
+    100% 20%,
+    100% 60%,
+    80% 60%,
+    80% 80%,
+    60% 80%,
+    60% 100%,
+    40% 100%,
+    40% 80%,
+    20% 80%,
+    20% 60%,
+    0 60%
+  );
+}
+.rb[data-motion='on'] .rb-hit:first-of-type[data-active='true']::after {
+  animation: lake-heart 1.45s ease-out forwards;
+}
+@keyframes lake-heart {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.2);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+
+.rb .lake-canopy {
+  display: block;
+  flex: 1 0 0;
+  width: 100%;
+  min-height: 0;
+  height: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.rb .lake-frame .rb-camp {
+  flex: none;
+}
+@media (min-height: 760px) {
+  .rb[data-screen='home'] fieldset {
+    gap: clamp(9px, 1.5dvh, 16px);
+  }
+  .rb[data-screen='home'] .home-action {
+    gap: 10px;
+  }
+}
+/* Transient writes should never reflow the game or move the control under a finger. */
+.rb .write-progress {
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  z-index: 4;
+  pointer-events: none;
+  background: #101c30f5;
+  border: 1px solid #547288;
+  padding: 10px 16px;
+  border-radius: 8px;
+  animation: write-wait 0.3s steps(1);
+}
+@keyframes write-wait {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

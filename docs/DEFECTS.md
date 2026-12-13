@@ -56,3 +56,8 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
   and the grips disconnected from the load. Use a side pose with planted shoes, fixed bench
   and one projected bar path for both grips. The grip and reversal tests in
   `tests/unit/athlete.test.ts` cover flat and incline.
+- P1 · With saved sessions, Home and Train could exceed the available height on phones
+  between the earlier viewport tests. At 412 × 750 the overflow measured 12 and 10 CSS
+  pixels respectively. At 393 × 724 empty Favourites moved the filter bar by 176 pixels.
+  Budget the remaining space for the scene and activity grid. The returning-athlete test
+  in `tests/e2e/athlete.spec.ts` checks the filter position and scroll extents.

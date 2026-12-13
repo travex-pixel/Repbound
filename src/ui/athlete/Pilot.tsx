@@ -1,4 +1,5 @@
 'use client';
+import { Visitors } from './Visitors';
 import { Insignia } from './Insignia';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { bootRuntime, requestPersistence, type GameRuntime } from '../../state/boot';
@@ -377,6 +378,11 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const recentDays = new Set(rows.map((w) => w.performedAt.slice(0, 10)).filter((d) => d >= firstDay)).size;
   const flags = [1, 5, 20].filter((days) => achievement >= days).length;
   const scores = useMemo(() => training(rows, now), [rows, now]);
+  function toggleFavourite(id: Sport) {
+    const next = favourites.includes(id) ? favourites.filter((x) => x !== id) : [id, ...favourites];
+    storage.setItem(favKey, next.join('|'));
+    pin(next);
+  }
   function repeat(w: Workout) {
     if (w.exercises?.length) return start(w);
     select(w);
@@ -505,13 +511,17 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               )}
             </div>
           )}
-          {busy && <p role="status">Saving on this device…</p>}
+          {busy && (
+            <p className="write-progress" role="status">
+              Saving on this device…
+            </p>
+          )}
           {error && (
             <p ref={(el) => el?.scrollIntoView({ block: 'nearest' })} className="rb-error" role="alert">
               {error}
             </p>
           )}
-          {message && (
+          {message && screen !== 'home' && (
             <p ref={(el) => el?.scrollIntoView({ block: 'nearest' })} role="status" className="rb-notice">
               {message}
             </p>
@@ -564,35 +574,57 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   <h1 tabIndex={-1} ref={heading}>
                     {current.name}
                   </h1>
-                  <small>
-                    {away
-                      ? 'Welcome back'
-                      : target ||
-                        (cadence
-                          ? recentDays + ' / ' + cadence + ' DAYS · LAST 7'
-                          : achievement + ' ACTIVE ' + (achievement === 1 ? 'DAY' : 'DAYS'))}
-                  </small>
+                  {readOnly ? (
+                    <small>{achievement} ACTIVE DAYS</small>
+                  ) : (
+                    <Visitors
+                      label={
+                        away
+                          ? 'Welcome back'
+                          : target ||
+                            (cadence
+                              ? recentDays + ' / ' + cadence + ' DAYS · LAST 7'
+                              : achievement + ' ACTIVE ' + (achievement === 1 ? 'DAY' : 'DAYS'))
+                      }
+                      log={current.lake}
+                      clock={store.clock}
+                      choose={(action) =>
+                        run(
+                          () => store.visitLake(action),
+                          () => play(action === 'invite' ? 'item_unlock' : 'equip')
+                        )
+                      }
+                    />
+                  )}
                 </div>
-                <Camp
-                  best={best}
-                  saveBest={(value) => {
-                    if (!readOnly) {
-                      setBest(value);
-                      storage.setItem('repbound:athlete:hoops', String(value));
-                    }
-                  }}
-                  flags={flags}
-                  souvenirs={souvenirs}
-                  last={latest ? sportOf(latest) : undefined}
-                  motion={motion}
-                  look={look}
-                  morph={appearanceMorph}
-                  onFlag={() => go(feature ? 'reel' : 'history')}
-                  onRest={() => {
-                    if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10))
-                      record(rt, 'rest_interaction');
-                  }}
-                />
+                {message && (
+                  <div role="status" className="lake-status">
+                    {message}
+                  </div>
+                )}
+                <div className="lake-frame">
+                  <Camp
+                    friend={current.lake?.active}
+                    best={best}
+                    saveBest={(value) => {
+                      if (!readOnly) {
+                        setBest(value);
+                        storage.setItem('repbound:athlete:hoops', String(value));
+                      }
+                    }}
+                    flags={flags}
+                    souvenirs={souvenirs}
+                    last={latest ? sportOf(latest) : undefined}
+                    motion={motion}
+                    look={look}
+                    morph={appearanceMorph}
+                    onFlag={() => go(feature ? 'reel' : 'history')}
+                    onRest={() => {
+                      if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10))
+                        record(rt, 'rest_interaction');
+                    }}
+                  />
+                </div>
                 <button
                   className="rb-scoreline"
                   aria-label="Training statistics"
@@ -691,6 +723,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   go('quick');
                 }}
                 favourites={favourites}
+                star={toggleFavourite}
                 resume={!!raw}
                 gym={() => go('gym')}
                 rows={rows}
@@ -718,14 +751,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 preset={screen === 'quick' && !selected && choice === 'Strength' ? preset : undefined}
                 remembered={rows.findLast((w) => sportOf(w) === choice && !w.exercises?.length)?.durationMin}
                 favourite={favourites.includes(selected ? sportOf(selected) : choice)}
-                star={() => {
-                  const id = selected ? sportOf(selected) : choice;
-                  const next = favourites.includes(id)
-                    ? favourites.filter((x) => x !== id)
-                    : [id, ...favourites];
-                  storage.setItem(favKey, next.join('|'));
-                  pin(next);
-                }}
+                star={() => toggleFavourite(selected ? sportOf(selected) : choice)}
                 initial={selected}
                 editing={screen === 'edit'}
                 choice={choice}

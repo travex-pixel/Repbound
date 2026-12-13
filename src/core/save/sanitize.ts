@@ -8,6 +8,7 @@ import type {
 import { EQUIP_SLOTS, SAVE_SCHEMA } from '../types';
 import { getItem } from '../items/inventory';
 import { sanitizeAppearance } from '../character/appearance';
+import { readVisits } from '../character/visits';
 import { BATTLE_HISTORY_CAP, defaultAppearance, defaultLoadout, defaultSettings } from './schema';
 
 /**
@@ -58,10 +59,12 @@ export function sanitizeSave(raw: unknown, nowIso: string): SanitizeResult {
   if (isRec(raw.hero)) {
     const h = raw.hero;
     const appearance = sanitizeAppearance(h.appearance, fix);
+    const lake = readVisits(h.lake, fix);
     let name = 'Wanderer';
     if (isStr(h.name) && h.name.trim()) name = h.name.trim().slice(0, 24);
     else fix('hero.name invalid: reset to "Wanderer"');
     hero = {
+      ...(lake ? { lake } : {}),
       name,
       appearance,
       createdAt: isIso(h.createdAt) ? h.createdAt : createdAt,

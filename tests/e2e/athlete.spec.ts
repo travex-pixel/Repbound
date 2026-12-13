@@ -610,3 +610,86 @@ test('accessories preview, undo, persist and restore without rewriting training'
     expect(restored.data.workouts).toEqual(original.data.workouts);
   }
 });
+
+test('returning athletes keep their controls in place across Train filters and pages', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await create(page);
+  await save(page);
+  const tap = (name: string) => button(page, name).click();
+  await tap('Done');
+  const fit = async () => {
+    const result = await page
+      .locator('.rb-page')
+      .evaluate((el) => [el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth, el.scrollTop]);
+    expect(result).toEqual([0, 0, 0]);
+  };
+  for (const [width, height] of [
+    [393, 724],
+    [412, 750],
+    [360, 601],
+    [360, 560],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await fit();
+    await tap('Train');
+    // Measure the row, independent of a button's press transform and fractional container sizing.
+    const anchor = () => page.locator('.rb-picker .rb-tabs').evaluate((el) => el.getBoundingClientRect().top);
+    const y = await anchor();
+    for (const name of ['More ›', 'Recent', 'Favourites', 'Sports', 'All']) {
+      await tap(name);
+      expect(Math.abs((await anchor()) - y)).toBeLessThan(0.5);
+      await fit();
+    }
+    await tap('Home');
+  }
+  await tap('Train');
+  await tap('Favourites');
+  await tap('Pin Basketball');
+  await tap('Pin Strength');
+  await tap('Done');
+  await tap('Basketball');
+  await expect(button(page, 'Favourite')).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await tap('Train');
+  await tap('Favourites');
+  await expect(button(page, 'Strength')).toBeVisible();
+});
+
+test('a rest day can unlock a lake friend without a workout, and backups preserve it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await create(page);
+  const tap = (name: string) => button(page, name).click();
+  const gift = page.getByRole('button', { name: /Free gift/ });
+  const lake = page.locator('.lake-link');
+  await gift.click();
+  await tap('Invite Ember home');
+  await expect(lake).toContainText('1/7');
+  await page.reload();
+  await expect(gift).toHaveCount(0);
+  await expect(page.locator('.rb-hit .lake-art')).toBeVisible();
+  await tap('Settings');
+  await tap('Backup & restore');
+  const dl = page.waitForEvent('download');
+  await tap('Download backup');
+  const file = await (await dl).path();
+  const { save: snap } = JSON.parse(await readFile(file, 'utf8'));
+  expect(snap.workouts).toEqual([]);
+  expect(snap.hero.lake).toMatchObject({ count: 1, active: 0 });
+  await page.clock.setFixedTime(Date.now() + 10 * 86400000);
+  await page.reload();
+  await gift.click();
+  await tap('Invite Pip home');
+  await expect(lake).toContainText('2/7');
+  await lake.click();
+  await tap('Go solo');
+  await expect(page.locator('.rb-hit .lake-art')).toHaveCount(0);
+  await tap('Settings');
+  await tap('Backup & restore');
+  await page.getByLabel('Backup file').setInputFiles(file);
+  await tap('Replace my history');
+  await expect(page.locator('.rb-hit .lake-art')).toBeVisible();
+  await expect(page.getByText('0 ACTIVE DAYS')).toBeVisible();
+  await gift.click();
+  await expect(button(page, 'Invite Pip home')).toBeVisible();
+});

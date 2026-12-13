@@ -1,3 +1,5 @@
+import { Canopy } from './Canopy';
+import { LakeArt } from './LakeArt';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { HeroAppearance, Morphology } from '../../core/types';
 import { landscape, paintTools } from '../../render/athlete/landscape';
@@ -473,6 +475,7 @@ function Meter({ round, motion, fire }: { round: Round; motion: boolean; fire: (
   );
 }
 export function Camp({
+  friend,
   look,
   morph,
   motion,
@@ -488,6 +491,7 @@ export function Camp({
   souvenirs: number;
   last?: Sport;
   onFlag: () => void;
+  friend?: number | null;
   onRest: () => void;
   best: number;
   saveBest: (value: number) => void;
@@ -526,7 +530,10 @@ export function Camp({
   ];
   const position = useCallback((x: number) => {
     xNow.current = x;
-    if (hit.current) hit.current.style.left = (120 + x) / 2.4 + '%';
+    if (hit.current) {
+      hit.current.style.left = (120 + x) / 2.4 + '%';
+      hit.current.dataset.edge = x > 53 ? 'right' : 'left';
+    }
   }, []);
   const finish = useCallback(() => {
     const x = xNow.current;
@@ -599,107 +606,113 @@ export function Camp({
           ? 'In! +2'
           : 'Off the rim';
   return (
-    <div className="rb-camp" data-night={night} data-acting={spot >= 0 && !isAmbient}>
-      <Stage
-        kind="camp"
-        route={route}
-        track={position}
-        move={route.move}
-        flags={flags}
-        souvenirs={souvenirs}
-        equipment={moves[sport]}
-        night={night}
-        look={look}
-        morph={morph}
-        motion={motion}
-        onEnd={finish}
-        onBeat={sound}
-      />
-      {!round && (
-        <>
-          <div
-            className="rb-ground"
-            aria-hidden="true"
-            onClick={(e) => {
-              guide(false);
-              const box = e.currentTarget.getBoundingClientRect();
-              const to = Math.max(
-                -75,
-                Math.min(54, Math.round(((e.clientX - box.left) * 240) / box.width - 120))
-              );
-              choose(10);
-              auto(false);
-              send({ from: xNow.current, to, move: 'walk', hold: true });
-            }}
-          />
-          {spots.map(([name, x, y], i) => (
-            <button
-              key={name}
-              ref={i === 0 ? hit : undefined}
-              className="rb-hit"
-              aria-label={name}
-              data-active={spot === i}
-              data-sfx="none"
-              style={{ left: x / 2.4 + '%', top: y / 1.7 + '%' }}
-              onClick={() => interact(i)}
-              onKeyDown={(e) => {
-                if (!i && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
-                  e.preventDefault();
-                  choose(10);
-                  auto(false);
-                  send({
-                    from: xNow.current,
-                    to: e.key === 'ArrowLeft' ? -52 : 48,
-                    move: 'walk',
-                    hold: true,
-                  });
-                }
+    <>
+      {' '}
+      <Canopy night={night} />{' '}
+      <div className="rb-camp" data-night={night} data-acting={spot >= 0 && !isAmbient}>
+        <Stage
+          kind="camp"
+          route={route}
+          track={position}
+          move={route.move}
+          flags={flags}
+          souvenirs={souvenirs}
+          equipment={moves[sport]}
+          night={night}
+          look={look}
+          morph={morph}
+          motion={motion}
+          onEnd={finish}
+          onBeat={sound}
+        />
+        {!round && (
+          <>
+            <div
+              className="rb-ground"
+              aria-hidden="true"
+              onClick={(e) => {
+                guide(false);
+                const box = e.currentTarget.getBoundingClientRect();
+                const to = Math.max(
+                  -75,
+                  Math.min(54, Math.round(((e.clientX - box.left) * 240) / box.width - 120))
+                );
+                choose(10);
+                auto(false);
+                send({ from: xNow.current, to, move: 'walk', hold: true });
               }}
             />
-          ))}
-          {spot === 6 && (
-            <button className="rb-trophies" onClick={onFlag}>
-              View keepsakes ›
+            {spots.map(([name, x, y], i) => (
+              <button
+                key={name}
+                ref={i === 0 ? hit : undefined}
+                className="rb-hit"
+                aria-label={name}
+                data-active={spot === i}
+                data-sfx="none"
+                style={{ left: x / 2.4 + '%', top: y / 1.7 + '%' }}
+                onClick={() => interact(i)}
+                onKeyDown={(e) => {
+                  if (!i && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                    e.preventDefault();
+                    choose(10);
+                    auto(false);
+                    send({
+                      from: xNow.current,
+                      to: e.key === 'ArrowLeft' ? -52 : 48,
+                      move: 'walk',
+                      hold: true,
+                    });
+                  }
+                }}
+              >
+                {i === 0 && friend != null && spot !== 1 && <LakeArt id={friend} />}
+              </button>
+            ))}
+            {spot === 6 && (
+              <button className="rb-trophies" onClick={onFlag}>
+                View keepsakes ›
+              </button>
+            )}
+          </>
+        )}
+        <span role="status">
+          {round
+            ? complete
+              ? 'Final ' + round.total + '/9 · Best ' + Math.max(best, round.total)
+              : round.aiming
+                ? (result || (motion ? 'Shoot on gold' : 'Slide to 50')) + ' · ' + (round.tries + 1) + '/3'
+                : round.tries
+                  ? 'Shot ' + round.tries + ' / 3'
+                  : 'Three shots · Aim for gold'
+            : spot === 10
+              ? 'On my way…'
+              : spot === 9
+                ? 'Loosening up'
+                : (spots[spot]?.[5] ?? (hint ? 'Tap to walk · Hoop to play' : ''))}
+        </span>
+        {round && (
+          <>
+            <button
+              aria-label="Exit hoops"
+              className="rb-exit"
+              onClick={() => {
+                game(undefined);
+                finish();
+              }}
+            >
+              ×
             </button>
-          )}
-        </>
-      )}
-      <span role="status">
-        {round
-          ? complete
-            ? 'Final ' + round.total + '/9 · Best ' + Math.max(best, round.total)
-            : round.aiming
-              ? (result || (motion ? 'Shoot on gold' : 'Slide to 50')) + ' · ' + (round.tries + 1) + '/3'
-              : round.tries
-                ? 'Shot ' + round.tries + ' / 3'
-                : 'Three shots · Aim for gold'
-          : spot === 10
-            ? 'On my way…'
-            : spot === 9
-              ? 'Loosening up'
-              : (spots[spot]?.[5] ?? (hint ? 'Tap to walk · Hoop to play' : ''))}
-      </span>
-      {round && (
-        <>
-          <button
-            aria-label="Exit hoops"
-            className="rb-exit"
-            onClick={() => {
-              game(undefined);
-              finish();
-            }}
-          >
-            ×
-          </button>
-          {complete ? (
-            <button className="rb-again" onClick={() => game({ tries: 0, total: 0, aiming: true })}>
-              Play again
-            </button>
-          ) : (
-            <Meter round={round} motion={motion} fire={fire} />
-          )}
-        </>
-      )}
-    </div>
+            {complete ? (
+              <button className="rb-again" onClick={() => game({ tries: 0, total: 0, aiming: true })}>
+                Play again
+              </button>
+            ) : (
+              <Meter round={round} motion={motion} fire={fire} />
+            )}
+          </>
+        )}
+      </div>
+    </>
   );
 }

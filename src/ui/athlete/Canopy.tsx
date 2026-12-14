@@ -1,14 +1,26 @@
 import { useEffect, useRef } from 'react';
+import { atmosphere } from '../../render/athlete/retreat';
+import type { Retreat } from '../../core/character/retreat';
 import { Rng } from '../../core/rng';
 import { paintTools } from '../../render/athlete/landscape';
 
 // Draw up from the horizon at the same pixel pitch as the 240-wide camp. The
 // canvas is purely decorative and redraws only when the available sky changes.
-export function Canopy({ night }: { night: boolean }) {
+export function Canopy({
+  night,
+  sky: theme,
+  motion = false,
+}: {
+  night: boolean;
+  motion?: boolean;
+  sky?: Retreat['Sky'];
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!;
+    let clock = 0;
     const observer = new ResizeObserver(([entry]) => {
+      window.clearInterval(clock);
       const { width, height } = entry.contentRect;
       if (!width || !height) return;
       const h = Math.min(480, Math.ceil((height * 240) / width));
@@ -63,9 +75,48 @@ export function Canopy({ night }: { night: boolean }) {
           }
         }
       }
+      if (theme) atmosphere(g, theme, 0, h, true);
+      if (theme && h >= 76) {
+        const cable = (x: number) => Math.round(h * 0.34 + Math.sin(x * 0.013) * 0.155 * h + 0.09 * x);
+        for (let x = 0; x < 240; x++) {
+          r('#10142b', x, cable(x), 1, 2);
+          r('#7a6687', x, cable(x));
+        }
+        const still = document.createElement('canvas');
+        still.width = 240;
+        still.height = h;
+        still.getContext('2d')!.drawImage(canvas, 0, 0);
+        let pos = 21;
+        function car() {
+          if (document.hidden) return;
+          g.drawImage(still, 0, 0);
+          const x = pos - 14,
+            y = cable(x);
+          r('#0c1322', x - 3, y, 7, 3);
+          r('#131632', x - 1, y + 2, 3, 6);
+          r('#172039', x - 10, y + 7, 21, 15);
+          r('#11152d', x - 8, y + 6, 17, 18);
+          r('#c54a4c', x - 9, y + 8, 19, 14);
+          r('#ff9960', x - 9, y + 8, 19, 2);
+          for (let i = -7; i < 9; i += 5) {
+            r('#432642', x + i, y + 11, 4, 7);
+            r('#ffda8c', x + i, y + 11, 4, 6);
+          }
+          r('#32283f', x - 2, y + 14, 3, 3);
+          r('#482541', x - 3, y + 16, 5, 2);
+          r('#ffb056', x - 7, y + 19, 15);
+          r('#fffed2', x + 8, y + 18, 2, 2);
+          pos = (pos + 1) % 270;
+        }
+        car();
+        if (motion) clock = window.setInterval(car, 160);
+      }
     });
     observer.observe(canvas);
-    return () => observer.disconnect();
-  }, [night]);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(clock);
+    };
+  }, [night, theme, motion]);
   return <canvas ref={ref} className="lake-canopy" aria-hidden width={240} height={1} />;
 }

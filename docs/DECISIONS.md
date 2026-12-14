@@ -232,3 +232,13 @@ training credit or records.
   A previous score without timings gets a ghost when matched or beaten.
   Three clears in a single run (including practice) permanently unlock
   Relay shoes in the backed-up locker. No workout or form credit is issued.
+
+### Athlete · Lakeside living
+- Store the five Hearth choices alongside saved looks. The fixed anchors keep
+  movement and object hit targets predictable. Previewing changes is local
+  until Save Hearth, and backups include the chosen furniture. The cabinet
+  reads the existing award shelf, so changing the display never edits awards.
+- Keep the three main destinations. Home separates a completed activity from
+  a live Gym session. Me groups Shop and Inventory beneath the athlete.
+- Shuttle Flight only saves a device best in timed play. Slow practice is
+  unranked. Neither mode nor ambient actions write training history.

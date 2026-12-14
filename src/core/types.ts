@@ -280,6 +280,7 @@ export type TrainingBottom = 'shorts' | 'leggings' | 'trousers';
 export const KIT_IDS=['founders','midnight','race','court'] as const;
 export type KitId = typeof KIT_IDS[number];
 export interface StyleLocker {
+  retreat?: import('./character/retreat').Retreat;
   owned: KitId[];
   relay?: true;
   looks?: (TrainingWear | null)[];

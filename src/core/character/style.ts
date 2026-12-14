@@ -1,3 +1,4 @@
+import { layout, type Retreat } from './retreat';
 import type { Hero, KitId, StyleLocker, TrainingWear } from '../types';
 import { defaultWear, sanitizeAppearance } from './appearance';
 
@@ -36,6 +37,7 @@ export const kitIds = Object.keys(catalogue) as KitId[];
 export const slots = ['jersey', 'shorts', 'trainers', 'extra'] as const;
 export type StyleSlot = (typeof slots)[number];
 export type StyleAction =
+  | { kind: 'decorate'; room: Retreat }
   | { kind: 'claim'; id: KitId }
   | { kind: 'round' }
   | { kind: 'relay' }
@@ -83,6 +85,10 @@ export function allowed(w: TrainingWear, locker?: StyleLocker) {
 }
 export function restyle(hero: Hero, action: StyleAction): Hero {
   const locker = hero.locker ?? { owned: [] as KitId[] };
+  if (action.kind === 'decorate') {
+    const retreat = layout(action.room);
+    return retreat ? { ...hero, locker: { ...locker, retreat } } : hero;
+  }
   if (action.kind === 'relay') return locker.relay ? hero : { ...hero, locker: { ...locker, relay: true } };
   if (action.kind === 'claim' || action.kind === 'round') {
     const id = action.kind === 'round' ? 'court' : action.id;
@@ -106,6 +112,11 @@ export function readLocker(value: unknown, hero: Hero, fix: (msg: string) => voi
       const owned = [...new Set(raw.owned.filter((k) => kitIds.includes(k)))];
       if (owned.length !== raw.owned.length) fix('Unknown or repeated outfit');
       hero.locker = { owned };
+      if (raw.retreat !== undefined) {
+        const room = layout(raw.retreat);
+        if(room) hero.locker.retreat = room;
+        else fix('Unknown furniture layout. Default camp shown.');
+      }
       if (raw.relay === true) hero.locker.relay = true;
     }
   }

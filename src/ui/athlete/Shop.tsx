@@ -42,7 +42,7 @@ export function Shop({
   hero,
   morph,
   motion,
-  fitting,
+  fitting, furnish,
   close,
   save,
   busy,
@@ -53,7 +53,7 @@ export function Shop({
   hero: Hero;
   morph: Morphology;
   motion: boolean;
-  fitting: Fitting;
+  fitting: Fitting; furnish?:()=>void;
   close: () => void;
   save: (action: StyleAction, success: () => void) => void;
   busy: boolean;
@@ -140,7 +140,7 @@ export function Shop({
       <div className="kit-shell">
         <div className="kit-title">
           <strong>Shop</strong>
-          <span>Free · Season Zero</span>
+          {furnish&&!game?<button disabled={busy} onClick={furnish}>Furniture · Free</button>:<span>Free · Season Zero</span>}
           <button disabled={busy} onClick={close}>
             Close
           </button>

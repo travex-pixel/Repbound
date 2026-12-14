@@ -108,7 +108,7 @@ interface Props {
   history: ReturnType<typeof timeline>;
   hero: Hero;
 }
-export function Mirror({ statsFirst, story, awards, ...props }: Props & { awards: () => void; statsFirst: boolean; story: () => void }) {
+export function Mirror({ tools, statsFirst, story, awards, ...props }: Props & { tools?:React.ReactNode;awards: () => void; statsFirst: boolean; story: () => void }) {
   const [page, select] = useState(statsFirst ? 'Stats' : 'Athlete');
   const progress = page !== 'Athlete';
   return (
@@ -132,7 +132,7 @@ export function Mirror({ statsFirst, story, awards, ...props }: Props & { awards
         </div>
       )}
       {page === 'Athlete' ? (
-        <Body {...props} awards={awards} records={() => select('Records')} />
+        <><Body {...props} awards={awards} records={() => select('Records')} />{tools}</>
       ) : page === 'Records' ? (
         <Records {...props} />
       ) : page === 'Stats' ? (

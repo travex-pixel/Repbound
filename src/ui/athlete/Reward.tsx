@@ -29,6 +29,7 @@ export function Reward({
   routine,
   session,
   regions,
+  rates,
   credit,
   flag,
   days,
@@ -46,6 +47,7 @@ export function Reward({
   routine: (done: () => void) => void;
   session: Workout;
   regions?: RegionCredit;
+  rates: Record<Target,number>;
   credit?: WorkoutReward;
   flag: boolean;
   days: number;
@@ -236,12 +238,11 @@ export function Reward({
       <dialog ref={details} aria-label="Training impact" className="growth-sheet">
         <h2>Training impact</h2>
         <p>
-          Your athlete’s share of this workout by region, after recovery limits. Tap a region to see its
-          history.
+          Workout shares reflect credited training. Form shows how much development is visible today. Tap a region to compare.
         </p>
         {applied.map(({ region, share }) => (
           <button key={region} onClick={() => progress(region)}>
-            {labels[region]} <b>{share < 0.01 ? '<1' : Math.round(share * 100)}% ›</b>
+            {labels[region]} · {Math.round(rates[region])}% form <b>{share < 0.01 ? '<1' : Math.round(share * 100)}% ›</b>
           </button>
         ))}
         <button className="rb-main" onClick={() => details.current?.close()}>

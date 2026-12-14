@@ -7,7 +7,8 @@ import { portrait } from '../../render/athlete/portrait';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { Skylight } from './Skylight';
 import { Insignia } from './Insignia';
-import { muscleMorphOf } from '../../core/character/physique';
+import { dateOfForm } from '../../core/character/form';
+import { FormGuide } from './FormGuide';
 import { parent } from '../../core/workouts/muscles';
 import { getExercise } from '../../core/workouts/catalog';
 import type { Hero } from '../../core/types';
@@ -41,7 +42,12 @@ export function Body({
 }) {
   const [flex, pose] = useState(false);
 
-  const [start, compare] = useState(false);
+  const [view, compare] = useState<'Start' | 'Today' | 'Peak'>('Today');
+  const [guide, explain] = useState(false);
+  const start = view === 'Start';
+  const peak = view === 'Peak';
+  const peakDay = dateOfForm(history.form.peak);
+  const point = peak ? history.form.peak : history.form.current;
   const [key, pick] = useState<Target>(
     () => initial ?? (history.latest && impact(history.regions.get(history.latest.id))[0]?.region) ?? 'chest'
   );
@@ -50,8 +56,8 @@ export function Body({
   );
   const [lit, light] = useState(!!initial);
   const baseline = useMemo(() => computeProgress([]).morphology, []);
-  const size =
-    { ...muscleMorphOf(history.now.morphology).size, ...history.now.morphology.muscles?.detail }[key] ?? 0;
+  const size = point.size[key];
+  const rate = Math.round(point.rate[key]);
   const log = useMemo(
     () =>
       history.rows.filter((w) =>
@@ -59,7 +65,8 @@ export function Body({
       ),
     [history, key]
   );
-  const last = log.at(-1);
+  const viewed = peak ? log.filter(w => w.performedAt.slice(0,10) <= peakDay) : log;
+  const last = viewed.at(-1);
   function inspect(k: Target) {
     pick(k);
     light(true);
@@ -68,18 +75,23 @@ export function Body({
   }
   return (
     <div className="rb-stack rb-body">
+      <div className="rb-choice form-tabs" role="group" aria-label="Athlete form">
+        {(['Start', 'Today', 'Peak'] as const).map(x => (
+          <button key={x} aria-pressed={x===view} onClick={()=>compare(x)}>{x}</button>
+        ))}
+      </div>
       <div className="rb-inspect">
         <Skylight />
         <div className="studio-title">
           <small>
-            {start ? 'START' : rear ? 'REAR' : 'FRONT'} / {flex ? 'FLEX' : 'RELAXED'}
+            {start ? 'START' : peak ? 'PEAK' : 'CURRENT'} / {flex ? 'FLEX' : 'RELAXED'}
           </small>
           <b>{hero.name}</b>
         </div>
         <MapView
           animate
           look={hero.appearance}
-          morph={start ? baseline : history.now.morphology}
+          morph={start ? baseline : peak ? history.peak : history.current}
           focus={lit ? [key] : []}
           rear={rear}
           flex={flex}
@@ -115,9 +127,6 @@ export function Body({
           <button aria-pressed={flex} onClick={() => pose(!flex)}>
             Flex
           </button>
-          <button aria-pressed={start} onClick={() => compare(!start)}>
-            {start ? 'Today' : 'Start'}
-          </button>
           <button aria-pressed={lit} onClick={() => light(!lit)}>
             Highlight
           </button>
@@ -129,20 +138,20 @@ export function Body({
         </button>
         <div>
           {labels[key]} ·{' '}
-          {start ? 'Before training' : log.length + (log.length === 1 ? ' session' : ' sessions')}
+          {start ? 'Before training' : viewed.length + (viewed.length === 1 ? ' session' : ' sessions')}
           <Meter value={start ? 0 : size} />
         </div>
         <button aria-label="Next region" onClick={() => inspect(cycle(key, 1))}>
           ›
         </button>
       </div>
-      <p className="rb-caption" role="status">
-        {start
-          ? 'Same outfit · Starting build'
-          : last
-            ? sportOf(last) + ' · ' + dayLabel(last.performedAt)
-            : 'Tap your athlete to inspect a region'}
-      </p>
+      <button className="form-detail" aria-label="Compare form" onClick={()=>explain(true)}>
+        <span>{start ? 'Same outfit · Starting build' : peak
+          ? history.form.peak.total ? 'Peak · ' + dayLabel(peakDay) : 'Your first peak starts with training'
+          : last ? rate + '% form · ' + dayLabel(last.performedAt) : 'How form works'}</span>
+        <b>Compare ›</b>
+      </button>
+      {guide && <FormGuide history={history} hero={hero} region={key} rear={rear} flex={flex} close={()=>explain(false)} />}
     </div>
   );
 }
@@ -178,7 +187,18 @@ export function Records({ history, hero }: { history: History; hero: Hero }) {
         });
       }
     }
-    return Array.from(marks.values()).sort((a, b) => b.date.localeCompare(a.date));
+    return Array.from(marks, ([id, best]) => {
+      const samples: number[] = [];
+      for (const w of history.rows) {
+        if (best.unit === 'km') {
+          if (sportOf(w) === id && w.distanceKm) samples.push(w.distanceKm);
+        } else {
+          const loads = w.exercises?.filter(s => s.exerciseId === id).map(s => s.loadKg ?? 0);
+          if (loads?.length) samples.push(Math.max(...loads));
+        }
+      }
+      return { ...best, sessions: samples.length, first: samples[0], latest: samples.at(-1) };
+    }).sort((a, b) => b.date.localeCompare(a.date));
   }, [history]);
   const mark = entries[index % entries.length];
   return (
@@ -187,7 +207,7 @@ export function Records({ history, hero }: { history: History; hero: Hero }) {
         <Picture
           studio
           look={hero.appearance}
-          morph={history.now.morphology}
+          morph={history.current}
           motion
           action={mark ? 'proud' : 'wave'}
           label="Your athlete in the record room"
@@ -227,16 +247,28 @@ export function Records({ history, hero }: { history: History; hero: Hero }) {
         </div>
       ) : null}
       <div className="rb-impact">
-        <small>In your journal</small>
-        <h3>
-          {history.rows.length} {history.rows.length === 1 ? 'session' : 'sessions'} ·{' '}
-          {Math.round(history.now.totals.minutes)} min
-        </h3>
-        <p>
-          {mark
-            ? 'Heaviest recorded lifts and longest distances by activity.'
-            : 'Start a gym workout for weights or add a distance to your run.'}
-        </p>
+        {mark && mark.sessions > 1 ? (
+          <>
+            <small>{mark.unit === 'km' ? 'Distance per session' : 'Heaviest set per session'}</small>
+            <div className="form-record">
+              {['First','Latest','Best'].map((name,i) => (
+                <div key={name}>{name}<b>{[mark.first,mark.latest,mark.value][i]} {mark.unit}</b></div>
+              ))}
+            </div>
+            <p>Recorded results stay the same when form changes.</p>
+          </>
+        ) : mark ? (
+          <>
+            <small>Starting mark</small>
+            <p>Your first result is saved. Log this activity again to compare your first, latest and best results.</p>
+          </>
+        ) : (
+          <>
+            <small>In your journal</small>
+            <h3>{history.rows.length} sessions · {Math.round(history.now.totals.minutes)} min</h3>
+            <p>Start a gym workout for weights or add a distance to your run.</p>
+          </>
+        )}
       </div>
     </div>
   );
@@ -325,7 +357,7 @@ function Postcard({
     g.translate(-36, 0);
     landscape(g, 0, true);
     g.translate(80, 44);
-    portrait(g, look, history.now.morphology, move, move === 'shoot' ? 10 : 14);
+    portrait(g, look, history.current, move, move === 'shoot' ? 10 : 14);
     g.restore();
   }, [history, look, workout]);
   return <canvas ref={ref} width="168" height="164" aria-hidden="true" />;
@@ -363,7 +395,7 @@ export function Journey({
   const sessions = week.reduce((s, d) => s + d.n, 0);
   const weekStart = week[0].date;
   const prior = useMemo(
-    () => (recap ? computeProgress(rows.filter((w) => w.performedAt.slice(0, 10) < weekStart)) : null),
+    () => (recap ? timeline(rows.filter((w) => w.performedAt.slice(0, 10) < weekStart),new Date(Date.parse(weekStart)-86400000).toISOString()).current : null),
     [recap, rows, weekStart]
   );
   if (prior) {
@@ -391,12 +423,12 @@ export function Journey({
           {best === 1 ? '' : 'S'}
         </small>
         <div className="rb-weekart">
-          {[prior, now].map((s, i) => (
+          {[prior, history.current].map((s, i) => (
             <div key={i}>
               <Picture
                 studio
                 look={look}
-                morph={s.morphology}
+                morph={s}
                 label={i ? 'Today' : 'Before this week'}
                 motion={false}
               />

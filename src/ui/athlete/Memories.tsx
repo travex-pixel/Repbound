@@ -1,6 +1,6 @@
 import { useMemo, useState, useCallback } from 'react';
 import type { HeroAppearance } from '../../core/types';
-import { computeProgress } from '../../core/progression';
+import { timeline } from './model';
 import { dayLabel, type History, type highlights } from './memories';
 import { impact, sportOf } from './model';
 import { Stage } from './Stage';
@@ -36,7 +36,7 @@ export function Memories({
   const pos = Math.min(position, reel.length - 1);
   const { workout: w, index, titles } = reel[pos];
   const morph = useMemo(
-    () => computeProgress(history.rows.slice(0, fixed ? 0 : index + 1)).morphology,
+    () => timeline(history.rows.slice(0, fixed ? 0 : index + 1)).current,
     [history, fixed, index]
   );
   const montage = useMemo(() => montageOf(w), [w]);

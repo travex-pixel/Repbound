@@ -41,6 +41,7 @@ import './reel.css';
 import './touch.css';
 import './heartbeat.css';
 import './awards.css';
+import './form.css';
 import { Awards } from './Awards';
 import { Shop, ShopButton, type Fitting } from './Shop';
 import { dayLabel } from './memories';
@@ -182,7 +183,20 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const game = useSyncExternalStore(store.subscribe, store.getState);
   const { save, readOnly } = game;
   const current = save?.hero;
-  const history = useMemo(() => timeline(save?.workouts ?? []), [save?.workouts]);
+  const [, refreshDate] = useState('');
+  const calendarDay = rt.clock().slice(0, 10);
+  useEffect(() => {
+    const refresh = () => { if (!document.hidden) refreshDate(rt.clock().slice(0,10)); };
+    const timer = window.setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, [rt]);
+  const history = useMemo(() => timeline(save?.workouts ?? [], calendarDay), [save?.workouts, calendarDay]);
   const { rows, now, latest } = history;
   const reel = useMemo(() => highlights(history), [history]);
   const feature = reel[0];
@@ -200,10 +214,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [reaction, setReaction] = useState<Workout>();
   const [flag, setFlag] = useState(false);
   const [fixedBuild, freeze] = useState(() => storage.getItem('repbound:athlete:fixed') === 'yes');
-  const appearanceMorph = useMemo(
-    () => (fixedBuild ? timeline([]).now.morphology : now.morphology),
-    [fixedBuild, now]
-  );
+  const startingBuild = useMemo(() => timeline([]).now.morphology, []);
+  const appearanceMorph = fixedBuild ? startingBuild : history.current;
   const [cadence, setCadence] = useState(() => Number(storage.getItem('repbound:athlete:cadence')) || 0);
   const souvenirs = useMemo(
     () =>
@@ -947,6 +959,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 motion={motion}
                 session={reaction}
                 regions={history.regions.get(reaction.id)}
+                rates={history.form.current.rate}
                 routine={(done) =>
                   run(() => store.saveRoutine(reaction.id, reaction.title || 'Gym workout'), done)
                 }
@@ -1249,7 +1262,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                               )
                             }
                           />
-                          Keep my starting build outside progress views
+                          Hide build changes outside Me. Form still updates.
                         </label>
                         <div role="group" aria-label="Reduced motion">
                           <p>Reduced motion</p>

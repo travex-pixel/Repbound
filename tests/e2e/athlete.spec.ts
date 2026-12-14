@@ -1027,3 +1027,41 @@ test('medals and personal trophies fit the phone, survive backup and never log a
   await tap('Club final · Trophy');
   await expect(button(page,'Change photo')).toBeVisible();
 });
+
+test('regional form follows the date, keeps one peak and recovers after repeat', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const advance = async (day: number) => {
+    await page.clock.setFixedTime(new Date(Date.UTC(2026, 0, 1 + day, 10)));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  };
+  const tap = async (...names: string[]) => {
+    for (const name of names) await button(page, name).click();
+  };
+  await advance(0);
+  await create(page);
+  await tap('Train', 'Strength', 'Chest & triceps', '45', 'Save workout', 'Done', 'Me');
+  const detail = button(page, 'Compare form');
+  await expect(detail).toContainText('100% form');
+  await advance(21);
+  await expect(detail).toContainText('72% form');
+  await advance(48);
+  await expect(detail).toContainText('30% form');
+  await tap('Peak');
+  await expect(detail).toContainText('1 Jan 2026');
+  await tap('Today', 'Compare form');
+  await expect(page.getByRole('dialog', { name: 'Your form' })).toContainText('Peak form · 1 Jan 2026');
+  await tap('Close');
+  for (const [width, height] of [[360, 560], [360, 640], [390, 844], [430, 932]]) {
+    await page.setViewportSize({ width, height });
+    await expect(detail).toBeInViewport({ ratio: 1 });
+    // Read both bounds in one layout pass after the visual viewport has resized.
+    await expect.poll(() => detail.evaluate((el, h) => {
+      const nav = document.querySelector('.rb nav')!.getBoundingClientRect();
+      return Math.abs(nav.bottom - h) < 1 && el.getBoundingClientRect().bottom <= nav.top;
+    }, height)).toBe(true);
+  }
+  await page.reload();
+  await page.getByRole('button', { name: /^Repeat.*45 min/ }).first().click();
+  await tap('Save workout', 'Done', 'Me');
+  await expect(detail).toContainText('45% form');
+});

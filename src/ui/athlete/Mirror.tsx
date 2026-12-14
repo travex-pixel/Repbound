@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Hero, Morphology, Target } from '../../core/types';
-import { computeProgress } from '../../core/progression';
 import type { GameRuntime } from '../../state/boot';
 import { landscape } from '../../render/athlete/landscape';
 import { portrait } from '../../render/athlete/portrait';
 import { Body, Scores, Records } from './Progress';
 import { download, Picture } from './Picture';
-import { record, type timeline } from './model';
+import { record, timeline } from './model';
 
 const poses = ['proud', 'wave', 'idle', 'smile'] as const;
 const backgrounds = ['Lake', 'Stadium'] as const;
@@ -156,13 +155,14 @@ function Timeline({ rt, history, hero }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState('');
   const ref = useRef<HTMLCanvasElement>(null);
-  const before = useMemo(() => computeProgress(history.rows.slice(0, step)).morphology, [history, step]);
-  const cutoff = Date.parse(rt.clock()) - 30 * 86400000;
-  const prior = history.rows.filter((r) => Date.parse(r.performedAt) <= cutoff).length;
+  const [monthAgo, setMonthAgo] = useState(false);
+  const pastDate = new Date((history.form.current.day - 30) * 86400000).toISOString().slice(0,10);
+  const before = useMemo(() => timeline(history.rows.slice(0, step),monthAgo ? pastDate : undefined).current, [history, step, pastDate, monthAgo]);
+  const prior = history.rows.filter((r) => r.performedAt.slice(0,10) <= pastDate).length;
   const months = history.rows.map((w) => w.performedAt.slice(0, 7));
   const nextMonth = months.findIndex((m, i) => i >= step && i < months.length - 1 && months[i + 1] !== m);
-  const title = step ? 'SESSION ' + step : 'START';
-  const today = history.now.morphology;
+  const title = monthAgo ? '30 DAYS AGO' : step ? 'SESSION ' + step : 'START';
+  const today = history.current;
   useEffect(() => {
     if (!show || !ref.current) return;
     let active = true;
@@ -246,21 +246,21 @@ function Timeline({ rt, history, hero }: Props) {
               ))}
             </div>
           )}
-          {history.moments.length > 1 && (
+          {(history.moments.length > 1 || prior > 0) && (
             <div>
               <p>
-                {step
+                {monthAgo ? pastDate : step
                   ? 'Session ' + step + ' · ' + history.rows[step - 1].performedAt.slice(0, 10)
                   : 'Before my first workout'}
               </p>
               <div className="rb-choice">
-                {prior > 0 && prior < history.rows.length && (
-                  <button aria-pressed={step === prior} onClick={() => setStep(prior)}>
+                {prior > 0 && (
+                  <button aria-pressed={monthAgo} onClick={() => { setStep(prior); setMonthAgo(true); }}>
                     30 days ago
                   </button>
                 )}
                 {(nextMonth >= 0 || step > 0) && (
-                  <button onClick={() => setStep(nextMonth + 1)}>
+                  <button onClick={() => { setStep(nextMonth + 1); setMonthAgo(false); }}>
                     {nextMonth >= 0 ? 'End of ' + months[nextMonth] : 'Reset comparison'}
                   </button>
                 )}
@@ -269,10 +269,10 @@ function Timeline({ rt, history, hero }: Props) {
                 type="range"
                 aria-label="Earlier session"
                 min={0}
-                max={history.rows.length - 1}
+                max={prior === history.rows.length ? prior : history.rows.length - 1}
                 step={1}
                 value={step}
-                onChange={(e) => setStep(Number(e.target.value))}
+                onChange={(e) => { setStep(Number(e.target.value)); setMonthAgo(false); }}
               />
             </div>
           )}

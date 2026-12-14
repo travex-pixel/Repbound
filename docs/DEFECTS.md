@@ -105,3 +105,6 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 - The 2026 medal catalogue squeezed nine rows into the dialog height on mobile.
   Use content-sized tracks with internal scrolling. The Athlete browser test
   checks tile clipping and shelf recovery from a backup.
+- A comparison based only on the last session missed days off before the
+  30-day checkpoint. Evaluate the actual date. Reserve space for Compare
+  above mobile navigation and test at four viewport sizes.

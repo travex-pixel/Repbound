@@ -1,5 +1,6 @@
 // Player appearance: defaults, option counts and repair. Pure; shared by the save sanitiser,
 // the UI pickers and (bundled) the server functions that accept a friend's hero card.
+import {KIT_IDS, type KitId} from '../types';
 import type { BodyFrame, HeroAppearance, TrainingBottom, TrainingTop, TrainingWear } from '../types';
 
 export const BODY_FRAMES: readonly BodyFrame[] = ['male', 'female'];
@@ -93,6 +94,11 @@ export function sanitizeAppearance(raw: unknown, fix: (msg: string) => void = ()
     const color = isNum(w.color) && w.color >= 0 && w.color < 1e6 ? Math.floor(w.color) : 0;
     if (top !== w.top || bottom !== w.bottom || color !== w.color) fix(`${path}.wear invalid: repaired`);
     out.wear = { top, bottom, color };
+    for (const k of ['jersey','shorts','trainers'] as const){
+      const id=w[k] as KitId;
+      if(KIT_IDS.includes(id))out.wear[k]=id;
+      else if(id!==undefined)fix('Unknown clothing design');
+    }
     for (const key of ['shades', 'headset', 'watch', 'sleeves', 'belt', 'socks', 'stud', 'jacket'] as const) {
       if (typeof w[key] === 'boolean') out.wear[key] = w[key];
       else if (w[key] !== undefined) fix(`${path}.wear.${key} invalid: reset`);

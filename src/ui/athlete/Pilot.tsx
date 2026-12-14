@@ -1,4 +1,6 @@
 'use client';
+import { appearanceOf } from '../../core/character/appearance';
+import { fullKit } from '../../core/character/style';
 import { Visitors } from './Visitors';
 import { Insignia } from './Insignia';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -8,6 +10,7 @@ import { SAVE_PREFIX, BACKUP_PREFIX } from '../../core/save/store';
 import { registerItems } from '../../core/items/inventory';
 import { loadRegistry } from '../../assets/registry';
 import { RULES } from '../../core/progression';
+import { themes } from '../../audio/themes';
 import { sfx } from '../../audio/sfx';
 import { installTapSounds, play } from '../hooks';
 import { BootScreen } from '../BootScreen';
@@ -36,6 +39,8 @@ import { labels } from './Regions';
 import './pilot.css';
 import './reel.css';
 import './touch.css';
+import './heartbeat.css';
+import { Shop, ShopButton, type Fitting } from './Shop';
 import { dayLabel } from './memories';
 
 const titles = {
@@ -87,15 +92,18 @@ async function open() {
 // A separate, explicitly labelled example. No store or player input.
 function Introduction({ motion }: { motion: boolean }) {
   const [route, show] = useState<Route>();
+  const [female, swap] = useState(false);
+  const example = female ? partner : sample;
   const morph = useMemo(() => illustration(route), [route]);
   return (
     <div className="rb-example">
       <Picture
         motion={motion}
         label="Athletes at a lakeside camp"
-        companion={partner}
-        look={sample}
-        morph={morph}
+        companion={route ? example : partner}
+        companionMorph={route ? morph : undefined}
+        look={route ? example : sample}
+        morph={illustration()}
       />
       <div className="demo-switch">
         <button
@@ -112,9 +120,14 @@ function Introduction({ motion }: { motion: boolean }) {
         ))}
       </div>
       {route && (
-        <span className="demo-note" role="status">
-          Demo · 100 {route.toLowerCase()} sessions
-        </span>
+        <>
+          <span className="demo-note" role="status">
+            Demo · Start → 100 {route.toLowerCase()} sessions
+          </span>
+          <button className="switch-athlete" aria-label="Switch athlete" onClick={() => swap(!female)}>
+            ⇄
+          </button>
+        </>
       )}
     </div>
   );
@@ -153,6 +166,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [screen, setScreen] = useState<Screen>(() =>
     !storage.getItem(consentKey) ? 'intro' : save ? 'home' : 'look'
   );
+  const [fitting, openShop] = useState<Fitting>();
   const [memory, setMemory] = useState(0);
   const [statsFirst, openStats] = useState(false);
   const [selected, select] = useState<Workout>();
@@ -195,12 +209,17 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [goal, goalSet] = useState(() => Number(storage.getItem(goalKey)) || 0);
   const target = useMemo(() => aspiration(goal, rows, now), [goal, rows, now]);
   const musicKey = 'repbound:athlete:music';
+  const tuneKey = 'repbound:athlete:tune';
+  const [theme, chooseTheme] = useState(
+    () => themes.find((t) => t === storage.getItem(tuneKey)) ?? themes[0]
+  );
   const [music, volume] = useState(() =>
     Number(storage.getItem(musicKey) ?? (settings?.sound === false ? 0 : 0.16))
   );
   useEffect(() => {
+    sfx.selectTheme(theme);
     sfx.setMusic(music);
-  }, [music]);
+  }, [music, theme]);
   useEffect(() => {
     const visibility = () => {
       if (document.hidden) sfx.suspend();
@@ -260,6 +279,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     setError('');
     setMessage('');
 
+    openShop(undefined);
     setScreen(next);
   }
   const home = () => go(save ? 'home' : 'look');
@@ -419,9 +439,55 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       <Insignia name="Gear" />
     </button>
   );
+  const hoops = {
+    best,
+    saveBest: (value: number) => {
+      if (!readOnly) {
+        setBest(value);
+        storage.setItem('repbound:athlete:hoops', String(value));
+      }
+    },
+    onStart: () => record(rt, 'court_started'),
+    owned: !!current?.locker?.owned.includes('court'),
+    onRound: () => {
+      if (!readOnly && !current?.locker?.owned.includes('court'))
+        void run(
+          () => store.style({ kind: 'round' }),
+          () => {
+            record(rt, 'claim_court');
+            play('item_unlock');
+          }
+        );
+    },
+  };
   const detail = ['edit', 'backup', 'look'].includes(screen);
   return (
     <main className="rb" data-motion={motion ? 'on' : 'off'} data-screen={screen}>
+      {fitting && current && !readOnly && !failed && !error && (
+        <Shop
+          fitting={fitting}
+          hero={current}
+          busy={busy}
+          morph={appearanceMorph}
+          motion={motion}
+          save={(action, success) => void run(() => store.style(action), success)}
+          diary={(e) => record(rt, e)}
+          close={() => openShop(undefined)}
+          challenge={
+            <Camp
+              {...hoops}
+              challenge
+              flags={flags}
+              souvenirs={souvenirs}
+              look={fitting.draft ?? look}
+              morph={appearanceMorph}
+              motion={motion}
+              onFlag={() => {}}
+              onRest={() => {}}
+            />
+          }
+        />
+      )}
       <div className="rb-shell">
         <header>
           {overview ? (
@@ -441,6 +507,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
           )}
           {screen === 'mirror' ? (
             <div className="head-tools">
+              {!readOnly && <ShopButton open={() => openShop({})} />}
               {!readOnly && (
                 <button className="change-look" onClick={() => go('look')}>
                   <Insignia name="Shirt" />
@@ -532,14 +599,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 <Introduction motion={motion} />
                 <div className="rb-stack rb-intro">
                   <h1 ref={heading} tabIndex={-1}>
-                    Your training.
-                    <br />
-                    <em>Your athlete.</em>
+                    Grow through <em>sweat.</em>
                   </h1>
                   <p>
                     {save
                       ? 'This opens your Classic player. Both modes share your look, settings and training journal.'
-                      : 'Try a training style above. Your own story starts with your first real workout.'}
+                      : 'Real workouts shape your athlete. Try Upper or Legs to see where they grow.'}
                   </p>
                   <label className="rb-check">
                     <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
@@ -613,13 +678,17 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     friend={current.lake?.active}
                     coat={current.lake?.coat}
                     lights={current.lake?.lights}
-                    best={best}
-                    saveBest={(value) => {
-                      if (!readOnly) {
-                        setBest(value);
-                        storage.setItem('repbound:athlete:hoops', String(value));
-                      }
-                    }}
+                    {...hoops}
+                    wearPrize={() =>
+                      run(
+                        () => store.style({ kind: 'wear', wear: fullKit(appearanceOf(look).wear, 'court') }),
+                        () => {
+                          record(rt, 'wear_court');
+                          play('equip');
+                          go('mirror');
+                        }
+                      )
+                    }
                     flags={flags}
                     souvenirs={souvenirs}
                     last={latest ? sportOf(latest) : undefined}
@@ -697,6 +766,11 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {screen === 'look' && !readOnly && (
               <Customise
+                shop={
+                  current
+                    ? (draft, apply) => <ShopButton open={() => openShop({ draft, apply })} />
+                    : undefined
+                }
                 hero={current}
                 morph={appearanceMorph}
                 motion={motion}
@@ -810,6 +884,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               ))}
             {screen === 'reward' && reaction && (
               <Reward
+                fixed={fixedBuild}
                 lake={current?.lake}
                 count={rows.length}
                 previous={
@@ -1026,6 +1101,25 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                       />
                     </div>
                     <details className="reel-settings">
+                      <summary>Soundtrack · {theme}</summary>
+                      <div className="rb-stack">
+                        {themes.map((t) => (
+                          <button
+                            key={t}
+                            aria-pressed={t === theme}
+                            onClick={() =>
+                              run(
+                                () => storage.setItem(tuneKey, t),
+                                () => chooseTheme(t)
+                              )
+                            }
+                          >
+                            {t}
+                          </button>
+                        ))}
+                      </div>
+                    </details>
+                    <details className="reel-settings">
                       <summary>Sound effects</summary>
                       <div className="rb-stack">
                         <label className="rb-check">
@@ -1139,8 +1233,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   <summary>Privacy &amp; pilot diary</summary>
                   <div className="rb-stack">
                     <p>
-                      Keep dates and actions like opening Me here. Nothing is sent. Turning this off erases
-                      the diary.
+                      Keep dates and actions including outfit previews, claims, equips and hoops here. Nothing
+                      is sent. Turning this off erases the diary.
                     </p>
                     <label className="rb-check">
                       <input

@@ -2,6 +2,7 @@
 // battles and settings meet. Framework-agnostic (React binds through ./react.ts). Every rule lives in
 // src/core; this file only sequences them and persists the result.
 
+import {restyle,type StyleAction} from '../core/character/style';
 import type {
   AbilityDef, BattleRecord, BattleResult, BattleSetup, CombatStats, DuelMode, EquipSlot, Hero, HeroLook,
   ItemDef, Loadout, ProgressState, SaveData, Settings, VitalityInfo, Workout,
@@ -360,6 +361,12 @@ export class GameStore {
     const seen = new Set(save.seenUnlocks);
     keys.forEach((k) => seen.add(k));
     this.commit({ ...save, seenUnlocks: [...seen] });
+  }
+  style(action:StyleAction) {
+    if (this.state.readOnly || this.state.isDemo) return;
+    const save = this.requireSave();
+    const hero = restyle(save.hero,action);
+    if (hero !== save.hero) this.commit({ ...save, hero });
   }
   visitLake(action: LakeAction) {
     if (this.state.readOnly || this.state.isDemo) return;

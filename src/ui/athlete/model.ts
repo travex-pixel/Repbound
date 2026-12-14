@@ -1,4 +1,4 @@
-import type { ActivityCategory, BodyRegion, Workout } from '../../core/types';
+import type { KitId, ActivityCategory, BodyRegion, Workout } from '../../core/types';
 import { computeProgress } from '../../core/progression';
 import { regionalShares } from '../../core/workouts/muscles';
 import type { GameRuntime } from '../../state/boot';
@@ -82,6 +82,8 @@ export const recoveryKey = 'repbound:before-athlete-restore';
 export const diaryKey = 'repbound:athlete-diary';
 export const consentKey = 'repbound:athlete-adult-v1';
 export type EventName =
+  | 'shop_open' | 'court_started' | 'wear_mix'
+  | `${'wear'|'claim'|'preview'}_${KitId}`
   | 'created'
   | 'logged'
   | 'view'

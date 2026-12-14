@@ -281,7 +281,7 @@ export function choreography(move: Move, frame: number, span: number, miss = fal
   } else if (move === 'shoot') {
     const dribble = t < 0.36 ? Math.abs(Math.sin((t / 0.36) * 2 * Math.PI)) : 0;
     const n = ramp(0.34, 0.54),
-      release = ramp(0.54, 0.92);
+      release = ramp(0.54, 0.86);
     const jump = Math.sin(Math.PI * ramp(0.37, 0.76)) * 10;
 
     pose.dy = 4 * dribble - jump;
@@ -301,9 +301,10 @@ export function choreography(move: Move, frame: number, span: number, miss = fal
     };
     pose.prop = (g) => {
       const [x, y] = pose.right![1];
-      const bx = release ? x + ((miss ? 44 : 71) - x) * release : x;
+      const bounce=ramp(.86,1);
+      const bx = release ? x + ((miss ? 55 : 71) - x) * release - (miss?24*bounce:0) : x;
       const by = release
-        ? y + (24 - y) * release - 122 * release * (1 - release) + ramp(0.92, 1) * 35
+        ? y + (24 - y) * release - 122 * release * (1 - release) + (miss?bounce*11-70*bounce*(1-bounce):bounce*35)
         : y + 11 + dribble * 19 - 16 * n;
       ball(g, bx, by);
       if (release > 0.88) paintTools(g).rect('#ff713e', 57, 23, 28, 3);

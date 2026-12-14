@@ -764,3 +764,56 @@ test('the book, wearable rewards and companion survive a backup without training
   await tap('Monthly book');
   await expect(dialog).toContainText('4/4');
 });
+
+test('outfits, saved looks and three real inputs survive restore without awarding training', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await create(page);
+  await save(page);
+  const tap = async (...names: string[]) => {
+    for (const name of names) await button(page, name).click();
+  };
+  async function backup() {
+    await tap('Settings', 'Backup & restore');
+    const dl = page.waitForEvent('download');
+    await tap('Download backup');
+    const file = await (await dl).path();
+    return { file, data: JSON.parse(await readFile(file, 'utf8')).save };
+  }
+  await tap('Done');
+  const original = await backup();
+  await page.reload();
+  await tap('Me', 'Shop');
+  const modal = page.getByRole('dialog');
+  await modal.getByRole('button', { name: /Midnight Free/ }).click();
+  await tap('Claim free', 'Wear outfit', 'Saved looks', '+ Save 1', 'Pieces', 'Headphones');
+  await expect(button(page, 'Headphones')).toHaveAttribute('aria-pressed', 'false');
+  await tap('Kits');
+  await modal.getByRole('button', { name: /Court Play/ }).click();
+  await tap('Play hoops');
+  await modal.getByLabel('Aim at 50').fill('50');
+  await tap('Shoot', 'Shoot');
+  await expect(button(page, 'Try on Court Legends')).toHaveCount(0);
+  await tap('Shoot');
+  await expect(modal.getByText('Court Legends unlocked!')).toBeVisible();
+  await tap('Try on Court Legends', 'Wear outfit', 'Close');
+  await page.reload();
+  const after = await backup();
+  expect(after.data.workouts).toEqual(original.data.workouts);
+  expect(after.data.hero.locker.owned).toEqual(['midnight', 'court']);
+  expect(after.data.hero.appearance.wear).toMatchObject({
+    jersey: 'court',
+    headwear: 'band',
+    headset: false,
+  });
+  expect(after.data.hero.locker.looks[0]).toMatchObject({ jersey: 'midnight', headset: true });
+  for (const snap of [original, after]) {
+    await page.getByLabel('Backup file').setInputFiles(snap.file);
+    await tap('Replace my history');
+    await page.reload();
+    const re = await backup();
+    expect(re.data.hero).toEqual(snap.data.hero);
+    expect(re.data.workouts).toEqual(original.data.workouts);
+  }
+});

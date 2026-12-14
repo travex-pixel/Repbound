@@ -62,6 +62,9 @@ export function updateLake(hero: Hero, now: string, action: LakeAction): Hero {
   }
   const wear = { ...(hero.appearance.wear ?? defaultWear(hero.appearance.frame ?? 'male')) };
   if (wear[piece] === month) delete wear[piece];
-  else wear[piece] = month;
+  else {
+    wear[piece] = month;
+    if(piece==='lakeKit')delete wear.jersey;
+  }
   return { ...hero, appearance: { ...hero.appearance, wear } };
 }

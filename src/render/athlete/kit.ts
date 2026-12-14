@@ -1,3 +1,4 @@
+import {cloth} from './collections';
 import { edition } from './seasons';
 import type { TrainingWear } from '../../core/types';
 import { paintTools, type Brush } from './landscape';
@@ -52,9 +53,9 @@ export function headgear(g: Brush, w: TrainingWear, c: string, rear: boolean) {
       -10,
       4,
       -6,
-      1,
+      2,
       6,
-      1,
+      2,
       11,
       5,
       13,
@@ -132,5 +133,12 @@ export function footwear(g: Brush, w: TrainingWear, x: number, y: number, kx: nu
     r(ink, x - 4, y + 3, 7, 4);
     r(c, x - 3, y + 4, 6, 2);
     r(white, x - 2, y, 3, 4);
+  }
+  if(w.trainers){
+    const trim=cloth[w.trainers][3];
+    r(trim,x-3,y+4,11);
+    r(trim,x-3,y-1,2,4);
+    r(w.trainers==='midnight'?ice:trim,x+4,y+2,3,2);
+    if(w.trainers==='court')r(trim,x-3,y-2,6);
   }
 }

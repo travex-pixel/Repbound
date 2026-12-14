@@ -65,3 +65,13 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
   words across lines at 360 px. Scope the label alignment inside the dialog
   and keep its two tabs in the same place. The monthly book flow in
   `tests/e2e/athlete.spec.ts` checks for overflow and tab movement at 360 × 560.
+- P2 · At maximum height the headphone band touched the edge of the sprite.
+  Inset its top edge. The Chromium portrait test checks all four kits on
+  both frames at three starting builds.
+- P1 · The first scoring round could show a save warning and block Exit.
+  The high score was queued after the outfit write had already flushed.
+  Queue both before confirming. The Athlete tests now play a scoring round
+  from both Home and Shop and round-trip the earned kit in a backup.
+- P2 · Adding the soundtrack selector left 13 px of scroll at 360 × 560.
+  Reduce spacing between closed settings groups on short displays. Keep
+  the existing tap targets and allow expanded groups to scroll.

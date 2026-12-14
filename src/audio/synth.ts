@@ -14,6 +14,7 @@ export const SFX_SAMPLE_RATE = 22050;
 
 export const SFX_NAMES = [
   "bounce",
+  "rim",
   "net",
   "best",
   "ui_tap",
@@ -195,6 +196,13 @@ const RECIPES: Record<Exclude<SfxName, "hearth_loop">, Recipe> = {
     voices: [
       N({ duration: 0.28, attack: 0.042, tau: 0.055, gain: 0.8, filter: { type: "bp", hz: 4200, hzEnd: 800, q: 1 } }),
       ...struck(D6, [[1, 0.12, 0.06]], { delay: 0.08 }),
+    ],
+  },
+  rim: {
+    peak: 0.45,
+    voices: [
+      ...struck(G5, [[1,0.16,0.08],[2.46,0.06,0.04]]),
+      S(D5, {delay:0.12,duration:0.32,attack:0.01,freqEnd: A3,glide:0.18,tau:0.15,gain:0.21}),
     ],
   },
   best: {

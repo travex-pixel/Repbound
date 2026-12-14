@@ -569,7 +569,7 @@
   background: linear-gradient(#101b2d, #233956 65%, #111b2a);
 }
 .rb .lake-frame .rb-camp {
-  width: min(100cqw, 141.17cqh);
+  width: min(100%, 141.17cqh);
   margin: 0;
   max-width: none;
 }

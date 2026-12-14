@@ -1,0 +1,308 @@
+.rb .rb-example button.switch-athlete {
+  inset: 48% auto auto 50%;
+  translate: -50% -50%;
+  transform: none;
+  font-size: 23px;
+  border-radius: 50%;
+  padding: 2px;
+  color: var(--calm);
+}
+.rb .rb-intro h1 {
+  font-size: clamp(25px, 8vw, 36px);
+}
+.rb button.open-shop,
+.rb .closet .fitting button.open-shop {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  background: #392c23;
+  border: 1px solid #805032;
+  color: #ffd993;
+  font-weight: bold;
+  padding: 5px 9px;
+  font-size: 15px;
+}
+.rb .closet .fitting button.open-shop {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+}
+.rb .kit-shop {
+  margin: auto;
+  border: 0;
+  background: var(--sky);
+  color: var(--paper);
+  padding: 0;
+  width: min(100%, 480px);
+  max-width: 100%;
+  height: min(100dvh, 890px);
+  max-height: 100%;
+  overscroll-behavior: contain;
+  --pad: clamp(6px, 1.2dvh, 12px);
+}
+.kit-shop::backdrop {
+  background: #030815e8;
+}
+.kit-shell {
+  padding: calc(5px + env(safe-area-inset-top)) 14px calc(6px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: var(--pad);
+}
+.kit-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.kit-title strong {
+  font: bold italic 24px system-ui;
+  letter-spacing: -1px;
+}
+.kit-title span {
+  color: var(--calm);
+  font-size: 15px;
+}
+.kit-stage {
+  isolation: isolate;
+  position: relative;
+  flex: 1 0 152px;
+  overflow: hidden;
+  background: linear-gradient(var(--skyline), var(--horizon) 55%, var(--ground));
+  border-radius: 12px;
+}
+.kit-bg {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  inset: 0;
+}
+.rb .kit-stage .rb-studio {
+  position: absolute;
+  inset: 0;
+  background: none;
+  height: 100%;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+.rb .kit-stage .rb-studio canvas {
+  object-fit: contain;
+  width: 100%;
+  height: 82%;
+  position: absolute;
+  top: 9%;
+  left: 0;
+  transform: none;
+  max-height: none;
+}
+.rb .kit-stage button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 6px 10px;
+  font-size: 15px;
+  background: #0a1024d9;
+}
+.rb .kit-stage button + button {
+  right: auto;
+  left: 6px;
+}
+.kit-stage b {
+  position: absolute;
+  inset: auto 0 1%;
+  text-align: center;
+  color: var(--thread);
+  font: 900 italic clamp(16px, 2.6dvh, 24px) system-ui;
+  letter-spacing: -0.6px;
+  text-shadow:
+    1px 2px #070e1c,
+    0 0 6px #000;
+}
+.kit-stage[data-pop='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: collect 0.58s ease-out both;
+}
+@keyframes collect {
+  from {
+    box-shadow: inset 0 0 48px var(--thread);
+  }
+  to {
+    box-shadow: inset 0 0 0 transparent;
+  }
+}
+.rb .kit-shop button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.kit-tabs,
+.kit-saved,
+.kit-grid:not([hidden]),
+.kit-parts,
+.kit-score > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 5px;
+}
+.rb .kit-tabs button,
+.rb .kit-grid button,
+.rb .kit-parts button,
+.rb .kit-saved button {
+  padding: 4px 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: var(--paper);
+  font-size: 15px;
+  line-height: 1.2;
+  border-radius: 9px;
+}
+.rb .kit-tabs button {
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  border-radius: 0;
+  color: #bacce1;
+}
+.rb .kit-tabs button[aria-pressed='true'] {
+  border-color: var(--thread);
+  color: var(--thread);
+}
+.rb .kit-grid button {
+  background: linear-gradient(175deg, color-mix(in srgb, var(--edge) 26%, #121d30), #0f192a 70%);
+  border: 2px solid #253650;
+  font-size: 14px;
+}
+.rb .kit-grid button[aria-pressed='true'] {
+  border-color: var(--edge);
+  box-shadow: 0 0 8px #ffffff13;
+}
+.rb .kit-grid canvas,
+.rb .kit-saved canvas {
+  image-rendering: pixelated;
+  height: clamp(38px, 7dvh, 62px);
+  max-width: 100%;
+  object-fit: contain;
+}
+.kit-grid span {
+  font-size: 13px;
+  color: var(--edge);
+}
+.rb .kit-parts button[aria-pressed='true'] {
+  color: #85f7da;
+  border-color: var(--calm);
+  background: #173435;
+}
+.kit-info {
+  font-size: 15px;
+  min-height: 2.4em;
+  text-align: center;
+  line-height: 1.2;
+  display: grid;
+  place-items: center;
+}
+.rb .kit-shop small {
+  text-align: center;
+  font: 500 14px/1.2 var(--font-body);
+  color: #b8cbe1;
+  letter-spacing: 0;
+}
+.kit-saved > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kit-saved button:first-child {
+  flex: 1;
+  min-height: 85px;
+}
+.kit-game {
+  display: flex;
+  flex: 1;
+  gap: 15px;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.kit-game .lake-frame {
+  flex: 0 0 auto;
+  height: min(51dvh, 390px);
+}
+.rb .kit-score {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #08152dda;
+  text-align: center;
+  color: #ffda76;
+  padding: 5px 10px;
+}
+.rb .kit-score .rb-again {
+  position: static;
+  width: 100%;
+}
+.rb .kit-aim {
+  position: absolute;
+  left: 4px;
+  bottom: 58px;
+  font-size: 14px;
+  padding: 6px;
+}
+@media (max-height: 650px) {
+  .rb .kit-shop {
+    --pad: 4px;
+  }
+  .kit-info {
+    font-size: 14px;
+  }
+  .rb .kit-shop .kit-title button {
+    padding: 5px;
+  }
+  .rb .kit-shop .kit-title strong {
+    font-size: 20px;
+  }
+  .rb .kit-grid button {
+    font-size: 13px;
+  }
+}
+.rb .kit-parts button {
+  font-size: clamp(12px, 3.4vw, 15px);
+}
+.rb .kit-parts {
+  grid-template-columns: 1fr 0.9fr 0.9fr 1.35fr;
+}
+.rb .rb-timeline .rb-card {
+  max-height: clamp(135px, calc(100dvh - 505px), 400px);
+  width: auto;
+  align-self: center;
+}
+.rb .focus-tag {
+  font-size: 14px;
+  align-self: center;
+  margin-right: 4px;
+  color: #c0d5e2;
+}
+.rb .kit-shop .rb-main:disabled {
+  opacity: 1;
+  background: #173738;
+  border-color: #346967;
+  color: #88edd3;
+  box-shadow: none;
+}
+.rb .kit-shop button[aria-pressed='true']:focus-visible {
+  outline: 3px solid white;
+}
+@media (max-height: 600px) {
+  .rb[data-screen='settings'] fieldset {
+    gap: 2px;
+  }
+}

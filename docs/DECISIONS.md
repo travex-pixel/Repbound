@@ -162,3 +162,20 @@ the current one. The archive stores up to twelve month numbers and stamp counts
 with no additional visit dates. Seasonal clothing, lake lights and coat colours
 are optional cosmetics saved with the athlete. They have no effect on workouts,
 training credit or records.
+
+### Athlete collections and historical comparisons
+
+- Each garment is identified by a permanent collection ID and slot. An optional
+  hero locker stores ownership and up to three outfits in the existing save and
+  backup. Existing players start with their current look. A full outfit replaces
+  only its own slots. Trying a look in the wardrobe keeps its normal save step.
+- Three kits can be claimed. Court Legends requires a round of three user shots,
+  with manual aiming available. Repeated rounds and claims cannot add a second
+  copy. Playing, claiming, dressing and sharing create no training records.
+- Workout edits and deletions recompute derived records, memories and training
+  displays from the remaining journal. They never revoke independent kit or
+  lake ownership. Restoring a backup replaces the entire player with that
+  snapshot, including the outfits saved at that time.
+- Training previews are synthetic and isolated. Historical comparisons use the
+  current appearance and rules on both sides. The brief flex after a credited
+  workout uses a temporary copy of the drawing inputs.

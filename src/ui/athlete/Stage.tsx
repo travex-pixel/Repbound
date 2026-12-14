@@ -1,3 +1,6 @@
+import { parent } from '../../core/workouts/muscles';
+import { spotlight } from '../../render/athlete/spotlight';
+import type { Target } from '../../core/types';
 import { Garland } from './Garland';
 import { companions } from '../../core/character/visits';
 import { Canopy } from './Canopy';
@@ -27,6 +30,7 @@ interface StageProps extends Actor {
   track?: (x: number) => void;
   montage?: Move[];
   focus?: string;
+  pump?: boolean;
   onAction?: (a: Move) => void;
   kind: Cue['kind'];
   move: Move;
@@ -134,6 +138,7 @@ export function Stage({
   track,
   montage,
   focus,
+  pump,
   onAction,
   offset = 0,
   flags = 0,
@@ -302,7 +307,33 @@ export function Stage({
         paint.translate(80, 0);
         paint.scale(-1, 1);
       }
-      if (!hidden) portrait(paint, look, morph, shot.move, shot.frame, route?.miss);
+      const impact = !!focus && kind === 'reward' && shot.beat === 'cheer';
+      const parts = impact ? (focus.split(' + ') as Target[]) : [];
+      const rear =
+        parts.some((k) =>
+          ['back', 'traps', 'lats', 'triceps', 'hamstrings', 'glutes', 'upperBack'].includes(k)
+        ) && !parts.some((k) => ['chest', 'biceps', 'quads'].includes(k));
+      // A single half-second flex on a copy of the drawing inputs.
+      // The held frame always returns to the player's actual proportions.
+      let poseMorph = morph;
+      if (impact && pump && motion && !shot.done && shot.frame < 9 && morph.muscles) {
+        const size = { ...morph.muscles.size };
+        const emphasis = 0.14 * Math.sin((Math.PI * shot.frame) / 9);
+        for (const k of new Set(parts.map(parent))) size[k] += emphasis * (1 - size[k]);
+        poseMorph = { ...morph, muscles: { ...morph.muscles, size } };
+      }
+      if (!hidden) portrait(paint, look, poseMorph, shot.move, shot.frame, route?.miss, rear);
+      if (impact) {
+        paint.globalAlpha = shot.done ? 0.84 : 0.85 + 0.15 * Math.cos(shot.frame);
+        spotlight(
+          paint,
+          look,
+          poseMorph,
+          parts.map((t) => (t === 'triceps' && !rear ? 'arms' : t)),
+          rear,
+          true
+        );
+      }
       if (shot.move === 'pickup' && 'hidden' in shot) {
         const n = Math.sin((Math.PI * shot.frame) / 32) ** 2;
         const holding = shot.beat === 'ready' ? shot.frame >= 16 : shot.frame < 16;
@@ -336,43 +367,23 @@ export function Stage({
       }
 
       g.drawImage(sprite, x - 120 * magnify, 150 - 150 * magnify, 240 * magnify, 170 * magnify);
-      if (burst && shot.frame < 8) {
+      if (burst && !impact && shot.frame < 8) {
         paint.save();
         paint.globalCompositeOperation = 'source-in';
         paint.fillStyle = '#ffe476';
-        if (focus) {
-          paint.beginPath();
-          for (const part of focus.split(' + ')) {
-            if (['arms', 'triceps', 'biceps', 'forearms'].includes(part)) {
-              for (const side of [-1, 1])
-                paint.rect(120 + side * 15, part === 'forearms' ? 57 : 72, side * 22, 16);
-              continue;
-            }
-            if (part === 'shoulders') {
-              for (const side of [-1, 1]) paint.rect(120 + side * 9, 74, side * 13, 10);
-              continue;
-            }
-            const y =
-              (
-                {
-                  quads: 112,
-                  hamstrings: 112,
-                  traps: 72,
-                  thighs: 112,
-                  glutes: 101,
-                  calves: 126,
-                  core: 90,
-                } as Record<string, number>
-              )[part] ?? 77;
-            paint.rect(100, y, 40, part === 'core' || part === 'glutes' ? 11 : 14);
-          }
-          paint.fill();
-        } else paint.fillRect(0, 0, 240, 170);
+        paint.fillRect(0, 0, 240, 170);
         paint.restore();
         g.save();
         g.globalAlpha = 0.48 - shot.frame * 0.06;
         g.drawImage(sprite, x - 120 * magnify, 150 - 150 * magnify, 240 * magnify, 170 * magnify);
         g.restore();
+      }
+      if (shot.beat === 'cheer' && route?.miss) {
+        // A comic sweat drop and two small rim sparks.
+        const y = 27 + Math.floor(shot.frame * 1.4);
+        p('#92efff', x + 19, y, x + 23, y + 7, x + 21, y + 10, x + 17, y + 10, x + 15, y + 7);
+        r('#fff5ce', x + 17, y + 6, 2, 3);
+        for (const side of [-1, 1]) r(gold, x + side * (21 + shot.frame), y - 5, 3, 4);
       }
       if (shot.move === 'sleep') {
         for (let i = 0; i < 2; i++) {
@@ -418,6 +429,7 @@ export function Stage({
     track,
     montage,
     focus,
+    pump,
     onAction,
     motion,
     kind,
@@ -490,6 +502,11 @@ export function Camp({
   onRest,
   best,
   saveBest,
+  challenge,
+  owned,
+  onRound,
+  onStart,
+  wearPrize,
 }: Actor & {
   flags: number;
   souvenirs: number;
@@ -500,8 +517,22 @@ export function Camp({
   lights?: number;
   onRest: () => void;
   best: number;
+  challenge?: boolean;
+  owned: boolean;
+  onRound: () => void;
+  onStart: () => void;
+  wearPrize?: () => void;
   saveBest: (value: number) => void;
 }) {
+  const [manual, setManual] = useState(!motion);
+  const [unlocked, reveal] = useState(false);
+  const started = useRef(false);
+  useEffect(() => {
+    if (challenge && !started.current) {
+      started.current = true;
+      interact(8);
+    }
+  });
   const [trick, perform] = useState(0);
   const [playing, playWithFriend] = useState(false);
   const count = useRef(0),
@@ -586,7 +617,11 @@ export function Camp({
     const x = xNow.current;
     const move = i === 0 ? greeting(count.current++, last) : spots[i][3];
     if (i === 5 || i === 1 || i === 0) onRest();
-    if (i === 8) game({ tries: 0, total: 0, aiming: false });
+    if (i === 8) {
+      onStart();
+      reveal(false);
+      game({ tries: 0, total: 0, aiming: false });
+    }
     auto(false);
     choose(i);
     send({ from: x, to: i ? spots[i][4] : x, move, hold: i === 8 });
@@ -599,13 +634,19 @@ export function Camp({
     game(next);
     choose(8);
     send({ from: xNow.current, to: 14, move: 'shoot', miss: !score });
+    // Include the device record in the same flush as the collection unlock.
     if (next.tries === 3 && next.total > best) saveBest(next.total);
+    if (next.tries === 3 && !owned) {
+      reveal(true);
+      onRound();
+    }
+    if (!motion) play(score ? 'item_unlock' : 'rim');
   }
   const sound = useCallback(
     (beat: string) => {
       if (isAmbient) return;
       if (beat === 'act' && route.move !== 'idle') play('log_stamp');
-      if (beat === 'cheer') play(route.miss ? 'ui_confirm' : 'item_unlock');
+      if (beat === 'cheer') play(route.miss ? 'rim' : 'item_unlock');
     },
     [isAmbient, route]
   );
@@ -623,7 +664,7 @@ export function Camp({
         ? 'Swish! +3'
         : round.result === 2
           ? 'In! +2'
-          : 'Off the rim';
+          : 'Bonk! Off the rim';
   return (
     <>
       {' '}
@@ -716,7 +757,10 @@ export function Camp({
             ? complete
               ? 'Final ' + round.total + '/9 · Best ' + Math.max(best, round.total)
               : round.aiming
-                ? (result || (motion ? 'Shoot on gold' : 'Slide to 50')) + ' · ' + (round.tries + 1) + '/3'
+                ? (result || (motion && !manual ? 'Shoot on gold' : 'Slide to 50')) +
+                  ' · ' +
+                  (round.tries + 1) +
+                  '/3'
                 : round.tries
                   ? 'Shot ' + round.tries + ' / 3'
                   : 'Three shots · Aim for gold'
@@ -744,22 +788,37 @@ export function Camp({
         </span>
         {round && (
           <>
-            <button
-              aria-label="Exit hoops"
-              className="rb-exit"
-              onClick={() => {
-                game(undefined);
-                finish();
-              }}
-            >
-              ×
-            </button>
-            {complete ? (
-              <button className="rb-again" onClick={() => game({ tries: 0, total: 0, aiming: true })}>
-                Play again
+            {!challenge && (
+              <button
+                aria-label="Exit hoops"
+                className="rb-exit"
+                onClick={() => {
+                  game(undefined);
+                  finish();
+                }}
+              >
+                ×
               </button>
+            )}
+            {complete ? (
+              <div className="kit-score">
+                {unlocked && owned && <strong>Court Legends unlocked!</strong>}
+                <div>
+                  {unlocked && owned && wearPrize && <button onClick={wearPrize}>Wear outfit</button>}
+                  <button className="rb-again" onClick={() => game({ tries: 0, total: 0, aiming: true })}>
+                    Play again
+                  </button>
+                </div>
+              </div>
             ) : (
-              <Meter round={round} motion={motion} fire={fire} />
+              <>
+                {motion && (
+                  <button className="kit-aim" aria-pressed={manual} onClick={() => setManual(!manual)}>
+                    {manual ? 'Timed aim' : 'Untimed aim'}
+                  </button>
+                )}
+                <Meter round={round} motion={motion && !manual} fire={fire} />
+              </>
             )}
           </>
         )}

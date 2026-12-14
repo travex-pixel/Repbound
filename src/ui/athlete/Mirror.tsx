@@ -8,6 +8,9 @@ import { Body, Scores, Records } from './Progress';
 import { download, Picture } from './Picture';
 import { record, type timeline } from './model';
 
+const poses = ['proud', 'wave', 'idle', 'smile'] as const;
+const backgrounds = ['Lake', 'Stadium'] as const;
+
 function drawCard(
   canvas: HTMLCanvasElement,
   hero: Hero,
@@ -15,7 +18,9 @@ function drawCard(
   today: Morphology,
   title: string,
   count: number | null,
-  solo: boolean
+  solo: boolean,
+  pose: number,
+  scene: number
 ) {
   const g = canvas.getContext('2d')!;
   canvas.height = solo ? 960 : 1080;
@@ -31,7 +36,37 @@ function drawCard(
   const art = document.createElement('canvas');
   art.width = 240;
   art.height = 170;
-  landscape(art.getContext('2d')!);
+  const sky = art.getContext('2d')!;
+  landscape(sky);
+  if (scene) {
+    // Night meet, seen from lane four.
+    for (let i = 0; i < 10; i++) {
+      sky.fillStyle = ['#16132e', '#201e43', '#282851', '#464172', '#72588e'][Math.min(4, i)];
+      sky.fillRect(0, 17 * i, 240, 17);
+    }
+    for (let x = 0; x < 240; x++) {
+      sky.fillStyle = '#1f2042';
+      sky.fillRect(x, 58 + Math.floor(Math.sin((x * Math.PI) / 240) * 25), 1, 86);
+      for (let i = 0; i < 5; i++) {
+        sky.fillStyle = ['#ae76d0', '#e1a1a4', '#ffc367', '#69789c'][(i + x) % 4];
+        sky.fillRect(x, ((x * 17 + i * 31) % 34) + 86, 1, 1);
+      }
+    }
+    for (const x of [30, 209]) {
+      sky.fillStyle = '#111934';
+      sky.fillRect(x - 2, 24, 5, 70);
+      sky.fillRect(x - 19, 21, 39, 22);
+      for (let i = 0; i < 6; i++)
+        for (let j = 0; j < 3; j++) {
+          sky.fillStyle = (i + j) % 2 ? '#ffc574' : '#fff3cf';
+          sky.fillRect(x - 17 + i * 6, 24 + j * 6, 5, 4);
+        }
+    }
+    sky.fillStyle = '#be5164';
+    sky.fillRect(0, 121, 240, 52);
+    sky.fillStyle = '#ffc183';
+    for (const y of [122, 127, 135, 146, 161]) sky.fillRect(0, y, 240, 1);
+  }
   g.imageSmoothingEnabled = false;
   g.drawImage(art, 0, 116, 960, 680);
   g.fillStyle = '#0e1b30';
@@ -48,8 +83,8 @@ function drawCard(
       for (let k = 0; k < 12; k++) g.fillRect(x + j * 28 + 24 - k * 2, 54 + 4 * k, 18, 4);
     }
   stamp('REPBOUND', 97, 70, '#fff2db');
-  const poses = solo ? [today] : [before, today];
-  poses.forEach((m, i) => {
+  const frames = solo ? [today] : [before, today];
+  frames.forEach((m, i) => {
     const x = solo ? 480 : i ? 708 : 252;
     const scale = solo ? 6 : 5;
     g.fillStyle = '#071027bc';
@@ -57,7 +92,7 @@ function drawCard(
     g.save();
     g.translate(x - 40 * scale, 750 - 105 * scale);
     g.scale(scale, scale);
-    portrait(g, hero.appearance, m, solo ? 'proud' : 'idle', 0, false, false, 2);
+    portrait(g, hero.appearance, m, solo ? poses[pose] : 'idle', 0, false, false, 2);
     g.restore();
     stamp(solo ? 'MY ATHLETE' : i ? 'TODAY' : title, 862, 52, i || solo ? '#80dfce' : '#ffd095', x);
   });
@@ -109,6 +144,8 @@ export function Mirror({ statsFirst, story, ...props }: Props & { statsFirst: bo
   );
 }
 function Timeline({ rt, history, hero }: Props) {
+  const [pose, setPose] = useState(0),
+    [scene, setScene] = useState(0);
   const [wipe, toggle] = useState(false);
   const [split, slide] = useState(50);
   const [step, setStep] = useState(0);
@@ -119,6 +156,8 @@ function Timeline({ rt, history, hero }: Props) {
   const [message, setMessage] = useState('');
   const ref = useRef<HTMLCanvasElement>(null);
   const before = useMemo(() => computeProgress(history.rows.slice(0, step)).morphology, [history, step]);
+  const cutoff = Date.parse(rt.clock()) - 30 * 86400000;
+  const prior = history.rows.filter((r) => Date.parse(r.performedAt) <= cutoff).length;
   const months = history.rows.map((w) => w.performedAt.slice(0, 7));
   const nextMonth = months.findIndex((m, i) => i >= step && i < months.length - 1 && months[i + 1] !== m);
   const title = step ? 'SESSION ' + step : 'START';
@@ -127,7 +166,17 @@ function Timeline({ rt, history, hero }: Props) {
     if (!show || !ref.current) return;
     let active = true;
     const canvas = ref.current;
-    drawCard(canvas, hero, before, today, title, count ? history.now.totals.sessions : null, solo);
+    drawCard(
+      canvas,
+      hero,
+      before,
+      today,
+      title,
+      count ? history.now.totals.sessions : null,
+      solo,
+      pose,
+      scene
+    );
     canvas.toBlob((blob) => {
       if (!active) return;
       if (!blob) setMessage('Could not make a PNG. Try again.');
@@ -136,7 +185,7 @@ function Timeline({ rt, history, hero }: Props) {
     return () => {
       active = false;
     };
-  }, [show, solo, count, hero, before, today, title, history]);
+  }, [show, solo, pose, scene, count, hero, before, today, title, history]);
   async function share() {
     if (!file) return;
     try {
@@ -203,11 +252,18 @@ function Timeline({ rt, history, hero }: Props) {
                   ? 'Session ' + step + ' · ' + history.rows[step - 1].performedAt.slice(0, 10)
                   : 'Before my first workout'}
               </p>
-              {(nextMonth >= 0 || step > 0) && (
-                <button onClick={() => setStep(nextMonth + 1)}>
-                  {nextMonth >= 0 ? 'End of ' + months[nextMonth] : 'Reset comparison'}
-                </button>
-              )}
+              <div className="rb-choice">
+                {prior > 0 && prior < history.rows.length && (
+                  <button aria-pressed={step === prior} onClick={() => setStep(prior)}>
+                    30 days ago
+                  </button>
+                )}
+                {(nextMonth >= 0 || step > 0) && (
+                  <button onClick={() => setStep(nextMonth + 1)}>
+                    {nextMonth >= 0 ? 'End of ' + months[nextMonth] : 'Reset comparison'}
+                  </button>
+                )}
+              </div>
               <input
                 type="range"
                 aria-label="Earlier session"
@@ -253,6 +309,26 @@ function Timeline({ rt, history, hero }: Props) {
             ))}
           </div>
           <canvas className="rb-card" ref={ref} width={960} height={1080} aria-label="Journey card preview" />
+          <div className="rb-choice">
+            {solo && (
+              <button
+                onClick={() => {
+                  setFile(null);
+                  setPose((pose + 1) % poses.length);
+                }}
+              >
+                Pose · {['Flex', 'Wave', 'Relax', 'Smile'][pose]}
+              </button>
+            )}
+            <button
+              onClick={() => {
+                setFile(null);
+                setScene(1 - scene);
+              }}
+            >
+              Scene · {backgrounds[scene]}
+            </button>
+          </div>
           <label className="rb-check">
             <input
               type="checkbox"

@@ -1,3 +1,4 @@
+import {cloth,print,tailored,trimLeg} from './collections';
 import { edition } from './seasons';
 import { floorPose } from './floor';
 import { headgear, wrist as wristwear, footwear } from './kit';
@@ -77,13 +78,14 @@ export function portrait(
   sourceDensity?: number
 ) {
   const a = appearanceOf(appearance);
+  a.wear=tailored(a.wear);
   const f = a.frame === 'female';
   const [light, base, shade, dark] = skin[a.skinTone % skin.length];
   const season = a.wear.lakeKit && edition(a.wear.lakeKit);
-  const [shine, accent, seam] = season
+  const [shine, accent, seam] = a.wear.jersey ? cloth[a.wear.jersey] : season
     ? [season.light, season.main, season.shadow]
     : kits[a.wear.color % kits.length];
-  const trainer =
+  const trainer = a.wear.trainers ? cloth[a.wear.trainers][4] :
     season && a.wear.shoes === undefined
       ? season.trim
       : kits[(a.wear.shoes ?? a.wear.color) % kits.length][1];
@@ -126,6 +128,7 @@ export function portrait(
       a.skinTone % 8
     ];
     const blink = action === 'sleep' || action === 'rest' || frame % 49 === 38;
+    const surprised=miss&&action==='smile';
     const joy = cheer || action === 'smile';
     const iris = ['#744333', '#30818a', '#4779ac', '#5e8241', '#ae6333', '#866aa7'][a.eyeColor % 6];
     if (style === 4 || (style === 2 && f)) {
@@ -207,7 +210,9 @@ export function portrait(
       p(shade, 0, 11, 8, 12, 8, 19, 7, 16, 5, 14, 1, 16, 2, 14, 0, 15);
       p(light, 7, 19, 7.5, 22, jaw - 1, 24, 4, 25, 6, 22);
       r(blush, 8.5, 19, 1, 1.5);
-      if (blink || joy) {
+      if(surprised){
+        r(ink,2,15,5);r(cream,3,17,4,4);r(ink,4,18,2,3);
+      }else if (blink || joy) {
         p(locks, 2, 16, 5, 15, 7, 16, 4, 16, 2, 17);
         const y = joy ? 18 : 20;
         r(ink, 2.5, y, 4, 1.2);
@@ -236,7 +241,9 @@ export function portrait(
       r(dark, 1.5, 23, 1);
       r(cream, -1, 23.5, 2, 0.5);
     }
-    if (joy) {
+    if(surprised){
+      r(ink,-1.5,22,3,4);r(blush,-1,24,2,1);
+    }else if (joy) {
       p(ink, -3, 23, 3, 23, 2, 25.5, -1.5, 25.5);
       r(cream, -2, 23, 4, 1);
       r(blush, -1, 25, 2, 0.5);
@@ -489,7 +496,7 @@ export function portrait(
       const leg = a.wear.bottom !== 'shorts';
       const c = leg ? navy : base,
         edge = leg ? ink : shade;
-      const outer = Math.max(hip, thigh + 2) + (rear ? ham : quad) * 0.85;
+      const outer = Math.max(hip, thigh + 2) + (rear ? ham : quad) * 1.08;
       const knee = foot - 2;
       const shin = knee + Math.floor(calf / 2);
       const tendon = Math.round(contour(size.thighs) * 2) / 2 + (rear ? ham * 0.18 : quad * 0.56);
@@ -626,6 +633,7 @@ export function portrait(
         r(slate, 3, 61, 1, 3);
         r(ink, 4, 60, 1, 4);
       }
+      if(a.wear.shorts)trimLeg(ctx,a.wear.shorts,outer,hip,knee,density);
     });
   ctx.translate(0, bob);
   // Neck and shoulder girdle
@@ -745,8 +753,8 @@ export function portrait(
     // A deltoid cap leads into two independently shaped bellies. Keep
     // the elbow narrower than the upper arm and attached to the forearm.
     const cap = Math.min(35, x + arm - 1);
-    const belly = Math.min(36, cap + bi * (rear ? 0.18 : 0.72) + tri * 0.22);
-    const tail = Math.min(36, cap + tri * (rear ? 0.86 : 0.48) + bi * 0.22);
+    const belly = Math.min(36, cap + bi * (rear ? 0.13 : 1.03) + tri * 0.22);
+    const tail = Math.min(36, cap + tri * (rear ? 1.14 : 0.64) + bi * 0.22);
     const join = (cap + belly) / 2 - 0.5;
     for (const d of [0, 1]) {
       p(
@@ -988,6 +996,7 @@ export function portrait(
     r(season.trim, -0.5, 37, 1, 4);
     r(cream, -1.5, 38.5, 3, 1);
   }
+  if(a.wear.jersey)print(ctx,a.wear.jersey,waist,shoulder,rear,density);
   if (a.wear.belt) {
     r(ink, -waist - 1, 48, waist * 2 + 2, 7);
     r('#673739', -waist, 49, waist * 2, 5);

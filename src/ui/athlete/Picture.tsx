@@ -9,6 +9,7 @@ interface PictureProps {
   rear?: boolean;
   targets?: Target[];
   look: HeroAppearance;
+  companionMorph?: Morphology;
   companion?: HeroAppearance;
   morph: Morphology;
   motion: boolean;
@@ -20,6 +21,7 @@ interface PictureProps {
 
 export function Picture({
   companion,
+  companionMorph,
   look,
   morph,
   motion,
@@ -52,7 +54,7 @@ export function Picture({
         const second = other.current.getContext('2d')!;
         second.setTransform(2, 0, 0, 2, 0, 0);
         second.clearRect(0, 0, 80, 112);
-        portrait(second, companion, morph, action, frame + 7);
+        portrait(second, companion, companionMorph ?? morph, action, companionMorph ? frame - 1 : frame + 7);
       }
     };
     draw();
@@ -64,7 +66,7 @@ export function Picture({
       studio ? 180 : 115
     );
     return () => window.clearInterval(timer);
-  }, [look, morph, motion, action, companion, rear, targets, studio]);
+  }, [look, morph, motion, action, companion, companionMorph, rear, targets, studio]);
   return (
     <div className={studio ? 'rb-studio' : 'rb-picture'} role="img" aria-label={label}>
       {!studio && <canvas ref={scene} data-art="hearth" width={240} height={170} />}

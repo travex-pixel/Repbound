@@ -51,6 +51,7 @@ export const MIN_INTERVAL_MS: Record<SfxCategory, number> = {
 export const SFX_CATEGORY: Record<SfxName, SfxCategory> = {
   bounce: "ui",
   net: "ui",
+  rim: "ui",
   best: "reward",
   ui_tap: "ui",
   ui_confirm: "ui",

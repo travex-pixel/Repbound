@@ -34,6 +34,7 @@ export function Reward({
   look,
   morph,
   motion,
+  fixed,
   home,
   progress,
 }: {
@@ -49,6 +50,7 @@ export function Reward({
   look: HeroAppearance;
   morph: Morphology;
   motion: boolean;
+  fixed?: boolean;
   home: () => void;
   progress: () => void;
 }) {
@@ -110,6 +112,7 @@ export function Reward({
           montage={montage}
           onAction={action}
           focus={focus(session)}
+          pump={!!credit?.effort && !fixed}
           move={moves[sport]}
           look={look}
           morph={morph}
@@ -193,6 +196,7 @@ export function Reward({
           )}
           {!!session.exercises?.length && <strong>{summary(session.exercises)}</strong>}
           <div className="rb-pulses">
+            {parts.length > 0 && parts.length <= 2 && <b className="focus-tag">Focus</b>}
             {parts.map((name, i) => (
               <span
                 key={name}
@@ -202,6 +206,7 @@ export function Reward({
                 }}
               >
                 {labels[name]}
+                {parts.length <= 2 && shares[name] > 0 ? ' · ' + Math.round(shares[name] * 100) + '%' : ''}
               </span>
             ))}
           </div>

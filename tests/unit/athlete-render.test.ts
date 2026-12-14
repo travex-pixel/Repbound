@@ -13,6 +13,7 @@ it.skipIf(!hasChromium)(
         resolveDir: process.cwd(),
         contents: `
     import {moves} from './src/ui/athlete/director';
+    import {kitIds,fullKit} from './src/core/character/style';
     import {portrait} from './src/render/athlete/portrait';
     import {computeProgress} from './src/core/progression';
     const canvas=document.createElement('canvas');
@@ -59,6 +60,13 @@ it.skipIf(!hasChromium)(
         draw(lower,'proud',0,true);
       }
       if(colours.size!==12)throw Error('indistinguishable editions '+frame);
+      const kits=new Set();
+      for(const id of kitIds){
+        a.wear=fullKit({top:'singlet',bottom:'shorts',color:0},id);
+        draw(upper);kits.add(canvas.toDataURL());
+        draw(lower,'proud',0,true);draw(push,'wave',6);
+      }
+      if(kits.size!==4)throw Error('missing collection art '+frame);
       delete a.wear;
       rows.push({novice:draw(novice),upper:draw(upper),lower:draw(lower)});
       for(const pose of ['wave','proud','stride','rest'])for(const i of [0,4,12])draw(upper,pose,i);

@@ -1,3 +1,4 @@
+import { catalogue } from '../../core/character/style';
 import { edition } from '../../render/athlete/seasons';
 import { Skylight } from './Skylight';
 import { useRef, useEffect, useState } from 'react';
@@ -30,7 +31,7 @@ export const partner: Hero['appearance'] = {
 type Look = ReturnType<typeof appearanceOf>;
 type Wear = Look['wear'];
 type Item = [string, Partial<Wear>, boolean, number, number, number];
-function Tile({ look, morph, crop }: { look: Look; morph: Morphology; crop: number[] }) {
+export function Tile({ look, morph, crop }: { look: Look; morph: Morphology; crop: number[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [x, y, w] = crop;
   useEffect(() => {
@@ -77,11 +78,13 @@ export function Customise({
   hero,
   morph,
   motion,
+  shop,
   submit,
 }: {
   hero: Hero | undefined;
   morph: Morphology;
   motion: boolean;
+  shop?: (look: Look, apply: (wear: Wear) => void) => React.ReactNode;
   submit(name: string, look: Hero['appearance'], keepDiary: boolean): void;
 }) {
   const [name, setName] = useState(hero?.name ?? '');
@@ -139,7 +142,7 @@ export function Customise({
         palette={kits}
         name="Kit colour"
         index={wear.color}
-        select={(color) => update({ wear: { ...wear, color, lakeKit: undefined } })}
+        select={(color) => update({ wear: { ...wear, color, jersey: undefined, lakeKit: undefined } })}
       />
     ),
     Shoes: (
@@ -147,7 +150,7 @@ export function Customise({
         palette={kits}
         name="Shoe colour"
         index={wear.shoes ?? wear.color}
-        select={(shoes) => update({ wear: { ...wear, shoes } })}
+        select={(shoes) => update({ wear: { ...wear, trainers: undefined, shoes } })}
       />
     ),
   };
@@ -214,6 +217,24 @@ export function Customise({
     if (stamps >= 3)
       allItems.Tops.splice(4, 0, [name, { lakeKit: month }, wear.lakeKit === month, 40, 42, 49]);
   }
+  for (const item of allItems.Tops) {
+    item[1].jersey = undefined;
+    if (wear.jersey) item[2] = false;
+  }
+  for (const item of allItems.Bottoms) {
+    item[1].shorts = undefined;
+    if (wear.shorts) item[2] = false;
+  }
+  for (const item of allItems.Shoes) {
+    item[1].trainers = undefined;
+    if (wear.trainers) item[2] = false;
+  }
+  for (const id of hero?.locker?.owned ?? []) {
+    const { name, top } = catalogue[id];
+    allItems.Tops.push([top, { jersey: id, lakeKit: undefined }, wear.jersey === id, 40, 42, 43]);
+    allItems.Bottoms.push([name, { shorts: id }, wear.shorts === id, 40, 70, 51]);
+    allItems.Shoes.push([name, { trainers: id }, wear.trainers === id, 50, 99, 25]);
+  }
   const selected = allItems[group];
   const pages = selected && selected.length > 6 ? Math.ceil(selected.length / 5) : 1;
   const palette =
@@ -255,6 +276,7 @@ export function Customise({
           motion={motion}
           action={motion && changed ? 'smile' : 'idle'}
         />
+        {shop?.(a, (wear) => update({ wear }))}
         <div className="try-actions">
           <button type="button" onClick={shuffle}>
             Shuffle
@@ -423,7 +445,7 @@ export function Customise({
       {!hero && (
         <label className="rb-check">
           <input type="checkbox" name="diary" />
-          Keep a private diary of app actions here (optional)
+          Keep a private diary of app and shop actions (optional)
         </label>
       )}
       <button className="rb-main" disabled={!name.trim()}>

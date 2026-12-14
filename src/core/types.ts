@@ -277,7 +277,16 @@ export type TrainingTop = 'singlet' | 'tee' | 'sports-top' | 'none';
 export type TrainingBottom = 'shorts' | 'leggings' | 'trousers';
 
 /** Training clothes worn in the sanctuary and on inspection. Combat always shows equipped gear. */
+export const KIT_IDS=['founders','midnight','race','court'] as const;
+export type KitId = typeof KIT_IDS[number];
+export interface StyleLocker {
+  owned: KitId[];
+  looks?: (TrainingWear | null)[];
+}
 export interface TrainingWear {
+  jersey?:KitId;
+  shorts?:KitId;
+  trainers?:KitId;
   lakeKit?: number; // Seasonal overlays keep the underlying kit intact.
   lakeBand?: number;
   headwear?: 'cap' | 'band';
@@ -330,6 +339,7 @@ export interface LakeVisits {
 }
 
 export interface Hero {
+  locker?: StyleLocker;
   lake?: LakeVisits;
   name: string;
   appearance: HeroAppearance;

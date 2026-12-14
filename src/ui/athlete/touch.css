@@ -336,7 +336,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 146px;
+  /* Reserve both rows while switching to single-row categories or colour swatches. */
+  min-height: clamp(146px, calc(13.4dvh + 68px), 198px);
   gap: 6px;
 }
 .rb .closet-grid {
@@ -390,11 +391,12 @@
   grid-template-columns: repeat(6, 1fr);
   gap: 3px;
 }
-.closet .rb-swatches:has(:nth-child(8)) {
+.closet .rb-swatches:has(:nth-child(8)):not(:has(:nth-child(12))) {
   grid-template-columns: repeat(4, 1fr);
 }
-.closet .rb-swatches button {
+.rb .closet .rb-swatches button {
   margin: auto;
+  padding: 4px;
 }
 @media (max-height: 700px) {
   .rb .rb-dock button {

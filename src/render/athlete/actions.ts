@@ -275,20 +275,21 @@ export function choreography(move: Move, frame: number, span: number, miss: bool
   } else if (['run', 'walk', 'dash'].includes(move)) {
     const walk = move === 'walk',
       dash = move === 'dash';
-    const n = Math.sin(2 * Math.PI * t * (walk ? 2 : dash ? 5 : 3));
-    const step = walk ? 8 : dash ? 24 : 19;
-    pose.dy = -Math.abs(n) * (walk ? 1 : 5);
-
-    const leg = (s: number): Leg => [
-      [s * 8 + (walk ? 0 : 4) + s * n * 4, 79 - Math.max(0, s * n) * step * 0.55],
-      [
-        walk ? s * 9 + s * 6 * Math.cos(4 * Math.PI * t) : s * (7 + n * step * 0.64),
-        99 - Math.max(0, -s * n) * step * 0.84,
-      ],
-    ];
+    // Opposed contact phases. The planted ankle stays on the ground through hip travel.
+    const angle = 2 * Math.PI * t * (walk ? 2 : dash ? 5 : 3);
+    const n = Math.sin(angle), swing = Math.cos(angle);
+    const step = walk ? 5 : dash ? 11 : 9;
+    pose.dy = -(walk ? 1.4 : 4) * swing ** 2;
+    const leg = (s: number): Leg => {
+      const lift = Math.max(0, -s * swing);
+      return [
+        [s * 6 + s * n * step * .5 + lift * (walk ? 2 : 9), 78 - lift * (walk ? 3 : 12)],
+        [s * 7 + s * n * step * .72, 98 - pose.dy - lift * (walk ? 6 : 18)],
+      ];
+    };
     const arm = (s: number): Arm => [
-      [s * (hand + 4), 46 + s * n * 4],
-      [walk ? s * (hand + 1) + s * n * 6 : s * (hand - 8), walk ? 61 - 5 * s * n : 39 + s * n * 13],
+      [s * (hand + 1) - s * n * (walk ? 4 : 5), 47 - s * swing * 2],
+      [s * (hand - (walk ? 0 : 7)) - s * n * (walk ? 6 : 5), walk ? 61 - 4 * n*n : 41 - s*n*8],
     ];
     pose.left = arm(-1);
     pose.right = arm(1);

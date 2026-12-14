@@ -44,7 +44,7 @@ export function Picture({
   }, [flags, studio, companion]);
   useEffect(() => {
     const ctx = athlete.current!.getContext('2d')!;
-    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.setTransform(3, 0, 0, 3, 0, 0);
     let frame = 0;
     const draw = () => {
       ctx.clearRect(0, 0, 80, 112);
@@ -52,7 +52,7 @@ export function Picture({
       if (targets?.length) spotlight(ctx, look, morph, targets, rear, action === 'proud');
       if (companion && other.current) {
         const second = other.current.getContext('2d')!;
-        second.setTransform(2, 0, 0, 2, 0, 0);
+        second.setTransform(3, 0, 0, 3, 0, 0);
         second.clearRect(0, 0, 80, 112);
         portrait(
           second,
@@ -78,8 +78,8 @@ export function Picture({
   return (
     <div className={studio ? 'rb-studio' : 'rb-picture'} role="img" aria-label={label}>
       {!studio && <canvas ref={scene} data-art="hearth" width={240} height={170} />}
-      {companion && <canvas ref={other} data-art="partner" width={160} height={224} />}
-      <canvas ref={athlete} data-art="portrait" width={160} height={224} />
+      {companion && <canvas ref={other} data-art="partner" width={240} height={336} />}
+      <canvas ref={athlete} data-art="portrait" width={240} height={336} />
     </div>
   );
 }

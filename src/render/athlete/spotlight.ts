@@ -63,10 +63,10 @@ export function spotlight(
           else patch(S, 38, A + 4, 37, A + 5, 43, A - 1, 48, S, 47);
           break;
         case 'forearms': {
-          const x = flex ? Math.min(33, S + 13) - 3 : S + arm / 2 + 1;
+          const x = flex ? Math.min(33, S + 13) - 5 : S + arm / 2 + 1;
           const y = flex ? 18 : 47;
           const w = forearm / 2 + 1;
-          patch(x - w, y, x + w, y, x + w + 1, y + 6, x + 3, y + 12, x - 3, y + 12, x - w - 1, y + 5);
+          patch(x - w, y, x + w, y, x + w + 1, y + 6, x + (flex ? 7 : 3), y + 12, x - (flex ? 0 : 3), y + 12, x - w - 1, y + 5);
           break;
         }
         case 'glutes':

@@ -937,3 +937,35 @@ test.describe('pickleball on the lake', () => {
     await expect(page.getByText('Your training journal is empty.')).toBeVisible();
   });
 });
+
+test('wardrobe stays anchored and retains the new layers after reload', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await create(page);
+  const tap = async (...names: string[]) => {
+    for (const name of names) await button(page, name).click();
+  };
+  await tap('Me', 'Change look');
+  for (const [width, height] of [[360, 560], [390, 844], [430, 932]]) {
+    await page.setViewportSize({width, height});
+    const stage = page.locator('.fitting');
+    await tap('Tops');
+    const initial = (await stage.boundingBox())!.height;
+    for (const name of ['Colour', 'Bottoms', 'Accessories', 'Shoes']) {
+      await tap(name);
+      expect(Math.abs((await stage.boundingBox())!.height - initial)).toBeLessThan(2);
+      expect(await page.locator('.rb-page').evaluate(el => el.scrollHeight-el.clientHeight)).toBe(0);
+    }
+  }
+  await tap('Tops', 'Quarter zip', 'Colour', 'Kit colour 12', 'Bottoms', 'Joggers', 'Colour',
+    'Bottoms colour 3', 'Shoes', 'Colour', 'Shoe colour 11', 'Save changes');
+  await expect(button(page, 'Change look')).toBeVisible();
+  await page.reload();
+  await tap('Me', 'Change look', 'Tops');
+  await expect(button(page, 'Quarter zip')).toHaveAttribute('aria-pressed', 'true');
+  await tap('Colour');
+  await expect(button(page, 'Kit colour 12')).toHaveAttribute('aria-pressed', 'true');
+  await tap('Bottoms', 'Colour');
+  await expect(button(page, 'Bottoms colour 3')).toHaveAttribute('aria-pressed', 'true');
+  await tap('Shoes', 'Colour');
+  await expect(button(page, 'Shoe colour 11')).toHaveAttribute('aria-pressed', 'true');
+});

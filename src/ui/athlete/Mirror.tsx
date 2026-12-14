@@ -92,7 +92,7 @@ function drawCard(
     g.save();
     g.translate(x - 40 * scale, 750 - 105 * scale);
     g.scale(scale, scale);
-    portrait(g, hero.appearance, m, solo ? poses[pose] : 'idle', 0, false, false, 2);
+    portrait(g, hero.appearance, m, solo ? poses[pose] : 'idle', 0, false, false, 3);
     g.restore();
     stamp(solo ? 'MY ATHLETE' : i ? 'TODAY' : title, 862, 52, i || solo ? '#80dfce' : '#ffd095', x);
   });

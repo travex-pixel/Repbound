@@ -94,3 +94,6 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 - The pickleball scoreboard wrapped mid-word on short screens. Use stacked
   labels at short heights and separate the retry action from live court taps.
   Cover a return, missed bounce, retry, reload and practice on a 360 × 560 screen.
+- The walking ankles used the same phase for their lift, and flexing ended in
+  rectangular fists. Alternate stance and swing, taper limbs in their local axes
+  and keep the grip and sneaker attached to the moving hand and ankle.

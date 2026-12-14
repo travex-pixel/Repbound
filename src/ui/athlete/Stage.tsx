@@ -169,11 +169,11 @@ export function Stage({
     let ballFrame = -1;
     const { rect: r, poly: p } = paintTools(g);
     const sprite = document.createElement('canvas');
-    sprite.width = 480;
-    sprite.height = 340;
+    sprite.width = 720;
+    sprite.height = 510;
     const paint = sprite.getContext('2d')!;
     g.setTransform(2, 0, 0, 2, 0, 0);
-    paint.setTransform(2, 0, 0, 2, 0, 0);
+    paint.setTransform(3, 0, 0, 3, 0, 0);
     g.imageSmoothingEnabled = false;
     function draw() {
       if (document.hidden) return;

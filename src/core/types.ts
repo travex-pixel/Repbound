@@ -283,7 +283,14 @@ export interface StyleLocker {
   owned: KitId[];
   looks?: (TrainingWear | null)[];
 }
+export const CUTS = ['zip','hood','loose','asymmetric','compression'] as const;
 export interface TrainingWear {
+  cut?: (typeof CUTS)[number];
+  chain?: boolean;
+  towel?: boolean;
+  bag?: boolean;
+  halfTights?: boolean;
+  trouserColor?: number;
   jersey?:KitId;
   shorts?:KitId;
   trainers?:KitId;

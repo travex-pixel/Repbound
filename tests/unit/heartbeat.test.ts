@@ -57,3 +57,25 @@ it('renders three distinct, bounded phrases with continuous seams', () => {
   }
   expect(lengths.size).toBe(3);
 });
+
+it('preserves layered sportswear in a backup and a saved look under a collection', () => {
+  const wear = {
+    ...initial,
+    cut: 'asymmetric' as const,
+    color: 9,
+    shoes: 11,
+    trouserColor: 3,
+    chain: true,
+    towel: true,
+    bag: true,
+  };
+  let hero = restyle(base, { kind: 'wear', wear });
+  hero = restyle(hero, { kind: 'pin', wear, index: 0 });
+  hero = restyle(hero, { kind: 'claim', id: 'midnight' });
+  hero = restyle(hero, { kind: 'wear', wear: fullKit(wear, 'midnight') });
+  const restored = sanitizeSave(JSON.parse(JSON.stringify(newSave('player', hero, createdAt))), createdAt);
+  expect(restored.repairs).toEqual([]);
+  expect(restored.save?.hero.locker?.looks?.[0]).toEqual(wear);
+  expect(restored.save?.hero.appearance.wear).toMatchObject({ ...wear, jersey: 'midnight' });
+  expect(restored.save?.workouts).toEqual([]);
+});

@@ -1,3 +1,4 @@
+import { bottoms } from '../../render/athlete/track';
 import { catalogue } from '../../core/character/style';
 import { edition } from '../../render/athlete/seasons';
 import { Skylight } from './Skylight';
@@ -139,6 +140,14 @@ export function Customise({
         select={(hairColor) => update({ hairColor })}
       />
     ),
+    Pants: (
+      <Swatches
+        palette={bottoms}
+        name="Bottoms colour"
+        index={wear.trouserColor ?? 0}
+        select={(trouserColor) => update({ wear: { ...wear, trouserColor, shorts: undefined } })}
+      />
+    ),
     Fabric: (
       <Swatches
         palette={kits}
@@ -180,10 +189,31 @@ export function Customise({
         43,
       ],
       ['Jacket', { top: 'tee', jacket: true }, !!wear.jacket, 40, 42, 49],
+      ['Quarter zip', { top: 'tee', cut: 'zip', jacket: false }, wear.cut === 'zip', 40, 40, 49],
+      [
+        'One shoulder',
+        { top: 'sports-top', cut: 'asymmetric', jacket: false },
+        wear.cut === 'asymmetric',
+        40,
+        39,
+        43,
+      ],
+      ['Hoodie', { top: 'tee', cut: 'hood', jacket: false }, wear.cut === 'hood', 40, 39, 50],
+      ['Oversized', { top: 'tee', cut: 'loose', jacket: false }, wear.cut === 'loose', 40, 42, 52],
+      [
+        'Compression',
+        { top: 'tee', cut: 'compression', jacket: false },
+        wear.cut === 'compression',
+        40,
+        40,
+        48,
+      ],
     ],
     Bottoms: [
       ['Shorts', { bottom: 'shorts' }, wear.bottom === 'shorts', 40, 70, 51],
       ['Leggings', { bottom: 'leggings' }, wear.bottom === 'leggings', 40, 76, 61],
+      ['Joggers', { bottom: 'trousers' }, wear.bottom === 'trousers', 40, 76, 62],
+      ['Half tights', { bottom: 'shorts', halfTights: true }, !!wear.halfTights, 40, 67, 43],
     ],
     Shoes: ['Running', 'Court', 'Lifting'].map((label, i) => [
       label,
@@ -194,16 +224,19 @@ export function Customise({
       25,
     ]),
     Accessories: [
-      ['Headphones', { headset: true }, !!wear.headset, 40, 14, 39],
-      ['Cap', { headwear: 'cap' }, wear.headwear === 'cap', 40, 11, 39],
-      ['Shades', { shades: true }, !!wear.shades, 40, 17, 30],
-      ['Watch', { watch: true }, !!wear.watch, 61, 58, 26],
+      ['Headphones', { headset: true }, !!wear.headset, 40, 14, 31],
+      ['Cap', { headwear: 'cap' }, wear.headwear === 'cap', 40, 11, 30],
+      ['Shades', { shades: true }, !!wear.shades, 40, 15, 23],
+      ['Watch', { watch: true }, !!wear.watch, 55, 57, 24],
       ['Headband', { headwear: 'band' }, wear.headwear === 'band', 40, 13, 32],
       ['Belt', { belt: true }, !!wear.belt, 40, 51, 36],
-      ['Wraps', { band: 1 }, wear.band === 1, 19, 58, 25],
+      ['Wraps', { band: 1 }, wear.band === 1, 25, 57, 22],
       ['Sleeves', { sleeves: true }, !!wear.sleeves, 40, 79, 42],
       ['Socks', { socks: true }, !!wear.socks, 51, 96, 27],
-      ['Stud', { stud: true }, !!wear.stud || wear.band === 2, 49, 20, 15],
+      ['Stud', { stud: true }, !!wear.stud || wear.band === 2, 46, 18, 13],
+      ['Necklace', { chain: true }, !!wear.chain, 40, 32, 24],
+      ['Towel', { towel: true }, !!wear.towel, 40, 37, 43],
+      ['Gym bag', { bag: true }, !!wear.bag, 29, 56, 58],
     ],
   };
   for (const [, change] of allItems.Tops) {
@@ -220,10 +253,17 @@ export function Customise({
       allItems.Tops.splice(4, 0, [name, { lakeKit: month }, wear.lakeKit === month, 40, 42, 49]);
   }
   for (const item of allItems.Tops) {
+    if (!item[1].lakeKit && !item[1].cut) item[1].cut = undefined;
+    if ((wear.cut || wear.lakeKit) && !item[1].cut && !item[1].lakeKit) item[2] = false;
+    if (wear.lakeKit && item[1].cut) item[2] = false;
     item[1].jersey = undefined;
     if (wear.jersey) item[2] = false;
   }
   for (const item of allItems.Bottoms) {
+    if (!item[1].halfTights) {
+      item[1].halfTights = undefined;
+      if (wear.halfTights) item[2] = false;
+    }
     item[1].shorts = undefined;
     if (wear.shorts) item[2] = false;
   }
@@ -246,9 +286,11 @@ export function Customise({
         ? 'Locks'
         : group === 'Shoes'
           ? 'Shoes'
-          : group === 'Tops'
-            ? 'Fabric'
-            : '';
+          : group === 'Bottoms'
+            ? 'Pants'
+            : group === 'Tops'
+              ? 'Fabric'
+              : '';
   function equip(changes: Partial<Wear>, on: boolean) {
     const updated = { ...wear };
     if ((group === 'Accessories' || changes.lakeKit) && on) {
@@ -409,7 +451,7 @@ export function Customise({
                     wear: { ...wear, headwear: undefined, lakeBand: undefined, headset: false },
                   }}
                   morph={morph}
-                  crop={[40, 15, 39]}
+                  crop={[40, 14, 29]}
                 />
                 {label}
               </button>

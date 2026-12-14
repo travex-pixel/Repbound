@@ -202,3 +202,8 @@ training credit or records.
   trail for this rally. Practice waits for input and never changes the timed best.
   Only the timed best persists as a device preference alongside hoops. Neither
   mode writes to workouts, records, appearance, or training progression.
+- The athlete studio samples the existing 80 × 112 rig on a 240 × 336 grid.
+  Facial features, garment cuts and shoes follow its anchors while muscle contours
+  still come from the training history. Saved looks retain the underlying cut and
+  trouser colour when a collection covers them. Revisit density if phone profiling
+  shows sustained frame loss.

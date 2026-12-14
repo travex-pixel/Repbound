@@ -1,6 +1,6 @@
 // Player appearance: defaults, option counts and repair. Pure; shared by the save sanitiser,
 // the UI pickers and (bundled) the server functions that accept a friend's hero card.
-import {KIT_IDS, type KitId} from '../types';
+import {CUTS, KIT_IDS, type KitId} from '../types';
 import type { BodyFrame, HeroAppearance, TrainingBottom, TrainingTop, TrainingWear } from '../types';
 
 export const BODY_FRAMES: readonly BodyFrame[] = ['male', 'female'];
@@ -99,7 +99,12 @@ export function sanitizeAppearance(raw: unknown, fix: (msg: string) => void = ()
       if(KIT_IDS.includes(id))out.wear[k]=id;
       else if(id!==undefined)fix('Unknown clothing design');
     }
-    for (const key of ['shades', 'headset', 'watch', 'sleeves', 'belt', 'socks', 'stud', 'jacket'] as const) {
+    if (isNum(w.trouserColor) && Number.isInteger(w.trouserColor) && w.trouserColor >= 0 && w.trouserColor < 6)
+      out.wear.trouserColor = w.trouserColor;
+    else if (w.trouserColor !== undefined) fix('Invalid trouser colour');
+    if (CUTS.includes(w.cut as typeof CUTS[number])) out.wear.cut = w.cut as TrainingWear['cut'];
+    else if (w.cut !== undefined) fix('Unknown garment cut');
+    for (const key of ['shades', 'headset', 'watch', 'sleeves', 'belt', 'socks', 'stud', 'jacket', 'bag', 'towel', 'chain', 'halfTights'] as const) {
       if (typeof w[key] === 'boolean') out.wear[key] = w[key];
       else if (w[key] !== undefined) fix(`${path}.wear.${key} invalid: reset`);
     }
@@ -115,7 +120,7 @@ export function sanitizeAppearance(raw: unknown, fix: (msg: string) => void = ()
     for (const key of ['shoes', 'band'] as const) {
       const v = w[key];
       if (v === undefined) continue;
-      if (isNum(v) && Number.isInteger(v) && v >= 0 && v < (key === 'shoes' ? 6 : 3)) out.wear[key] = v;
+      if (isNum(v) && Number.isInteger(v) && v >= 0 && v < (key === 'shoes' ? 12 : 3)) out.wear[key] = v;
       else fix(`${path}.wear.${key} invalid: reset`);
     }
   }

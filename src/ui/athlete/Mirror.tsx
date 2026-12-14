@@ -319,8 +319,8 @@ function Timeline({ rt, history, hero }: Props) {
         </>
       ) : (
         <>
-          <div className="rb-choice">
-            {['Transformation', 'Athlete square','Portrait'].map((name, i) => (
+          <div className="rb-choice ar-format">
+            {['Compare', 'Square','Portrait'].map((name, i) => (
               <button
                 key={name}
                 aria-pressed={i === (solo ? poster ? 2 : 1 : 0)}
@@ -335,7 +335,7 @@ function Timeline({ rt, history, hero }: Props) {
               </button>
             ))}
           </div>
-          <canvas className="rb-card" style={poster?{height:"38dvh",objectFit:"contain",background:"none",border:"none"}:undefined} ref={ref} width={960} height={1080} aria-label="Journey card preview" />
+          <canvas className="rb-card" style={poster?{height:"32dvh",objectFit:"contain",background:"none",border:"none"}:undefined} ref={ref} width={960} height={1080} aria-label="Journey card preview" />
           <div className="rb-choice">
             {solo && (
               <button
@@ -355,8 +355,9 @@ function Timeline({ rt, history, hero }: Props) {
             >
               Scene · {backgrounds[scene]}
             </button>
-          </div>
           {solo && <button onClick={()=>{turn(!rear);setFile(null)}}>View · {rear?'Rear':'Front'}</button>}
+
+          </div>
           <label className="rb-check">
             <input
               type="checkbox"

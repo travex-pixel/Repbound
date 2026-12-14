@@ -279,3 +279,12 @@
     padding: 4px;
   }
 }
+.rb .rb-timeline .ar-format {
+  grid-template-columns: 1.45fr 1fr 1fr;
+}
+.rb .rb-timeline .ar-format button {
+  padding-inline: 3px;
+}
+.rb .rb-timeline .rb-choice:has(> button:nth-child(3)):not(.ar-format) {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}

@@ -1228,12 +1228,6 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               <>
                 {!readOnly && (
                   <>
-                    <details className="reel-settings">
-                      <summary>Training buddy</summary>
-                      <button aria-pressed={talk} onClick={()=>run(()=>storage.setItem('repbound:athlete:talk',talk?'off':'on'),()=>chat(!talk))}>Dialogue · {talk?'On':'Off'}</button>
-                      <h3>After a workout</h3>
-                      <div className="rb-choice">{(['proud','wave','smile'] as const).map((key,i)=><button key={key} aria-pressed={pose===key} onClick={()=>run(()=>storage.setItem('repbound:athlete:pose',key),()=>celebrate(key))}>{['Flex','Wave','Smile'][i]}</button>)}</div>
-                    </details>
                     <Goals
                       id={goal}
                       choose={(i) =>
@@ -1367,6 +1361,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     <details className="reel-settings">
                       <summary>Appearance &amp; accessibility</summary>
                       <div className="rb-stack">
+                    <div className="rb-stack">
+                      <h3>Training buddy</h3>
+                      <button aria-pressed={talk} onClick={()=>run(()=>storage.setItem('repbound:athlete:talk',talk?'off':'on'),()=>chat(!talk))}>Dialogue · {talk?'On':'Off'}</button>
+                      <h3>After a workout</h3>
+                      <div className="rb-choice">{(['proud','wave','smile'] as const).map((key,i)=><button key={key} aria-pressed={pose===key} onClick={()=>run(()=>storage.setItem('repbound:athlete:pose',key),()=>celebrate(key))}>{['Flex','Wave','Smile'][i]}</button>)}</div>
+                    </div>
                         <label className="rb-check">
                           <input
                             type="checkbox"

@@ -136,3 +136,89 @@ its draft ID, and the confirmed save and draft removal use the same storage batc
 checks the source ID and timestamp. The routine list uses existing player templates. No change
 to progression rules or save schema. The high score, movement and reward playback are separate
 from the ledger.
+
+**D25 — Memories follow the journal.** Rebuild sport firsts, the first recorded run of at least
+5 km and improved lifting records from the ordered, credited history. Replay the prefix ending at
+that workout with current rules and the current outfit. A replay has no write callback, and an
+edit or deletion can change which workout was first. Sample looks on the welcome screen use a
+separate illustration function with no access to persistence. Classic and save formats are unchanged.
+
+**D26 — Athlete navigation and wardrobe.** Home, Train and Me share the same local save.
+History and memories belong to Me. Settings are available via the gear. A workout in progress
+can be resumed from Home. Outfit previews stay local until Save changes. Optional equipment
+fields travel with the existing appearance in backups. Neither the outfit nor replays grant
+training credit. The previous stud and wristband values remain readable.
+
+**D27 — Lake friends.** Each optional invitation unlocks the next companion once per
+local calendar date. The collection stores a count, the last invitation date and a
+selection on the saved hero. No earlier visit history is inferred. Rest days count for
+invitations. Only workouts count for athletic progress and active days. The collection
+is independent of wardrobe changes and travels with the standard local backup.
+
+**D28 — Monthly book.** A manual visit can add one stamp alongside the existing
+companion invitation. Four distinct visit days complete a page. Each calendar
+month has a returning edition. Finish a started page after a break before opening
+the current one. The archive stores up to twelve month numbers and stamp counts
+with no additional visit dates. Seasonal clothing, lake lights and coat colours
+are optional cosmetics saved with the athlete. They have no effect on workouts,
+training credit or records.
+
+### Athlete collections and historical comparisons
+
+- Each garment is identified by a permanent collection ID and slot. An optional
+  hero locker stores ownership and up to three outfits in the existing save and
+  backup. Existing players start with their current look. A full outfit replaces
+  only its own slots. Trying a look in the wardrobe keeps its normal save step.
+- Three kits can be claimed. Court Legends requires a round of three user shots,
+  with manual aiming available. Repeated rounds and claims cannot add a second
+  copy. Playing, claiming, dressing and sharing create no training records.
+- Workout edits and deletions recompute derived records, memories and training
+  displays from the remaining journal. They never revoke independent kit or
+  lake ownership. Restoring a backup replaces the entire player with that
+  snapshot, including the outfits saved at that time.
+- Training previews are synthetic and isolated. Historical comparisons use the
+  current appearance and rules on both sides. The brief flex after a credited
+  workout uses a temporary copy of the drawing inputs.
+
+### Athlete comparison and session impact
+
+- Keep Classic at `/` and the unlisted athlete experience at `/athlete`. Both use the existing
+  shared writer. Keep the compatibility link under Advanced and explain the shared journal on entry.
+- The welcome screen uses two matched renders and isolated examples. Only the chosen starting
+  appearance can pass into creation. No example sessions or credits enter the journal.
+- Athlete requests an optional breakdown during the same chronological replay. Capture region
+  amounts after daily, repeat and muscle limits. The general score has a separate weekly cap.
+  Keep the breakdown outside persisted progress. A correction recomputes all affected sessions.
+- A tap on a training contribution opens its inspection view. The impact sheet shows shares
+  of the applied regional budget. These shares describe the game, not physiological changes.
+- Basketball uses a continuous timing sweep across attempts. Both the meter and Shoot
+  accept timed shots. Untimed play keeps the adjustable range and explicit Shoot button.
+  Score presentation follows rim contact. The personal best and outfit still save on
+  the third committed shot, independent of animation and training history.
+- Athlete portraits share the same face, clothing and joint anchors from the opening
+  comparison through the studio and game. The scoop neckline belongs to the plain
+  sports top. Changing the cut or the visual taper never edits saved training.
+- Home's paddle opens a one-bounce pickleball rally. Five returns light up a gold
+  trail for this rally. Practice waits for input and never changes the timed best.
+  Only the timed best persists as a device preference alongside hoops. Neither
+  mode writes to workouts, records, appearance, or training progression.
+- The athlete studio samples the existing 80 × 112 rig on a 240 × 336 grid.
+  Facial features, garment cuts and shoes follow its anchors while muscle contours
+  still come from the training history. Saved looks retain the underlying cut and
+  trouser colour when a collection covers them. Revisit density if phone profiling
+  shows sustained frame loss.
+- Athlete growth styles affect illustration only. Existing saves default to Athletic.
+  The fitting room's labelled example uses a synthetic history that never enters
+  the save. Coordinated outfits use ordinary editable wardrobe selections.
+  Yoga shares mobility credit and retains its title for replay and repeats.
+- Personal medals and trophies are self-reported keepsakes. Only workouts
+  contribute training credit. Artwork is unofficial. Backups include the
+  selected 64 × 64 crop, never the source file. Revisit if an organiser
+  provides licensed designs or verified results.
+- Athlete form uses the ledger’s capped muscle contributions and local training
+  dates. All athletes get seven clear rest days per region, then lose 2.5 points
+  of visible form daily down to 30% on day 35 from full form. Up to six
+  credited units restore up to 15 points per day. Start is the untrained build. Peak is the first day with
+  maximum combined group development under current rules. Backdating, editing
+  and deleting replay the curve. No form values, dates or snapshots are stored.
+  Classic, measured records and earned totals are independent of the illustration.

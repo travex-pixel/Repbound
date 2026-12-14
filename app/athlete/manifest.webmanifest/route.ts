@@ -9,7 +9,7 @@ function athleteManifest(): MetadataRoute.Manifest {
     name: 'REPBOUND Athlete',
     theme_color: '#101928',
     background_color: '#101928',
-    description: 'Your training. Your character. Your world.',
+    description: 'Grow through sweat. Your real workouts shape your athlete.',
   };
 }
 

@@ -4,8 +4,8 @@ import { choices, sports, timeline } from '../../src/ui/athlete/model';
 import { training } from '../../src/ui/athlete/training';
 
 it('gives each supported activity a distinct action and a single training axis', () => {
-  expect(choices).toHaveLength(14);
-  expect(new Set(choices.map((s) => moves[s])).size).toBe(14);
+  expect(choices).toHaveLength(15);
+  expect(new Set(choices.map((s) => moves[s])).size).toBe(15);
   const { rows, now } = timeline(
     choices.map((s, i) => {
       const performedAt = new Date(Date.UTC(2025, 0, 1 + i)).toISOString();
@@ -68,7 +68,20 @@ it('times three different shooting windows and a bounded gym montage', () => {
   expect([0, 34, 50, 66, 67].map(points)).toEqual([0, 2, 3, 2, 0]);
   expect(
     [320, 1530, 2740, 3950].map(
-      (t) => direct({ kind: 'reward', move: 'curl', offset: 0, montage: ['bench', 'press', 'extend'] }, t).move
+      (t) =>
+        direct({ kind: 'reward', move: 'curl', offset: 0, montage: ['bench', 'press', 'extend'] }, t).move
     )
   ).toEqual(['bench', 'press', 'extend', 'proud']);
+});
+
+it('resumes from the displayed sample in either direction even as the next shot speeds up', () => {
+  for (const round of [0, 1, 2]) {
+    for (const sign of [1, -1]) {
+      for (const release of [0, 34, 45, 50, 55, 66, 100]) {
+        expect(aim(0, round, release, sign)).toBe(release);
+      }
+      expect(Math.sign(aim(16, round, 50, sign) - 50)).toBe(sign);
+      expect(points(aim(16, round, 50, sign))).toBe(3);
+    }
+  }
 });

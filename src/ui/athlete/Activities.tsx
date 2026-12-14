@@ -65,6 +65,18 @@ export function Badge({ sport }: { sport: Sport }) {
         r(white, 15, 12, 6, 2);
         for (let x = 1; x < 34; x++) r(t, x, 25 + 2 * Math.sin(x * 0.4), 1, 2);
         break;
+      case 'Yoga':
+        disk(g, white, 18, 6, 3);
+        for (const s of [-1, 1]) {
+          stroke(g, t, [18 + s * 3, 11], [18 + s * 9, 7], 2);
+          stroke(g, t, [18 + s * 9, 7], [18 + s * 6, 2], 2);
+        }
+        p(a, 13, 10, 24, 10, 21, 19, 15, 19);
+        stroke(g, white, [16, 19], [16, 28], 3);
+        stroke(g, white, [19, 19], [27, 21], 3);
+        stroke(g, white, [27, 21], [19, 25], 3);
+        r(t, 4, 30, 29, 2);
+        break;
       case 'Mobility':
       case 'Bodyweight':
       case 'Other sport': {
@@ -98,7 +110,7 @@ const list: Sport[] = [
   'Pickleball',
   'Cycling',
   'Swim',
-  'Mobility',
+  'Yoga',
   'Walk',
 ];
 const catalogue = [...list, ...choices.filter((s) => !list.includes(s))];
@@ -106,6 +118,7 @@ export function Activities({
   plans,
   load,
   favourites,
+  star,
   gym,
   resume,
   rows,
@@ -115,6 +128,7 @@ export function Activities({
   plans: Plan[];
   load: (p: Plan) => void;
   favourites: Sport[];
+  star: (sport: Sport) => void;
   gym: () => void;
   resume: boolean;
   rows: Workout[];
@@ -122,14 +136,17 @@ export function Activities({
   repeat: (w: Workout) => void;
 }) {
   const [filter, set] = useState('All');
+  const [editing, edit] = useState(false);
   const [page, turn] = useState(0);
   const latest = rows.at(-1);
   const sorted = [...plans].sort((a, b) => Number(!!b.star) - Number(!!a.star));
   const [index, cycle] = useState(0);
   const picked = sorted[index % sorted.length];
   const recent = [...new Set([...rows].reverse().map(sportOf))];
-  const options =
-    filter === 'Favourites'
+  const choosing = filter === 'Favourites' && (editing || favourites.length === 0);
+  const options = choosing
+    ? catalogue
+    : filter === 'Favourites'
       ? favourites
       : filter === 'Recent'
         ? recent
@@ -140,9 +157,26 @@ export function Activities({
           : catalogue;
   return (
     <div className="rb-stack rb-picker">
-      <button className="rb-gym-launch" aria-label={resume ? 'Resume gym' : 'Gym mode'} onClick={gym}>
-        {resume ? 'Resume gym' : 'Gym mode'} <span>Sets & routines ›</span>
+      <button
+        className="rb-gym-launch"
+        aria-label={resume ? 'Resume workout' : 'Start a gym workout'}
+        onClick={gym}
+      >
+        {resume ? 'Resume workout' : 'Start a gym workout'} <span>Sets & routines ›</span>
       </button>
+      <div className="picker-title">
+        <h2>{choosing ? 'Tap to pin favourites' : 'Log an activity'}</h2>
+        {filter === 'Favourites' && favourites.length > 0 && (
+          <button
+            onClick={() => {
+              edit(!editing);
+              turn(0);
+            }}
+          >
+            {editing ? 'Done' : 'Edit'}
+          </button>
+        )}
+      </div>
       <div className="rb-choice rb-tabs">
         {['All', 'Recent', 'Favourites', 'Sports'].map((x) => (
           <button
@@ -150,6 +184,7 @@ export function Activities({
             aria-pressed={filter === x}
             onClick={() => {
               set(x);
+              edit(false);
               turn(0);
             }}
           >
@@ -157,20 +192,45 @@ export function Activities({
           </button>
         ))}
       </div>
-      {options.length === 0 && (
-        <p>
-          {filter === 'Favourites'
-            ? 'Tap ☆ beside an activity to pin it here.'
-            : 'Your recent activities will appear here.'}
-        </p>
-      )}
-      <div className="rb-tiles">
-        {options.slice(page * 9, page * 9 + 9).map((sport) => (
-          <button data-sfx="equip" key={sport} onClick={() => pick(sport)}>
-            <Badge sport={sport} />
-            {sport}
-          </button>
-        ))}
+      <div className="tile-space">
+        {options.length === 0 ? (
+          <div className="first-log">
+            <Badge sport="Run" />
+            <p>Your activities will appear here after you log them.</p>
+            <button onClick={() => set('All')}>Choose an activity</button>
+          </div>
+        ) : (
+          <div className="rb-tiles">
+            {options.slice(page * 9, page * 9 + 9).map((sport) => (
+              <button
+                data-sfx="equip"
+                aria-label={choosing ? 'Pin ' + sport : sport}
+                aria-pressed={choosing ? favourites.includes(sport) : undefined}
+                key={sport}
+                onClick={() => {
+                  if (choosing) {
+                    edit(true);
+                    star(sport);
+                  } else pick(sport);
+                }}
+              >
+                <Badge sport={sport} />
+                {sport}
+                {choosing ? (
+                  <span aria-hidden className="pin-mark">
+                    {favourites.includes(sport) ? '★' : '☆'}
+                  </span>
+                ) : (
+                  recent.includes(sport) && (
+                    <span className="last-duration">
+                      {rows.findLast((w) => sportOf(w) === sport)?.durationMin}m
+                    </span>
+                  )
+                )}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       {options.length > 9 && (
         <div className="rb-choice">
@@ -185,7 +245,7 @@ export function Activities({
       )}
       {picked ? (
         <div className="rb-choice">
-          <button className="rb-main" onClick={() => load(picked)}>
+          <button className="train-repeat" onClick={() => load(picked)}>
             {picked.name} · {picked.minutes} min
           </button>
           {plans.length > 1 && (
@@ -196,7 +256,7 @@ export function Activities({
         </div>
       ) : (
         latest?.source.kind === 'manual' && (
-          <button className="rb-main" onClick={() => repeat(latest)}>
+          <button className="train-repeat" onClick={() => repeat(latest)}>
             Repeat {sportOf(latest)} · {latest.durationMin} min
           </button>
         )

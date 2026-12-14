@@ -114,7 +114,7 @@ export const kit = (id: string) =>
           : 'Barbell';
 const families: Record<string, Move> = {
   'bench-press': 'bench',
-  'incline-press': 'bench',
+  'incline-press': 'incline',
   'dumbbell-bench-press': 'bench',
   'overhead-press': 'press',
   'clean-and-press': 'press',

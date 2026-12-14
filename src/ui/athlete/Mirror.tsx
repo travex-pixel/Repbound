@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Hero, Morphology } from '../../core/types';
-import { computeProgress } from '../../core/progression';
+import type { Hero, Morphology, Target } from '../../core/types';
 import type { GameRuntime } from '../../state/boot';
 import { landscape } from '../../render/athlete/landscape';
 import { portrait } from '../../render/athlete/portrait';
 import { Body, Scores, Records } from './Progress';
 import { download, Picture } from './Picture';
-import { record, type timeline } from './model';
+import { record, timeline } from './model';
+
+const poses = ['proud', 'wave', 'idle', 'smile'] as const;
+const backgrounds = ['Lake', 'Stadium'] as const;
 
 function drawCard(
   canvas: HTMLCanvasElement,
@@ -15,7 +17,9 @@ function drawCard(
   today: Morphology,
   title: string,
   count: number | null,
-  solo: boolean
+  solo: boolean,
+  pose: number,
+  scene: number
 ) {
   const g = canvas.getContext('2d')!;
   canvas.height = solo ? 960 : 1080;
@@ -31,7 +35,37 @@ function drawCard(
   const art = document.createElement('canvas');
   art.width = 240;
   art.height = 170;
-  landscape(art.getContext('2d')!);
+  const sky = art.getContext('2d')!;
+  landscape(sky);
+  if (scene) {
+    // Night meet, seen from lane four.
+    for (let i = 0; i < 10; i++) {
+      sky.fillStyle = ['#16132e', '#201e43', '#282851', '#464172', '#72588e'][Math.min(4, i)];
+      sky.fillRect(0, 17 * i, 240, 17);
+    }
+    for (let x = 0; x < 240; x++) {
+      sky.fillStyle = '#1f2042';
+      sky.fillRect(x, 58 + Math.floor(Math.sin((x * Math.PI) / 240) * 25), 1, 86);
+      for (let i = 0; i < 5; i++) {
+        sky.fillStyle = ['#ae76d0', '#e1a1a4', '#ffc367', '#69789c'][(i + x) % 4];
+        sky.fillRect(x, ((x * 17 + i * 31) % 34) + 86, 1, 1);
+      }
+    }
+    for (const x of [30, 209]) {
+      sky.fillStyle = '#111934';
+      sky.fillRect(x - 2, 24, 5, 70);
+      sky.fillRect(x - 19, 21, 39, 22);
+      for (let i = 0; i < 6; i++)
+        for (let j = 0; j < 3; j++) {
+          sky.fillStyle = (i + j) % 2 ? '#ffc574' : '#fff3cf';
+          sky.fillRect(x - 17 + i * 6, 24 + j * 6, 5, 4);
+        }
+    }
+    sky.fillStyle = '#be5164';
+    sky.fillRect(0, 121, 240, 52);
+    sky.fillStyle = '#ffc183';
+    for (const y of [122, 127, 135, 146, 161]) sky.fillRect(0, y, 240, 1);
+  }
   g.imageSmoothingEnabled = false;
   g.drawImage(art, 0, 116, 960, 680);
   g.fillStyle = '#0e1b30';
@@ -48,8 +82,8 @@ function drawCard(
       for (let k = 0; k < 12; k++) g.fillRect(x + j * 28 + 24 - k * 2, 54 + 4 * k, 18, 4);
     }
   stamp('REPBOUND', 97, 70, '#fff2db');
-  const poses = solo ? [today] : [before, today];
-  poses.forEach((m, i) => {
+  const frames = solo ? [today] : [before, today];
+  frames.forEach((m, i) => {
     const x = solo ? 480 : i ? 708 : 252;
     const scale = solo ? 6 : 5;
     g.fillStyle = '#071027bc';
@@ -57,7 +91,7 @@ function drawCard(
     g.save();
     g.translate(x - 40 * scale, 750 - 105 * scale);
     g.scale(scale, scale);
-    portrait(g, hero.appearance, m, solo ? 'proud' : 'idle', 0, false, false, 2);
+    portrait(g, hero.appearance, m, solo ? poses[pose] : 'idle', 0, false, false, 3);
     g.restore();
     stamp(solo ? 'MY ATHLETE' : i ? 'TODAY' : title, 862, 52, i || solo ? '#80dfce' : '#ffd095', x);
   });
@@ -69,31 +103,36 @@ function drawCard(
 }
 
 interface Props {
+  initial?: Target;
   rt: GameRuntime;
   history: ReturnType<typeof timeline>;
   hero: Hero;
 }
-export function Mirror({
-  statsFirst,
-  wardrobe,
-  ...props
-}: Props & { statsFirst: boolean; wardrobe?: () => void }) {
-  const [page, select] = useState(statsFirst ? 'Stats' : 'Physique');
+export function Mirror({ statsFirst, story, awards, ...props }: Props & { awards: () => void; statsFirst: boolean; story: () => void }) {
+  const [page, select] = useState(statsFirst ? 'Stats' : 'Athlete');
+  const progress = page !== 'Athlete';
   return (
     <>
       <div className="rb-choice rb-tabs">
-        {['Physique', 'Stats', 'Timeline', 'Records', ...(wardrobe ? ['Outfit'] : [])].map((x) => (
-          <button
-            key={x}
-            onClick={() => (x === 'Outfit' ? wardrobe?.() : select(x))}
-            aria-pressed={page === x}
-          >
-            {x}
-          </button>
-        ))}
+        <button aria-pressed={!progress} onClick={() => select('Athlete')}>
+          Athlete
+        </button>
+        <button aria-pressed={progress} onClick={() => select('Stats')}>
+          Progress
+        </button>
+        <button onClick={story}>History</button>
       </div>
-      {page === 'Physique' ? (
-        <Body {...props} />
+      {progress && (
+        <div className="rb-choice progress-nav">
+          {['Stats', 'Timeline', 'Records'].map((x) => (
+            <button key={x} onClick={() => select(x)} aria-pressed={page === x}>
+              {x}
+            </button>
+          ))}
+        </div>
+      )}
+      {page === 'Athlete' ? (
+        <Body {...props} awards={awards} records={() => select('Records')} />
       ) : page === 'Records' ? (
         <Records {...props} />
       ) : page === 'Stats' ? (
@@ -105,6 +144,10 @@ export function Mirror({
   );
 }
 function Timeline({ rt, history, hero }: Props) {
+  const [pose, setPose] = useState(0),
+    [scene, setScene] = useState(0);
+  const [wipe, toggle] = useState(false);
+  const [split, slide] = useState(50);
   const [step, setStep] = useState(0);
   const [show, setShow] = useState(false);
   const [solo, change] = useState(false);
@@ -112,16 +155,29 @@ function Timeline({ rt, history, hero }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState('');
   const ref = useRef<HTMLCanvasElement>(null);
-  const before = useMemo(() => computeProgress(history.rows.slice(0, step)).morphology, [history, step]);
+  const [monthAgo, setMonthAgo] = useState(false);
+  const pastDate = new Date((history.form.current.day - 30) * 86400000).toISOString().slice(0,10);
+  const before = useMemo(() => timeline(history.rows.slice(0, step),monthAgo ? pastDate : undefined).current, [history, step, pastDate, monthAgo]);
+  const prior = history.rows.filter((r) => r.performedAt.slice(0,10) <= pastDate).length;
   const months = history.rows.map((w) => w.performedAt.slice(0, 7));
   const nextMonth = months.findIndex((m, i) => i >= step && i < months.length - 1 && months[i + 1] !== m);
-  const title = step ? 'SESSION ' + step : 'START';
-  const today = history.now.morphology;
+  const title = monthAgo ? '30 DAYS AGO' : step ? 'SESSION ' + step : 'START';
+  const today = history.current;
   useEffect(() => {
     if (!show || !ref.current) return;
     let active = true;
     const canvas = ref.current;
-    drawCard(canvas, hero, before, today, title, count ? history.now.totals.sessions : null, solo);
+    drawCard(
+      canvas,
+      hero,
+      before,
+      today,
+      title,
+      count ? history.now.totals.sessions : null,
+      solo,
+      pose,
+      scene
+    );
     canvas.toBlob((blob) => {
       if (!active) return;
       if (!blob) setMessage('Could not make a PNG. Try again.');
@@ -130,7 +186,7 @@ function Timeline({ rt, history, hero }: Props) {
     return () => {
       active = false;
     };
-  }, [show, solo, count, hero, before, today, title, history]);
+  }, [show, solo, pose, scene, count, hero, before, today, title, history]);
   async function share() {
     if (!file) return;
     try {
@@ -146,38 +202,81 @@ function Timeline({ rt, history, hero }: Props) {
     <div className="rb-stack rb-timeline">
       {!show ? (
         <>
-          <div className="rb-compare">
-            {[before, today].map((m, i) => (
-              <div key={i}>
-                <Picture studio label={i ? 'Today' : title} look={hero.appearance} morph={m} motion={false} />
-                <b>{i ? 'TODAY' : title}</b>
+          {history.rows.length > 0 && (
+            <div className="rb-choice compare-mode">
+              <button aria-pressed={!wipe} onClick={() => toggle(false)}>
+                Side by side
+              </button>
+              <button aria-pressed={wipe} onClick={() => toggle(true)}>
+                Slide to reveal
+              </button>
+            </div>
+          )}
+          {wipe ? (
+            <div className="reveal-board">
+              <Picture studio label="Today" look={hero.appearance} morph={today} motion={false} />
+              <div style={{ clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' }}>
+                <Picture studio label={title} look={hero.appearance} morph={before} motion={false} />
               </div>
-            ))}
-          </div>
-          {history.moments.length > 1 && (
+              <span className="wipe-line" style={{ left: split + '%' }} />
+              <small>{title}</small>
+              <small>TODAY</small>
+              <input
+                aria-label="Reveal starting appearance"
+                type="range"
+                min="0"
+                max="100"
+                value={split}
+                onChange={(e) => slide(Number(e.target.value))}
+              />
+            </div>
+          ) : (
+            <div className="rb-compare">
+              {[before, today].map((m, i) => (
+                <div key={i}>
+                  <Picture
+                    studio
+                    label={i ? 'Today' : title}
+                    look={hero.appearance}
+                    morph={m}
+                    motion={false}
+                  />
+                  <b>{i ? 'TODAY' : title}</b>
+                </div>
+              ))}
+            </div>
+          )}
+          {(history.moments.length > 1 || prior > 0) && (
             <div>
               <p>
-                {step
+                {monthAgo ? pastDate : step
                   ? 'Session ' + step + ' · ' + history.rows[step - 1].performedAt.slice(0, 10)
                   : 'Before my first workout'}
               </p>
-              {(nextMonth >= 0 || step > 0) && (
-                <button onClick={() => setStep(nextMonth + 1)}>
-                  {nextMonth >= 0 ? 'End of ' + months[nextMonth] : 'Reset comparison'}
-                </button>
-              )}
+              <div className="rb-choice">
+                {prior > 0 && (
+                  <button aria-pressed={monthAgo} onClick={() => { setStep(prior); setMonthAgo(true); }}>
+                    30 days ago
+                  </button>
+                )}
+                {(nextMonth >= 0 || step > 0) && (
+                  <button onClick={() => { setStep(nextMonth + 1); setMonthAgo(false); }}>
+                    {nextMonth >= 0 ? 'End of ' + months[nextMonth] : 'Reset comparison'}
+                  </button>
+                )}
+              </div>
               <input
                 type="range"
                 aria-label="Earlier session"
                 min={0}
-                max={history.rows.length - 1}
+                max={prior === history.rows.length ? prior : history.rows.length - 1}
                 step={1}
                 value={step}
-                onChange={(e) => setStep(Number(e.target.value))}
+                onChange={(e) => { setStep(Number(e.target.value)); setMonthAgo(false); }}
               />
             </div>
           )}
-          <p>Same pose and outfit. Your training redrawn with today’s rules.</p>
+          <p>Same outfit and pose · Rebuilt with today’s rules</p>
           {history.rows.length ? (
             <button
               className="rb-main"
@@ -211,6 +310,26 @@ function Timeline({ rt, history, hero }: Props) {
             ))}
           </div>
           <canvas className="rb-card" ref={ref} width={960} height={1080} aria-label="Journey card preview" />
+          <div className="rb-choice">
+            {solo && (
+              <button
+                onClick={() => {
+                  setFile(null);
+                  setPose((pose + 1) % poses.length);
+                }}
+              >
+                Pose · {['Flex', 'Wave', 'Relax', 'Smile'][pose]}
+              </button>
+            )}
+            <button
+              onClick={() => {
+                setFile(null);
+                setScene(1 - scene);
+              }}
+            >
+              Scene · {backgrounds[scene]}
+            </button>
+          </div>
           <label className="rb-check">
             <input
               type="checkbox"

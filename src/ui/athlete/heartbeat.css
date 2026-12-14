@@ -1,0 +1,756 @@
+.rb .rb-intro h1 {
+  font-size: clamp(25px, 8vw, 36px);
+}
+.rb button.open-shop,
+.rb .closet .fitting button.open-shop {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  background: #392c23;
+  border: 1px solid #805032;
+  color: #ffd993;
+  font-weight: bold;
+  padding: 5px 9px;
+  font-size: 15px;
+}
+.rb .closet .fitting button.open-shop {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+}
+.rb .kit-shop {
+  margin: auto;
+  border: 0;
+  background: var(--sky);
+  color: var(--paper);
+  padding: 0;
+  width: min(100%, 480px);
+  max-width: 100%;
+  height: min(100dvh, 890px);
+  max-height: 100%;
+  overscroll-behavior: contain;
+  --pad: clamp(6px, 1.2dvh, 12px);
+}
+.kit-shop::backdrop {
+  background: #030815e8;
+}
+.kit-shell {
+  padding: calc(5px + env(safe-area-inset-top)) 14px calc(6px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: var(--pad);
+}
+.kit-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.kit-title strong {
+  font: bold italic 24px system-ui;
+  letter-spacing: -1px;
+}
+.kit-title span {
+  color: var(--calm);
+  font-size: 15px;
+}
+.kit-stage {
+  isolation: isolate;
+  position: relative;
+  flex: 1 0 152px;
+  overflow: hidden;
+  background: linear-gradient(var(--skyline), var(--horizon) 55%, var(--ground));
+  border-radius: 12px;
+}
+.kit-bg {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  inset: 0;
+}
+.rb .kit-stage .rb-studio {
+  position: absolute;
+  inset: 0;
+  background: none;
+  height: 100%;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+.rb .kit-stage .rb-studio canvas {
+  object-fit: contain;
+  width: 100%;
+  height: 82%;
+  position: absolute;
+  top: 9%;
+  left: 0;
+  transform: none;
+  max-height: none;
+}
+.rb .kit-stage button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 6px 10px;
+  font-size: 15px;
+  background: #0a1024d9;
+}
+.rb .kit-stage button + button {
+  right: auto;
+  left: 6px;
+}
+.kit-stage b {
+  position: absolute;
+  inset: auto 0 1%;
+  text-align: center;
+  color: var(--thread);
+  font: 900 italic clamp(16px, 2.6dvh, 24px) system-ui;
+  letter-spacing: -0.6px;
+  text-shadow:
+    1px 2px #070e1c,
+    0 0 6px #000;
+}
+.kit-stage[data-pop='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: collect 0.58s ease-out both;
+}
+@keyframes collect {
+  from {
+    box-shadow: inset 0 0 48px var(--thread);
+  }
+  to {
+    box-shadow: inset 0 0 0 transparent;
+  }
+}
+.rb .kit-shop button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.kit-tabs,
+.kit-saved,
+.kit-grid:not([hidden]),
+.kit-parts,
+.kit-score > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 5px;
+}
+.rb .kit-tabs button,
+.rb .kit-grid button,
+.rb .kit-parts button,
+.rb .kit-saved button {
+  padding: 4px 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: var(--paper);
+  font-size: 15px;
+  line-height: 1.2;
+  border-radius: 9px;
+}
+.rb .kit-tabs button {
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  border-radius: 0;
+  color: #bacce1;
+}
+.rb .kit-tabs button[aria-pressed='true'] {
+  border-color: var(--thread);
+  color: var(--thread);
+}
+.rb .kit-grid button {
+  background: linear-gradient(175deg, color-mix(in srgb, var(--edge) 26%, #121d30), #0f192a 70%);
+  border: 2px solid #253650;
+  font-size: 14px;
+}
+.rb .kit-grid button[aria-pressed='true'] {
+  border-color: var(--edge);
+  box-shadow: 0 0 8px #ffffff13;
+}
+.rb .kit-grid canvas,
+.rb .kit-saved canvas {
+  image-rendering: pixelated;
+  height: clamp(38px, 7dvh, 62px);
+  max-width: 100%;
+  object-fit: contain;
+}
+.kit-grid span {
+  font-size: 13px;
+  color: var(--edge);
+}
+.rb .kit-parts button[aria-pressed='true'] {
+  color: #85f7da;
+  border-color: var(--calm);
+  background: #173435;
+}
+.kit-info {
+  font-size: 15px;
+  min-height: 2.4em;
+  text-align: center;
+  line-height: 1.2;
+  display: grid;
+  place-items: center;
+}
+.rb .kit-shop small {
+  text-align: center;
+  font: 500 14px/1.2 var(--font-body);
+  color: #b8cbe1;
+  letter-spacing: 0;
+}
+.kit-saved > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kit-saved button:first-child {
+  flex: 1;
+  min-height: 85px;
+}
+.kit-game {
+  display: flex;
+  flex: 1;
+  gap: 15px;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+/* Shootout occupies the existing lake. Reserve the deck and meter even at short heights. */
+.rb[data-screen='home'] .lake-frame:has(.court-panel) ~ :is(.home-action, .rb-scoreline, .reel-entry) {
+  display: none;
+}
+.rb .kit-game .lake-frame {
+  height: min(58dvh, 460px);
+  flex: 0 0 auto;
+}
+.rb .lake-frame:has(.court-panel) {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  position: relative;
+  min-height: 294px;
+  --controls: 124px;
+}
+.rb .lake-frame:has(.court-panel) .rb-camp {
+  width: min(100%, calc((100cqh - var(--controls) - 54px) * 1.4117));
+  overflow: clip;
+}
+.rb .lake-frame:has(.court-panel) .lake-canopy {
+  height: 100%;
+}
+.rb .lake-frame:has(.court-panel) .rb-camp .rb-scene {
+  width: clamp(100%, calc((100cqh - var(--controls) - 54px) * 1.4117), 125%);
+  float: right;
+}
+.court-board {
+  position: absolute;
+  z-index: 1;
+  top: clamp(5px, 3.5cqh, 25px);
+  display: flex;
+  width: min(90%, 352px);
+  color: var(--cream, #fff0d5);
+  background: linear-gradient(135deg, #192b46ee, #0a1224ee);
+  border: 1px solid #476386;
+  border-radius: 12px;
+  padding: 8px 0;
+  box-shadow: 0 3px #040c1c88;
+  pointer-events: none;
+}
+.court-board div {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  text-align: center;
+  line-height: 1;
+}
+.court-board div + div {
+  border-left: 1px solid #43536b;
+}
+.court-board small {
+  color: #b3c6dd;
+  font-size: 14px;
+}
+.court-board b {
+  font: 20px/1 var(--font-pixel, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.court-board div:nth-child(2) b {
+  color: #88f3d7;
+}
+.court-board div:last-child b {
+  color: #ffd085;
+}
+.rb[data-motion='on'] .court-board[data-scored='true'] div:nth-child(2) b {
+  animation: court-score 410ms ease-out;
+}
+@keyframes court-score {
+  35% {
+    transform: scale(1.24);
+    color: #fff4ae;
+    text-shadow: 0 0 14px #61eaca;
+  }
+}
+
+.court-panel {
+  flex: none;
+  width: 100%;
+  padding: 6px 14px 10px;
+  background: linear-gradient(#192943, #0a1526);
+  border-top: 2px solid #465776;
+  min-height: var(--controls);
+}
+.rb .court-line,
+.rb .rb-shooter {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.court-line strong {
+  margin-right: auto;
+  font-size: clamp(15px, 4.5cqw, 19px);
+  color: #ffe6b6;
+}
+.rb .court-line button {
+  background: #102039;
+  font-size: 14px;
+  padding: 4px 8px;
+  color: #cae2f3;
+}
+.rb .court-line .rb-exit {
+  font-size: 24px;
+  line-height: 1;
+}
+.rb .rb-shooter {
+  margin-top: 6px;
+  gap: 16px;
+}
+.court-lane {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+}
+.court-lane::before {
+  content: '';
+  position: absolute;
+  inset: 13px 3px;
+  border-radius: 5px;
+  background:
+    linear-gradient(180deg, #ffffff40 0 14%, transparent 14% 81%, #050f2436 81%),
+    linear-gradient(90deg, #425676 34%, #60dacc 34% 45%, #ffce48 45% 55%, #60dacc 55% 66%, #425676 66%);
+  box-shadow:
+    0 0 0 3px #060e21,
+    0 1px 0 3px #496080;
+}
+.court-lane::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: #ffce48;
+}
+.rb .rb-shooter .court-lane input[type='range'],
+.rb .court-lane .court-hit:enabled,
+.rb .court-lane .court-hit:disabled {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 44px;
+  margin: 0;
+  appearance: none;
+  opacity: 1;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+.rb-shooter input::-webkit-slider-thumb {
+  appearance: none;
+  width: 6px;
+  height: 35px;
+  border-radius: 2px;
+  background: white;
+  box-shadow:
+    0 0 0 2px #132137,
+    0 0 9px #fff9;
+}
+.rb-shooter input::-moz-range-thumb {
+  width: 6px;
+  height: 35px;
+  border: none;
+  background: white;
+  box-shadow: 0 0 0 2px #132137;
+}
+.rb .court-fire,
+.rb .kit-score .rb-again {
+  background: linear-gradient(#ffb964, #ff8842);
+  box-shadow:
+    0 3px #b64e29,
+    inset 0 1px #ffdaa8;
+  color: #211728;
+  font-size: 18px;
+  min-width: 25%;
+}
+.rb .kit-score {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  color: #ffda76;
+}
+.rb .kit-score button {
+  flex: 1;
+}
+@container (height < 410px) {
+  .court-board {
+    top: 5px;
+    padding: 5px 0;
+  }
+  .court-board div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+  .court-board b {
+    font-size: 16px;
+  }
+}
+@media (max-height: 650px) {
+  .rb .kit-shop {
+    --pad: 4px;
+  }
+  .kit-info {
+    font-size: 14px;
+  }
+  .rb .kit-shop .kit-title button {
+    padding: 5px;
+  }
+  .rb .kit-shop .kit-title strong {
+    font-size: 20px;
+  }
+  .rb .kit-grid button {
+    font-size: 13px;
+  }
+}
+.rb .kit-parts button {
+  font-size: clamp(12px, 3.4vw, 15px);
+}
+.rb .kit-parts {
+  grid-template-columns: 1fr 0.9fr 0.9fr 1.35fr;
+}
+.rb .rb-timeline .rb-card {
+  max-height: clamp(135px, calc(100dvh - 505px), 400px);
+  width: auto;
+  align-self: center;
+}
+.rb .focus-tag {
+  font-size: 14px;
+  align-self: center;
+  margin-right: 4px;
+  color: #c0d5e2;
+}
+.rb .kit-shop .rb-main:disabled {
+  opacity: 1;
+  background: #173738;
+  border-color: #346967;
+  color: #88edd3;
+  box-shadow: none;
+}
+.rb .kit-shop button[aria-pressed='true']:focus-visible {
+  outline: 3px solid white;
+}
+@media (max-height: 600px) {
+  .rb[data-screen='settings'] fieldset {
+    gap: 2px;
+  }
+}
+.rb .rb-example {
+  container-type: inline-size;
+  display: flex;
+  flex: 1 0 234px;
+  flex-direction: column;
+  justify-content: center;
+}
+.rb .rb-example button {
+  position: relative;
+  inset: auto;
+  font-size: 15px;
+  padding: 3px;
+  min-width: 44px;
+  border: none;
+  background: none;
+}
+.rb .demo-switch,
+.rb .demo-controls {
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  background: #14253a;
+  font-weight: 600;
+}
+.rb .demo-switch {
+  border-radius: 12px 12px 0 0;
+}
+.rb .demo-switch button {
+  flex: 1;
+  border-radius: 7px;
+}
+.rb .demo-switch button[aria-pressed='true'],
+.rb .demo-controls button[aria-pressed='true'] {
+  color: #ffca92;
+  background: #30394a;
+  box-shadow: inset 0 -3px var(--glow);
+}
+.rb .demo-controls {
+  border-radius: 0 0 12px 12px;
+  padding-inline: 8px;
+  color: #adc3d7;
+}
+.rb .demo-controls button.switch-athlete {
+  margin-left: auto;
+  color: var(--calm);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.1;
+}
+.rb .switch-athlete canvas {
+  width: 42px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+@container (max-width: 320px) {
+  .rb .switch-athlete canvas { display: none; }
+}
+.rb .demo-scene {
+  flex: 1 0 138px;
+  position: relative;
+  max-height: 103cqw;
+}
+.rb .rb-example .rb-picture {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.rb .rb-example .rb-picture canvas:not([data-art='hearth']) {
+  height: min(81cqw, calc(100% - 29px));
+  width: auto;
+  left: 74%;
+  bottom: 1%;
+  background: radial-gradient(ellipse 32% 1.6% at 50% 93.5%, #120e29ce 0% 69%, transparent 75%);
+}
+.rb .rb-example .rb-picture [data-art='partner'] + canvas {
+  left: 26%;
+}
+.demo-captions {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 44px 1fr;
+  text-align: center;
+  background: #0b1320d6;
+  color: var(--paper);
+  line-height: 28px;
+  font-weight: bold;
+  font-size: 15px;
+}
+.demo-captions span:nth-child(3) {
+  color: var(--calm);
+}
+.demo-arrow {
+  font-size: 23px;
+  color: var(--glow);
+}
+.demo-sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@container (max-width: 320px) {
+  .rb .rb-example button,
+  .demo-captions,
+  .demo-controls {
+    font-size: 14px;
+  }
+}
+@media (max-height: 660px) {
+  .rb[data-screen='intro'] fieldset,
+  .rb .rb-intro {
+    gap: 4px;
+  }
+  .rb[data-screen='intro'] .rb-page {
+    padding-block: 4px;
+  }
+  .rb .rb-intro h1 {
+    font-size: 25px;
+  }
+  .rb .rb-intro p,
+  .rb .rb-intro .rb-check {
+    font-size: 15px;
+    line-height: 1.16;
+  }
+}
+.rb .growth-links {
+  display: flex;
+  gap: 6px;
+  margin-block: 5px;
+}
+.rb .growth-links button {
+  flex: 1;
+  padding: 4px;
+  position: relative;
+  font-size: 16px;
+  background: #153942;
+  border: 1px solid #366265;
+  border-radius: 7px;
+  color: var(--calm);
+  box-shadow: none;
+  overflow: hidden;
+}
+.growth-links button span {
+  font-size: 18px;
+}
+.growth-links button i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: currentColor;
+  transform-origin: left;
+}
+.rb[data-motion='on'] .rb-reward[data-reveal='true'] .growth-links button i {
+  animation: grow-share 0.34s ease-out;
+}
+@keyframes grow-share {
+  from {
+    transform: scaleX(0);
+  }
+}
+.rb .growth-links .all-regions {
+  flex: 0 0 25%;
+  color: var(--paper);
+  background: var(--sky);
+  border-color: var(--rule);
+}
+.rb .growth-sheet {
+  color: var(--paper);
+  background: var(--sky);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  margin: auto;
+  padding: 18px;
+  width: min(92vw, 390px);
+  max-height: 85dvh;
+  overflow: auto;
+}
+.growth-sheet::backdrop {
+  background: #090e1bd9;
+}
+.rb .growth-sheet p {
+  color: #b5c8dd;
+  margin: 8px 0 14px;
+}
+.rb .growth-sheet button {
+  width: 100%;
+  margin-top: 5px;
+}
+.rb .growth-sheet button:not(.rb-main) {
+  display: flex;
+  justify-content: space-between;
+}
+.growth-sheet button b {
+  color: var(--calm);
+}
+
+/* Keep the full paddle and target on screen, including tall portrait phones. */
+.rb .lake-frame:has(.dink-panel) .dink-court .rb-scene {
+  width: 100%;
+}
+.rb .dink-court button.dink-glass,
+.rb .dink-court button.dink-glass:active:enabled {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transform: none;
+}
+.rb .dink-panel .court-fire {
+  width: 100%;
+  margin-top: 6px;
+  min-height: 50px;
+}
+.rb .dink-panel[data-phase='bounce'] .court-fire {
+  background: linear-gradient(#abffdd, #56dec0);
+  box-shadow: 0 3px #218a80, inset 0 1px #c6ffef;
+}
+.rb .dink-panel[data-phase='bounce'] strong {
+  color: #80ffdd;
+}
+.rb .dink-panel .court-line {
+  gap: 4px;
+}
+.dink-gold {
+  position: absolute;
+  top: clamp(90px, 23cqh, 145px);
+  z-index: 1;
+  text-align: center;
+  pointer-events: none;
+  color: #fff1d6;
+  font-size: 16px;
+  text-shadow: 0 1px 3px #070e1d;
+}
+.dink-gold div {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.dink-gold i {
+  width: 15px;
+  height: 15px;
+  background: #152238;
+  border: 2px solid #7693ae;
+  border-radius: 50%;
+  box-shadow: 0 2px #09142e;
+}
+.dink-gold i[data-on='true'] {
+  background: #ffd561;
+  border-color: #fff5b0;
+  box-shadow: 0 0 12px #ffb93e;
+}
+.dink-gold[data-lit='true'] {
+  color: #ffdb82;
+  font-weight: 700;
+}
+@container (height < 495px) {
+  .dink-gold {
+    display: none;
+  }
+}
+@container (height < 410px) {
+  .dink-board div {
+    display: grid;
+    gap: 2px;
+  }
+}

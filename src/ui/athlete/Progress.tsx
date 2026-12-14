@@ -1,10 +1,18 @@
+import { Medal } from './Medal';
+import { dayLabel, type highlights } from './memories';
+import { moves } from './director';
+import { montageOf } from './Reward';
+import { landscape } from '../../render/athlete/landscape';
+import { portrait } from '../../render/athlete/portrait';
+import { useEffect, useMemo, useState, useRef } from 'react';
+import { Skylight } from './Skylight';
 import { Insignia } from './Insignia';
-import { useMemo, useState } from 'react';
-import { muscleMorphOf } from '../../core/character/physique';
-import { muscleShares, regionalShares } from '../../core/workouts/muscles';
+import { dateOfForm, displayForm } from '../../core/character/form';
+import { FormGuide } from './FormGuide';
+import { parent } from '../../core/workouts/muscles';
 import { getExercise } from '../../core/workouts/catalog';
 import type { Hero } from '../../core/types';
-import { sportOf, timeline } from './model';
+import { impact, sportOf, timeline } from './model';
 import { contribution, milestones, training, reason } from './training';
 import { Picture } from './Picture';
 import { MapView, labels } from './Regions';
@@ -19,31 +27,46 @@ function Meter({ value }: { value: number }) {
     </span>
   );
 }
-export function Body({ history, hero }: { history: History; hero: Hero }) {
+export function Body({
+  history,
+  hero,
+  records,
+  awards,
+  initial,
+}: {
+  initial?: Target;
+  history: History;
+  hero: Hero;
+  awards: () => void;
+  records: () => void;
+}) {
   const [flex, pose] = useState(false);
 
-  const [start, compare] = useState(false);
-  const [key, pick] = useState<Target>(() =>
-    history.latest
-      ? (Object.entries(regionalShares(history.latest)).sort((a, b) => b[1] - a[1])[0][0] as Target)
-      : 'chest'
+  const [view, compare] = useState<'Start' | 'Today' | 'Peak'>('Today');
+  const [guide, explain] = useState(false);
+  const start = view === 'Start';
+  const peak = view === 'Peak';
+  const peakDay = dateOfForm(history.form.peak);
+  const point = peak ? history.form.peak : history.form.current;
+  const [key, pick] = useState<Target>(
+    () => initial ?? (history.latest && impact(history.regions.get(history.latest.id))[0]?.region) ?? 'chest'
   );
   const [rear, turn] = useState(() =>
     ['triceps', 'back', 'lats', 'upperBack', 'traps', 'hamstrings', 'glutes'].includes(key)
   );
-  const [lit, light] = useState(false);
+  const [lit, light] = useState(!!initial);
   const baseline = useMemo(() => computeProgress([]).morphology, []);
-  const size =
-    { ...muscleMorphOf(history.now.morphology).size, ...history.now.morphology.muscles?.detail }[key] ?? 0;
-  const log = useMemo(() => {
-    const effort = new Map(history.now.rewards.map((r) => [r.workoutId, r.effort]));
-    const share = (w: History['rows'][number]) =>
-      key === 'arms' || key === 'thighs' || key === 'back' ? muscleShares(w)[key] : regionalShares(w)[key];
-    return history.rows
-      .map((w) => ({ w, points: (effort.get(w.id) ?? 0) * share(w) }))
-      .filter((a) => a.points > 0);
-  }, [history, key]);
-  const last = log.at(-1);
+  const size = point.size[key];
+  const rate = displayForm(point.rate[key]);
+  const log = useMemo(
+    () =>
+      history.rows.filter((w) =>
+        Object.keys(history.regions.get(w.id) ?? {}).some((k) => k === key || parent(k as Target) === key)
+      ),
+    [history, key]
+  );
+  const viewed = peak ? log.filter(w => w.performedAt.slice(0,10) <= peakDay) : log;
+  const last = viewed.at(-1);
   function inspect(k: Target) {
     pick(k);
     light(true);
@@ -52,16 +75,42 @@ export function Body({ history, hero }: { history: History; hero: Hero }) {
   }
   return (
     <div className="rb-stack rb-body">
+      <div className="rb-choice form-tabs" role="group" aria-label="Athlete form">
+        {(['Start', 'Today', 'Peak'] as const).map(x => (
+          <button key={x} aria-pressed={x===view} onClick={()=>compare(x)}>{x}</button>
+        ))}
+      </div>
       <div className="rb-inspect">
+        <Skylight />
+        <div className="studio-title">
+          <small>
+            {start ? 'START' : peak ? 'PEAK' : 'CURRENT'} / {flex ? 'FLEX' : 'RELAXED'}
+          </small>
+          <b>{hero.name}</b>
+        </div>
         <MapView
           animate
           look={hero.appearance}
-          morph={start ? baseline : history.now.morphology}
+          morph={start ? baseline : peak ? history.peak : history.current}
           focus={lit ? [key] : []}
           rear={rear}
           flex={flex}
           tap={inspect}
         />
+        <button className="studio-medals" onClick={awards}>
+          {hero.awards?.[0] ? <Medal award={hero.awards[0]} /> : (
+            <svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true">
+              <path fill="#ff8357" d="M1 1h8l8 12H9z" />
+              <path fill="#74e1cd" d="M25 1h-8L9 13h8z" />
+              <circle cx="13" cy="19" r="9" fill="#fdc360" stroke="#fff0c4" strokeWidth="2" />
+              <path fill="#97462c" d="m13 12 2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" />
+            </svg>
+          )}
+          Medals
+        </button>
+        <button className="studio-records" onClick={records}>
+          <Insignia name="Trophy" /> Records
+        </button>
         <div className="rb-tools">
           <button
             aria-pressed={rear}
@@ -78,11 +127,8 @@ export function Body({ history, hero }: { history: History; hero: Hero }) {
           <button aria-pressed={flex} onClick={() => pose(!flex)}>
             Flex
           </button>
-          <button aria-pressed={start} onClick={() => compare(!start)}>
-            {start ? 'Today' : 'Start'}
-          </button>
           <button aria-pressed={lit} onClick={() => light(!lit)}>
-            Light
+            Highlight
           </button>
         </div>
       </div>
@@ -92,25 +138,20 @@ export function Body({ history, hero }: { history: History; hero: Hero }) {
         </button>
         <div>
           {labels[key]} ·{' '}
-          {start ? 'Before training' : log.length + (log.length === 1 ? ' session' : ' sessions')}
+          {start ? 'Before training' : viewed.length + (viewed.length === 1 ? ' session' : ' sessions')}
           <Meter value={start ? 0 : size} />
         </div>
         <button aria-label="Next region" onClick={() => inspect(cycle(key, 1))}>
           ›
         </button>
       </div>
-      <p className="rb-caption" role="status">
-        {start
-          ? 'Same outfit · Starting build'
-          : last
-            ? sportOf(last.w) +
-              ' · ' +
-              last.w.performedAt.slice(0, 10) +
-              ' · ' +
-              Number(last.points.toFixed(1)) +
-              ' focus pts'
-            : 'Tap your athlete to inspect a region'}
-      </p>
+      <button className="form-detail" aria-label="Compare form" onClick={()=>explain(true)}>
+        <span>{start ? 'Same outfit · Starting build' : peak
+          ? history.form.peak.total ? 'Peak · ' + dayLabel(peakDay) : 'Your first peak starts with training'
+          : last ? rate + '% form · ' + dayLabel(last.performedAt) : 'How form works'}</span>
+        <b>Compare ›</b>
+      </button>
+      {guide && <FormGuide history={history} hero={hero} region={key} rear={rear} flex={flex} close={()=>explain(false)} />}
     </div>
   );
 }
@@ -146,7 +187,18 @@ export function Records({ history, hero }: { history: History; hero: Hero }) {
         });
       }
     }
-    return Array.from(marks.values()).sort((a, b) => b.date.localeCompare(a.date));
+    return Array.from(marks, ([id, best]) => {
+      const samples: number[] = [];
+      for (const w of history.rows) {
+        if (best.unit === 'km') {
+          if (sportOf(w) === id && w.distanceKm) samples.push(w.distanceKm);
+        } else {
+          const loads = w.exercises?.filter(s => s.exerciseId === id).map(s => s.loadKg ?? 0);
+          if (loads?.length) samples.push(Math.max(...loads));
+        }
+      }
+      return { ...best, sessions: samples.length, first: samples[0], latest: samples.at(-1) };
+    }).sort((a, b) => b.date.localeCompare(a.date));
   }, [history]);
   const mark = entries[index % entries.length];
   return (
@@ -155,7 +207,7 @@ export function Records({ history, hero }: { history: History; hero: Hero }) {
         <Picture
           studio
           look={hero.appearance}
-          morph={history.now.morphology}
+          morph={history.current}
           motion
           action={mark ? 'proud' : 'wave'}
           label="Your athlete in the record room"
@@ -171,7 +223,7 @@ export function Records({ history, hero }: { history: History; hero: Hero }) {
               <strong>
                 {mark.value} {mark.unit}
               </strong>
-              <p>{mark.date}</p>
+              <p>{dayLabel(mark.date)}</p>
             </>
           ) : (
             <p>Record a lift or distance to put it here.</p>
@@ -195,16 +247,28 @@ export function Records({ history, hero }: { history: History; hero: Hero }) {
         </div>
       ) : null}
       <div className="rb-impact">
-        <small>In your journal</small>
-        <h3>
-          {history.rows.length} {history.rows.length === 1 ? 'session' : 'sessions'} ·{' '}
-          {Math.round(history.now.totals.minutes)} min
-        </h3>
-        <p>
-          {mark
-            ? 'Heaviest recorded lifts and longest distances by activity.'
-            : 'Use Gym mode for weights or add a distance in Quick log.'}
-        </p>
+        {mark && mark.sessions > 1 ? (
+          <>
+            <small>{mark.unit === 'km' ? 'Distance per session' : 'Heaviest set per session'}</small>
+            <div className="form-record">
+              {['First','Latest','Best'].map((name,i) => (
+                <div key={name}>{name}<b>{[mark.first,mark.latest,mark.value][i]} {mark.unit}</b></div>
+              ))}
+            </div>
+            <p>Recorded results stay the same when form changes.</p>
+          </>
+        ) : mark ? (
+          <>
+            <small>Starting mark</small>
+            <p>Your first result is saved. Log this activity again to compare your first, latest and best results.</p>
+          </>
+        ) : (
+          <>
+            <small>In your journal</small>
+            <h3>{history.rows.length} sessions · {Math.round(history.now.totals.minutes)} min</h3>
+            <p>Start a gym workout for weights or add a distance to your run.</p>
+          </>
+        )}
       </div>
     </div>
   );
@@ -250,7 +314,7 @@ export function Scores({ history }: { history: History }) {
         </p>
       </div>
       <p>
-        Game points reflect practice time and effort after daily and weekly limits. Check Journey for each
+        Game points reflect practice time and effort after daily and weekly limits. Check History for each
         session.
       </p>
       <div>
@@ -274,7 +338,33 @@ export function Scores({ history }: { history: History }) {
     </div>
   );
 }
+
+// A thumbnail is a current-outfit illustration. Only the full replay rebuilds the ledger prefix.
+function Postcard({
+  workout,
+  look,
+  history,
+}: {
+  workout: History['rows'][number];
+  look: Hero['appearance'];
+  history: History;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const g = ref.current!.getContext('2d')!;
+    const move = montageOf(workout)[0] ?? moves[sportOf(workout)];
+    g.save();
+    g.translate(-36, 0);
+    landscape(g, 0, true);
+    g.translate(80, 44);
+    portrait(g, look, history.current, move, move === 'shoot' ? 10 : 14);
+    g.restore();
+  }, [history, look, workout]);
+  return <canvas ref={ref} width="168" height="164" aria-hidden="true" />;
+}
 export function Journey({
+  reel,
+  replay,
   history,
   today,
   open,
@@ -282,6 +372,8 @@ export function Journey({
   cadence,
   setCadence,
 }: {
+  reel: ReturnType<typeof highlights>;
+  replay: (index: number) => void;
   look: Hero['appearance'];
   cadence: number;
   setCadence?: (n: number) => void;
@@ -290,6 +382,7 @@ export function Journey({
   open: () => void;
 }) {
   const { latest, rows, now } = history;
+  const [offset, page] = useState(0);
   const [recap, toggle] = useState(false);
   const days = now.totals.activeDays;
   const [item, choose] = useState(Math.max(0, milestones.filter(([n]) => n <= days).length - 1));
@@ -302,7 +395,7 @@ export function Journey({
   const sessions = week.reduce((s, d) => s + d.n, 0);
   const weekStart = week[0].date;
   const prior = useMemo(
-    () => (recap ? computeProgress(rows.filter((w) => w.performedAt.slice(0, 10) < weekStart)) : null),
+    () => (recap ? timeline(rows.filter((w) => w.performedAt.slice(0, 10) < weekStart),new Date(Date.parse(weekStart)-86400000).toISOString()).current : null),
     [recap, rows, weekStart]
   );
   if (prior) {
@@ -315,8 +408,7 @@ export function Journey({
       const r = credits.get(w.id);
       best += r?.personalBests.length ?? 0;
       sports.set(sportOf(w), (sports.get(sportOf(w)) ?? 0) + 1);
-      for (const [k, v] of Object.entries(regionalShares(w))) {
-        const pts = (r?.effort ?? 0) * v;
+      for (const [k, pts] of Object.entries(history.regions.get(w.id) ?? {})) {
         if (pts > 0) parts.set(k, (parts.get(k) ?? 0) + pts);
       }
     }
@@ -331,12 +423,12 @@ export function Journey({
           {best === 1 ? '' : 'S'}
         </small>
         <div className="rb-weekart">
-          {[prior, now].map((s, i) => (
+          {[prior, history.current].map((s, i) => (
             <div key={i}>
               <Picture
                 studio
                 look={look}
-                morph={s.morphology}
+                morph={s}
                 label={i ? 'Today' : 'Before this week'}
                 motion={false}
               />
@@ -378,52 +470,100 @@ export function Journey({
         </small>
         <div className="rb-week">
           {week.map(({ label, n }, i) => (
-            <span key={i}>
+            <span key={i} data-active={n > 0} title={dayLabel(week[i].date)}>
               {label}
               <b>{n || '·'}</b>
             </span>
           ))}
         </div>
       </div>
-      <div>
-        <small>FIELD FLAGS · ACTIVE DAYS</small>
-        <div className="rb-choice">
-          {milestones.map(([n], i) => (
-            <button
-              key={n}
-              aria-pressed={item === i}
-              className={days >= n ? 'earned' : ''}
-              onClick={() => choose(i)}
-            >
-              {days >= n ? '⚑ ' : ''}
-              {n}
-            </button>
-          ))}
-        </div>
-        <p role="status">
-          {title} · {days >= target ? prize : target + ' days'}
-        </p>
-      </div>
-      <div>
-        <small>MOST LOGGED</small>
-        <p>
-          {activities
-            .slice(0, 3)
-            .map(([s, n]) => s + ' ×' + n)
-            .join(' · ') || 'Your first workout starts the collection.'}
-        </p>
-      </div>
       <div className="rb-choice">
         <button onClick={() => toggle(true)}>Weekly recap</button>
-        <button className="rb-main" onClick={open}>
-          Full history
-        </button>
+        <button onClick={open}>Full history</button>
       </div>
-      {latest && (
-        <p className="rb-caption">
-          Latest · {sportOf(latest)} · {latest.durationMin} min · {latest.performedAt.slice(0, 10)}
-        </p>
-      )}
+
+      <section className="story">
+        <h3>Memories</h3>
+        {reel.length === 0 && (
+          <div className="first-story">
+            <Insignia name="Reel" />
+            <p>Your first workout will start your story here.</p>
+          </div>
+        )}
+        {reel.slice(offset, offset + 3).map(({ workout: w, titles }, i) => (
+          <button
+            className="moment"
+            key={w.id}
+            onClick={() => replay(offset + i)}
+            aria-label={'Play ' + titles[0]}
+          >
+            <div className="postcard">
+              <Postcard workout={w} look={look} history={history} />
+            </div>
+            <span>
+              <b>{titles[0]}</b>
+              <time>
+                {dayLabel(w.performedAt)} · {w.durationMin} min
+              </time>
+            </span>
+            <span className="play-mark" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 30 30">
+                <circle cx="15" cy="15" r="14" fill="#ffae68" />
+                <path d="M12 9L21 15L12 21Z" fill="#101a2b" />
+              </svg>
+            </span>
+          </button>
+        ))}
+        {reel.length > 3 && (
+          <div className="rb-choice">
+            <button disabled={offset === 0} onClick={() => page(offset - 3)}>
+              Newer
+            </button>
+            <button disabled={offset + 3 >= reel.length} onClick={() => page(offset + 3)}>
+              Older
+            </button>
+          </div>
+        )}
+      </section>
+      <details className="collection">
+        <summary>
+          <Insignia name="Trophy" /> Achievements · {days} active {days === 1 ? 'day' : 'days'}
+        </summary>
+        <div>
+          <small>Days active</small>
+          <div className="rb-choice">
+            {milestones.map(([n], i) => (
+              <button
+                key={n}
+                aria-pressed={item === i}
+                className={days >= n ? 'earned' : ''}
+                onClick={() => choose(i)}
+              >
+                {days >= n ? '⚑ ' : ''}
+                {n}
+              </button>
+            ))}
+          </div>
+          <p role="status">
+            {title} · {days >= target ? prize : target + ' days'}
+          </p>
+        </div>
+        <div>
+          <small>Favourite activities</small>
+          <p>
+            {activities
+              .slice(0, 3)
+              .map(([s, n]) => s + ' ×' + n)
+              .join(' · ') || 'Your first workout starts the collection.'}
+          </p>
+        </div>
+
+        {latest && (
+          <p>
+            Latest · {sportOf(latest)} · {dayLabel(latest.performedAt)}
+          </p>
+        )}
+      </details>
     </div>
   );
 }

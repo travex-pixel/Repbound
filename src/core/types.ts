@@ -277,7 +277,42 @@ export type TrainingTop = 'singlet' | 'tee' | 'sports-top' | 'none';
 export type TrainingBottom = 'shorts' | 'leggings' | 'trousers';
 
 /** Training clothes worn in the sanctuary and on inspection. Combat always shows equipped gear. */
+export const KIT_IDS=['founders','midnight','race','court'] as const;
+export type KitId = typeof KIT_IDS[number];
+export interface StyleLocker {
+  owned: KitId[];
+  looks?: (TrainingWear | null)[];
+}
+export const GROWTH_STYLES = ['Toned', 'Athletic', 'Muscular', 'Powerful', 'Natural'] as const;
+export type GrowthStyle = (typeof GROWTH_STYLES)[number];
+export const CUTS = ['zip','hood','loose','asymmetric','compression','wrap','rib','shrug','pace','club','drop','tank'] as const;
+export const HEMS = ['flare','high','pleats','liner','track'] as const;
 export interface TrainingWear {
+  cut?: (typeof CUTS)[number];
+  hem?: (typeof HEMS)[number];
+  hoops?: boolean;
+  tie?: boolean;
+  warmers?: boolean;
+  chain?: boolean;
+  towel?: boolean;
+  bag?: boolean;
+  halfTights?: boolean;
+  trouserColor?: number;
+  jersey?:KitId;
+  shorts?:KitId;
+  trainers?:KitId;
+  lakeKit?: number; // Seasonal overlays keep the underlying kit intact.
+  lakeBand?: number;
+  headwear?: 'cap' | 'band' | 'visor';
+  shades?: boolean;
+  headset?: boolean;
+  watch?: boolean;
+  sleeves?: boolean;
+  belt?: boolean;
+  socks?: boolean;
+  stud?: boolean;
+  jacket?: boolean;
+  shoeStyle?: 0 | 1 | 2;
   shoes?: number; // trainer palette, default matches top
   band?: number; // optional cosmetic trim
   top: TrainingTop;
@@ -291,6 +326,7 @@ export interface TrainingWear {
  * appearanceOf() (src/core/character/appearance.ts) rather than directly.
  */
 export interface HeroAppearance {
+  growthStyle?: GrowthStyle; // Athlete-only rendering preference, independent of gear and training.
   skinTone: number; // index into the skin palette
   hairColor: number; // index into the hair palette
   hairStyle: number; // index into the frame's hair styles
@@ -308,7 +344,25 @@ export interface HeroAppearance {
   wear?: TrainingWear;
 }
 
+export interface LakeVisits {
+  count: number;
+  lastDay: string;
+  active: number | null;
+  book?: { month: number; stamps: number }[];
+  lights?: number;
+  coat?: number;
+}
+
+export interface Keepsake {
+  id: string;
+  personal?: { name: string; date: string; kind: 'medal' | 'cup' };
+  pixels?: string;
+}
+
 export interface Hero {
+  awards?: Keepsake[];
+  locker?: StyleLocker;
+  lake?: LakeVisits;
   name: string;
   appearance: HeroAppearance;
   createdAt: string;

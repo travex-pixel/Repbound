@@ -1,3 +1,12 @@
+import { parent } from '../../core/workouts/muscles';
+import { spotlight } from '../../render/athlete/spotlight';
+import type { Target } from '../../core/types';
+import { DinkWall } from './DinkWall';
+import { pickle } from '../../render/athlete/dink';
+import { Garland } from './Garland';
+import { companions } from '../../core/character/visits';
+import { Canopy } from './Canopy';
+import { LakeArt } from './LakeArt';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { HeroAppearance, Morphology } from '../../core/types';
 import { landscape, paintTools } from '../../render/athlete/landscape';
@@ -23,6 +32,7 @@ interface StageProps extends Actor {
   track?: (x: number) => void;
   montage?: Move[];
   focus?: string;
+  pump?: boolean;
   onAction?: (a: Move) => void;
   kind: Cue['kind'];
   move: Move;
@@ -31,6 +41,7 @@ interface StageProps extends Actor {
   souvenirs?: number;
   night?: boolean;
   equipment?: Move;
+  court?: boolean;
   onBeat?: (beat: string) => void;
   onEnd?: () => void;
 }
@@ -130,12 +141,14 @@ export function Stage({
   track,
   montage,
   focus,
+  pump,
   onAction,
   offset = 0,
   flags = 0,
   souvenirs = 0,
   night = false,
   equipment,
+  court,
   onBeat,
   onEnd,
 }: StageProps) {
@@ -156,11 +169,11 @@ export function Stage({
     let ballFrame = -1;
     const { rect: r, poly: p } = paintTools(g);
     const sprite = document.createElement('canvas');
-    sprite.width = 480;
-    sprite.height = 340;
+    sprite.width = 720;
+    sprite.height = 510;
     const paint = sprite.getContext('2d')!;
     g.setTransform(2, 0, 0, 2, 0, 0);
-    paint.setTransform(2, 0, 0, 2, 0, 0);
+    paint.setTransform(3, 0, 0, 3, 0, 0);
     g.imageSmoothingEnabled = false;
     function draw() {
       if (document.hidden) return;
@@ -173,13 +186,16 @@ export function Stage({
       // Crossings, not equality, keep the sound in sync on slower phones.
       if (motion && kind !== 'preview' && shot.move === 'shoot' && shot.beat === 'act') {
         if ([3, 9].some((at) => ballFrame < at && shot.frame >= at)) play('bounce');
-        if (ballFrame < 29 && shot.frame >= 29 && !route?.miss) play('net');
+        if (ballFrame < 26 && shot.frame >= 26) {
+          play(route?.miss ? 'rim' : 'net');
+          if (route) onBeat?.('basket');
+        }
         ballFrame = shot.frame;
       }
       const shift = route && shot.move === 'shoot' ? 24 : 0;
       track?.(shot.x + shift + travel(shot.move, shot.frame));
       if (el.dataset.action !== shot.move && shot.beat === 'act') onAction?.(shot.move);
-      el.dataset.action = shot.move;
+      if (el.dataset.action !== shot.move) el.dataset.action = shot.move;
       el.dataset.x = String(shot.x);
       if (shot.beat !== previous) {
         previous = shot.beat;
@@ -188,6 +204,29 @@ export function Stage({
       }
       const tick = motion ? Math.floor(elapsed / 165) : 0;
       g.drawImage(bg.current!, 0, 0);
+      // Animated track lanes and a sunrise frame on a saved finish.
+      if (kind === 'reward' && shot.beat === 'cheer') {
+        r('#19172f6b', 0, 0, 240, 170);
+        const pull = shot.done ? 1 : Math.min(1, shot.frame / 6);
+        for (const sign of [-1, 1]) {
+          const edge = 120 + sign * (106 - 34 * pull);
+          for (let i = 0; i < 3; i++) {
+            const sx = edge + sign * i * 8;
+            p(
+              i === 0 ? '#ffb55c' : i === 1 ? '#ff7247ba' : '#ffbd643d',
+              sx,
+              0,
+              sx + sign * 6,
+              0,
+              sx + sign * 30,
+              170,
+              sx + sign * 24,
+              170
+            );
+          }
+          for (let i = 0; i < 10; i++) r('#ffda91', 120 + sign * (84 + (i % 2) * 3), 13 + i * 13, 2, 1);
+        }
+      }
       for (let i = 0; i < 12; i++)
         r(i % 2 ? '#ffe093' : '#72bebd', 60 + ((i * 19 + tick) % 118), 96 + ((i * 7) % 36), 3 + (i % 5));
       if (kind === 'camp') {
@@ -226,42 +265,79 @@ export function Stage({
           r('#fff6dd', x - 2, y + 4, 16, 2);
           r('#fff6dd', x + 3, y, 4, 1);
         }
-        if (flags) {
-          r(ink, 200, 81, 16, 13);
-          p(gold, 200, 81, 216, 81, 211, 89, 205, 89);
-          r(gold, 207, 88, 2, 4);
-          r(gold, 203, 92, 10, 2);
-          r('#fff7bd', 202, 82, 10, 1);
+        if (!court) {
+          // A paddle hangs from the same rail as the shoes.
+          r(ink, 37, 57, 34, 3);
+          r('#f5c48c', 38, 58, 31);
+          r(ink, 63, 59, 2, 12);
+          racket(g, [68, 60], [60, 75], true);
+          pickle(g, 73, 80);
+        }
+        if (flags && !court) {
+          r(ink, 200, 86, 16, 13);
+          p(gold, 200, 86, 216, 86, 211, 94, 205, 94);
+          r(gold, 207, 93, 2, 4);
+          r(gold, 203, 97, 10, 2);
+          r('#fff7bd', 202, 87, 10, 1);
         }
 
-        for (let ring = 3; ring > 0; ring--)
-          disk(g, night ? '#ff95251c' : '#ffad540b', 215, 141, ring * 9 + (tick % 3));
-        // Low fire on a stone ring
-        for (let i = 0; i < 8; i++) r('#353042', 201 + i * 4, 146 + (i % 2) * 2, 5, 5);
-        for (let i = 0; i < 5; i++) {
-          const x = 206 + i * 5,
-            y = 131 + ((tick + i * 3) % 7) - 7 * Math.sin(i * 0.8);
-          p('#ef562e', x - 5, 146, x, y, x + 6, 145);
-          p(gold, x - 3, 145, x + 1, y + 4, x + 4, 146);
-          r('#ffebad', x, 143, 3, 3);
-          r('#ffbd6e', x + ((tick + i) % 3), y - 6, 1, 2);
+        if (court) {
+          // A marked shooting lane replaces the fire during play.
+          p('#142c4780', 159, 139, 231, 139, 231, 161, 159, 161);
+          for (const y of [139, 160]) {
+            r('#ffc479', 158, y, 74);
+            for (const x of [173, 183, 193]) r('#ffe0a8', x, y === 139 ? 137 : 160, 2, 3);
+          }
+          r('#ffc479', 158, 139, 1, 22);
+          for (let i = -10; i <= 10; i++) {
+            const dx = 13 * Math.sqrt(1 - (i / 10) ** 2);
+            r('#ffe0a8', 158 - dx, 150 + i, 2);
+          }
+          r(ink, 215, 114, 10, 31);
+          r('#344565', 216, 115, 7, 28);
+          r('#f79345', 216, 115, 2, 28);
+          r(ink, 210, 143, 20, 3);
+        } else {
+          for (let ring = 3; ring > 0; ring--)
+            disk(g, night ? '#ff95251c' : '#ffad540b', 215, 141, ring * 9 + (tick % 3));
+          // Low fire on a stone ring
+          for (let i = 0; i < 8; i++) r('#353042', 201 + i * 4, 146 + (i % 2) * 2, 5, 5);
+          for (let i = 0; i < 5; i++) {
+            const x = 206 + i * 5,
+              y = 131 + ((tick + i * 3) % 7) - 7 * Math.sin(i * 0.8);
+            p('#ef562e', x - 5, 146, x, y, x + 6, 145);
+            p(gold, x - 3, 145, x + 1, y + 4, x + 4, 146);
+            r('#ffebad', x, 143, 3, 3);
+            r('#ffbd6e', x + ((tick + i) % 3), y - 6, 1, 2);
+          }
         }
         const attached =
           shot.beat === 'act' ||
           (shot.move === 'pickup' && (shot.beat === 'ready' ? shot.frame >= 16 : shot.frame < 16));
         if (move !== 'curl' || !attached) weight(g, 27, 149);
         if (move !== 'drink' || !attached) bottle(g, 66, 149);
-        if (shot.move !== 'sit' && (move !== equipment || !attached)) {
+        if (shot.move !== 'sit' && (!attached || (move !== 'shoot' && move !== equipment))) {
           if (equipment && ['smash', 'serve', 'paddle'].includes(equipment))
             racket(g, [162, 158], [182, 145], equipment === 'paddle');
-          else ball(g, 173, 148);
+          else if (court && shot.beat === 'cheer') {
+            // Continue the rebound from the last flight sample, then settle by the player.
+            const u = Math.min(1, shot.frame / 8);
+            const startX = route?.miss ? (route.long ? 236 : 174) : 210;
+            const startY = route?.miss ? 79 : 130;
+            const hit = route?.miss ? 0.5 : 0.25;
+            const lift =
+              u < hit
+                ? (148 - startY) * (1 - (u / hit) ** 2)
+                : Math.abs(Math.sin(((u - hit) / (1 - hit)) * 2 * Math.PI)) * 28 * (1 - u);
+            ball(g, startX + (173 - startX) * u, 148 - lift, (1 - u) * 3);
+          } else ball(g, 173, 148);
         }
       }
       const x = 120 + shot.x + shift;
       const shadow = x + travel(shot.move, shot.frame);
       const hidden = 'hidden' in shot && shot.hidden;
       if (shot.move !== 'swim' && !hidden) {
-        const width = ['bench', 'pushup', 'brace'].includes(shot.move) ? 54 : 25;
+        const width = ['bench', 'incline', 'pushup', 'brace'].includes(shot.move) ? 54 : 25;
         for (let j = -4; j <= 4; j++) {
           const w = width * Math.sqrt(1 - (j / 5) ** 2);
           r('#15183190', shadow - w, 151 + j, 2 * w, 1);
@@ -275,27 +351,54 @@ export function Stage({
         paint.translate(80, 0);
         paint.scale(-1, 1);
       }
-      if (!hidden) portrait(paint, look, morph, shot.move, shot.frame, route?.miss);
+      const impact = !!focus && kind === 'reward' && shot.beat === 'cheer';
+      const parts = impact ? (focus.split(' + ') as Target[]) : [];
+      const rear =
+        parts.some((k) =>
+          ['back', 'traps', 'lats', 'triceps', 'hamstrings', 'glutes', 'upperBack'].includes(k)
+        ) && !parts.some((k) => ['chest', 'biceps', 'quads'].includes(k));
+      // A single half-second flex on a copy of the drawing inputs.
+      // The held frame always returns to the player's actual proportions.
+      let poseMorph = morph;
+      if (impact && pump && motion && !shot.done && shot.frame < 9 && morph.muscles) {
+        const size = { ...morph.muscles.size };
+        const emphasis = 0.14 * Math.sin((Math.PI * shot.frame) / 9);
+        for (const k of new Set(parts.map(parent))) size[k] += emphasis * (1 - size[k]);
+        poseMorph = { ...morph, muscles: { ...morph.muscles, size } };
+      }
+      if (!hidden)
+        portrait(paint, look, poseMorph, shot.move, shot.frame, route?.long ? 'long' : route?.miss, rear);
+      if (impact) {
+        paint.globalAlpha = shot.done ? 0.84 : 0.85 + 0.15 * Math.cos(shot.frame);
+        spotlight(
+          paint,
+          look,
+          poseMorph,
+          parts.map((t) => (t === 'triceps' && !rear ? 'arms' : t)),
+          rear,
+          true
+        );
+      }
       if (shot.move === 'pickup' && 'hidden' in shot) {
         const n = Math.sin((Math.PI * shot.frame) / 32) ** 2;
         const holding = shot.beat === 'ready' ? shot.frame >= 16 : shot.frame < 16;
         if (holding) {
           if (move === 'curl') weight(paint, 17, 64 + 35 * n);
           if (move === 'drink') bottle(paint, 62, 63 + 34 * n);
-          if (move === 'shoot') ball(paint, 65, 62 + 36 * n);
+          if (move === 'shoot') ball(paint, 70 + 9 * n, 65 + 32 * n);
         }
       }
       paint.restore();
       const burst = shot.beat === 'cheer' && motion && !shot.done && !route?.miss;
       const magnify =
         kind === 'camp'
-          ? move === 'shoot'
+          ? court || move === 'shoot'
             ? 1
             : 1.12
           : burst
-            ? 1.14 + Math.sin(Math.min(1, shot.frame / 7) * Math.PI) * 0.07
+            ? 1.24 + Math.sin(Math.min(1, shot.frame / 7) * Math.PI) * 0.09
             : shot.beat === 'cheer'
-              ? 1.21
+              ? 1.24
               : shot.beat === 'ready'
                 ? 0.95
                 : 1;
@@ -309,43 +412,23 @@ export function Stage({
       }
 
       g.drawImage(sprite, x - 120 * magnify, 150 - 150 * magnify, 240 * magnify, 170 * magnify);
-      if (burst && shot.frame < 8) {
+      if (burst && !impact && shot.frame < 8) {
         paint.save();
         paint.globalCompositeOperation = 'source-in';
         paint.fillStyle = '#ffe476';
-        if (focus) {
-          paint.beginPath();
-          for (const part of focus.split(' + ')) {
-            if (['arms', 'triceps', 'biceps', 'forearms'].includes(part)) {
-              for (const side of [-1, 1])
-                paint.rect(120 + side * 15, part === 'forearms' ? 57 : 72, side * 22, 16);
-              continue;
-            }
-            if (part === 'shoulders') {
-              for (const side of [-1, 1]) paint.rect(120 + side * 9, 74, side * 13, 10);
-              continue;
-            }
-            const y =
-              (
-                {
-                  quads: 112,
-                  hamstrings: 112,
-                  traps: 72,
-                  thighs: 112,
-                  glutes: 101,
-                  calves: 126,
-                  core: 90,
-                } as Record<string, number>
-              )[part] ?? 77;
-            paint.rect(100, y, 40, part === 'core' || part === 'glutes' ? 11 : 14);
-          }
-          paint.fill();
-        } else paint.fillRect(0, 0, 240, 170);
+        paint.fillRect(0, 0, 240, 170);
         paint.restore();
         g.save();
         g.globalAlpha = 0.48 - shot.frame * 0.06;
         g.drawImage(sprite, x - 120 * magnify, 150 - 150 * magnify, 240 * magnify, 170 * magnify);
         g.restore();
+      }
+      if (shot.beat === 'cheer' && route?.miss) {
+        // A comic sweat drop and two small rim sparks.
+        const y = 27 + Math.floor(shot.frame * 1.4);
+        p('#92efff', x + 19, y, x + 23, y + 7, x + 21, y + 10, x + 17, y + 10, x + 15, y + 7);
+        r('#fff5ce', x + 17, y + 6, 2, 3);
+        for (const side of [-1, 1]) r(gold, x + side * (21 + shot.frame), y - 5, 3, 4);
       }
       if (shot.move === 'sleep') {
         for (let i = 0; i < 2; i++) {
@@ -391,6 +474,7 @@ export function Stage({
     track,
     montage,
     focus,
+    pump,
     onAction,
     motion,
     kind,
@@ -401,6 +485,7 @@ export function Stage({
     look,
     morph,
     equipment,
+    court,
     onEnd,
     onBeat,
   ]);
@@ -417,39 +502,93 @@ export function Stage({
   );
 }
 
-type Round = { tries: number; total: number; result?: number; aiming: boolean };
+type Round = { tries: number; total: number; result?: number; release?: number; aiming: boolean };
 function Meter({ round, motion, fire }: { round: Round; motion: boolean; fire: (value: number) => void }) {
   const slider = useRef<HTMLInputElement>(null);
+  // Keep one physical thumb for the entire round, including flight and mode changes.
+  // Freeze the displayed sample at contact. Commit only on release inside the same control.
+  const held = useRef<{ id: number; value: number } | null>(null);
+  const direction = useRef(1);
   useEffect(() => {
-    if (!motion || !round.aiming) return;
+    held.current = null;
+    const input = slider.current;
+    if (!input || !motion || !round.aiming) return;
+    let elapsed = 0;
+    let previous = performance.now();
+    const start = input.valueAsNumber;
+    const sign = direction.current;
     let id = 0;
-    const start = performance.now();
-    function update() {
-      if (slider.current) slider.current.value = String(aim(performance.now() - start, round.tries));
+    function update(now: number) {
+      if (!input) return;
+      if (!held.current && !document.hidden) {
+        // A stalled frame or a backgrounded tab can't skip the entire gold window.
+        elapsed += Math.max(0, Math.min(34, now - previous));
+        const next = aim(elapsed, round.tries, start, sign);
+        if (next !== input.valueAsNumber) direction.current = Math.sign(next - input.valueAsNumber);
+        input.valueAsNumber = next;
+      }
+      previous = now;
       id = requestAnimationFrame(update);
     }
-    update();
+    id = requestAnimationFrame(update);
     return () => cancelAnimationFrame(id);
   }, [motion, round]);
+  const cancel = () => {
+    held.current = null;
+  };
+  const trigger = {
+    disabled: !round.aiming,
+    onPointerDown(e: React.PointerEvent<HTMLButtonElement>) {
+      if (e.isPrimary && e.button === 0 && slider.current) {
+        held.current = { id: e.pointerId, value: slider.current.valueAsNumber };
+      }
+    },
+    onPointerUp(e: React.PointerEvent<HTMLButtonElement>) {
+      const sample = held.current;
+      if (!sample || e.pointerId !== sample.id) return;
+      const box = e.currentTarget.getBoundingClientRect();
+      if (
+        e.clientX >= box.left &&
+        e.clientX <= box.right &&
+        e.clientY >= box.top &&
+        e.clientY <= box.bottom
+      ) {
+        fire(sample.value);
+      }
+      cancel();
+    },
+    onPointerCancel: cancel,
+    onPointerLeave: cancel,
+    onBlur: cancel,
+    onClick(e: React.MouseEvent<HTMLButtonElement>) {
+      // Keyboard and assistive activation have no preceding pointer gesture.
+      if (e.detail === 0 && slider.current) fire(slider.current.valueAsNumber);
+    },
+  };
   return (
     <div className="rb-shooter">
-      <input
-        type="range"
-        key={round.tries}
-        min={0}
-        max={100}
-        defaultValue={0}
-        ref={slider}
-        disabled={motion || !round.aiming}
-        aria-label="Aim at 50"
-      />
-      <button disabled={!round.aiming} onClick={() => fire(Number(slider.current?.value))}>
+      <div className="court-lane">
+        <input
+          type="range"
+          min={0}
+          max={100}
+          defaultValue={0}
+          ref={slider}
+          disabled={motion || !round.aiming}
+          aria-label="Aim at 50"
+        />
+        {motion && <button className="court-hit" aria-label="Shoot on meter" {...trigger} />}
+      </div>
+      <button className="court-fire" {...trigger}>
         Shoot
       </button>
     </div>
   );
 }
 export function Camp({
+  friend,
+  coat,
+  lights,
   look,
   morph,
   motion,
@@ -460,21 +599,51 @@ export function Camp({
   onRest,
   best,
   saveBest,
+  pickleball,
+  challenge,
+  owned,
+  onRound,
+  onStart,
+  wearPrize,
 }: Actor & {
   flags: number;
   souvenirs: number;
   last?: Sport;
   onFlag: () => void;
+  friend?: number | null;
+  coat?: number;
+  lights?: number;
   onRest: () => void;
   best: number;
+  pickleball?: { best: number; saveBest: (value: number) => void };
+  challenge?: boolean;
+  owned: boolean;
+  onRound: () => void;
+  onStart: () => void;
+  wearPrize?: () => void;
   saveBest: (value: number) => void;
 }) {
+  const [contact, landed] = useState(false);
+  const priorBest = useRef(best);
+  const [manual, setManual] = useState(!motion);
+  const [unlocked, reveal] = useState(false);
+  const started = useRef(false);
+  useEffect(() => {
+    if (challenge && !started.current) {
+      started.current = true;
+      interact(8);
+    }
+  });
+  const [trick, perform] = useState(0);
+  const [playing, playWithFriend] = useState(false);
   const count = useRef(0),
     ambient = useRef(0),
     xNow = useRef(0),
     hit = useRef<HTMLButtonElement>(null);
+  const [hint, guide] = useState(!last);
   const [spot, choose] = useState(-1);
   const [route, send] = useState<Route>({ from: 0, to: 0, move: 'idle', hold: true });
+  const [dinking, showWall] = useState(false);
   const [round, game] = useState<Round>();
   const [isAmbient, auto] = useState(false);
   const [night] = useState(() => {
@@ -502,7 +671,13 @@ export function Camp({
   ];
   const position = useCallback((x: number) => {
     xNow.current = x;
-    if (hit.current) hit.current.style.left = (120 + x) / 2.4 + '%';
+    if (hit.current) {
+      hit.current.style.left = (120 + x) / 2.4 + '%';
+      hit.current.parentElement?.style.setProperty(
+        '--friend-x',
+        Math.min(70, Math.max(28, (120 + x) / 2.4 + (x > 10 ? -17 : 17))) + '%'
+      );
+    }
   }, []);
   const finish = useCallback(() => {
     const x = xNow.current;
@@ -512,7 +687,7 @@ export function Camp({
     game((old) => (old ? { ...old, aiming: old.tries < 3 } : undefined));
   }, [game]);
   useEffect(() => {
-    if (!motion || spot !== -1 || round) return;
+    if (!motion || spot !== -1 || round || dinking) return;
     const timer = setTimeout(
       () => {
         if (document.hidden) {
@@ -535,13 +710,24 @@ export function Camp({
       ambient.current ? 10500 : 4600
     );
     return () => clearTimeout(timer);
-  }, [motion, spot, round, route]);
-  function interact(i: number) {
-    if (round || (!isAmbient && spot === i)) return;
+  }, [motion, spot, round, route, dinking]);
+  function interact(i: number, withFriend = false) {
+    if (round || (!isAmbient && spot === i && (i !== 0 || withFriend === playing))) return;
+    guide(false);
+    playWithFriend(withFriend);
+    if (withFriend) perform((n) => n + 1);
     const x = xNow.current;
     const move = i === 0 ? greeting(count.current++, last) : spots[i][3];
     if (i === 5 || i === 1 || i === 0) onRest();
-    if (i === 8) game({ tries: 0, total: 0, aiming: false });
+    if (i === 4 && sport === 'Pickleball' && pickleball) {
+      showWall(true);
+      return;
+    }
+    if (i === 8) {
+      onStart();
+      reveal(false);
+      game({ tries: 0, total: 0, aiming: false });
+    }
     auto(false);
     choose(i);
     send({ from: x, to: i ? spots[i][4] : x, move, hold: i === 8 });
@@ -549,22 +735,55 @@ export function Camp({
   }
   function fire(value: number) {
     if (!round?.aiming) return;
+    priorBest.current = best;
+    landed(false);
     const score = points(value);
-    const next = { tries: round.tries + 1, total: round.total + score, aiming: false, result: score };
+    const next = {
+      tries: round.tries + 1,
+      total: round.total + score,
+      aiming: false,
+      result: score,
+      release: value,
+    };
     game(next);
     choose(8);
-    send({ from: xNow.current, to: 14, move: 'shoot', miss: !score });
+    send({ from: xNow.current, to: 14, move: 'shoot', miss: !score, long: value > 66 });
+    // Include the device record in the same flush as the collection unlock.
     if (next.tries === 3 && next.total > best) saveBest(next.total);
+    if (next.tries === 3 && !owned) {
+      reveal(true);
+      onRound();
+    }
+    if (!motion) play(score ? 'item_unlock' : 'rim');
   }
   const sound = useCallback(
     (beat: string) => {
       if (isAmbient) return;
       if (beat === 'act' && route.move !== 'idle') play('log_stamp');
-      if (beat === 'cheer') play(route.miss ? 'ui_confirm' : 'item_unlock');
+      if (beat === 'basket') landed(true);
+      if (beat === 'cheer' && !route.miss) play('item_unlock');
     },
     [isAmbient, route]
   );
+  if (dinking && pickleball) return (
+    <DinkWall
+      look={look}
+      morph={morph}
+      night={night}
+      motion={motion}
+      {...pickleball}
+      background={() => background(0, night, false, 0)}
+      exit={() => { showWall(false); finish(); }}
+    />
+  );
+  const buddy = companions[friend ?? 0];
+  const gameWithFriend = spot === 0 && playing && !isAmbient;
+  const specialty = ['flip', 'hop', 'sip', 'soar', 'nap', 'hang', 'roar'][friend ?? 0];
+  const tricks = ['stars', specialty, specialty === 'hop' ? 'flip' : 'hop'];
+  const reactions: Record<number, string> = { 2: 'hop', 3: 'sip', 5: 'nap', 7: 'race' };
+  const secret = gameWithFriend ? tricks[trick % tricks.length] : (reactions[spot] ?? '');
   const complete = round && round.tries === 3 && spot === -1;
+  const pending = round && !complete && !round.aiming && round.tries > 0 && !contact;
   const result =
     round?.result === undefined
       ? ''
@@ -572,108 +791,199 @@ export function Camp({
         ? 'Swish! +3'
         : round.result === 2
           ? 'In! +2'
-          : 'Off the rim';
+          : (round.release ?? 0) < 50
+            ? 'Bonk! Too short'
+            : 'Clang! Too long';
   return (
-    <div className="rb-camp" data-night={night} data-acting={spot >= 0 && !isAmbient}>
-      <Stage
-        kind="camp"
-        route={route}
-        track={position}
-        move={route.move}
-        flags={flags}
-        souvenirs={souvenirs}
-        equipment={moves[sport]}
-        night={night}
-        look={look}
-        morph={morph}
-        motion={motion}
-        onEnd={finish}
-        onBeat={sound}
-      />
-      {!round && (
-        <>
-          <div
-            className="rb-ground"
-            aria-hidden="true"
-            onClick={(e) => {
-              const box = e.currentTarget.getBoundingClientRect();
-              const to = Math.max(
-                -75,
-                Math.min(54, Math.round(((e.clientX - box.left) * 240) / box.width - 120))
-              );
-              choose(10);
-              auto(false);
-              send({ from: xNow.current, to, move: 'walk', hold: true });
-            }}
-          />
-          {spots.map(([name, x, y], i) => (
-            <button
-              key={name}
-              ref={i === 0 ? hit : undefined}
-              className="rb-hit"
-              aria-label={name}
-              data-active={spot === i}
-              data-sfx="none"
-              style={{ left: x / 2.4 + '%', top: y / 1.7 + '%' }}
-              onClick={() => interact(i)}
-              onKeyDown={(e) => {
-                if (!i && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
-                  e.preventDefault();
-                  choose(10);
-                  auto(false);
-                  send({
-                    from: xNow.current,
-                    to: e.key === 'ArrowLeft' ? -52 : 48,
-                    move: 'walk',
-                    hold: true,
-                  });
-                }
+    <>
+      {round && (
+        <div className="court-board" data-scored={contact && !round.aiming && !complete && !!round.result}>
+          <div>
+            <small>Shot</small>
+            <b>{Math.min(3, round.tries + (round.aiming || !round.tries ? 1 : 0))} / 3</b>
+          </div>
+          <div>
+            <small>Score</small>
+            <b>{round.total - (pending ? (round.result ?? 0) : 0)} / 9</b>
+          </div>
+          <div>
+            <small>Best</small>
+            <b>{pending ? priorBest.current : best}</b>
+          </div>
+        </div>
+      )}
+      <Canopy night={night} />
+      <div className="rb-camp" data-night={night} data-acting={spot >= 0 && !isAmbient}>
+        <Stage
+          kind="camp"
+          route={route}
+          track={position}
+          move={route.move}
+          flags={flags}
+          souvenirs={souvenirs}
+          court={!!round}
+          equipment={round ? 'shoot' : moves[sport]}
+          night={night}
+          look={look}
+          morph={morph}
+          motion={motion}
+          onEnd={finish}
+          onBeat={sound}
+        />
+        {!!lights && <Garland month={lights} />}
+        {secret === 'stars' && <i className="falling-star" aria-hidden="true" />}
+        {!round && (
+          <>
+            <div
+              className="rb-ground"
+              aria-hidden="true"
+              onClick={(e) => {
+                guide(false);
+                const box = e.currentTarget.getBoundingClientRect();
+                const to = Math.max(
+                  -75,
+                  Math.min(54, Math.round(((e.clientX - box.left) * 240) / box.width - 120))
+                );
+                choose(10);
+                auto(false);
+                send({ from: xNow.current, to, move: 'walk', hold: true });
               }}
             />
-          ))}
-          {spot === 6 && (
-            <button className="rb-trophies" onClick={onFlag}>
-              Journey ›
-            </button>
-          )}
-        </>
-      )}
-      <span role="status">
-        {round
-          ? complete
-            ? 'Final ' + round.total + '/9 · Best ' + Math.max(best, round.total)
-            : round.aiming
-              ? (result || (motion ? 'Shoot on gold' : 'Slide to 50')) + ' · ' + (round.tries + 1) + '/3'
-              : round.tries
-                ? 'Shot ' + round.tries + ' / 3'
-                : 'Three shots · Aim for gold'
-          : spot === 10
-            ? 'On my way…'
-            : spot === 9
-              ? 'Loosening up'
-              : (spots[spot]?.[5] ?? 'Tap to walk · Hoop to play')}
-      </span>
+            {spots.map(([name, x, y], i) => (
+              <button
+                key={name}
+                ref={i === 0 ? hit : undefined}
+                className="rb-hit"
+                aria-label={name}
+                data-active={spot === i}
+                data-sfx="none"
+                style={{ left: x / 2.4 + '%', top: y / 1.7 + '%' }}
+                onClick={() => interact(i)}
+                onKeyDown={(e) => {
+                  if (!i && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                    e.preventDefault();
+                    choose(10);
+                    auto(false);
+                    send({
+                      from: xNow.current,
+                      to: e.key === 'ArrowLeft' ? -52 : 48,
+                      move: 'walk',
+                      hold: true,
+                    });
+                  }
+                }}
+              />
+            ))}
+            {pickleball && (
+              <button
+                className="rb-hit"
+                aria-label="Play pickleball"
+                style={{ left: '26%', top: '43%' }}
+                onClick={() => { guide(false); showWall(true); }}
+              />
+            )}
+            {friend != null && spot !== 1 && (
+              <button
+                className="rb-hit buddy"
+                data-trick={secret}
+                aria-label={'Play with ' + buddy}
+                data-sfx="none"
+                onClick={() => interact(0, true)}
+              >
+                <LakeArt id={friend} coat={coat} />
+                {secret && (
+                  <i aria-hidden="true">
+                    {secret === 'nap' ? 'z Z' : secret === 'sip' ? '°º' : secret === 'stars' ? '✦ ✦ ✦' : '✦'}
+                  </i>
+                )}
+              </button>
+            )}
+            {spot === 6 && (
+              <button className="rb-trophies" onClick={onFlag}>
+                View keepsakes ›
+              </button>
+            )}
+          </>
+        )}
+        {!round && (
+          <span role="status">
+            {gameWithFriend
+              ? buddy +
+                (secret === 'stars'
+                  ? ' found a shooting star!'
+                  : secret === 'nap'
+                    ? ' needs a little nap'
+                    : secret === 'roar'
+                      ? ' lets out a tiny roar!'
+                      : secret === 'hang'
+                        ? ' likes it upside down!'
+                        : ' says hello!')
+              : spot === 10
+                ? 'On my way…'
+                : spot === 9
+                  ? 'Loosening up'
+                  : (spots[spot]?.[5] ??
+                    (hint
+                      ? friend != null
+                        ? 'Tap ' + buddy + ' to play'
+                        : 'Tap the paddle or hoop to play'
+                      : ''))}
+          </span>
+        )}
+      </div>
       {round && (
-        <>
-          <button
-            aria-label="Exit hoops"
-            className="rb-exit"
-            onClick={() => {
-              game(undefined);
-              finish();
-            }}
-          >
-            ×
-          </button>
+        <div className="court-panel">
+          <div className="court-line">
+            <strong role="status">
+              {complete
+                ? 'Final ' + round.total + '/9 · Best ' + Math.max(best, round.total)
+                : !pending && result
+                  ? result
+                  : round.aiming
+                    ? motion && !manual
+                      ? 'Tap on gold'
+                      : 'Slide to 50'
+                    : round.tries
+                      ? 'Taking the shot…'
+                      : 'Three shots'}
+            </strong>
+            {motion && !complete && (
+              <button className="kit-aim" aria-pressed={manual} onClick={() => setManual(!manual)}>
+                {manual ? 'Timed aim' : 'Untimed aim'}
+              </button>
+            )}
+            {!challenge && (
+              <button
+                aria-label="Exit hoops"
+                className="rb-exit"
+                onClick={() => {
+                  game(undefined);
+                  finish();
+                }}
+              >
+                ×
+              </button>
+            )}
+          </div>
           {complete ? (
-            <button className="rb-again" onClick={() => game({ tries: 0, total: 0, aiming: true })}>
-              Play again
-            </button>
+            <div className="kit-score">
+              {unlocked && owned ? (
+                <strong>Court Legends unlocked!</strong>
+              ) : (
+                <strong>{round.total === 9 ? 'Perfect round!' : result}</strong>
+              )}
+              <div>
+                {unlocked && owned && wearPrize && <button onClick={wearPrize}>Wear outfit</button>}
+                <button className="rb-again" onClick={() => game({ tries: 0, total: 0, aiming: true })}>
+                  Play again
+                </button>
+              </div>
+            </div>
           ) : (
-            <Meter round={round} motion={motion} fire={fire} />
+            <Meter round={round} motion={motion && !manual} fire={fire} />
           )}
-        </>
+        </div>
       )}
-    </div>
+    </>
   );
 }

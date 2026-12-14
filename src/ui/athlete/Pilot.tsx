@@ -1,16 +1,20 @@
 'use client';
+import { appearanceOf } from '../../core/character/appearance';
+import { fullKit } from '../../core/character/style';
+import { Visitors } from './Visitors';
 import { Insignia } from './Insignia';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { bootRuntime, requestPersistence, type GameRuntime } from '../../state/boot';
-import type { Workout } from '../../core/types';
+import type { Target, Workout } from '../../core/types';
 import { SAVE_PREFIX, BACKUP_PREFIX } from '../../core/save/store';
 import { registerItems } from '../../core/items/inventory';
 import { loadRegistry } from '../../assets/registry';
 import { RULES } from '../../core/progression';
+import { themes } from '../../audio/themes';
 import { sfx } from '../../audio/sfx';
 import { installTapSounds, play } from '../hooks';
 import { BootScreen } from '../BootScreen';
-import { Customise, sample, partner } from './Customise';
+import { Customise, sample, partner, Tile } from './Customise';
 import { Journey } from './Progress';
 import { Mirror } from './Mirror';
 import { readPlans, bookKey, type Plan } from './Splits';
@@ -28,22 +32,35 @@ import { Goals, aspiration } from './Ambition';
 import { Gym } from './Gym';
 import { begin, draftKey, readDraft, favKey, nameOf, type Draft } from './gym';
 import { choices } from './model';
+import { illustration, routes, examples, type SampleCount, type Route } from './illustration';
+import { Memories } from './Memories';
+import { highlights } from './memories';
+import { labels } from './Regions';
 import './pilot.css';
+import './reel.css';
+import './touch.css';
+import './heartbeat.css';
+import './awards.css';
+import './form.css';
+import { Awards } from './Awards';
+import { Shop, ShopButton, type Fitting } from './Shop';
+import { dayLabel } from './memories';
 
 const titles = {
   intro: 'Your training. Your athlete.',
-  home: 'Hearth',
+  home: 'Home',
   look: 'Make it yours',
-  log: 'Quick log',
+  log: 'Train',
   gym: 'Gym mode',
   quick: 'Log workout',
   edit: 'Correct a workout',
   mirror: 'Me',
-  history: 'Journey',
+  history: 'History',
   journal: 'Training journal',
-  settings: 'Profile',
-  backup: 'Your history',
+  settings: 'Settings',
+  backup: 'Backup & restore',
   reward: 'Workout saved',
+  reel: 'Memories',
 };
 type Screen = keyof typeof titles;
 let shared: Promise<GameRuntime> | undefined;
@@ -58,7 +75,9 @@ async function open() {
   for (let i = 0; i < rt.storage.length; i++) {
     const key = rt.storage.key(i);
     if (key?.startsWith('repbound:linked:') && rt.storage.getItem(key) === 'player')
-      throw Error('This browser is linked to an online account. Use a separate browser for the local pilot.');
+      throw Error(
+        'This browser is linked to an online account. Open Repbound in another browser to keep your saves separate.'
+      );
   }
   registerItems((await loadRegistry()).items());
   rt.store.boot();
@@ -76,38 +95,65 @@ async function open() {
 }
 
 // A separate, explicitly labelled example. No store or player input.
-function Introduction({ motion }: { motion: boolean }) {
-  const [trained, show] = useState(false);
-  const morph = useMemo(
-    () =>
-      timeline(
-        Array.from({ length: trained ? 100 : 0 }, (_, i) => {
-          const when = new Date(Date.UTC(2025, 0, 1 + 2 * i)).toISOString();
-          return {
-            id: 'preview-' + i,
-            category: 'strength',
-            region: 'full',
-            durationMin: 50,
-            performedAt: when,
-            loggedAt: when,
-            source: { kind: 'manual' },
-          };
-        })
-      ).now.morphology,
-    [trained]
-  );
+function Introduction({
+  motion,
+  female,
+  swap,
+}: {
+  motion: boolean;
+  female: boolean;
+  swap: (f: boolean) => void;
+}) {
+  const [route, show] = useState<Route>('Upper');
+  const [count, setCount] = useState<SampleCount>(100);
+  const example = female ? partner : sample;
+  const start = useMemo(() => illustration(), []);
+  const morph = useMemo(() => illustration(route, count), [route, count]);
   return (
     <div className="rb-example">
-      <Picture
-        motion={motion}
-        label="Athletes at a lakeside camp"
-        companion={partner}
-        look={sample}
-        morph={morph}
-      />
-      <button aria-pressed={trained} onClick={() => show(!trained)}>
-        {trained ? '100 sample sessions · Reset' : 'Preview 100 workouts ›'}
-      </button>
+      <div className="demo-switch" role="group" aria-label="Training examples">
+        {routes.map((r) => (
+          <button key={r} aria-pressed={route === r} onClick={() => show(r)}>
+            {r}
+          </button>
+        ))}
+      </div>
+      <div className="demo-scene">
+        <Picture
+          motion={motion}
+          label={`Demo. Same athlete before and after ${count} ${route.toLowerCase()} workouts`}
+          companion={example}
+          companionMorph={morph}
+          look={example}
+          rear={route === 'Back'}
+          morph={start}
+        />
+        <div className="demo-captions" role="status">
+          <span>Start</span>
+          <span className="demo-arrow" aria-hidden="true">
+            →
+          </span>
+          <span>After {count} workouts</span>
+          <span className="demo-sr">Demo · {route}</span>
+        </div>
+      </div>
+      <div className="demo-controls" role="group" aria-label="Example workout count">
+        <span>Demo</span>
+        {examples.map((n) => (
+          <button
+            key={n}
+            aria-label={`Preview ${n} workouts`}
+            aria-pressed={count === n}
+            onClick={() => setCount(n)}
+          >
+            {n}
+          </button>
+        ))}
+        <button className="switch-athlete" onClick={() => swap(!female)}>
+          <Tile look={appearanceOf(female ? sample : partner)} morph={start} crop={[40, 17, 37]} />
+          Switch athlete
+        </button>
+      </div>
     </div>
   );
 }
@@ -137,20 +183,39 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const game = useSyncExternalStore(store.subscribe, store.getState);
   const { save, readOnly } = game;
   const current = save?.hero;
-  const history = useMemo(() => timeline(save?.workouts ?? []), [save?.workouts]);
+  const [, refreshDate] = useState('');
+  const calendarDay = rt.clock().slice(0, 10);
+  useEffect(() => {
+    const refresh = () => { if (!document.hidden) refreshDate(rt.clock().slice(0,10)); };
+    const timer = window.setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, [rt]);
+  const history = useMemo(() => timeline(save?.workouts ?? [], calendarDay), [save?.workouts, calendarDay]);
   const { rows, now, latest } = history;
+  const reel = useMemo(() => highlights(history), [history]);
+  const feature = reel[0];
+  const away = latest && Date.parse(rt.clock()) - Date.parse(latest.performedAt) >= 14 * 86400000;
   const [screen, setScreen] = useState<Screen>(() =>
     !storage.getItem(consentKey) ? 'intro' : save ? 'home' : 'look'
   );
+  const [female, swap] = useState(false);
+  const [cabinet, showCabinet] = useState(false);
+  const [fitting, openShop] = useState<Fitting>();
+  const [memory, setMemory] = useState(0);
+  const [initialRegion, inspect] = useState<Target>();
   const [statsFirst, openStats] = useState(false);
   const [selected, select] = useState<Workout>();
   const [reaction, setReaction] = useState<Workout>();
   const [flag, setFlag] = useState(false);
   const [fixedBuild, freeze] = useState(() => storage.getItem('repbound:athlete:fixed') === 'yes');
-  const appearanceMorph = useMemo(
-    () => (fixedBuild ? timeline([]).now.morphology : now.morphology),
-    [fixedBuild, now]
-  );
+  const startingBuild = useMemo(() => timeline([]).now.morphology, []);
+  const appearanceMorph = fixedBuild ? startingBuild : history.current;
   const [cadence, setCadence] = useState(() => Number(storage.getItem('repbound:athlete:cadence')) || 0);
   const souvenirs = useMemo(
     () =>
@@ -160,6 +225,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       ),
     [rows]
   );
+  const [dinkBest, setDinkBest] = useState(() => Number(storage.getItem('repbound:athlete:dinks')) || 0);
   const [best, setBest] = useState(() => Number(storage.getItem('repbound:athlete:hoops')) || 0);
   const [pr, setPr] = useState(false);
   const [choice, pick] = useState<Sport>('Strength');
@@ -183,12 +249,17 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [goal, goalSet] = useState(() => Number(storage.getItem(goalKey)) || 0);
   const target = useMemo(() => aspiration(goal, rows, now), [goal, rows, now]);
   const musicKey = 'repbound:athlete:music';
+  const tuneKey = 'repbound:athlete:tune';
+  const [theme, chooseTheme] = useState(
+    () => themes.find((t) => t === storage.getItem(tuneKey)) ?? themes[0]
+  );
   const [music, volume] = useState(() =>
     Number(storage.getItem(musicKey) ?? (settings?.sound === false ? 0 : 0.16))
   );
   useEffect(() => {
+    sfx.selectTheme(theme);
     sfx.setMusic(music);
-  }, [music]);
+  }, [music, theme]);
   useEffect(() => {
     const visibility = () => {
       if (document.hidden) sfx.suspend();
@@ -242,11 +313,14 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     if (screen === 'mirror') record(rt, 'mirror');
     if (screen === 'reward') record(rt, 'reaction');
   }, [screen, rt]);
-  function go(next: Screen, stats = false) {
+  function go(next: Screen, stats = false, region?: Target) {
+    inspect(region);
+    if (next !== 'reel') setMemory(0);
     openStats(stats);
     setError('');
     setMessage('');
 
+    openShop(undefined);
     setScreen(next);
   }
   const home = () => go(save ? 'home' : 'look');
@@ -365,6 +439,11 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const recentDays = new Set(rows.map((w) => w.performedAt.slice(0, 10)).filter((d) => d >= firstDay)).size;
   const flags = [1, 5, 20].filter((days) => achievement >= days).length;
   const scores = useMemo(() => training(rows, now), [rows, now]);
+  function toggleFavourite(id: Sport) {
+    const next = favourites.includes(id) ? favourites.filter((x) => x !== id) : [id, ...favourites];
+    storage.setItem(favKey, next.join('|'));
+    pin(next);
+  }
   function repeat(w: Workout) {
     if (w.exercises?.length) return start(w);
     select(w);
@@ -386,17 +465,76 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     </div>
   );
 
-  const active =
-    screen === 'edit' || screen === 'journal'
-      ? 'history'
-      : screen === 'quick' || screen === 'gym' || screen === 'reward'
-        ? 'log'
-        : ['backup', 'look'].includes(screen)
-          ? 'settings'
-          : screen;
+  const active = ['quick', 'gym', 'reward', 'log'].includes(screen)
+    ? 'log'
+    : screen === 'home'
+      ? 'home'
+      : 'mirror';
+  const gear = (
+    <button
+      aria-label="Settings"
+      className="gear-link"
+      disabled={busy || failed}
+      onClick={() => go('settings')}
+    >
+      <Insignia name="Gear" />
+    </button>
+  );
+  const hoops = {
+    best,
+    saveBest: (value: number) => {
+      if (!readOnly) {
+        setBest(value);
+        storage.setItem('repbound:athlete:hoops', String(value));
+      }
+    },
+    onStart: () => record(rt, 'court_started'),
+    owned: !!current?.locker?.owned.includes('court'),
+    onRound: () => {
+      if (!readOnly && !current?.locker?.owned.includes('court'))
+        void run(
+          () => store.style({ kind: 'round' }),
+          () => {
+            record(rt, 'claim_court');
+            play('item_unlock');
+          }
+        );
+    },
+  };
   const detail = ['edit', 'backup', 'look'].includes(screen);
   return (
     <main className="rb" data-motion={motion ? 'on' : 'off'} data-screen={screen}>
+      {cabinet && current && screen==='mirror' && !failed && !error && (
+        <Awards list={current.awards??[]} today={rt.clock().slice(0,10)} busy={busy}
+          close={()=>showCabinet(false)}
+          save={readOnly?undefined:(action,success)=>void run(()=>store.award(action),success)}
+        />
+      )}
+      {fitting && current && !readOnly && !failed && !error && (
+        <Shop
+          fitting={fitting}
+          hero={current}
+          busy={busy}
+          morph={appearanceMorph}
+          motion={motion}
+          save={(action, success) => void run(() => store.style(action), success)}
+          diary={(e) => record(rt, e)}
+          close={() => openShop(undefined)}
+          challenge={
+            <Camp
+              {...hoops}
+              challenge
+              flags={flags}
+              souvenirs={souvenirs}
+              look={fitting.draft ?? look}
+              morph={appearanceMorph}
+              motion={motion}
+              onFlag={() => {}}
+              onRest={() => {}}
+            />
+          }
+        />
+      )}
       <div className="rb-shell">
         <header>
           {overview ? (
@@ -405,12 +543,29 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             </strong>
           ) : (
             <h1 ref={heading} tabIndex={-1}>
-              {screen === 'reward' && pr ? 'Personal best!' : titles[screen]}
+              {screen === 'reward'
+                ? pr
+                  ? 'Personal best!'
+                  : 'Nice work, ' + current?.name + '!'
+                : screen === 'look' && current
+                  ? 'Change look'
+                  : titles[screen]}
             </h1>
           )}
-          {detail ? (
+          {screen === 'mirror' ? (
+            <div className="head-tools">
+              {!readOnly && <ShopButton open={() => openShop({})} />}
+              {!readOnly && (
+                <button className="change-look" onClick={() => go('look')}>
+                  <Insignia name="Shirt" />
+                  Change look
+                </button>
+              )}
+              {gear}
+            </div>
+          ) : detail ? (
             <button
-              disabled={failed || busy}
+              disabled={busy || failed}
               onClick={() =>
                 go(
                   screen === 'edit'
@@ -418,43 +573,30 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     : screen === 'backup'
                       ? save
                         ? 'settings'
-                        : 'look'
-                      : screen === 'look'
-                        ? save
-                          ? 'settings'
-                          : 'intro'
-                        : 'home'
+                        : 'intro'
+                      : save
+                        ? 'mirror'
+                        : 'intro'
                 )
               }
             >
               ← Back
             </button>
+          ) : screen === 'settings' ? (
+            <button onClick={home} disabled={busy || failed}>
+              Done
+            </button>
+          ) : screen === 'journal' || screen === 'reel' ? (
+            <button disabled={busy || failed} onClick={() => go('history')}>
+              Close
+            </button>
           ) : (
             <small>
-              {screen === 'intro' ? (
-                'SEASON ZERO'
-              ) : screen === 'home' ? (
-                <button
-                  className="sig-audio"
-                  aria-pressed={music > 0}
-                  aria-label="Hearth music"
-                  disabled={readOnly || busy}
-                  onClick={() => {
-                    const n = music ? 0 : 0.16;
-                    run(
-                      () => storage.setItem(musicKey, String(n)),
-                      () => volume(n)
-                    );
-                  }}
-                >
-                  <svg viewBox="0 0 16 16" width="19" height="19" fill="currentColor" aria-hidden="true">
-                    <path d="M5 3H10V2H15V12H14V13H10V10H13V5H10V6H7V14H6V15H2V11H5Z" />
-                  </svg>
-                  {music ? 'Lakeside' : 'Music off'}
-                </button>
-              ) : (
-                'REPBOUND'
-              )}
+              {screen === 'intro'
+                ? 'SEASON ZERO'
+                : screen === 'home' || screen === 'log' || screen === 'history'
+                  ? gear
+                  : 'REPBOUND'}
             </small>
           )}
         </header>
@@ -483,13 +625,17 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               )}
             </div>
           )}
-          {busy && <p role="status">Saving on this device…</p>}
+          {busy && (
+            <p className="write-progress" role="status">
+              Saving on this device…
+            </p>
+          )}
           {error && (
             <p ref={(el) => el?.scrollIntoView({ block: 'nearest' })} className="rb-error" role="alert">
               {error}
             </p>
           )}
-          {message && (
+          {message && screen !== 'home' && (
             <p ref={(el) => el?.scrollIntoView({ block: 'nearest' })} role="status" className="rb-notice">
               {message}
             </p>
@@ -497,17 +643,15 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
           <fieldset disabled={busy || failed} className="rb-stack">
             {screen === 'intro' && (
               <>
-                <Introduction motion={motion} />
+                <Introduction motion={motion} female={female} swap={swap} />
                 <div className="rb-stack rb-intro">
                   <h1 ref={heading} tabIndex={-1}>
-                    Your training.
-                    <br />
-                    <em>Your athlete.</em>
+                    Grow through <em>sweat.</em>
                   </h1>
                   <p>
                     {save
-                      ? 'This opens your Classic player. Both modes share your look, settings and training journal.'
-                      : 'Log real workouts. Watch your pixel athlete change with the way you train.'}
+                      ? 'Your saved look and workouts will carry over. Both versions share one training history.'
+                      : 'Your real workouts shape your athlete. Try a different training focus above.'}
                   </p>
                   <label className="rb-check">
                     <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
@@ -542,33 +686,78 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   <h1 tabIndex={-1} ref={heading}>
                     {current.name}
                   </h1>
-                  <small>
-                    {target ||
-                      (cadence
-                        ? recentDays + ' / ' + cadence + ' DAYS · LAST 7'
-                        : achievement + ' ACTIVE ' + (achievement === 1 ? 'DAY' : 'DAYS'))}
-                  </small>
+                  {readOnly ? (
+                    <small>{achievement} ACTIVE DAYS</small>
+                  ) : (
+                    <Visitors
+                      label={
+                        away
+                          ? 'Welcome back'
+                          : target ||
+                            (cadence
+                              ? recentDays + ' / ' + cadence + ' DAYS · LAST 7'
+                              : achievement + ' ACTIVE ' + (achievement === 1 ? 'DAY' : 'DAYS'))
+                      }
+                      hero={current}
+                      morph={appearanceMorph}
+                      clock={store.clock}
+                      choose={(action) =>
+                        run(
+                          () => store.visitLake(action),
+                          () =>
+                            play(
+                              action === 'collect' || (typeof action === 'object' && action?.claim)
+                                ? 'item_unlock'
+                                : 'equip'
+                            )
+                        )
+                      }
+                    />
+                  )}
                 </div>
-                <Camp
-                  best={best}
-                  saveBest={(value) => {
-                    if (!readOnly) {
-                      setBest(value);
-                      storage.setItem('repbound:athlete:hoops', String(value));
+                {message && (
+                  <div role="status" className="lake-status">
+                    {message}
+                  </div>
+                )}
+                <div className="lake-frame">
+                  <Camp
+                    pickleball={{
+                      best: dinkBest,
+                      saveBest: (value) => {
+                        if (!readOnly) {
+                          setDinkBest(value);
+                          storage.setItem('repbound:athlete:dinks', String(value));
+                        }
+                      },
+                    }}
+                    friend={current.lake?.active}
+                    coat={current.lake?.coat}
+                    lights={current.lake?.lights}
+                    {...hoops}
+                    wearPrize={() =>
+                      run(
+                        () => store.style({ kind: 'wear', wear: fullKit(appearanceOf(look).wear, 'court') }),
+                        () => {
+                          record(rt, 'wear_court');
+                          play('equip');
+                          go('mirror');
+                        }
+                      )
                     }
-                  }}
-                  flags={flags}
-                  souvenirs={souvenirs}
-                  last={latest ? sportOf(latest) : undefined}
-                  motion={motion}
-                  look={look}
-                  morph={appearanceMorph}
-                  onFlag={() => go('history')}
-                  onRest={() => {
-                    if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10))
-                      record(rt, 'rest_interaction');
-                  }}
-                />
+                    flags={flags}
+                    souvenirs={souvenirs}
+                    last={latest ? sportOf(latest) : undefined}
+                    motion={motion}
+                    look={look}
+                    morph={appearanceMorph}
+                    onFlag={() => go(feature ? 'reel' : 'history')}
+                    onRest={() => {
+                      if (latest?.performedAt.slice(0, 10) !== rt.clock().slice(0, 10))
+                        record(rt, 'rest_interaction');
+                    }}
+                  />
+                </div>
                 <button
                   className="rb-scoreline"
                   aria-label="Training statistics"
@@ -590,28 +779,56 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   <p role="alert">Newer save opened read-only. Export your original from Settings.</p>
                 ) : (
                   <>
-                    <button
-                      className="rb-main"
-                      onClick={() => {
-                        select(undefined);
-                        go('log');
-                      }}
-                    >
-                      ＋ Log workout
-                    </button>
-                    {latest?.source.kind === 'manual' ? (
-                      <button className="rb-last" onClick={() => repeat(latest)}>
-                        Repeat {sportOf(latest)} · {latest.durationMin} min
+                    {feature && (
+                      <button className="reel-entry" aria-label="Open memories" onClick={() => go('reel')}>
+                        <Insignia name="Reel" />
+                        <span>{feature.titles[0]}</span>
+                        <b>{motion ? 'Replay' : 'View'} ›</b>
                       </button>
-                    ) : (
-                      <p className="rb-caption">Quick log a session or build a gym routine.</p>
                     )}
+                    <div className="home-action">
+                      {latest?.source.kind === 'manual' && !raw && (
+                        <button
+                          className="repeat-line"
+                          aria-label={'Repeat ' + sportOf(latest) + ' · ' + latest.durationMin + ' min'}
+                          onClick={() => repeat(latest)}
+                        >
+                          <span>
+                            {latest.targets?.length
+                              ? latest.targets
+                                  .slice(0, 2)
+                                  .map((k) => labels[k])
+                                  .join(' + ') + (latest.targets.length > 2 ? ' …' : '')
+                              : sportOf(latest)}{' '}
+                            · {latest.durationMin} min
+                          </span>
+                          <b>Repeat ↻</b>
+                        </button>
+                      )}
+                      <button
+                        className="rb-main"
+                        onClick={() => {
+                          select(undefined);
+                          go(raw ? 'gym' : 'log');
+                        }}
+                      >
+                        {raw ? 'Resume workout' : 'Log workout'}
+                        <span aria-hidden="true">{raw ? '▶' : '＋'}</span>
+                      </button>
+                    </div>
                   </>
                 )}
               </>
             )}
             {screen === 'look' && !readOnly && (
               <Customise
+                initial={female ? partner : sample}
+                fixed={fixedBuild}
+                shop={
+                  current
+                    ? (draft, apply) => <ShopButton open={() => openShop({ draft, apply })} />
+                    : undefined
+                }
                 hero={current}
                 morph={appearanceMorph}
                 motion={motion}
@@ -630,7 +847,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         record(rt, 'created');
                       }
                     },
-                    () => go('home')
+                    () => go(current ? 'mirror' : 'home')
                   );
                 }}
               />
@@ -646,6 +863,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   go('quick');
                 }}
                 favourites={favourites}
+                star={toggleFavourite}
                 resume={!!raw}
                 gym={() => go('gym')}
                 rows={rows}
@@ -660,6 +878,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {!readOnly && (screen === 'quick' || screen === 'edit') && (
               <Log
+                sessions={rows}
                 previous={rows.findLast((w) => w.category === 'strength' && !w.exercises?.length)}
                 custom={plans}
                 pin={(v) =>
@@ -670,16 +889,9 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 }
                 key={preset?.name}
                 preset={screen === 'quick' && !selected && choice === 'Strength' ? preset : undefined}
-                remembered={rows.findLast((w) => sportOf(w) === choice)?.durationMin}
+                remembered={rows.findLast((w) => sportOf(w) === choice && !w.exercises?.length)?.durationMin}
                 favourite={favourites.includes(selected ? sportOf(selected) : choice)}
-                star={() => {
-                  const id = selected ? sportOf(selected) : choice;
-                  const next = favourites.includes(id)
-                    ? favourites.filter((x) => x !== id)
-                    : [id, ...favourites];
-                  storage.setItem(favKey, next.join('|'));
-                  pin(next);
-                }}
+                star={() => toggleFavourite(selected ? sportOf(selected) : choice)}
                 initial={selected}
                 editing={screen === 'edit'}
                 choice={choice}
@@ -710,7 +922,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               ) : (
                 <Gym
                   remove={(t) => {
-                    if (confirm('Remove the routine ' + t.name + '? Your sessions will stay in Journey.'))
+                    if (confirm('Remove the routine ' + t.name + '? Your sessions will stay in History.'))
                       run(
                         () => store.removeRoutine(t),
                         () => setMessage('Routine removed.')
@@ -730,10 +942,24 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               ))}
             {screen === 'reward' && reaction && (
               <Reward
+                fixed={fixedBuild}
+                lake={current?.lake}
+                count={rows.length}
+                previous={
+                  rows.filter(
+                    (w) =>
+                      w.id !== reaction.id &&
+                      sportOf(w) === sportOf(reaction) &&
+                      Date.parse(w.performedAt) <= Date.parse(reaction.performedAt)
+                  ).length
+                }
+                memory={reel.find((m) => m.workout.id === reaction.id)?.titles[0]}
                 look={look}
                 morph={appearanceMorph}
                 motion={motion}
                 session={reaction}
+                regions={history.regions.get(reaction.id)}
+                rates={history.form.current.rate}
                 routine={(done) =>
                   run(() => store.saveRoutine(reaction.id, reaction.title || 'Gym workout'), done)
                 }
@@ -741,13 +967,25 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 flag={flag}
                 days={achievement}
                 home={home}
-                progress={() => go('mirror')}
+                progress={(region) => go('mirror', false, region)}
               />
             )}
             {screen === 'history' && (
               <>
+                <div className="rb-choice rb-tabs">
+                  <button onClick={() => go('mirror')}>Athlete</button>
+                  <button onClick={() => go('mirror', true)}>Progress</button>
+                  <button aria-pressed="true" onClick={() => go('history')}>
+                    History
+                  </button>
+                </div>
                 {stats}
                 <Journey
+                  reel={reel}
+                  replay={(i) => {
+                    setMemory(i);
+                    go('reel');
+                  }}
                   look={look}
                   cadence={cadence}
                   setCadence={
@@ -772,8 +1010,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 {[...rows].reverse().map((w) => (
                   <div className="rb-box rb-stack" key={w.id}>
                     <small>
-                      {w.performedAt.slice(0, 10)} ·{' '}
-                      {w.source.kind === 'manual' ? 'SELF-REPORTED' : 'IMPORTED'}
+                      {dayLabel(w.performedAt)} · {w.source.kind === 'manual' ? 'SELF-REPORTED' : 'IMPORTED'}
                     </small>
                     <h3>
                       {w.title || sportOf(w)} · {w.durationMin} min
@@ -823,7 +1060,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                                 'Remove ' +
                                   sportOf(w) +
                                   ' on ' +
-                                  w.performedAt.slice(0, 10) +
+                                  dayLabel(w.performedAt) +
                                   '? Your timeline will be recalculated.'
                               )
                             )
@@ -845,10 +1082,23 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 ))}
               </>
             )}
+            {screen === 'reel' && feature && (
+              <Memories
+                initial={memory}
+                history={history}
+                reel={reel}
+                look={look}
+                motion={motion}
+                fixed={fixedBuild}
+                inspect={() => go('mirror')}
+              />
+            )}
             {screen === 'mirror' && current && (
               <Mirror
-                wardrobe={readOnly ? undefined : () => go('look')}
+                awards={()=>showCabinet(true)}
+                story={() => go('history')}
                 statsFirst={statsFirst}
+                initial={initialRegion}
                 rt={rt}
                 history={history}
                 hero={current}
@@ -868,7 +1118,6 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               <>
                 {!readOnly && (
                   <>
-                    <button onClick={() => go('look')}>Edit look</button>
                     <Goals
                       id={goal}
                       choose={(i) =>
@@ -880,15 +1129,11 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     />
                   </>
                 )}
-                <button className="rb-main" onClick={() => go('backup')}>
-                  Backup & restore
-                </button>
-                <p>Stored on this device only. Download a backup after training.</p>
                 {!readOnly && (
-                  <div className="rb-box rb-stack">
+                  <>
                     <div className="rb-choice">
                       <button
-                        aria-label="Lakeside music"
+                        aria-label="Music"
                         aria-pressed={music > 0}
                         onClick={() => {
                           const n = music ? 0 : 0.16;
@@ -898,7 +1143,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                           );
                         }}
                       >
-                        Lakeside · {music ? 'On' : 'Off'}
+                        Music · {music ? 'On' : 'Off'}
                       </button>
                       <input
                         aria-label="Music volume"
@@ -917,159 +1162,198 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         }}
                       />
                     </div>
-                    <label className="rb-check">
-                      <input
-                        type="checkbox"
-                        checked={settings.sound}
-                        onChange={(e) =>
-                          run(
-                            () => store.updateSettings({ sound: e.target.checked }),
-                            () => {}
-                          )
-                        }
-                      />
-                      Effects · {sound}
-                    </label>
-                    {typeof navigator.vibrate === 'function' && (
-                      <label className="rb-check">
-                        <input
-                          type="checkbox"
-                          checked={haptics}
-                          onChange={(e) => {
-                            const yes = e.target.checked;
-                            run(
-                              () => (yes ? storage.setItem(hapticKey, 'yes') : storage.removeItem(hapticKey)),
-                              () => {}
-                            );
-                          }}
-                        />
-                        Try a vibration on save with motion on
-                      </label>
-                    )}
-                    <label>
-                      Volume
-                      <input
-                        type="range"
-                        min="0"
-                        max="1"
-                        step=".05"
-                        value={settings.soundVolume}
-                        onChange={(e) => {
-                          // Dragging can start a newer transaction before an older one settles.
-                          const sequence = ++writeSequence.current;
-                          store.updateSettings({ soundVolume: +e.target.value });
-                          void confirmWrite(rt).then((error) => {
-                            if (error && sequence === writeSequence.current) {
-                              retry.current = () => {};
-                              setFailed(true);
+                    <details className="reel-settings">
+                      <summary>Soundtrack · {theme}</summary>
+                      <div className="rb-stack">
+                        {themes.map((t) => (
+                          <button
+                            key={t}
+                            aria-pressed={t === theme}
+                            onClick={() =>
+                              run(
+                                () => storage.setItem(tuneKey, t),
+                                () => chooseTheme(t)
+                              )
                             }
-                          });
-                        }}
-                      />
-                    </label>
-                    {settings.sound && !settings.soundVolume && <p>Raise the volume to test sound.</p>}
-                    <button
-                      data-sfx="none"
-                      disabled={!settings.sound || !settings.soundVolume}
-                      onClick={async () => {
-                        await sfx.unlock();
-                        play('ui_confirm');
-                      }}
-                    >
-                      Test sound
-                    </button>
+                          >
+                            {t}
+                          </button>
+                        ))}
+                      </div>
+                    </details>
+                    <details className="reel-settings">
+                      <summary>Sound effects</summary>
+                      <div className="rb-stack">
+                        <label className="rb-check">
+                          <input
+                            type="checkbox"
+                            checked={settings.sound}
+                            onChange={(e) =>
+                              run(
+                                () => store.updateSettings({ sound: e.target.checked }),
+                                () => {}
+                              )
+                            }
+                          />
+                          Effects · {sound}
+                        </label>
+                        {typeof navigator.vibrate === 'function' && (
+                          <label className="rb-check">
+                            <input
+                              type="checkbox"
+                              checked={haptics}
+                              onChange={(e) => {
+                                const yes = e.target.checked;
+                                run(
+                                  () =>
+                                    yes ? storage.setItem(hapticKey, 'yes') : storage.removeItem(hapticKey),
+                                  () => {}
+                                );
+                              }}
+                            />
+                            Try a vibration on save with motion on
+                          </label>
+                        )}
+                        <label>
+                          Volume
+                          <input
+                            type="range"
+                            min="0"
+                            max="1"
+                            step=".05"
+                            value={settings.soundVolume}
+                            onChange={(e) => {
+                              // Dragging can start a newer transaction before an older one settles.
+                              const sequence = ++writeSequence.current;
+                              store.updateSettings({ soundVolume: +e.target.value });
+                              void confirmWrite(rt).then((error) => {
+                                if (error && sequence === writeSequence.current) {
+                                  retry.current = () => {};
+                                  setFailed(true);
+                                }
+                              });
+                            }}
+                          />
+                        </label>
+                        {settings.sound && !settings.soundVolume && <p>Raise the volume to test sound.</p>}
+                        <button
+                          data-sfx="none"
+                          disabled={!settings.sound || !settings.soundVolume}
+                          onClick={async () => {
+                            await sfx.unlock();
+                            play('ui_confirm');
+                          }}
+                        >
+                          Test sound
+                        </button>
+                      </div>
+                    </details>
+                    <details className="reel-settings">
+                      <summary>Appearance &amp; accessibility</summary>
+                      <div className="rb-stack">
+                        <label className="rb-check">
+                          <input
+                            type="checkbox"
+                            checked={fixedBuild}
+                            onChange={() =>
+                              run(
+                                () => storage.setItem('repbound:athlete:fixed', fixedBuild ? 'no' : 'yes'),
+                                () => freeze(!fixedBuild)
+                              )
+                            }
+                          />
+                          Hide build changes outside Me. Form still updates.
+                        </label>
+                        <div role="group" aria-label="Reduced motion">
+                          <p>Reduced motion</p>
+                          <div className="rb-choice">
+                            {(['system', 'on', 'off'] as const).map((value) => (
+                              <button
+                                key={value}
+                                aria-pressed={settings.reducedMotion === value}
+                                onClick={() =>
+                                  run(
+                                    () => store.updateSettings({ reducedMotion: value }),
+                                    () => {}
+                                  )
+                                }
+                              >
+                                {value === 'system' ? 'Device' : value === 'on' ? 'On' : 'Off'}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </>
+                )}
+                <button className="backup-link" onClick={() => go('backup')}>
+                  Backup & restore
+                </button>
+                <p>Local save only. Keep a separate backup.</p>
+                <details className="reel-settings" open={diary}>
+                  <summary>Privacy &amp; pilot diary</summary>
+                  <div className="rb-stack">
+                    <p>
+                      Keep dates and actions including outfit previews, claims, equips and hoops here. Nothing
+                      is sent. Turning this off erases the diary.
+                    </p>
                     <label className="rb-check">
                       <input
                         type="checkbox"
-                        checked={fixedBuild}
-                        onChange={() =>
+                        checked={diary}
+                        onChange={(e) => {
+                          const enable = e.target.checked;
                           run(
-                            () => storage.setItem('repbound:athlete:fixed', fixedBuild ? 'no' : 'yes'),
-                            () => freeze(!fixedBuild)
-                          )
-                        }
-                      />
-                      Keep my starting build outside progress views
-                    </label>
-                    <label>
-                      Reduced motion
-                      <select
-                        value={settings.reducedMotion}
-                        onChange={(e) =>
-                          run(
-                            () =>
-                              store.updateSettings({
-                                reducedMotion: e.target.value as typeof settings.reducedMotion,
-                              }),
-                            () => {}
-                          )
-                        }
-                      >
-                        <option value="system">Use device setting</option>
-                        <option value="on">On</option>
-                        <option value="off">Off</option>
-                      </select>
-                    </label>
-                  </div>
-                )}
-                <div className="rb-box rb-stack">
-                  <h2>Optional pilot diary</h2>
-                  <p>
-                    Keep dates and actions like opening Me here. Nothing is sent. Turning this off erases the
-                    diary.
-                  </p>
-                  <label className="rb-check">
-                    <input
-                      type="checkbox"
-                      checked={diary}
-                      onChange={(e) => {
-                        const enable = e.target.checked;
-                        run(
-                          () => {
-                            if (enable) storage.setItem(diaryKey, '[]');
-                            else storage.removeItem(diaryKey);
-                          },
-                          () => setDiary(enable)
-                        );
-                      }}
-                    />
-                    Keep a local diary
-                  </label>
-                  {diary && (
-                    <>
-                      <button
-                        onClick={() =>
-                          download(
-                            new Blob([storage.getItem(diaryKey) ?? '[]'], { type: 'application/json' }),
-                            'repbound-diary.json'
-                          )
-                        }
-                      >
-                        Download diary
-                      </button>
-                      <button
-                        onClick={() => {
-                          record(rt, 'display_interest');
-                          setMessage('Interest recorded in your local diary.');
+                            () => {
+                              if (enable) storage.setItem(diaryKey, '[]');
+                              else storage.removeItem(diaryKey);
+                            },
+                            () => setDiary(enable)
+                          );
                         }}
-                      >
-                        I’d try a desk display
-                      </button>
-                    </>
-                  )}
-                </div>
-                {/* A full navigation releases the exclusive writer lock before Classic reopens IndexedDB. */}
-                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                <a className="rb-classic" href="/">
-                  Open Classic
-                </a>
+                      />
+                      Keep a local diary
+                    </label>
+                    {diary && (
+                      <>
+                        <button
+                          onClick={() =>
+                            download(
+                              new Blob([storage.getItem(diaryKey) ?? '[]'], { type: 'application/json' }),
+                              'repbound-diary.json'
+                            )
+                          }
+                        >
+                          Download diary
+                        </button>
+                        <button
+                          onClick={() => {
+                            record(rt, 'display_interest');
+                            setMessage('Interest recorded in your local diary.');
+                          }}
+                        >
+                          I’d try a desk display
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </details>
+                <details>
+                  <summary>Advanced</summary>
+                  {/* A full navigation releases the exclusive writer lock before Classic reopens IndexedDB. */}
+                  {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                  <a className="rb-classic" href="/">
+                    Open Classic
+                  </a>
+                </details>
                 {!readOnly && (
                   <details>
                     <summary>Remove my data</summary>
                     <div className="rb-stack">
                       <p>
-                        This deletes your local player in both modes, your backup copy and diary. Download an
-                        external backup first.
+                        This deletes your athlete, shared training history, local backup and diary. Download
+                        an external backup first.
                       </p>
                       <button
                         className="rb-warn"
@@ -1095,7 +1379,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
           </fieldset>
         </div>
-        {current && screen !== 'intro' && (
+        {current && screen !== 'intro' && screen !== 'look' && (
           <Dock
             locked={busy || failed}
             active={active}

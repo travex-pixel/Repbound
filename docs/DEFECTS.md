@@ -43,3 +43,68 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 | Live Supabase (auth, edge functions, PostgREST) | No project or credentials | RLS verified in PGlite (`tests/unit/rls.test.ts`); live service NOT VERIFIED |
 | GitHub Actions workflows | Not run on GitHub | YAML parsed locally only |
 | Vercel deploy | Done by the owner: https://repbound.vercel.app (Git integration, from 44174b6) | Live site passed `npm run smoke:prod` on 2026-12-09 in headless Chromium; real phones NOT VERIFIED |
+
+### Athlete regression notes
+
+- P2 · A broad athlete's walking elbow could touch the edge of the portrait after increasing
+  shoulder definition. Constrained the walking hand anchor. Checked by the stride sweep in
+  `tests/unit/athlete-render.test.ts`.
+- P2 · Switching between quick strength splits reused the last strength duration even when it
+  belonged to another split. Recall the last matching targets until the user edits the minutes.
+  Covered by the sample and memory journey in `tests/e2e/athlete.spec.ts`.
+- P2 · Bench press rotated a standing character over the pad, leaving the feet unsupported
+  and the grips disconnected from the load. Use a side pose with planted shoes, fixed bench
+  and one projected bar path for both grips. The grip and reversal tests in
+  `tests/unit/athlete.test.ts` cover flat and incline.
+- P1 · With saved sessions, Home and Train could exceed the available height on phones
+  between the earlier viewport tests. At 412 × 750 the overflow measured 12 and 10 CSS
+  pixels respectively. At 393 × 724 empty Favourites moved the filter bar by 176 pixels.
+  Budget the remaining space for the scene and activity grid. The returning-athlete test
+  in `tests/e2e/athlete.spec.ts` checks the filter position and scroll extents.
+- P2 · Small collection previews inherited the Home label width and broke short
+  words across lines at 360 px. Scope the label alignment inside the dialog
+  and keep its two tabs in the same place. The monthly book flow in
+  `tests/e2e/athlete.spec.ts` checks for overflow and tab movement at 360 × 560.
+- P2 · At maximum height the headphone band touched the edge of the sprite.
+  Inset its top edge. The Chromium portrait test checks all four kits on
+  both frames at three starting builds.
+- P1 · The first scoring round could show a save warning and block Exit.
+  The high score was queued after the outfit write had already flushed.
+  Queue both before confirming. The Athlete tests now play a scoring round
+  from both Home and Shop and round-trip the earned kit in a backup.
+- P2 · Adding the soundtrack selector left 13 px of scroll at 360 × 560.
+  Reduce spacing between closed settings groups on short displays. Keep
+  the existing tap targets and allow expanded groups to scroll.
+
+### Athlete impact and input fixes
+
+- The finish, region history and weekly summary could attribute work to a capped region and miss
+  legitimate regional work when the score limit was reached. Derive all three from the actual
+  capped region ledger. Verify a mixed split, duplicates, a short session and late-week training.
+- The timing meter kept moving between press and release. Latch its displayed value on contact,
+  cancel on pointer exit, and retain the marker through the shot. Preserve untimed keyboard play.
+- The example previously required an extra tap before the athletes matched, and its frame choice
+  was lost on creation. Start with a matched comparison and carry over only the initial appearance.
+- The range remounted at zero when the next basketball attempt opened. Keep one thumb
+  through flight, resume in the same direction, and preserve manual aim until the player
+  adjusts it. Touch regression covers a centre tap, mode change and cancelled contact.
+- Relaxed wrists could show gaps and upper-body development produced abrupt shoulder
+  contours. Overlap the cuff and knuckles, soften the taper and check both frames at
+  the starting, upper, lower and mixed training examples.
+- The pickleball scoreboard wrapped mid-word on short screens. Use stacked
+  labels at short heights and separate the retry action from live court taps.
+  Cover a return, missed bounce, retry, reload and practice on a 360 × 560 screen.
+- The walking ankles used the same phase for their lift, and flexing ended in
+  rectangular fists. Alternate stance and swing, taper limbs in their local axes
+  and keep the grip and sneaker attached to the moving hand and ankle.
+- Long hair covered the front of the neck in the creator. Split the front locks
+  at the jaw and reserve the full hair panel for rear views.
+- Keep the fitting preview anchored when switching to the outfit rail. Give the
+  selected outfit an explicit accessible name so its checkmark cannot change
+  the button name. Exercise selection, undo and reload on a compact viewport.
+- The 2026 medal catalogue squeezed nine rows into the dialog height on mobile.
+  Use content-sized tracks with internal scrolling. The Athlete browser test
+  checks tile clipping and shelf recovery from a backup.
+- A comparison based only on the last session missed days off before the
+  30-day checkpoint. Evaluate the actual date. Reserve space for Compare
+  above mobile navigation and test at four viewport sizes.

@@ -1,5 +1,7 @@
 # REPBOUND — game design (v1 rules)
 
+> Historical Classic reference. For current Athlete scope and navigation, see [AGENTS.md](../AGENTS.md).
+
 The tunable numbers below are the **starting** values; the balance lab (`npm run simulate:balance`)
 tunes them and `docs/BALANCE_REPORT.md` records every change. Code constants live in one file per
 module (`src/core/progression/rules.ts`, `src/core/combat/rules.ts`) and carry a version number.

@@ -2,6 +2,7 @@
  * Browser sound player. Sounds are synthesised (synth.ts) on first use and cached as AudioBuffers.
  * Nothing here throws where AudioContext is missing (tests, old browsers): every call is a no-op.
  */
+import {score,sampleRate,type Theme} from "./themes";
 import { renderSfx, SFX_SAMPLE_RATE, type SfxName } from "./synth";
 import { MIN_INTERVAL_MS, MixGate, SFX_CATEGORY } from "./mix";
 
@@ -38,6 +39,23 @@ export class SfxPlayer {
   private musicNode?: AudioBufferSourceNode;
   private musicGain?: GainNode;
   private pending = false;
+  private theme:Theme="Lakeside";
+  selectTheme(theme:Theme){
+    if(theme===this.theme)return;
+    this.theme=theme;
+    this.retryAt=0;
+    const ctx=this.ctx,node=this.musicNode,gain=this.musicGain;
+    if(ctx&&node&&gain){
+      const now=ctx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(0,now,.025);
+      node.onended=()=>{node.disconnect();gain.disconnect()};
+      node.stop(now+.12);
+      this.musicGain=undefined;
+      this.musicNode=undefined;
+    }
+    void this.ensureMusic();
+  }
   private retryAt = 0;
   private duck() {
     if (!this.musicGain || !this.ctx) return;
@@ -73,15 +91,23 @@ export class SfxPlayer {
       nowMs() < this.retryAt
     )
       return;
+    const theme=this.theme;
     this.pending = true;
     try {
-      const response = await fetch("/audio/lakeside.mp3");
-      if (!response.ok) throw Error("Soundtrack unavailable");
-      const audio = await ctx.decodeAudioData(await response.arrayBuffer());
-      if (!this.musicVolume || ctx !== this.ctx) return;
+      let audio:AudioBuffer;
+      if(theme==="Lakeside"){
+        const response = await fetch("/audio/lakeside.mp3");
+        if (!response.ok) throw Error("Soundtrack unavailable");
+        audio = await ctx.decodeAudioData(await response.arrayBuffer());
+      }else{
+        const music=score(theme);
+        audio=ctx.createBuffer(1,music.length,sampleRate);
+        audio.copyToChannel(music,0);
+      }
+      if (!this.musicVolume || ctx !== this.ctx || theme!==this.theme) return;
       // The supplied master is one complete phrase. Ignore encoder padding
       // on decoders that expose the MP3 priming samples.
-      const length = 1840696 / 44100;
+      const length = theme==="Lakeside"?1840696 / 44100:audio.duration;
       const start = audio.duration > length + 0.02 ? 1105 / 44100 : 0;
       const node = ctx.createBufferSource(),
         gain = ctx.createGain();
@@ -96,9 +122,10 @@ export class SfxPlayer {
       this.musicGain = gain;
       gain.gain.setTargetAtTime(this.musicVolume, ctx.currentTime, 0.26);
     } catch {
-      this.retryAt = nowMs() + 10000;
+      if(this.theme===theme)this.retryAt = nowMs() + 10000;
     } finally {
       this.pending = false;
+      if(this.theme!==theme)void this.ensureMusic();
     }
   }
   private masterVolume = 0.8;

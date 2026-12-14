@@ -2,6 +2,8 @@
 // battles and settings meet. Framework-agnostic (React binds through ./react.ts). Every rule lives in
 // src/core; this file only sequences them and persists the result.
 
+import { collect, type AwardAction } from '../core/character/events';
+import {restyle,type StyleAction} from '../core/character/style';
 import type {
   AbilityDef, BattleRecord, BattleResult, BattleSetup, CombatStats, DuelMode, EquipSlot, Hero, HeroLook,
   ItemDef, Loadout, ProgressState, SaveData, Settings, VitalityInfo, Workout,
@@ -9,6 +11,7 @@ import type {
 import { SIM_VERSION } from '../core/types';
 import { computeProgress, computeVitality, diffProgress, type ProgressDiff } from '../core/progression';
 import { buildHeroLook } from '../core/character';
+import { updateLake, type LakeAction } from '../core/character/book';
 import { validateWorkout } from '../core/workouts';
 import {
   availableAbilities, equipItem, equippedItemDefs, getItem, grantItem, allItems, syncProgressionItems,
@@ -360,6 +363,25 @@ export class GameStore {
     keys.forEach((k) => seen.add(k));
     this.commit({ ...save, seenUnlocks: [...seen] });
   }
+  style(action:StyleAction) {
+    if (this.state.readOnly || this.state.isDemo) return;
+    const save = this.requireSave();
+    const hero = restyle(save.hero,action);
+    if (hero !== save.hero) this.commit({ ...save, hero });
+  }
+  award(action: AwardAction) {
+    if (this.state.readOnly || this.state.isDemo) return;
+    const save = this.requireSave();
+    const hero = collect(save.hero, action, this.clock());
+    if (hero !== save.hero) this.commit({ ...save, hero });
+  }
+  visitLake(action: LakeAction) {
+    if (this.state.readOnly || this.state.isDemo) return;
+    const save = this.requireSave();
+    const hero = updateLake(save.hero, this.clock(), action);
+    if (hero !== save.hero) this.commit({ ...save, hero });
+  }
+
   personalise(name: string, appearance: Hero['appearance']) {
     if (this.state.readOnly || this.state.isDemo) return;
     const save = this.requireSave();
@@ -379,7 +401,7 @@ export class GameStore {
   }
   resetPlayer() {
     this.saves.deleteSlot(PLAYER_SLOT);
-    for (const key of ['repbound:before-athlete-restore','repbound:athlete-diary','repbound:athlete-adult-v1','repbound:athlete:gym','repbound:athlete:favourites','repbound:athlete:hoops','repbound:athlete:split','repbound:athlete:splits','repbound:athlete:music','repbound:athlete:cadence','repbound:athlete:fixed','repbound:athlete:goal']) this.storage.removeItem(key);
+    for (const key of ['repbound:before-athlete-restore','repbound:athlete-diary','repbound:athlete-adult-v1','repbound:athlete:gym','repbound:athlete:favourites','repbound:athlete:hoops','repbound:athlete:dinks','repbound:athlete:split','repbound:athlete:splits','repbound:athlete:music','repbound:athlete:cadence','repbound:athlete:fixed','repbound:athlete:goal']) this.storage.removeItem(key);
     this.set({ phase: 'new', slot: PLAYER_SLOT, isDemo: false, save: null, derived: null, rewards: [] });
   }
 

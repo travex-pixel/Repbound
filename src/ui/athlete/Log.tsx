@@ -11,6 +11,7 @@ import { regions, sports, sportOf, type Sport } from './model';
 
 export type Session = Omit<Workout, 'id' | 'source' | 'loggedAt'>;
 export function Log({
+  sessions,
   preset,
   previous,
   custom,
@@ -28,6 +29,7 @@ export function Log({
   now,
   submit,
 }: {
+  sessions: Workout[];
   preset?: Plan;
   previous?: Workout;
   custom: Plan[] | null;
@@ -49,6 +51,7 @@ export function Log({
   const [effort, setEffort] = useState(initial?.rpe);
   const [detail, expand] = useState(false);
   const [intervals, interval] = useState(initial?.notes?.match(/^Sprint intervals: (\d+)$/)?.[1] ?? '');
+  const [manual, override] = useState(false);
   const [duration, setDuration] = useState(
     preset
       ? String(preset.minutes)
@@ -166,6 +169,17 @@ export function Log({
             morph={morph}
             focus={targets}
             set={(v) => {
+              // Exact split recall is a suggestion. Never replace an explicit edit.
+              if (!manual && !initial && !preset && !editing) {
+                const match = sessions.findLast(
+                  (w) =>
+                    w.category === 'strength' &&
+                    !w.exercises?.length &&
+                    w.targets?.length === v.length &&
+                    v.every((k) => w.targets!.includes(k))
+                );
+                setDuration(String(match?.durationMin ?? remembered ?? ''));
+              }
               select(v);
               setRegion('full');
             }}
@@ -181,6 +195,7 @@ export function Log({
               use={(p) => {
                 select(p.keys);
                 setRegion('full');
+                override(true);
                 setDuration(String(p.minutes));
                 open(false);
               }}
@@ -212,6 +227,7 @@ export function Log({
               value={duration}
               onChange={(e) => {
                 setError('');
+                override(true);
                 setDuration(e.target.value);
               }}
             />
@@ -224,6 +240,7 @@ export function Log({
                 aria-pressed={duration === String(n)}
                 onClick={() => {
                   setError('');
+                  override(true);
                   setDuration(String(n));
                 }}
               >
@@ -335,8 +352,12 @@ export function Log({
       </div>
 
       {error && <p role="alert">{error}</p>}
-      <button className="rb-main" data-sfx="none">
-        {editing ? 'Save correction' : 'Save workout'}
+      <button className="rb-main" data-sfx="none" aria-label={editing ? 'Save correction' : 'Save workout'}>
+        {editing
+          ? 'Save correction'
+          : Number(duration) > 0
+            ? 'Save · ' + Number(duration) + ' min'
+            : 'Save workout'}
       </button>
     </form>
   );

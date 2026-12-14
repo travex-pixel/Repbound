@@ -13,6 +13,7 @@ it.skipIf(!hasChromium)(
         resolveDir: process.cwd(),
         contents: `
     import {moves} from './src/ui/athlete/director';
+    import {kitIds,fullKit} from './src/core/character/style';
     import {portrait} from './src/render/athlete/portrait';
     import {computeProgress} from './src/core/progression';
     const canvas=document.createElement('canvas');
@@ -39,7 +40,7 @@ it.skipIf(!hasChromium)(
         for(let i=0;i<data.length;i+=4){
           if(!data[i+3])continue;
           const x=i/4%80,y=Math.floor(i/320);
-          if(x===0||x===79||y===0||y===111)throw Error('clipped '+frame+' '+action+' '+build);
+          if(x===0||x===79||y===0||y===111)throw Error('clipped '+frame+' '+action+' '+build+' at '+x+','+y+' '+index);
           if(y>=32&&y<45)shoulders++;
           if(y>=65&&y<97)legs++;
         }
@@ -48,6 +49,34 @@ it.skipIf(!hasChromium)(
       for(const m of [push,pull,arms]){
         if(draw(m).shoulders<=draw(novice).shoulders)throw Error('no upper growth');
         for(const rear of [true,false])for(const action of ['idle','proud'])draw(m,action,0,rear);
+      }
+      if(draw(session('upper',100,['biceps'])).shoulders===draw(session('upper',100,['triceps'])).shoulders) throw Error('identical arm area');
+      if(draw(session('lower',100,['quads'])).legs===draw(session('lower',100,['hamstrings'])).legs) throw Error('identical thigh area');
+      const colours = new Set();
+      for (let month=1; month<=12; month++){
+        a.wear={top:frame==='female'?'sports-top':'tee',bottom:'shorts',color:0,lakeKit:month,lakeBand:month};
+        draw(upper);
+        colours.add(canvas.toDataURL());
+        draw(lower,'proud',0,true);
+      }
+      if(colours.size!==12)throw Error('indistinguishable editions '+frame);
+      const kits=new Set();
+      for(const id of kitIds){
+        a.wear=fullKit({top:'singlet',bottom:'shorts',color:0},id);
+        draw(upper);kits.add(canvas.toDataURL());
+        draw(lower,'proud',0,true);draw(push,'wave',6);
+      }
+      if(kits.size!==4)throw Error('missing collection art '+frame);
+      delete a.wear;
+      if (frame==='female') {
+        const neck=()=>{
+          draw(novice);
+          return ctx.getImageData(39,26,2,1).data.join(',');
+        };
+        const exposed=neck();
+        a.hairStyle=0;
+        if(neck()!==exposed)throw Error('long hair painted over the throat');
+        a.hairStyle=4;
       }
       rows.push({novice:draw(novice),upper:draw(upper),lower:draw(lower)});
       for(const pose of ['wave','proud','stride','rest'])for(const i of [0,4,12])draw(upper,pose,i);
@@ -68,7 +97,7 @@ it.skipIf(!hasChromium)(
         if(frames.size<3)throw Error('static action '+frame+' '+move);
         signatures.add([...frames].join('|'));
       }
-      if(signatures.size!==14)throw Error('duplicate actions on '+frame);
+      if(signatures.size!==15)throw Error('duplicate actions on '+frame);
     }
     window.masks=rows;
   `,

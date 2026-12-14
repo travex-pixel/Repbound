@@ -12,12 +12,15 @@ export const moves = {
   Swim: 'swim',
   Bodyweight: 'squat',
   Mobility: 'stretch',
+  Yoga: 'tree',
   'Other sport': 'jump',
   'Racket sport': 'serve',
 } as const satisfies Record<Sport, string>;
 export type Move =
+  | 'dink'
   | 'pickup'
   | 'bench'
+  | 'incline'
   | 'press'
   | 'row'
   | 'pull'
@@ -46,14 +49,14 @@ export function direct(
   const pose = (beat: Beat, move: Move, frame: number, x = 0, done = false) => ({
     beat,
     move,
-    frame: Math.floor(frame),
+    frame: move === 'shoot' || move === 'tree' ? frame : Math.floor(frame),
     x: Math.round(x),
     done,
   });
   if (c.kind === 'preview') return pose('act', c.move, motion ? (t % 2400) / 75 : 14);
   if (c.kind === 'reward') {
     const sequence = c.montage?.length ? c.montage : [c.move];
-    const length = sequence.length === 1 ? 2400 : sequence.length * 1210;
+    const length = sequence.length === 1 ? 2400 : sequence.length * 1120;
     if (!motion || t >= length + 1460) return pose('cheer', 'proud', 3, 0, true);
     if (t < 320) return pose('ready', 'idle', t / 80);
     if (t < 320 + length) {
@@ -81,14 +84,14 @@ export function greeting(n: number, last?: Sport): Move {
 
 // Horizontal deck coordinates are in scene pixels relative to the centre.
 // Replacing a route samples its live position, so ambient actions can be interrupted.
-export type Route = { from: number; to: number; move: Move; hold?: boolean; miss?: boolean };
+export type Route = { from: number; to: number; move: Move; hold?: boolean; miss?: boolean; long?: boolean };
 export function routeFrame(route: Route, t: number, motion = true) {
   const { from, to, move } = route;
   const duration = motion ? Math.abs(to - from) * 13 : 0;
   const sample = (beat: string, action: Move, frame: number, x = to, done = false, hidden = false) => ({
     beat,
     move: action,
-    frame: Math.floor(frame),
+    frame: action === 'shoot' ? frame : Math.floor(frame),
     x: Math.round(x),
     done,
     hidden,
@@ -101,7 +104,11 @@ export function routeFrame(route: Route, t: number, motion = true) {
   const pickup = ['curl', 'drink', 'shoot', 'sleep', 'paddle', 'smash', 'serve'].includes(move);
   const delay = pickup ? 360 : move === 'run' ? 420 : 0;
   if (local < delay)
-    return sample('ready', move === 'run' ? 'stretch' : move === 'sleep' ? 'squat' : 'pickup', (32 * local) / delay);
+    return sample(
+      'ready',
+      move === 'run' ? 'stretch' : move === 'sleep' ? 'squat' : 'pickup',
+      (32 * local) / delay
+    );
   const act = local - delay;
   const length = move === 'shoot' ? 1740 : move === 'sleep' ? 1800 : move === 'run' ? 1600 : 2240;
   if (act < length) {
@@ -116,9 +123,10 @@ export function routeFrame(route: Route, t: number, motion = true) {
   if (move === 'run' && end < 650) return sample('return', 'walk', end / 40, to + 42 * (1 - end / 650));
   return sample('idle', 'idle', 0, to, true);
 }
-export function aim(elapsed: number, round: number) {
+export function aim(elapsed: number, round: number, start = 0, direction = 1) {
   const period = 1840 - round * 180;
-  return Math.round((1 - Math.abs(((elapsed % period) / period) * 2 - 1)) * 100);
+  const phase = (direction < 0 ? 200 - start : start) + (elapsed * 200) / period;
+  return Math.round(100 - Math.abs((phase % 200) - 100));
 }
 export function points(value: number) {
   const distance = Math.abs(value - 50);

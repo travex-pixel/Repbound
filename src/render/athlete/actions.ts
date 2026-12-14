@@ -31,15 +31,29 @@ export function stroke(ctx: Brush, c: string, [x, y]: Point, [u, v]: Point, w = 
   for (let i = 0; i <= steps; i++)
     r(c, x + ((u - x) * i) / steps - Math.floor(w / 2), y + ((v - y) * i) / steps - Math.floor(w / 2), w, w);
 }
-export function ball(ctx: Brush, x: number, y: number) {
+export function ball(ctx: Brush, x: number, y: number, spin = 0) {
   const { rect: r } = paintTools(ctx);
   disk(ctx, ink, x, y, 9);
-  disk(ctx, '#c74e31', x, y, 8);
-  disk(ctx, '#fa823d', x - 1, y - 1, 7);
-  r('#662931', x - 8, y, 17);
-  r('#662931', x, y - 8, 1, 17);
-  for (const s of [-1, 1]) for (let i = -6; i <= 6; i++) r('#743237', x + s * (6 - Math.floor((i * i) / 10)), y + i);
-  r('#ffd582', x - 4, y - 5, 3, 2);
+  disk(ctx, '#aa392c', x, y, 8);
+  disk(ctx, '#ee5d23', x, y - 1, 7);
+  disk(ctx, '#ff963b', x - 2, y - 2, 5);
+  const u = Math.cos(spin), v = Math.sin(spin);
+  function seam(a: number, b: number): Point {
+    return [x + a * u - b * v, y + a * v + b * u];
+  }
+  stroke(ctx, '#662931', seam(-8,0), seam(8,0));
+  stroke(ctx, '#662931', seam(0,-8), seam(0,8));
+  for (const sign of [-1,1]) {
+    let prev = seam(sign, -8);
+    for (let i = -7; i <= 8; i++) {
+      const point = seam(sign * (6 - i*i/13), i);
+      stroke(ctx, '#752933', prev, point);
+      prev = point;
+    }
+  }
+  r('#ffdb85', x - 5, y - 5, 3, 2);
+  r('#fff6cc', x - 4, y - 5, 2);
+  r('#ff8a38', x + 3, y + 6, 2);
 }
 export function weight(ctx: Brush, x: number, y: number) {
   const { rect: r } = paintTools(ctx);
@@ -92,7 +106,7 @@ export function travel(move: Move, frame: number) {
 
 // All joints are local to the hip and shoulder anchors of the portrait.
 // A 32-frame action can be sampled at any time without mutating the athlete.
-export function choreography(move: Move, frame: number, span: number, miss = false): Pose {
+export function choreography(move: Move, frame: number, span: number, miss: boolean | "long" = false): Pose {
   const t = (frame % 32) / 32,
     swing = Math.sin(Math.PI * 2 * t),
     up = Math.sin(Math.PI * t) ** 2;
@@ -108,60 +122,41 @@ export function choreography(move: Move, frame: number, span: number, miss = fal
     [s * (hand + 3 + 7 * Math.sin(n * Math.PI)), 62 - 29 * n],
   ];
   const sitting = move === 'sit' || move === 'sleep';
-  if (move === 'bench' || move === 'pushup' || move === 'brace') {
-    // A horizontal torso, with the support surface fixed in stage space.
-    const bench = move === 'bench';
-    const dip = bench ? 0 : move === 'brace' ? 8 : 14 * up;
-    pose.dx = -50;
-    pose.dy = bench ? 66 : 57 + dip;
-    const reach = bench ? -20 - 18 * up : 47 - dip;
-    pose.left = [
-      [reach / 2, 22],
-      [reach, 29],
+  if (move === 'tree') {
+    // Weight shifts over the planted foot, then the hands rise into a held tree pose.
+    const ease = (v:number) => v*v*(3-2*v);
+    const opening = ease(ramp(0, .29)) - ease(ramp(.77,1));
+    const rise = ease(ramp(.18,.48)) - ease(ramp(.64,.94));
+    pose.dx = -4*opening;
+    pose.legs = [
+      [[-6+3*opening,78],[-8+4*opening,98]],
+      [[7+14*opening,78-11*opening],[9-8*opening,98-20*opening]],
     ];
-    pose.right = [
-      [reach / 2, 54],
-      [reach, 46],
+    const arm=(s:number):Arm=>[
+      [s*(hand+2+2*rise+10*Math.sin(rise*Math.PI)),48-29*rise],
+      [s*(hand+1-3*rise+21*Math.sin(rise*Math.PI)),62-57*rise],
     ];
-    pose.legs = bench
-      ? [
-          [
-            [0, 79],
-            [32, 80],
-          ],
-          [
-            [6, 85],
-            [32, 91],
-          ],
-        ]
-      : [
-          [
-            [18 - dip / 2, 78],
-            [42 - dip, 97],
-          ],
-          [
-            [22 - dip / 2, 82],
-            [42 - dip, 103],
-          ],
-        ];
-    pose.back = (g) => {
-      const { rect: r } = paintTools(g);
-      if (bench) {
-        r(ink, 17, -2, 7, 76);
-        r(blue, 18, 0, 2, 72);
-        for (const y of [6, 62]) r(ink, 22, y, 18, 4);
-      } else r(mint, 48 - dip, -6, 2, 119);
+    pose.left=arm(-1);pose.right=arm(1);
+    pose.back=g=>{
+      const {poly:p,rect:r}=paintTools(g);
+      g.save();g.translate(-Math.round(pose.dx),0)
+      p('#173245',-34,101,34,101,40,108,-40,108);
+      p('#3c928f',-33,101,33,101,38,106,-38,106);
+      r('#94ead8',-33,104,65,1);g.restore()
     };
-    if (bench)
-      pose.prop = (g) => {
-        // Plate seen end-on from the bench.
-        const [x, y] = pose.right![1];
-        stroke(g, ink, pose.left![1], [x, y], 4);
-        disk(g, ink, x, y, 11);
-        disk(g, blue, x, y, 9);
-        disk(g, ink, x, y, 6);
-        disk(g, gold, x, y, 3);
-      };
+  } else if (move === 'dink') {
+    // The forward face of the paddle reaches (55,54) at contact.
+    const reach = Math.sin(Math.PI * t);
+    const lift = Math.max(0, Math.sin((t - 0.5) * 2 * Math.PI));
+    pose.dy = 4 - 3 * lift;
+    pose.legs = [
+      [[-18, 76],[-23,99 - pose.dy]],
+      [[21, 76],[23,99 - pose.dy]],
+    ];
+    pose.left = [[-hand - 6,44],[-hand - 1,32 + 6 * reach]];
+    const grip: Point = [29 + 8 * reach,58 - 7 * reach - 9 * lift];
+    pose.right = [[hand + 2,47 + 3 * reach], grip];
+    pose.prop = (g) => racket(g, grip, [grip[0] + 13,grip[1] - 1 - 9 * lift],true);
   } else if (move === 'lunge' || move === 'hinge' || move === 'row') {
     const n = move === 'row' ? 0.7 : up;
     pose.dy = n * 19;
@@ -302,20 +297,21 @@ export function choreography(move: Move, frame: number, span: number, miss = fal
   } else if (['run', 'walk', 'dash'].includes(move)) {
     const walk = move === 'walk',
       dash = move === 'dash';
-    const n = Math.sin(2 * Math.PI * t * (walk ? 2 : dash ? 5 : 3));
-    const step = walk ? 8 : dash ? 24 : 19;
-    pose.dy = -Math.abs(n) * (walk ? 1 : 5);
-
-    const leg = (s: number): Leg => [
-      [s * 8 + (walk ? 0 : 4) + s * n * 4, 79 - Math.max(0, s * n) * step * 0.55],
-      [
-        walk ? s * 9 + s * 6 * Math.cos(4 * Math.PI * t) : s * (7 + n * step * 0.64),
-        99 - Math.max(0, -s * n) * step * 0.84,
-      ],
-    ];
+    // Opposed contact phases. The planted ankle stays on the ground through hip travel.
+    const angle = 2 * Math.PI * t * (walk ? 2 : dash ? 5 : 3);
+    const n = Math.sin(angle), swing = Math.cos(angle);
+    const step = walk ? 5 : dash ? 11 : 9;
+    pose.dy = -(walk ? 1.4 : 4) * swing ** 2;
+    const leg = (s: number): Leg => {
+      const lift = Math.max(0, -s * swing);
+      return [
+        [s * 6 + s * n * step * .5 + lift * (walk ? 2 : 9), 78 - lift * (walk ? 3 : 12)],
+        [s * 7 + s * n * step * .72, 98 - pose.dy - lift * (walk ? 6 : 18)],
+      ];
+    };
     const arm = (s: number): Arm => [
-      [s * (hand + 4), 46 + s * n * 4],
-      [walk ? s * (hand + 1) + s * n * 6 : s * (hand - 8), walk ? 61 - 5 * s * n : 39 + s * n * 13],
+      [s * (hand + 1) - s * n * (walk ? 4 : 5), 47 - s * swing * 2],
+      [s * (hand - (walk ? 0 : 7)) - s * n * (walk ? 6 : 5), walk ? 61 - 4 * n*n : 41 - s*n*8],
     ];
     pose.left = arm(-1);
     pose.right = arm(1);
@@ -334,33 +330,71 @@ export function choreography(move: Move, frame: number, span: number, miss = fal
       };
   } else if (move === 'shoot') {
     const dribble = t < 0.36 ? Math.abs(Math.sin((t / 0.36) * 2 * Math.PI)) : 0;
-    const n = ramp(0.34, 0.54),
-      release = ramp(0.54, 0.92);
-    const jump = Math.sin(Math.PI * ramp(0.37, 0.76)) * 10;
-
-    pose.dy = 4 * dribble - jump;
+    const load = ramp(0.32, 0.46);
+    const lift = ramp(0.39, 0.54);
+    const follow = ramp(0.54, 0.63);
+    const settle = ramp(0.77, 1);
+    const jump = Math.sin(Math.PI * ramp(0.41, 0.72));
+    const dip = 5 * (load - lift);
+    pose.dy = dip - 11 * jump;
+    const reach = lift - settle;
     pose.right = [
-      [hand + 5, 47 - 21 * n],
-      [hand + 9 - 8 * n, 55 - 47 * n + 5 * dribble],
+      [hand + 5 - 3 * reach, 47 - 27 * reach],
+      [hand + 9 - 8 * reach + 7 * (follow - settle), 55 - 48 * reach + 5 * dribble + 5 * (follow - settle)],
     ];
     pose.left = [
-      [-hand, 47 - 21 * n],
-      [-hand + 24 * n, 61 - 46 * n],
+      [-hand - 3 * reach, 47 - 24 * reach],
+      [-hand + 12 * reach, 61 - 52 * reach],
     ];
     pose.back = (g) => {
       g.save();
       g.translate(0, -Math.round(pose.dy));
-      hoop(g);
+      hoop(g, t < 0.783);
       g.restore();
     };
     pose.prop = (g) => {
       const [x, y] = pose.right![1];
-      const bx = release ? x + ((miss ? 44 : 71) - x) * release : x;
-      const by = release
-        ? y + (24 - y) * release - 122 * release * (1 - release) + ramp(0.92, 1) * 35
-        : y + 11 + dribble * 19 - 16 * n;
-      ball(g, bx, by);
-      if (release > 0.88) paintTools(g).rect('#ff713e', 57, 23, 28, 3);
+      if (t < 0.54) {
+        ball(g, x, y + 10 + dribble * 26 - 17 * lift, dribble * 0.6 + lift);
+        return;
+      }
+      // Flight is in court coordinates. The wrist can follow through and the
+      // player can land without pulling the ball or the rim down with them.
+      g.translate(0, -Math.round(pose.dy));
+      const flight = ramp(0.54, 0.81);
+      const rebound = ramp(0.81, 1);
+      const side = miss === 'long' ? 1 : -1;
+      const rimX = miss ? 71 + side * 14 : 71;
+      const rimY = miss ? 14 : 24;
+      function path(f: number): Point {
+        return [
+          (hand + 1) * (1 - f) + rimX * f,
+          -11 + (rimY + 11) * f - 118 * f * (1 - f),
+        ];
+      }
+      const [bx, by] = path(flight);
+      if (!rebound) {
+        for (let i = 1; i <= 3 && flight > i * 0.065; i++) {
+          const [tx, ty] = path(flight - i * 0.065);
+          disk(g, '#ffc25a72', tx, ty, 6 - i);
+        }
+      }
+      ball(g, bx + (miss ? side * 17 : 5) * rebound,
+        by + (miss ? rebound * (88 * rebound - 68) : rebound * (45 + 16 * rebound)),
+        1 + 4 * flight + 2 * rebound * (miss ? side : 1));
+      if (flight > 0.9) {
+        const pull = miss ? 0 : Math.sin(Math.PI * Math.min(1, rebound * 1.7));
+        net(g,pull);
+        if (rebound && rebound < 0.82) {
+          const { rect: r } = paintTools(g);
+          for (const d of [-1,1]) {
+            const x = rimX + d * (9 + 13 * rebound);
+            const y = rimY - 4 - Math.sin(rebound * Math.PI) * 9;
+            r(miss ? gold : mint, x - 2, y, 5, 1);
+            r(white, x, y - 2, 1, 5);
+          }
+        }
+      }
     };
   } else if (move === 'ride') {
     const theta = t * 6 * Math.PI;
@@ -480,15 +514,38 @@ export function choreography(move: Move, frame: number, span: number, miss = fal
   return pose;
 }
 
-export function hoop(g: Brush) {
+// Front weave is drawn over a made basket, below the board and above the ball.
+function net(g: Brush, pull = 0) {
   const { rect: r } = paintTools(g);
-  r(ink, 85, 4, 4, 92);
-  r('#b15c42', 85, 5, 1, 85);
-  r(ink, 62, 2, 32, 18);
-  r('#c7d6de', 64, 4, 28, 14);
-  r('#722f37', 71, 8, 14, 10);
-  r('#f7b98b', 73, 9, 10, 7);
-  for (let i = 0; i < 5; i++) stroke(g, white, [59 + i * 6, 25], [63 + i * 4, 38]);
-  r(white, 62, 33, 18);
-  r('#ff723e', 57, 23, 28, 3);
+  const end = 39 + pull * 6;
+  for (let i = 0; i <= 4; i++) {
+    const a: Point = [59 + i * 6, 25];
+    const b: Point = [62 + i * 4.5 + pull * 2, end];
+    stroke(g, '#c4e2ed', a, b);
+    if (i < 4) {
+      stroke(g, white, a, [b[0]+4.5, end]);
+      stroke(g, '#95adca', [a[0]+6, 25], b);
+    }
+  }
+  r(ink, 56, 22, 30, 5);
+  r('#da4a29', 57, 23, 28, 3);
+  r('#ff9940', 57, 23, 28, 2);
+  r('#ffe595', 59, 23, 12);
+}
+export function hoop(g: Brush, showNet = true) {
+  const { rect: r, poly: p } = paintTools(g);
+  r(ink, 85, 4, 5, 96);
+  r('#805163', 86, 5, 2, 92);
+  r('#ffa96a', 85, 9, 1, 69);
+  r(ink, 61, 0, 35, 21);
+  r('#516587', 63, 2, 31, 17);
+  r('#9ac6dc', 64, 3, 29, 15);
+  p('#c7e6ef',64,3,77,3,66,18,64,18);
+  p('#c7e6ef',81,3,85,3,74,18,70,18);
+  r(white, 64, 3, 29);
+  r('#682d3a', 70, 7, 16, 12);
+  r('#ff8950', 71, 8, 14, 10);
+  r('#4a4b64', 73, 10, 10, 8);
+  r(ink, 75, 18, 7, 5);
+  if (showNet) net(g);
 }

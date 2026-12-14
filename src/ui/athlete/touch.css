@@ -1,0 +1,1420 @@
+.rb .rb-main:before,
+.rb header strong:before,
+.rb .rb-hit:after {
+  display: none;
+}
+.rb .rb-dock {
+  grid-template-columns: repeat(3, 1fr);
+}
+.rb .rb-dock button {
+  font-size: 16px;
+  gap: 4px;
+}
+.rb .rb-dock svg,
+.rb .gear-link svg {
+  margin: 0;
+}
+.rb .rb-dock button[aria-current='page']:before {
+  inset-inline: 32%;
+}
+.rb header .gear-link {
+  background: none;
+  border: 0;
+  padding: 4px;
+}
+.gear-link .sig-mark {
+  width: 23px;
+  height: 23px;
+}
+.head-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rb .change-look,
+.rb .backup-link {
+  color: var(--calm);
+  background: #142b38;
+  border: 1px solid #345960;
+}
+.rb .rb-main {
+  font-size: 18px;
+  min-height: clamp(46px, 6.5dvh, 60px);
+}
+.rb .rb-tabs {
+  background: #101f30;
+  display: flex;
+  gap: 3px;
+}
+.rb .rb-tabs button {
+  border-radius: 6px;
+  font-size: 16px;
+  color: #b4c3d9;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+.rb .rb-tabs button[aria-pressed='true'] {
+  background: #273b51;
+  color: #ffbd84;
+  box-shadow: inset 0 -3px #ff9c54;
+}
+.rb .rb-hit:focus-visible,
+.rb .rb-hit[data-active='true'] {
+  box-shadow: 0 0 12px #ffc96870;
+}
+.rb .rb-hit:first-of-type {
+  box-shadow: none;
+}
+.rb[data-screen='home'] fieldset {
+  gap: var(--gap);
+  justify-content: space-evenly;
+}
+.rb .rb-camp {
+  max-width: clamp(
+    246px,
+    calc((100dvh - 344px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.4117),
+    520px
+  );
+}
+.rb .home-action {
+  display: grid;
+  gap: 6px;
+}
+.rb .home-action .rb-main {
+  gap: 8px;
+  font-size: 20px;
+}
+.home-action .rb-main span {
+  order: -1;
+  font: 900 23px/1 system-ui;
+}
+.rb .repeat-line,
+.rb .reel-entry {
+  border: none;
+  border-radius: 0;
+  background: none;
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 2px;
+  font-size: 16px;
+}
+.rb .repeat-line b {
+  color: var(--calm);
+  white-space: nowrap;
+}
+.rb .repeat-line span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rb .rb-scoreline {
+  padding-block: 10px;
+}
+.rb .rb-scoreline > span {
+  font-size: 15px;
+}
+.rb .rb-picker {
+  justify-content: center;
+  gap: clamp(6px, 1.6dvh, 18px);
+}
+.rb .rb-picker h2 {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+  margin-top: 6px;
+}
+.rb .rb-gym-launch {
+  padding: 10px;
+  color: var(--calm);
+  font-size: 18px;
+  min-height: clamp(46px, 7dvh, 72px);
+  background: #15323e;
+}
+.rb .rb-gym-launch span {
+  font-size: 15px;
+}
+.rb .train-repeat {
+  min-height: 44px;
+  color: var(--calm);
+}
+.rb .progress-nav {
+  gap: 6px;
+}
+.rb .progress-nav button {
+  padding: 4px;
+  font-size: 16px;
+}
+.rb .rb-tools button {
+  font-size: 14px;
+  padding-inline: 4px;
+}
+.rb .rb-journey {
+  justify-content: flex-start;
+  gap: clamp(9px, 2dvh, 18px);
+}
+.rb .rb-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  gap: 5px;
+  padding: 6px 0;
+}
+.rb .rb-week span {
+  color: #b2c2d7;
+  background: #17263b;
+  border-radius: 5px;
+  padding: 6px 0;
+  font-size: 15px;
+}
+.rb .rb-week span[data-active='true'] {
+  background: #204946;
+  color: #90efdc;
+}
+.rb .rb-week b {
+  font-size: 17px;
+  color: inherit;
+}
+.story {
+  display: grid;
+  gap: 7px;
+}
+.rb .moment {
+  padding: 4px;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 11px;
+  font-size: 17px;
+  background: #18263b;
+  border: none;
+}
+.rb .moment time {
+  font-weight: 500;
+  font-size: 15px;
+  display: block;
+  margin-top: 5px;
+  color: #b1c9db;
+}
+.play-mark {
+  margin-left: auto;
+  padding-right: 10px;
+  color: #ffad68;
+}
+.postcard {
+  display: grid;
+  place-items: center;
+  min-width: 70px;
+  height: 64px;
+  background: linear-gradient(150deg, #263157 25%, #8e5361 70%, #ffc271 71% 73%, #512f4e 74%);
+  border-radius: 6px;
+}
+.postcard canvas {
+  width: 52px;
+  filter: drop-shadow(1px 4px #16172b);
+}
+.first-story {
+  padding: 20px 12px;
+  text-align: center;
+  background: var(--panel);
+}
+.rb .collection[open] {
+  display: grid;
+  gap: 10px;
+}
+.rb .reel summary {
+  min-height: 44px;
+  display: list-item;
+  text-align: center;
+  color: #adbed5;
+}
+.rb .reel .rb-cycle {
+  justify-content: center;
+}
+.rb .reel .film .rb-scene {
+  max-height: clamp(118px, calc(100dvh - 451px), 355px);
+}
+.rb .rb-reward h2 {
+  font-size: clamp(18px, 5vw, 24px);
+}
+.rb .rb-reward .rb-choice button {
+  padding-inline: 5px;
+  font-size: 16px;
+}
+.rb .rb-reward .rb-choice .rb-main {
+  flex: 1.5;
+}
+.rb[data-screen='reward'] header h1 {
+  font-size: clamp(20px, 5.5vw, 26px);
+}
+.rb[data-screen='reward'] header small {
+  display: none;
+}
+.rb[data-screen='settings'] fieldset {
+  justify-content: flex-start;
+  gap: 9px;
+}
+.rb[data-screen='settings'] details {
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+}
+.rb[data-screen='settings'] summary {
+  padding: 12px;
+  min-height: 46px;
+}
+.rb[data-screen='settings'] fieldset > p {
+  text-align: left;
+  font-size: 15px;
+}
+.rb[data-screen='settings'] .reel-settings > div {
+  padding: 10px;
+}
+/* Keep the preview independent of the number of garments. */
+.rb .rb-page fieldset > .closet {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  gap: clamp(6px, 1.25dvh, 13px);
+  min-width: 0;
+}
+.closet .fitting {
+  flex: 1 0 128px;
+  height: auto;
+}
+.closet .rb-studio {
+  position: absolute;
+  inset: 0;
+}
+.closet .rb-studio canvas {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.try-actions,
+.closet .palette {
+  position: absolute;
+  top: 6px;
+}
+.try-actions {
+  display: grid;
+  right: 6px;
+  gap: 4px;
+}
+.closet .palette {
+  left: 6px;
+}
+.rb .closet .fitting button {
+  color: #ffe7ca;
+  font-size: 14px;
+  background: #101829ed;
+  padding: 5px 7px;
+}
+.closet-cats,
+.closet-grid {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rb .closet-cats {
+  grid-template-columns: 1fr 1fr 1.35fr 1fr;
+}
+.rb .closet button:not(.rb-main) {
+  padding: 4px 1px;
+  font-size: 15px;
+}
+.rb .closet .closet-cats button {
+  background: transparent;
+  border: none;
+  color: #bdcce1;
+  border-radius: 6px;
+}
+.rb .closet .closet-cats button[aria-pressed='true'] {
+  color: #ffe3ca;
+  background: #342535;
+  box-shadow: inset 0 -3px #ff9b50;
+}
+.rb .rack {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* Reserve both rows while switching to single-row categories or colour swatches. */
+  min-height: clamp(146px, calc(13.4dvh + 68px), 198px);
+  gap: 6px;
+}
+.rb .closet-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rb .closet-grid button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 15px;
+  min-height: 66px;
+  border-radius: 8px;
+}
+.rb .closet-grid button[aria-pressed='true'] {
+  background: #163a43;
+  color: #b7ffec;
+  border-color: #75d7c8;
+  box-shadow: inset 0 -2px var(--calm);
+}
+.rb .closet-grid button[aria-pressed='true']:after {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  color: #83efd0;
+}
+.rb .closet-grid canvas {
+  height: clamp(36px, 6.7dvh, 65px);
+  width: auto;
+}
+.rb .closet .rb-check {
+  font-size: 15px;
+  min-height: 44px;
+}
+.rb .closet input {
+  margin: 0;
+  min-width: 0;
+}
+.body-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.rb .body-row .rb-choice {
+  gap: 4px;
+}
+.closet .rb-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+}
+.closet .rb-swatches:has(:nth-child(8)):not(:has(:nth-child(12))) {
+  grid-template-columns: repeat(4, 1fr);
+}
+.rb .closet .rb-swatches button {
+  margin: auto;
+  padding: 4px;
+}
+@media (max-height: 700px) {
+  .rb .rb-dock button {
+    min-height: 55px;
+    font-size: 14px;
+  }
+  .rb .rb-scoreline {
+    padding-block: 5px;
+  }
+  .rb .rb-picker {
+    gap: 6px;
+  }
+  .rb .rb-picker h2 {
+    font-size: 19px;
+    margin: 0;
+  }
+  .rb .rb-picker .rb-gym-launch {
+    padding-block: 4px;
+  }
+  .rb .rb-reward .rb-recap {
+    padding: 0;
+  }
+  .rb .rb-journey {
+    gap: 7px;
+  }
+  .rb .rb-week span {
+    padding: 2px 0;
+  }
+  .rb .postcard {
+    height: 49px;
+    min-width: 55px;
+  }
+  .rb .postcard canvas {
+    width: 40px;
+  }
+  .rb .moment {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .rb .moment time {
+    font-size: 14px;
+    margin-top: 2px;
+  }
+  .rb .rb-week {
+    padding: 1px;
+  }
+  .rb .story {
+    gap: 4px;
+  }
+}
+@media (max-height: 600px) {
+  .rb .rb-picker .rb-tiles button {
+    min-height: 55px;
+  }
+  .rb .rb-picker .rb-tabs {
+    padding: 0;
+  }
+  .rb .rb-tabs button {
+    min-height: 44px;
+  }
+  .rb .rb-picker {
+    gap: 4px;
+  }
+  .rb .rb-shell {
+    --gap: 5px;
+  }
+  .rb .rb-name h1 {
+    font-size: 20px;
+  }
+  .rb .rb-camp {
+    max-width: 294px;
+    margin-top: 0;
+  }
+  .rb .rb-journey .rb-week {
+    margin: 0;
+  }
+  .rb .rb-reward .rb-name {
+    margin: 0;
+  }
+  .rb .rb-stats {
+    padding: 4px 0;
+  }
+  .rb .rb-reward .rb-choice button {
+    font-size: 15px;
+  }
+  .rb .rb-main {
+    min-height: 44px;
+  }
+  .rb .closet-grid canvas {
+    height: 34px;
+  }
+}
+.rb .postcard {
+  overflow: hidden;
+}
+.rb .postcard canvas {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+}
+.rb .postcard {
+  position: relative;
+}
+.rb .rb-camp span:empty {
+  display: none;
+}
+.rb .closet .fitting button {
+  padding-inline: 7px;
+}
+.rb[data-screen='settings'] .sig-goals {
+  padding: 0;
+}
+.rb[data-screen='settings'] fieldset > details summary {
+  font-size: 17px;
+}
+.rb[data-screen='settings'] fieldset > details:last-child summary {
+  color: #ffb4a3;
+}
+@media (max-height: 660px) {
+  .rb[data-screen='settings'] fieldset {
+    gap: 4px;
+  }
+  .rb[data-screen='settings'] fieldset > details summary {
+    padding: 8px;
+    min-height: 44px;
+  }
+  .rb[data-screen='settings'] fieldset > p {
+    font-size: 14px;
+  }
+}
+.rb .studio-records {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 6px;
+  display: grid;
+  justify-items: center;
+  font-size: 13px;
+  line-height: 1.15;
+  background: #101b2cde;
+}
+.rb .studio-records svg {
+  width: 22px;
+  height: 22px;
+}
+@media (max-height: 620px) {
+  .rb .sig-records .sig-medal {
+    padding-block: 3px;
+  }
+  .rb .sig-records .sig-medal canvas {
+    width: min(100%, 20dvh);
+  }
+  .rb .sig-records .rb-impact {
+    padding: 6px;
+  }
+}
+
+/* Let the scene take the space actually available after navigation and saved sessions. */
+.rb[data-screen='home'] fieldset {
+  justify-content: flex-start;
+  gap: clamp(4px, 0.85dvh, 10px);
+}
+.rb .lake-frame {
+  container-type: size;
+  flex: 1 0 158px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-inline: calc(-1 * var(--edge));
+  background: linear-gradient(#101b2d, #233956 65%, #111b2a);
+}
+.rb .lake-frame .rb-camp {
+  width: min(100%, 141.17cqh);
+  margin: 0;
+  max-width: none;
+}
+.rb .lake-frame .rb-camp:before {
+  content: none;
+}
+.rb .lake-frame .rb-camp span {
+  top: 7px;
+}
+.rb .lake-frame .rb-scene {
+  display: block;
+}
+.rb[data-screen='home'] .rb-scoreline {
+  padding-block: clamp(4px, 1dvh, 9px);
+}
+.rb[data-screen='home'] .rb-name {
+  min-height: 44px;
+}
+.rb[data-screen='home'] .home-action {
+  gap: 3px;
+}
+.rb[data-screen='home'] .rb-page {
+  padding-bottom: 6px;
+}
+.rb[data-screen='log'] .rb-page {
+  container: train / size;
+}
+.rb .rb-picker {
+  justify-content: flex-start;
+  gap: clamp(4px, 1.3cqh, 14px);
+  padding-top: 5px;
+}
+.rb .picker-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.rb .rb-picker h2 {
+  margin: 0;
+}
+.rb .picker-title button {
+  color: var(--calm);
+  padding: 0 12px;
+}
+.rb .tile-space {
+  display: grid;
+  flex: 1 0 170px;
+  container: tiles / size;
+}
+.rb .rb-picker .rb-tiles {
+  grid-template-rows: repeat(3, minmax(min-content, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(4px, 1.5cqh, 10px);
+}
+.rb .rb-picker .rb-tiles button {
+  min-height: 44px;
+  padding: 1px;
+  gap: clamp(1px, 1cqh, 6px);
+  line-height: 1.1;
+}
+.rb .rb-picker .rb-tiles canvas {
+  height: clamp(24px, 17cqh, 73px);
+  max-width: 63%;
+  object-fit: contain;
+}
+.rb .first-log {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+}
+.rb .first-log p {
+  max-width: 25ch;
+  color: #c4d5e6;
+}
+.rb .pin-mark {
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  color: #ffd07e;
+}
+.rb .rb-picker .last-duration {
+  right: 4px;
+  top: 3px;
+}
+@container train (max-height: 530px) {
+  .rb .rb-picker {
+    gap: 4px;
+  }
+  .rb .rb-picker .rb-gym-launch {
+    padding-block: 4px;
+    min-height: 44px;
+  }
+  .rb .rb-picker .rb-tabs {
+    padding: 0;
+  }
+}
+@container tiles (max-height: 270px) {
+  .rb .rb-picker .rb-tiles button {
+    font-size: 15px;
+  }
+  .rb .rb-picker .last-duration {
+    font-size: 12px;
+    right: 2px;
+  }
+  .rb .rb-picker .rb-tiles button:has(.last-duration) canvas {
+    margin-right: 18px;
+  }
+}
+.rb .lake-status {
+  text-align: center;
+  color: var(--calm);
+  font-size: 15px;
+}
+.rb .rb-name .lake-link {
+  border: 1px solid #405069;
+  background: #162539;
+  border-radius: 9px;
+  padding: 3px 8px;
+  display: flex;
+  gap: 7px;
+  text-align: right;
+  max-width: 65%;
+}
+.rb .lake-link svg {
+  width: 33px;
+  flex-shrink: 0;
+}
+.rb .lake-link div {
+  min-width: 0;
+}
+.rb .lake-link small {
+  display: block;
+  max-width: none;
+  font-size: 13px;
+  letter-spacing: 0.7px;
+}
+.rb .lake-link b {
+  font-size: 14px;
+  display: block;
+  line-height: 1.15;
+  color: var(--paper);
+}
+.rb .rb-camp .buddy .lake-art {
+  pointer-events: none;
+  filter: drop-shadow(0 2px #070c24aa);
+}
+.rb[data-motion='on'] .rb-hit .lake-art {
+  animation: lake-float 2.6s ease-in-out infinite;
+}
+@keyframes lake-float {
+  50% {
+    transform: translateY(-15%);
+  }
+}
+.rb .lake-album {
+  margin: auto;
+  width: min(420px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+  padding: clamp(8px, 3vw, 16px);
+  border: 1px solid #60718c;
+  border-radius: 15px;
+  text-align: center;
+  color: var(--paper);
+  background: #111e31;
+  box-shadow: 0 10px 70px #040a19aa;
+}
+.rb .lake-album::backdrop {
+  background: #030913ba;
+}
+.rb .lake-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rb .lake-head button {
+  padding: 3px 12px;
+}
+.rb .lake-scene {
+  background:
+    radial-gradient(ellipse at 50% 110%, #ffc07c 0%, transparent 64%),
+    linear-gradient(#12284c, #624d85 67%, #ee9189 68%, #80456b 72%, #264366 73%, #183855);
+  margin: 10px 0;
+  height: clamp(114px, 26dvh, 220px);
+  display: grid;
+  justify-items: center;
+  grid-template-rows: 28px 1fr;
+  position: relative;
+  isolation: isolate;
+  border-radius: 6px;
+}
+.rb .lake-scene:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle, #ffecca 1px, transparent 1.6px) 3px 6px/47px 43px,
+    radial-gradient(circle, #fff 1px, transparent 1.4px) 4px 5px/85px 39px;
+  opacity: 0.55;
+}
+.rb .lake-scene:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #182848;
+  clip-path: polygon(
+    0 24%,
+    12% 50%,
+    16% 42%,
+    27% 61%,
+    42% 74%,
+    58% 74%,
+    75% 57%,
+    83% 35%,
+    92% 45%,
+    100% 18%,
+    100% 78%,
+    74% 76%,
+    65% 74%,
+    22% 74%,
+    0 80%
+  );
+  z-index: -1;
+}
+.rb .lake-scene small {
+  padding-top: 9px;
+  color: #ffdda1;
+}
+.rb .lake-scene svg {
+  align-self: center;
+  width: clamp(75px, 17dvh, 150px);
+  filter: drop-shadow(0 7px 0 #0b152842);
+}
+.rb[data-motion='on'] .lake-scene svg {
+  animation: lake-arrive 0.23s ease-out;
+}
+@keyframes lake-arrive {
+  from {
+    transform: scale(0.8) translateY(12%);
+  }
+  72% {
+    transform: scale(1.06);
+  }
+}
+.rb .lake-album h3 {
+  font-size: 23px;
+}
+.rb .lake-album p {
+  color: #c6d7e8;
+  font-size: 16px;
+  line-height: 1.25;
+  margin: 5px 0 10px;
+}
+.rb .lake-album .lake-shelf {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.rb .lake-shelf button {
+  padding: 2px;
+  border-radius: 6px;
+  width: 44px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+}
+.rb .lake-shelf svg {
+  width: 100%;
+}
+.rb .lake-shelf button:disabled svg {
+  width: 16px;
+  color: #bed0ee;
+}
+.rb .lake-album .rb-main {
+  width: 100%;
+}
+
+/* Keep the shelf on one line on 360px phones. Two centred rows at high zoom. */
+.rb .lake-album .lake-shelf {
+  margin-inline: -5px;
+  gap: 2px;
+}
+@media (max-width: 350px) {
+  .rb .lake-album .lake-shelf {
+    max-width: 200px;
+    margin-inline: auto;
+  }
+}
+.rb .lake-album p {
+  min-height: 2.5em;
+}
+.rb .lake-album .lake-scene {
+  border: 1px solid #465578;
+}
+.rb .lake-album .lake-head button {
+  min-width: 60px;
+}
+.rb .lake-album .lake-shelf button[aria-pressed='true'] {
+  border-color: var(--glow);
+  background: #493133;
+  box-shadow: inset 0 -2px #ff9b50;
+}
+.rb .rb-camp .rb-hit:first-of-type[data-active='true']::after {
+  content: '';
+  display: block;
+  position: absolute;
+  right: -20%;
+  top: -9%;
+  width: 16%;
+  height: 17%;
+  background: #ff807b;
+  pointer-events: none;
+  clip-path: polygon(
+    0 20%,
+    20% 20%,
+    20% 0,
+    40% 0,
+    40% 20%,
+    60% 20%,
+    60% 0,
+    80% 0,
+    80% 20%,
+    100% 20%,
+    100% 60%,
+    80% 60%,
+    80% 80%,
+    60% 80%,
+    60% 100%,
+    40% 100%,
+    40% 80%,
+    20% 80%,
+    20% 60%,
+    0 60%
+  );
+}
+.rb[data-motion='on'] .rb-hit:first-of-type[data-active='true']::after {
+  animation: lake-heart 1.45s ease-out forwards;
+}
+@keyframes lake-heart {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.2);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+
+.rb .lake-canopy {
+  display: block;
+  flex: 1 0 0;
+  width: 100%;
+  min-height: 0;
+  height: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.rb .lake-frame .rb-camp {
+  flex: none;
+}
+@media (min-height: 760px) {
+  .rb[data-screen='home'] fieldset {
+    gap: clamp(9px, 1.5dvh, 16px);
+  }
+  .rb[data-screen='home'] .home-action {
+    gap: 10px;
+  }
+}
+/* Transient writes should never reflow the game or move the control under a finger. */
+.rb .write-progress {
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  z-index: 4;
+  pointer-events: none;
+  background: #101c30f5;
+  border: 1px solid #547288;
+  padding: 10px 16px;
+  border-radius: 8px;
+  animation: write-wait 0.3s steps(1);
+}
+@keyframes write-wait {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Keep the companion within reach without adding a control to the dock. */
+.rb .rb-camp .buddy {
+  left: var(--friend-x, 67%);
+  top: 42%;
+  width: clamp(44px, 13%, 64px);
+  height: auto;
+  overflow: visible;
+}
+.rb .rb-camp .buddy .lake-art {
+  position: static;
+  width: 85%;
+}
+.rb .rb-camp .buddy i {
+  position: absolute;
+  top: -28%;
+  color: #ffed95;
+  text-shadow: 1px 2px #342453;
+  font: 700 17px/1 var(--font-pixel);
+  white-space: nowrap;
+}
+.rb[data-motion='on'] .rb-camp .buddy {
+  transition: left 0.18s ease-out;
+}
+.rb[data-motion='on'] .buddy[data-trick='flip'] .lake-art {
+  animation: buddy-flip 0.9s ease-in-out;
+}
+.rb[data-motion='on'] .buddy[data-trick='stars'] .lake-art {
+  animation: buddy-hop 0.7s ease-in-out 2 alternate;
+}
+.rb[data-motion='on'] .buddy[data-trick='hop'] .lake-art {
+  animation: buddy-hop 0.45s ease-in-out 3;
+}
+.rb[data-motion='on'] .buddy[data-trick='nap'] .lake-art {
+  animation: buddy-nap 1s ease-out forwards;
+}
+.rb[data-motion='on'] .buddy[data-trick='sip'] .lake-art {
+  animation: buddy-sip 0.65s ease-in-out 3;
+}
+.rb[data-motion='on'] .buddy[data-trick='race'] .lake-art {
+  animation: buddy-dash 0.65s ease-in-out 3;
+}
+.rb[data-motion='on'] .buddy[data-trick='stars'] i {
+  animation: star-trail 1.6s ease-out forwards;
+}
+@keyframes buddy-nap {
+  to {
+    transform: translateY(60%) rotate(-22deg) scale(0.95, 0.76);
+  }
+}
+@keyframes buddy-flip {
+  15% {
+    transform: translateY(13%) scale(1.15, 0.75);
+  }
+  50% {
+    transform: translateY(-66%) rotate(-180deg);
+  }
+  89% {
+    transform: rotate(-360deg) scale(1.1, 0.92);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes buddy-hop {
+  50% {
+    transform: translateY(-48%) rotate(10deg);
+  }
+}
+@keyframes buddy-dash {
+  50% {
+    transform: translateX(-35%) rotate(-20deg);
+  }
+}
+@keyframes buddy-sip {
+  50% {
+    transform: rotate(28deg) translateY(18%);
+  }
+}
+@keyframes star-trail {
+  from {
+    opacity: 0;
+    transform: translate(85%, -130%) scale(0.3);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-95%, 80%);
+  }
+}
+
+.rb .lake-garland {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  left: 0;
+}
+.rb[data-motion='on'] .lake-garland g:nth-child(odd) circle {
+  animation: lake-sparkle 2.2s ease infinite alternate;
+}
+@keyframes lake-sparkle {
+  to {
+    opacity: 0.65;
+  }
+}
+.rb .lake-album .lake-head .rb-tabs {
+  flex: 1;
+  margin-right: 8px;
+  padding: 0;
+}
+.rb .lake-head .rb-tabs button {
+  padding: 4px;
+  white-space: nowrap;
+}
+.rb .lake-head .rb-tabs button:last-child {
+  flex: 1.5;
+}
+.rb .lake-album .edition-link {
+  font-size: 16px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--calm);
+  margin-bottom: 5px;
+}
+.rb .lake-album .edition-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+  gap: 8px;
+}
+.rb .edition-row div {
+  flex: 1;
+}
+.rb .edition-row button {
+  font-size: 24px;
+  padding: 0;
+}
+.rb .edition-row small {
+  font: 600 15px/1.1 var(--font-pixel);
+  color: var(--calm);
+}
+.rb .lake-album .edition-scene {
+  grid-template-rows: minmax(0, 1fr);
+  height: clamp(116px, 25dvh, 224px);
+  overflow: hidden;
+}
+.rb .edition-scene .rb-studio {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  align-items: flex-start;
+}
+.rb .edition-scene .rb-studio canvas {
+  height: 105%;
+  width: auto;
+}
+.rb .edition-scene[data-piece='lakeBand'] canvas {
+  height: 300%;
+}
+.rb .edition-scene .lake-garland {
+  width: 100%;
+  animation: none;
+  filter: none;
+}
+.rb .edition-scene[data-piece='lights'] .lake-art {
+  height: 54%;
+  margin-top: 10%;
+  width: auto;
+}
+.rb .stamp-tray {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.rb .stamp-tray button {
+  color: var(--paper);
+  padding: 6px 0;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.15;
+  background: #1b2b42;
+}
+.rb .stamp-tray svg {
+  width: clamp(34px, 6dvh, 50px);
+}
+.rb .stamp-tray small {
+  font-size: 14px;
+  color: #a7c6de;
+}
+.rb .stamp-tray button[aria-pressed='true'] {
+  background: #3e2d32;
+  border-color: #ffae68;
+  box-shadow: inset 0 -3px #ff9b50;
+}
+.rb .stamp-tray button[aria-pressed='true'] small {
+  color: #ffe5b9;
+}
+.rb .lake-album .rb-main:disabled {
+  background: #24354c;
+  color: #cbd9eb;
+  box-shadow: none;
+  opacity: 1;
+}
+@media (max-height: 680px) {
+  .rb .lake-album .lake-scene {
+    margin: 6px 0;
+    height: clamp(106px, 23dvh, 150px);
+  }
+  .rb .lake-album p {
+    margin: 5px 0;
+  }
+  .rb .lake-album .lake-shelf {
+    margin-block: 5px;
+  }
+  .rb .lake-album .edition-row {
+    margin-top: 3px;
+  }
+}
+.rb .lake-album {
+  max-width: calc(100vw - 8px);
+}
+.rb .lake-album small {
+  max-width: none;
+  text-align: center;
+}
+.rb .stamp-tray small {
+  font-family: var(--font-body);
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+.rb .lake-head .rb-tabs button:first-child {
+  flex: 1;
+}
+.rb .lake-album .edition-link {
+  width: 100%;
+  margin: 0 0 5px;
+}
+.rb .lake-album .edition-scene[data-piece='lights'] .lake-art {
+  margin-top: 0;
+  align-self: end;
+  margin-bottom: 2%;
+}
+
+.rb .lake-album[open] {
+  display: flex;
+  flex-direction: column;
+  height: min(92dvh, 590px);
+}
+.rb .lake-album > * {
+  flex-shrink: 0;
+}
+.rb .lake-album .lake-scene {
+  flex: 1 0 112px;
+}
+.rb .lake-album .lake-scene .lake-art {
+  max-height: 100%;
+}
+.rb .lake-album .stamp-tray button {
+  border-radius: 9px;
+}
+.rb[data-motion='on'] .buddy[data-trick='soar'] .lake-art {
+  animation: soar 1.6s ease-in-out;
+}
+.rb[data-motion='on'] .buddy[data-trick='hang'] .lake-art {
+  animation: hang 2s ease-in-out;
+}
+.rb[data-motion='on'] .buddy[data-trick='roar'] .lake-art {
+  animation: roar 0.6s ease-in-out 2;
+}
+@keyframes soar {
+  45% {
+    transform: translate(-65%, -96%) rotate(32deg);
+  }
+  65% {
+    transform: translate(22%, -48%) rotate(-20deg);
+  }
+}
+@keyframes hang {
+  25%,
+  75% {
+    transform: translateY(-27%) rotate(180deg);
+  }
+}
+@keyframes roar {
+  35% {
+    transform: scale(1.22) rotate(-12deg);
+  }
+  55% {
+    transform: scale(1.25) rotate(12deg);
+  }
+}
+.rb .falling-star {
+  position: absolute;
+  pointer-events: none;
+  top: 17%;
+  left: var(--friend-x);
+  height: 3px;
+  width: 60px;
+  background: linear-gradient(90deg, #fff7d5, #f8b3ff00);
+  transform: rotate(-26deg);
+}
+.rb .falling-star:after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 7px;
+  height: 7px;
+  background: #fff8c6;
+  box-shadow: 0 0 8px #ffc670;
+}
+.rb[data-motion='on'] .falling-star {
+  animation: meteor 1s ease-out forwards;
+}
+@keyframes meteor {
+  from {
+    transform: translate(30%, -25px) rotate(-26deg);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-10%, 22px) rotate(-26deg);
+    opacity: 0;
+  }
+}
+.rb .friend-cheer {
+  position: absolute;
+  width: 15%;
+  max-width: 66px;
+  right: 14%;
+  bottom: 16%;
+  pointer-events: none;
+  filter: drop-shadow(0 3px #10152f66);
+}
+.rb .friend-cheer i {
+  display: block;
+  background: #ff6980;
+  margin: 0 auto 5%;
+  width: 35%;
+  aspect-ratio: 1;
+  clip-path: polygon(
+    0 20%,
+    20% 20%,
+    20% 0,
+    40% 0,
+    40% 20%,
+    60% 20%,
+    60% 0,
+    80% 0,
+    80% 20%,
+    100% 20%,
+    100% 60%,
+    50% 100%,
+    0 60%
+  );
+}
+.rb[data-motion='on'] .friend-cheer {
+  animation: friend-leap 1.24s ease-out both;
+}
+@keyframes friend-leap {
+  0% {
+    opacity: 0;
+    transform: translate(40%, 18%) scale(0.72);
+  }
+  34% {
+    opacity: 1;
+    transform: translate(-25%, -42%) rotate(-16deg);
+  }
+  55% {
+    transform: translateY(8%) scale(1.08, 0.9);
+  }
+  76% {
+    transform: translateY(-19%) rotate(9deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.rb .closet .closet-cats button:last-child {
+  color: #8bedda;
+}
+.rb .closet .full-looks canvas {
+  height: clamp(62px, calc(13.4dvh - 15px), 113px);
+  width: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.rb .closet .full-looks button {
+  background: linear-gradient(165deg, #293e58, #142338 74%);
+}
+.rb .closet .full-looks button[aria-pressed='true'] {
+  background: linear-gradient(165deg, #624139, #2e2330 74%);
+}
+.build-style {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.2fr;
+  align-items: center;
+  gap: 12px;
+}
+.rb .build-style button,
+.rb .growth-options button:last-child {
+  color: #88e5cb;
+}
+.growth-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.growth-copy {
+  text-align: center;
+  font-size: 15px;
+  color: #fff0d5;
+}
+.growth-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  line-height: 1.3;
+  background: #0c1423de;
+  border-radius: 6px;
+  color: #8bedda;
+  max-width: 84px;
+  text-align: center;
+  padding: 5px;
+  font-size: 14px;
+}
+.rb .closet .try-actions {
+  gap: 0;
+  top: 0;
+}
+.rb .closet .try-actions button {
+  border-radius: 0;
+}

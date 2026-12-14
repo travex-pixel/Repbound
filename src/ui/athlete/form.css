@@ -1,0 +1,180 @@
+.rb .rb-body .form-tabs {
+  gap: 4px;
+  background: #101f32;
+  padding: 2px;
+  border-radius: 12px;
+}
+.rb .form-tabs button {
+  flex: 1;
+  font-size: 16px;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+.rb .form-tabs button[aria-pressed='true'] {
+  color: #b5fae7;
+  background: #1d4547;
+  box-shadow: inset 0 -3px #70ddc4;
+}
+.rb .form-tabs button:last-child[aria-pressed='true'] {
+  color: #ffe1a1;
+  background: #493320;
+  box-shadow: inset 0 -3px #ffbc5e;
+}
+.rb .rb-body .form-detail {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  color: #c6d6e9;
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  padding: 3px 6px;
+}
+.rb .form-detail b {
+  color: var(--calm);
+}
+.rb .form-guide {
+  margin: auto;
+  color: #fdf0d8;
+  border: 1px solid #4e6175;
+  padding: 0;
+  width: min(100%, 450px);
+  max-width: 100%;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #101c2d;
+}
+.form-guide::backdrop {
+  background: #020b18df;
+}
+.rb .form-guide header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0c1525;
+  padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+  height: auto;
+}
+.rb .form-guide h2,
+.rb .form-guide h3 {
+  margin: 0;
+  font-size: 21px;
+}
+.rb .form-guide .form-lineup {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  padding: 12px 3px 0;
+  background: #192640;
+}
+.rb .form-lineup .skyline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.rb .form-lineup > div {
+  width: 33.33%;
+  text-align: center;
+}
+.rb .form-lineup .rb-studio {
+  height: auto;
+  display: block;
+  background: none;
+  padding: 0;
+  overflow: visible;
+}
+.rb .form-lineup .rb-studio canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  position: static;
+  max-height: none;
+  transform: none;
+}
+.rb .form-lineup b {
+  display: block;
+  font-size: 17px;
+  background: #111927ed;
+  padding: 7px 0;
+}
+.rb .form-lineup > div:nth-of-type(2) b {
+  color: #84eacc;
+}
+.rb .form-lineup > div:last-child b,
+.rb .form-guide .form-stamp {
+  color: #ffce7c;
+}
+.rb .form-guide p {
+  text-align: left;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.34;
+  color: #c2d1e5;
+}
+.rb .form-guide .form-stamp {
+  text-align: center;
+  padding: 9px;
+  background: #192637;
+}
+.rb .form-curve {
+  padding: 14px 16px 0;
+}
+.rb .form-curve div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 16px;
+}
+.rb .form-curve svg {
+  width: 100%;
+  display: block;
+}
+.rb .form-curve b {
+  color: #8ef7dd;
+}
+.rb .form-curve span {
+  color: #a8c1da;
+  font-size: 14px;
+}
+.rb .form-guide section {
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 9px;
+}
+.rb .form-guide section b {
+  color: #fff0d5;
+}
+.rb .rb-body .rb-inspect {
+  height: clamp(192px, calc(100dvh - 388px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 530px);
+}
+@media (max-height: 680px) {
+  .rb .rb-body .rb-inspect {
+    height: clamp(
+      192px,
+      calc(100dvh - 340px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
+      296px
+    );
+  }
+}
+.rb .form-record {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 10px 0;
+  text-align: center;
+  color: #c8d6da;
+}
+.rb .form-record b {
+  display: block;
+  color: #fff0d5;
+  font-size: 18px;
+}
+.rb .form-record div:last-child b {
+  color: #ffcb76;
+}

@@ -1,3 +1,10 @@
+import { finishKit, hemDetail, shape } from './fit';
+import { cloth, print, tailored, trimLeg } from './collections';
+import { edition } from './seasons';
+import { floorPose } from './floor';
+import { features } from './features';
+import { bottoms, sneaker, tailoring, segment } from './track';
+import { wrist as wristwear } from './kit';
 import { stroke, disk, choreography } from './actions';
 import type { Move } from '../../ui/athlete/director';
 // A front elevation of the same saved athlete. Coordinates are in a local 80 x 112
@@ -18,15 +25,21 @@ export const skin = [
   ['#ffd3b6', '#e99b82', '#be685d', '#873d42'],
 ];
 export const kits = [
-  ['#ffe6ab', '#ff873e', '#c44b28'],
+  ['#ffcb88', '#ee7335', '#a34232'],
   ['#c6fff0', '#45d6bf', '#137484'],
   ['#fff7db', '#ffda5f', '#d18e37'],
-  ['#ffe2e3', '#fc6a80', '#ac3657'],
+  ['#ffd1c5', '#d76a80', '#803652'],
   ['#ebf7ff', '#77acff', '#485ca4'],
   ['#fff9ff', '#c998fa', '#7c56ac'],
+  ['#fffaf0', '#e3d4bd', '#a48e81'],
+  ['#717786', '#343744', '#1c1c2b'],
+  ['#b5c390', '#667655', '#344340'],
+  ['#e2b8aa', '#976d68', '#5e4349'],
+  ['#ffffff', '#f8f6ef', '#a5afc4'],
+  ['#ffe6dd', '#df9eac', '#974f69'],
 ];
 export const hair = [
-  ['#19172a', '#30263b', '#49405a'],
+  ['#211e35', '#403552', '#6c5876'],
   ['#3e2431', '#703831', '#9c5d3c'],
   ['#884a2e', '#c37740', '#ffa855'],
   ['#975e3e', '#e4aa5a', '#ffde8c'],
@@ -45,22 +58,24 @@ const contour = (size: number) => Math.sqrt(1 - (1 - size) ** 0.35);
 export function proportions(a: HeroAppearance, m: Morphology) {
   const { size: s } = muscleMorphOf(m);
   const f = a.frame === 'female',
-    b = (a.build - 0.5) * 5;
-  const growth = (v: number, max: number) => Math.round(max * Math.pow(v, 0.63));
+    b = (a.build - 0.5) * 3.4;
+  const scale = shape[a.growthStyle ?? 'Athletic'].width;
+  const growth = (v: number, max: number) => Math.round(2 * scale * max * Math.pow(v, 0.52)) / 2;
   return {
-    shoulder: Math.round((f ? 11 : 13) + b) + growth(0.62 * s.shoulders + 0.25 * s.back + 0.13 * s.chest, 10),
-    waist: Math.round((f ? 8 : 11) + b) + growth(s.core, 3),
-    hip: Math.round((f ? 13 : 12) + b) + growth(s.glutes, 7),
-    arm: Math.round((f ? 6 : 7) + b * 0.4) + Math.round(5 * contour(s.arms)),
-    forearm: Math.round(5 + b * 0.35) + growth(s.forearms, 6),
-    thigh: Math.round((f ? 12 : 10) + b * 0.6) + Math.round(6 * contour(s.thighs)),
-    calf: Math.round(7 + b * 0.4) + growth(s.calves, 7),
+    shoulder:
+      Math.round((f ? 10 : 11.5) + b) +
+      growth(0.62 * s.shoulders + 0.25 * s.back + 0.13 * s.chest, f ? 4 : 5),
+    waist: Math.round((f ? 7.5 : 9) + b) + growth(s.core, 2),
+    hip: Math.round((f ? 11 : 10) + b) + growth(s.glutes, 3),
+    arm: Math.round((f ? 5 : 6) + b * 0.4) + Math.round(3.5 * scale * contour(s.arms)),
+    forearm: Math.round((f ? 4.8 : 5.8) + b * 0.35) + growth(s.forearms, 2.7),
+    thigh: Math.round((f ? 10 : 9) + b * 0.6) + Math.round(4 * scale * contour(s.thighs)),
+    calf: Math.round((f ? 6 : 7) + b * 0.4) + growth(s.calves, 3),
   };
 }
 
 const ink = '#17172b',
   navy = '#272b45',
-  slate = '#424e6b',
   cream = '#fff2d2';
 
 export function portrait(
@@ -69,19 +84,32 @@ export function portrait(
   morphology: Morphology,
   action: Action = 'idle',
   frame = 0,
-  miss = false,
+  miss: boolean | 'long' = false,
   rear = false,
   sourceDensity?: number
 ) {
   const a = appearanceOf(appearance);
+  const fit = shape[a.growthStyle];
+  a.wear = tailored(a.wear);
   const f = a.frame === 'female';
   const [light, base, shade, dark] = skin[a.skinTone % skin.length];
-  const [shine, accent, seam] = kits[a.wear.color % kits.length];
-  const [locks, tuft, glint] = hair[a.hairColor % hair.length];
+  const season = a.wear.lakeKit && edition(a.wear.lakeKit);
+  const [shine, accent, seam] = a.wear.jersey
+    ? cloth[a.wear.jersey]
+    : season
+      ? [season.light, season.main, season.shadow]
+      : kits[a.wear.color % kits.length];
+  const trainer = a.wear.trainers
+    ? cloth[a.wear.trainers][4]
+    : season && a.wear.shoes === undefined
+      ? season.trim
+      : kits[(a.wear.shoes ?? a.wear.color) % kits.length][1];
+
   const density = sourceDensity ?? Math.max(1, Math.abs(ctx.getTransform().a));
-  const { rect: r, poly: p } = paintTools(ctx, density);
+  const tools = paintTools(ctx, density);
+  const { rect: r, poly: p } = tools;
   const detail = morphology.muscles?.detail;
-  const bump = (v = 0) => Math.round(8 * contour(v)) / 2;
+  const bump = (v = 0) => Math.round(6 * fit.contour * contour(v)) / 2;
   const bi = bump(detail?.biceps),
     tri = bump(detail?.triceps),
     quad = bump(detail?.quads),
@@ -91,13 +119,18 @@ export function portrait(
     trap = bump(detail?.traps);
   const { shoulder, waist, hip, arm, forearm, thigh, calf } = proportions(a, morphology);
   const { size, definition } = muscleMorphOf(morphology);
-  const pec = Math.round(5 * Math.sqrt(size.chest));
-  const lat = Math.round(7 * Math.sqrt(size.back));
+  const pec = Math.round((f ? 3 : 3.5) * fit.width * Math.sqrt(size.chest));
+  const lat = Math.round((f ? 3 : 4) * fit.width * Math.sqrt(size.back));
   const phase = Math.sin((frame * Math.PI) / 8);
   const stride = action === 'stride' ? Math.round(phase * 3) : 0;
   const cheer = action === 'proud' || action === 'wave';
-  const dip = action === 'rest' ? 2 : Math.round(phase * 0.8);
+  const dip = action === 'rest' ? 2 : Math.round(phase * (action === 'idle' ? 1.5 : 2)) / 3;
   const bob = Math.max(-1, dip + Math.round((0.5 - a.height) * 2));
+  const longSleeve = ['zip', 'compression', 'hood', 'shrug'].includes(a.wear.cut ?? '');
+  const baggy = a.wear.cut === 'drop' || a.wear.cut === 'loose' || a.wear.cut === 'hood';
+  const [panel, pantsBase, fold] = bottoms[a.wear.trouserColor ?? 0] ?? bottoms[0];
+  const joggers = a.wear.bottom === 'trousers';
+  const shortHem = f && !a.wear.shorts && !a.wear.lakeKit ? 66 : 69;
   const sides = (draw: (right: boolean) => void) => {
     for (const sign of [-1, 1]) {
       ctx.save();
@@ -106,15 +139,50 @@ export function portrait(
       ctx.restore();
     }
   };
+  const head = () => {
+    ctx.save();
+    ctx.translate(0, 1);
+    features(
+      ctx,
+      a,
+      [light, base, shade, dark],
+      hair[a.hairColor % hair.length],
+      accent,
+      density,
+      rear,
+      frame,
+      cheer || action === 'smile',
+      !!miss,
+      action === 'walk' || action === 'run' || action === 'stride'
+    );
+    ctx.restore();
+  };
+  if (action === 'bench' || action === 'incline' || action === 'brace' || action === 'pushup') {
+    ctx.save();
+    ctx.translate(40, 0);
+    floorPose(
+      ctx,
+      action,
+      frame,
+      a.wear,
+      proportions(a, morphology),
+      [light, base, shade],
+      [shine, accent, seam],
+      trainer,
+      head
+    );
+    ctx.restore();
+    return;
+  }
   ctx.save();
   const pose = choreography(
     action === 'stride' ? 'walk' : action === 'rest' ? 'sit' : action,
     frame,
-    shoulder,
+    action === 'stride' || action === 'walk' ? Math.min(21, shoulder) : shoulder,
     miss
   );
   ctx.translate(40 + Math.round(pose.dx), Math.round(pose.dy));
-  if (action === 'bench' || action === 'brace' || action === 'pushup') ctx.transform(0, 1, 1, 0, 0, 0);
+
   pose.back?.(ctx);
   if (pose.legs) {
     for (const [index, [knee, ankle]] of pose.legs.entries()) {
@@ -122,49 +190,70 @@ export function portrait(
       const joint: [number, number] = [sign * Math.ceil(hip / 2), 56];
       const tights = a.wear.bottom !== 'shorts';
       const [x, y] = ankle;
-      for (const outline of [true, false]) {
-        const extra = outline ? 2 : 0;
-        const col = outline ? ink : tights ? navy : base;
-        stroke(ctx, col, joint, knee, thigh + extra);
-        stroke(ctx, col, knee, ankle, calf + extra);
-        disk(ctx, col, ...knee, Math.ceil(calf / 2) + extra / 2);
-        stroke(
+      const pants = [panel, pantsBase, fold],
+        skinLeg = [light, base, shade];
+      const hem: [number, number] = [(joint[0] + knee[0]) / 2, (joint[1] + knee[1]) / 2];
+      for (const border of [true, false]) {
+        segment(
           ctx,
-          outline ? ink : navy,
+          density,
           joint,
-          [(joint[0] + knee[0]) / 2, (56 + knee[1]) / 2],
-          thigh + extra + 1
+          knee,
+          thigh + (joggers ? 1 : 0),
+          calf,
+          tights || a.wear.halfTights ? pants : skinLeg,
+          border
         );
+        segment(
+          ctx,
+          density,
+          knee,
+          ankle,
+          calf + (joggers ? 2 : 0),
+          joggers ? 6 : 4,
+          tights ? pants : skinLeg,
+          border
+        );
+        disk(ctx, border ? ink : tights ? pantsBase : base, ...knee, Math.round(calf / 2) + (border ? 1 : 0));
+        if (!tights && !a.wear.halfTights) segment(ctx, density, joint, hem, thigh + 1, thigh, pants, border);
       }
-      // Keep the compression seam, sock and edge light attached to a bent leg.
-      stroke(ctx, tights ? ink : shade, [knee[0] - 2, knee[1]], [x - 2, y], 2);
-      stroke(
-        ctx,
-        tights ? slate : shade,
-        [(joint[0] + knee[0]) * 0.5 - 2, (56 + knee[1]) * 0.5],
-        [knee[0] - 2, knee[1]],
-        2
-      );
-      r(tights ? slate : light, knee[0], knee[1] - 2, 3, 2);
-      if (!tights) r(cream, x - 3, y - 5, 7, 4);
-      stroke(ctx, tights ? slate : light, [knee[0] + 2, knee[1]], [x + 2, y], 1);
-      r(ink, x - 6, y - 2, 13, 8);
-      r(kits[(a.wear.shoes ?? a.wear.color) % 6][1], x - 5, y - 1, 11, 5);
-      r(cream, x - 5, y + 3, 11, 2);
-      r(cream, x - 2, y, 4);
+      stroke(ctx, accent, [joint[0] + sign * 3, 56], [hem[0] + sign * 3, hem[1]], 1);
+      if (!tights) r(cream, x - 2, y - 4, 4, 4);
+      if (a.wear.hem === 'flare' || a.wear.hem === 'track') {
+        for (const outline of [true, false])
+          segment(ctx, density, knee, ankle, calf, a.wear.hem === 'flare' ? 12 : 10, pants, outline);
+      }
+      if (a.wear.warmers)
+        segment(
+          ctx,
+          density,
+          [(knee[0] + x) / 2, (knee[1] + y) / 2],
+          ankle,
+          7,
+          7,
+          [cream, cream, '#cabec5'],
+          false
+        );
+      sneaker(ctx, a.wear, density, x, y, ...knee, trainer, sign);
     }
-    r(navy, -hip, 54, hip * 2, 9);
+    r(pantsBase, -hip, 54, hip * 2, 9);
   } else
     sides((right) => {
       const step = Math.max(0, right ? stride : -stride);
-      const foot = Math.ceil(thigh / 2) + 5 + (stride ? step : 0);
+      const foot = thigh * 0.43 + (right ? 6.8 : 4.2) + (stride ? step : 0);
       const leg = a.wear.bottom !== 'shorts';
-      const c = leg ? navy : base,
-        edge = leg ? ink : shade;
-      const outer = Math.max(hip, thigh + 2) + (rear ? ham : quad) * 0.5;
-      const knee = foot - 2;
-      const shin = knee + Math.floor(calf / 2);
-      const tendon = Math.round(contour(size.thighs) * 2) / 2;
+      const c = leg ? pantsBase : base,
+        edge = leg ? fold : shade;
+      const outer = Math.max(hip, thigh + 1) + (rear ? ham : quad) * 0.82;
+      const knee = foot - (right ? 2.5 : 1.25);
+      // Sustained aerobic work produces a higher calf and a tapered knee.
+      // Use only the accumulated drawing inputs, never the selected sport.
+      const aerobic = Math.min(1, Math.max(0, (definition.calves - 0.2 * size.calves - 0.25) * 3));
+      const spring = Math.round(aerobic * fit.width * Math.sqrt(size.calves) * 5) / 2;
+      const shin = knee + calf / 2 + 0.75 + spring * 0.16;
+      const inside = knee - calf / 2 + 0.6;
+      const kneeWidth = 4 + fit.width * size.thighs;
+      const tendon = Math.round(fit.width * contour(size.thighs) * 2) / 2 + (rear ? ham * 0.18 : quad * 0.4);
       // Quads, knee and calf share a contour under both shorts and tights.
       p(
         ink,
@@ -172,24 +261,36 @@ export function portrait(
         56,
         hip,
         56,
-        outer + 1,
+        outer,
         65,
+        outer + 0.5,
+        69,
         outer,
         73,
-        knee + 4 + tendon,
+        (outer + knee + 4 + tendon) / 2 + 0.75,
+        77,
+        knee + 4 + tendon - spring * 0.25,
         81,
         shin + 1,
-        87,
+        86 - spring * 0.65,
+        shin + 0.5,
+        89 - spring * 0.65,
         foot + 3,
         99,
         foot - 3,
         99,
-        knee - Math.ceil(calf / 2),
+        inside + 0.5,
+        90,
+        inside,
         87,
-        knee - 4,
-        80,
+        inside + 0.5,
+        84,
+        knee - kneeWidth,
+        81,
+        3,
+        75,
         1,
-        72
+        70
       );
       p(
         c,
@@ -197,24 +298,36 @@ export function portrait(
         58,
         hip - 1,
         58,
-        outer,
+        outer - 1,
         65,
+        outer - 0.5,
+        69,
         outer - 1,
         73,
-        knee + 3 + tendon,
+        (outer + knee + 4 + tendon) / 2 - 0.25,
+        77,
+        knee + 3 + tendon - spring * 0.25,
         81,
         shin,
-        87,
+        86 - spring * 0.65,
+        shin - 0.5,
+        89 - spring * 0.65,
         foot + 2,
         98,
         foot - 2,
         98,
-        knee - Math.ceil(calf / 2) + 1,
+        inside + 1.5,
+        90,
+        inside + 1,
         87,
-        knee - 3,
-        80,
+        inside + 1.5,
+        84,
+        knee - kneeWidth + 1,
+        81,
+        4,
+        75,
         2,
-        72
+        70
       );
       p(
         edge,
@@ -230,86 +343,150 @@ export function portrait(
         96,
         foot - 2,
         96,
-        knee - Math.ceil(calf / 2) + 1,
+        inside + 1.5,
+        90,
+        inside + 1,
         87,
-        knee - 3,
-        80,
+        inside + 1.5,
+        84,
+        knee - kneeWidth + 1,
+        81,
+        4,
+        75,
         2,
-        72
+        70
       );
-      p(leg ? slate : light, outer - 5, 69, outer - 2, 69, outer - 3, 74, knee, 79);
-      if (size.thighs > 0.04) p(edge, knee - 3, 70, knee - 1, 75, knee, 79, knee - 3, 76);
-      if (size.calves > 0.03) p(leg ? slate : light, shin - 3, 84, shin - 1, 87, foot + 1, 92);
-      r(leg ? slate : light, outer - 4, 69, 2, 4);
-      r(leg ? slate : light, shin - 2, 85, 1, 5);
+      p(leg ? panel : light, outer - 5, 69, outer - 2, 69, outer - 3, 74, knee, 79);
+      if (size.thighs > 0.04) {
+        p(edge, knee - 3, 70, knee - 1, 75, knee, 79, knee - 3, 76);
+        const line = Math.sqrt(size.thighs) * fit.lines * 2;
+        p(leg ? panel : light, knee + 0.5, 67, knee + line, 69, knee + 1, 75, knee, 72);
+      }
+      if (size.calves > 0.03) p(leg ? panel : light, shin - 3, 84, shin - 1, 87, foot + 1, 92);
+      r(leg ? panel : light, outer - 4, 69, 2, 4);
+      r(leg ? panel : light, shin - 2, 85, 1, 5);
+      if (spring > 0) {
+        p(edge, knee - 2, 82, knee + 1, 85, knee, 91, knee - 1, 88);
+        p(leg ? panel : light, shin - 3, 83, shin - 1, 85, foot, 92, knee + 1, 90);
+      }
       if (rear && ham) {
+        p(edge, outer - 3, 68, outer - 2, 73, knee + 2, 79, knee + 1, 78, outer - 4, 73);
+        p(leg ? panel : light, knee - 3, 69, knee, 70, knee + 1, 75, knee - 2, 74);
         p(edge, 3, 68, 6 + ham, 71, knee, 80, knee - ham, 78);
-        p(leg ? slate : light, outer - 5, 68, outer - 1, 70, knee + 2, 78);
+        p(leg ? panel : light, outer - 5, 68, outer - 1, 70, knee + 2, 78);
       } else if (!rear && quad) {
         p(edge, outer - 6, 68, outer - 5 + quad, 70, knee + 1, 78, knee + 1, 76);
-        p(leg ? slate : light, knee - 4, 72, knee, 77, knee - 2, 79);
+        p(leg ? panel : light, knee - 4, 72, knee, 77, knee - 2, 79);
       }
-      r(edge, knee - 2, 80, 4, 1);
+      p(edge, knee - 2, 79, knee + 2, 80, knee, 81.5, knee - 2, 81);
+      p(leg ? panel : light, knee, 79, knee + 2, 77.5, knee + 2, 80, knee, 80);
+      p(edge, knee - 2, 83, knee + 0.5, 88, foot - 1.5, 95, knee - 2, 89);
+      p(leg ? panel : light, shin - 2.5, 85, shin - 1, 86, foot + 1, 94, foot, 93);
       if (leg) r(accent, outer - 2, 65, 1, 7);
       const y = 98 - step * 2;
-      const shoe = kits[(a.wear.shoes ?? a.wear.color) % kits.length][1];
+      const shoe = trainer;
       r(cream, foot - 2, y - 4, 5, 5);
       r(accent, foot - 2, y - 3, 5);
-      p(
-        ink,
-        foot - 4,
-        y - 1,
-        foot + 3,
-        y - 1,
-        foot + 5,
-        y + 1,
-        foot + 9,
-        y + 3,
-        foot + 9,
-        y + 7,
-        foot - 4,
-        y + 7
-      );
-      r(slate, foot - 3, y, 6, 3);
-      r(shoe, foot - 3, y + 1, 6, 3);
-      r(shoe, foot + 3, y + 2, 4, 2);
-      r(cream, foot - 1, y + 1, 4);
-      r(cream, foot + 1, y + 2, 3);
-      r(cream, foot - 3, y + 4, 11, 2);
-      r(cream, foot + 1, y + 1, 3);
-      r(ink, foot + 6, y + 5, 2);
-      if (!leg) {
-        p(ink, 0, 53, hip, 53, outer + 1, 68, 2, 71, 0, 66);
-        p(navy, 0, 55, hip - 1, 55, outer, 67, 3, 69, 0, 64);
-        p(slate, hip - 4, 57, hip - 1, 57, outer - 1, 66, outer - 4, 67);
-        r(accent, outer - 3, 63, 2, 4);
-        p(accent, 3, 68, outer - 1, 66, outer - 1, 67, 3, 69);
-        r(slate, 3, 61, 1, 3);
-        r(ink, 4, 60, 1, 4);
+      if (joggers) {
+        p(
+          ink,
+          0,
+          56,
+          hip,
+          56,
+          outer + 1.5,
+          71,
+          knee + 5,
+          80,
+          shin + 2,
+          87,
+          foot + 3,
+          98,
+          foot - 3,
+          98,
+          inside - 1,
+          87,
+          inside - 1,
+          80,
+          0,
+          68
+        );
+        p(
+          pantsBase,
+          0,
+          57,
+          hip - 1,
+          57,
+          outer + 0.66,
+          71,
+          knee + 4,
+          80,
+          shin + 1,
+          87,
+          foot + 2,
+          97,
+          foot - 2,
+          97,
+          inside,
+          87,
+          inside,
+          80,
+          0,
+          66
+        );
+        p(panel, hip - 2, 58, outer, 70, knee + 1, 78, outer - 2, 71, hip - 3, 69);
+        p(fold, 1, 61, 5, 68, inside + 1, 79, knee + 2, 82, inside, 81, 1, 69);
+        p(panel, shin - 1, 82, shin, 87, foot + 2, 94, knee, 90, shin - 2, 92, knee, 85);
+        p(fold, inside, 87, foot + 1, 95, foot - 2, 94);
+        r(ink, foot - 3, 95, 6, 2);
+        r(panel, foot - 2, 95, 4, 0.66);
       }
+      sneaker(ctx, a.wear, density, foot, y, knee, 79, shoe);
+      hemDetail(ctx, a.wear, density, foot, knee, [panel, pantsBase, fold]);
+      if (a.wear.halfTights) {
+        p(pantsBase, 0, 56, hip, 56, outer, 69, knee + 3, 76, 4, 77, 0, 66);
+        p(panel, hip - 2, 58, outer - 1, 69, knee + 2, 76, knee, 76, outer - 4, 68);
+        p(accent, 3.66, 75, knee + 3, 74, knee + 3, 75, 4, 76);
+      } else if (!leg) {
+        const hem = shortHem;
+        p(ink, 0, 53, hip, 53, outer + 1, hem - 1, 2, hem + 2, 0, hem - 2);
+        p(pantsBase, 0, 55, hip - 1, 55, outer, hem - 2, 3, hem, 0, hem - 4);
+        p(panel, hip - 4, 57, hip - 1, 57, outer - 1, hem - 3, outer - 4, hem - 2);
+        p(accent, hip - 2, 57, hip - 1, 57, outer, hem - 2, outer - 2, hem - 2);
+        p(accent, 3, hem - 1, outer - 1, hem - 3, outer - 1, hem - 2, 3, hem);
+        p(fold, 1, 59, 4, 63, outer - 2, 64, 4, 64, 2, hem - 2);
+        p(panel, hip - 3, 58, 5, 62, hip - 3, 60);
+        p(fold, hip - 1, 59, hip - 4, 62, hip - 1, 60);
+      }
+      if (a.wear.shorts) trimLeg(ctx, a.wear.shorts, outer, hip, knee, density);
     });
-  ctx.translate(0, bob);
+  ctx.translate(0, bob - 2);
   // Neck and shoulder girdle
-  r(ink, -5, 23, 10, 12);
-  r(shade, -4, 24, 8, 10);
-  r(dark, -4, 26, 8, 3);
+  const neck = f ? 2.6 : 3.3;
+  r(ink, -neck - 0.5, 23, neck * 2 + 1, 12);
+  r(shade, -neck, 22, neck * 2, 10);
+  p(dark, -neck, 22, neck, 22, neck, 24, -neck, 27);
+  p(base, neck - 1, 24, neck, 24, neck, 27, 6, 29, 0, 30, -2, 28);
   const crop = a.wear.top === 'sports-top';
-  const tee = a.wear.top === 'tee';
+  const tee = longSleeve || a.wear.top === 'tee' || a.wear.jacket;
   sides((right) => {
     if (right ? pose.right : pose.left) return;
-    const x = Math.min(shoulder + (f ? 0 : 1), 34 - arm - (tee ? 1 : 0)),
-      elbow = x + Math.round(arm / 2) + 1;
+    const x = Math.min(
+        Math.max(shoulder, (f ? 9.5 : 11) + Math.max(pec, lat) + wings * 0.64),
+        34 - arm - (tee ? 1 : 0)
+      ),
+      elbow = Math.max(x + arm * 0.56 + 1.2 + (right ? 0.66 : 0), thigh + 2.5);
     const raised = action === 'wave' && right;
     const flex = action === 'proud';
-    const inner = elbow - Math.floor(forearm / 2);
-    const far = elbow + Math.ceil(forearm / 2);
+    const inner = elbow - forearm * 0.48;
+    const far = elbow + forearm * 0.45;
     const tone = right ? light : base;
     // Raise the upper arm as well as the wrist, keeping a solid elbow seam.
     if (flex || raised) {
-      const y = flex ? 33 - Math.round(phase) : 38;
+      const y = flex ? 30 - Math.round(phase) + (right ? 1 : 0) : 38;
       const e = Math.min(33, x + 13);
       const radius = Math.round(arm / 2) + 1;
-      const wrist = raised ? Math.min(35, e + Math.round(phase * 2)) : e - 3;
+      const wrist = raised ? Math.min(35, e + Math.round(phase * 2)) : e - 6;
       const wy = y - 13;
       p(
         ink,
@@ -318,13 +495,13 @@ export function portrait(
         x + 1,
         30,
         e - 6,
-        y - radius - bi * 0.75,
+        y - radius - bi * 1.1,
         e + 2,
         y - 3,
         e + 3,
         y + 3,
         e - 6,
-        y + radius + tri * 0.75 + 1,
+        y + radius + tri * 1.05 + 1,
         x - 1,
         41,
         4,
@@ -337,19 +514,19 @@ export function portrait(
         x,
         31,
         e - 6,
-        y - radius - bi * 0.75 + 1,
+        y - radius - bi * 1.1 + 1,
         e + 2,
         y - 1,
         e + 2,
         y + 2,
         e - 6,
-        y + radius + tri * 0.75,
+        y + radius + tri * 1.05,
         x,
         40,
         4,
         38
       );
-      p(shade, x - 2, 35, e - 6, y + 2, e, y + 1, e - 6, y + radius + tri * 0.75, x, 40);
+      p(shade, x - 2, 35, e - 6, y + 2, e, y + 1, e - 6, y + radius + tri * 1.05, x, 40);
       r(light, e - 8, y - radius + 2, 4, 1);
       if (tee) {
         p(ink, x - 6, 29, x + 4, 30, x + 3, 41, x - 2, 41);
@@ -387,7 +564,30 @@ export function portrait(
         y + 3
       );
       r(tone, e + 1, y - 6, 1, 6);
-      r(ink, wrist - 4, wy - 5, 8, 8);
+      p(shade, e - 2, y + 2, e + 1, y - 3, wrist, wy, e + radiusF - 1, y - 5, e + 2, y + 2);
+      p(light, e - 1, y - 2, e - radiusF + 1, y - 5, wrist - 1, wy + 1);
+      p(shade, x, 34, e - 8, y, e - 4, y + 2, e - 8, y + 3);
+      p(light, e - 10, y - 2, e - 6, y - radius - bi * 0.8 + 1, e - 4, y - 2);
+      if (longSleeve) {
+        p(accent, x, 32, e - 5, y - radius + 1, e + 1, y - 1, e + 2, y + 2, e - 6, y + radius, x, 39);
+        p(accent, wrist - 2, wy, wrist + 2, wy, e + radiusF - 1, y - 5, e + 2, y + 2, e - 2, y + 2);
+        p(shine, wrist + 1, wy + 2, e + radiusF - 1, y - 5, e + 2, y - 3);
+      }
+      p(
+        ink,
+        wrist - 5,
+        wy - 2,
+        wrist - 3,
+        wy - 5,
+        wrist + 2,
+        wy - 5,
+        wrist + 4,
+        wy - 2,
+        wrist + 3,
+        wy + 2,
+        wrist - 2,
+        wy + 2
+      );
       r(base, wrist - 3, wy - 4, 6, 5);
       r(shade, wrist - 3, wy - 1, 5, 2);
       r(light, wrist - 2, wy - 4, 4, 1);
@@ -395,16 +595,20 @@ export function portrait(
         r(ink, wrist - 4, wy - 8, 7, 5);
         r(light, wrist - 3, wy - 7, 5, 4);
       }
-      r(accent, wrist - 3, wy + 1, 6, 2);
+      p(dark, wrist - 3, wy - 2, wrist, wy - 1, wrist + 2, wy - 2, wrist + 1, wy);
+      r(light, wrist - 3, wy - 2, 2, 1);
+      r(dark, wrist - 1, wy - 4, 0.5, 1.5);
+      r(dark, wrist + 1, wy - 4, 0.5, 1.5);
+      wristwear(ctx, a.wear, wrist, wy + 2, right, accent);
       return;
     }
     // Separate deltoid and upper arm contours, tapering down into the elbow.
     // A deltoid cap leads into two independently shaped bellies. Keep
     // the elbow narrower than the upper arm and attached to the forearm.
-    const cap = Math.min(35, x + arm - 1);
-    const belly = Math.min(36, x + arm - 1 + bi * 0.48);
-    const tail = Math.min(36, x + arm - 1 + tri * 0.62);
-    const join = Math.min(cap, (belly + tail) / 2 - 1);
+    const cap = Math.min(35, x + arm + 0.25 - 1.5 * fit.width * contour(size.arms));
+    const belly = Math.min(36, Math.max(far - 0.65, cap - 0.5) + bi * (rear ? 0.13 : 0.59) + tri * 0.18);
+    const tail = Math.min(36, Math.max(far - 0.9, cap - 1) + tri * (rear ? 0.76 : 0.47) + bi * 0.18);
+    const join = (cap + belly) / 2 - 0.25;
     for (const d of [0, 1]) {
       p(
         d ? base : ink,
@@ -413,22 +617,26 @@ export function portrait(
         x,
         30 + d,
         cap - 2 - d,
-        32,
-        cap - d,
-        35,
+        31.5,
+        cap - 0.25 - d,
+        33.5,
         cap - d,
         37,
         join - d,
         38,
         belly - d,
         40,
+        (tail + belly) / 2 + 0.5 - d,
+        41.5,
         tail - d,
         43,
+        (tail + far) / 2 - d,
+        45,
         far - d,
-        49,
+        48,
         inner - 2 + d,
         49,
-        x - 1 + d,
+        x - 1.5 + d,
         44,
         x - 1 + d,
         40,
@@ -437,14 +645,15 @@ export function portrait(
       );
     }
     p(shade, x - 1, 35, x + 2, 38, elbow - 1, 44, inner, 48, x, 44);
-    p(light, x + 1, 32, cap - 2, 34, cap - 1, 36, elbow, 36, x + 1, 35);
-    p(shade, x + 1, 37, elbow, 37, cap - 1, 36, join - 1, 38, elbow, 39);
-    p(dark, x, 42, elbow, 46, inner, 47);
-    p(shade, belly - 2, 40, tail - 1, 43, far - 1, 46, elbow, 46, tail - 3, 43);
+    p(light, x + 1, 32, cap - 3, 33.5, cap - 1.5, 36, elbow + 1, 36, x + 1, 34);
+    if (size.shoulders > 0.02) p(shade, x + 2, 37, elbow, 37.5, cap - 1, 36.5, join - 1, 37.5, elbow, 39);
+    p(shade, x, 42, elbow - 1, 46, inner, 47);
+    p(shade, belly - 1, 39, tail - 0.66, 43, far - 1, 46, elbow + 0.5, 46, tail - 2, 43);
     p(tone, elbow - 1, 39, belly - 2, 39, elbow, 43);
     if (bi && !rear) {
       p(shade, x, 40, elbow - 1, 44, belly - 1, 41, elbow, 46, x + 1, 44);
-      p(light, elbow - 3, 40, belly - 2, 39, elbow + 1, 43, elbow - 2, 43);
+      p(light, elbow - 1, 40, belly - 2, 40, belly - 2, 41.5, elbow + 1, 44, elbow - 1, 43);
+      p(shade, belly - 1, 41, elbow + 1, 45, inner, 45, elbow + 1, 46, belly - 2, 43);
     }
     if (tri) {
       p(shade, join - 2, 38, tail - 1, 42, far - 1, 46, elbow, 47, tail - 4 - tri, 41);
@@ -452,82 +661,208 @@ export function portrait(
       if (rear) p(dark, elbow - 2, 40, elbow, 44, tail - 3, 42, elbow, 46);
     }
     {
-      const wrist = elbow + 1 - Math.round(size.arms * 3) + (right ? stride : -stride);
-      p(
-        ink,
-        inner - 1,
-        46,
-        far,
-        45,
-        far + 1,
-        51,
-        wrist + 3,
-        59,
-        wrist + 4,
-        65,
-        wrist,
-        68,
-        wrist - 4,
-        66,
-        wrist - 3,
-        58,
-        inner - 2,
-        51
-      );
-      p(
-        base,
-        inner,
-        47,
-        far - 1,
-        46,
-        far,
-        51,
-        wrist + 2,
-        59,
-        wrist + 3,
-        64,
-        wrist,
-        67,
-        wrist - 3,
-        65,
-        wrist - 2,
-        58,
-        inner - 1,
-        51
-      );
-      r(shade, inner, 48, 2, 5);
-      r(tone, far - 2, 48, 1, 5);
-      r(shade, wrist - 2, 62, 2, 3);
-      r(dark, wrist - 1, 65, 3);
-      r(base, inner, 46, Math.max(2, far - inner - 1), 3);
-      p(shade, inner, 49, wrist, 53, wrist - 1, 58, wrist - 3, 57);
-      r(light, wrist + 1, 52, 1, 4);
-      r(ink, wrist - 3, 57, 6, 4);
-      r(a.wear.band === 1 ? accent : slate, wrist - 3, 58, 6, 2);
-      r(light, wrist + 1, 61, 2, 3);
-      r(shade, wrist - 2, 64, 3, 1);
+      // Give the hands room beside trained thighs without bending the wrists outwards.
+      const clearance = Math.max(hip + 3.25, thigh + 4.25);
+      const reach = Math.min(elbow + 2, Math.max(clearance, elbow - 0.75 + (right ? 2 : 0)));
+      const wrist = Math.min(34, reach + (right ? stride : -stride));
+      // One continuous contour through the elbow, cuff, thumb and knuckles.
+      const half = f ? 2.45 : 2.75;
+      for (const d of [0, 1]) {
+        p(
+          d ? base : ink,
+          inner - 1 + d,
+          46,
+          far - d,
+          45,
+          far + 0.5 - d,
+          50,
+          far - d,
+          53,
+          wrist + 2.5 - d,
+          59,
+          wrist + half + 0.5 - d,
+          64,
+          wrist + 0.5 - d,
+          68 - d,
+          wrist - half + d,
+          66.5 - d,
+          wrist - half + d,
+          65,
+          wrist - half - 1 + d,
+          64,
+          wrist - 2.5 + d,
+          59,
+          inner - 1.5 + d,
+          52,
+          inner - 1.5 + d,
+          49
+        );
+      }
+      p(base, inner, 45, far - 1, 45, far - 1, 49, inner - 1, 50);
+      p(shade, inner, 46, elbow, 49, inner, 51, wrist - 0.5, 58, wrist - 2, 58, inner - 1, 51);
+      p(light, elbow + 0.5, 49, far - 0.5, 48, far - 1, 52, wrist + 1, 57);
+      if (size.forearms > 0.04) p(shade, inner + 0.5, 49, elbow, 50, wrist - 1, 55 + fit.lines);
+      p(dark, wrist - 1.66, 62, wrist - 1, 64, wrist - 2, 65);
+      p(light, wrist - 2.33, 61, wrist - 0.66, 60, wrist - 2, 64);
+      if (longSleeve) {
+        p(
+          ink,
+          x - 1,
+          34,
+          cap,
+          35,
+          belly,
+          40,
+          tail + 0.5,
+          43,
+          far + 0.5,
+          49,
+          far + 0.5,
+          53,
+          wrist + 3,
+          60,
+          wrist - 3,
+          60,
+          inner - 1.5,
+          52,
+          inner - 1.5,
+          47,
+          x - 1.5,
+          44
+        );
+        p(
+          accent,
+          x,
+          35,
+          cap - 1,
+          36,
+          belly - 1,
+          40,
+          tail - 0.5,
+          43,
+          far - 0.33,
+          49,
+          far - 0.5,
+          53,
+          wrist + 2,
+          59,
+          wrist - 2,
+          59,
+          inner - 0.66,
+          52,
+          inner - 0.66,
+          47,
+          x - 0.66,
+          44
+        );
+        p(
+          seam,
+          x,
+          36,
+          elbow,
+          42,
+          inner,
+          45,
+          elbow + 1,
+          47,
+          inner,
+          50,
+          wrist,
+          59,
+          wrist - 2,
+          59,
+          inner - 1,
+          50
+        );
+        p(shine, far - 1, 46, far, 51, wrist + 1, 59);
+        p(seam, inner, 44, far - 1, 46, elbow, 47);
+        r(seam, wrist - 2, 58, 4, 2);
+      }
+      wristwear(ctx, a.wear, wrist, 59, right, accent);
+      p(shade, wrist - half, 61, wrist - 1, 63, wrist + half - 0.5, 64.5, wrist, 66, wrist - half, 64);
+      r(light, wrist, 61.5, 1.5, 2);
+      r(dark, wrist - 1, 64.5, 0.5, 1);
+      r(dark, wrist + 0.5, 65, 0.5, 0.5);
     }
-    if (tee) {
-      p(ink, x - 4, 31, x + arm, 34, x + arm + 2, 42, x - 1, 43);
-      p(accent, x - 4, 31, x + arm - 1, 35, x + arm + 1, 41, x - 1, 42);
+    if (!tee && !longSleeve && size.arms > 0.025) {
+      const cut = Math.sqrt(size.arms) * fit.lines;
+      p(shade, x + 1, 37, belly - 2, 37, belly - 3, 38 + cut, x + 2, 38);
+      p(light, x + 2, 39, belly - 1, 38, belly - 2, 40 + cut, x + 2, 42);
+    }
+    if (longSleeve) {
+      p(ink, x - 5, 29, x, 29, cap, 32, cap + 0.5, 36, belly, 40, tail, 43, x - 1, 42);
+      p(accent, x - 5, 30, x, 30, cap - 1, 33, cap - 0.5, 36, belly - 1, 40, tail - 0.66, 44, x, 42);
+      p(shine, x - 2, 30, cap - 2, 33, cap - 1, 36, cap - 3, 34);
+      p(seam, x, 34, x + 3, 41, tail - 1, 43, x, 42);
+    } else if (tee) {
+      const hem = baggy ? 46 : 41;
+      p(ink, x - 5, 29, x, 29, cap, 32, cap + 1, 36, far + 1, hem, x - 1, hem + 2);
+      p(accent, x - 5, 30, x, 30, cap - 1, 33, cap, 36, far, hem - 1, x - 1, hem + 1);
+      p(shine, x - 2, 30, cap - 2, 33, cap - 1, 36, cap - 3, 34);
+      p(seam, x, 34, x + 3, hem - 2, far, hem - 1, x, hem + 1);
     }
   });
+  const chestEdge = Math.max(shoulder, (f ? 10 : 11.5) + Math.max(pec, lat)) + wings * 0.65;
   sides((right) => {
-    const x = Math.max(shoulder, (f ? 11 : 13) + Math.max(pec, lat)) + wings * 0.75;
+    const x = chestEdge;
     if (trap || scap) {
-      p(ink, 3, 24, 6 + trap, 28 - trap * 0.6, x + scap, 30, x + 1, 36, 5, 34);
+      p(ink, 3, 25, 6 + trap, 28 - trap * 0.6, x + scap, 30, x + 1, 36, 5, 34);
       p(base, 4, 26, 6 + trap, 29 - trap * 0.6, x + scap - 1, 31, x, 35, 6, 33);
       p(light, 6, 28, 8 + trap, 29 - trap * 0.5, x, 32);
     }
-    const bottom = 55 - bob;
+    const bottom = 57 - bob;
     const under = crop ? base : accent;
-    p(ink, 0, 34, 7, 28, x - 1, 30, x + 1, 40, waist + 1, 50, hip, 58 - bob, 0, 58 - bob);
-    p(under, 0, 35, 7, 29, x - 2, 31, x, 40, waist, 50, hip - 1, bottom, 0, bottom);
-    p(crop ? shade : seam, x - 4, 38, x, 40, waist, 50, hip - 1, bottom, waist - 3, bottom, waist - 3, 48);
+    // Let the lower ribs and jersey taper into the waistband without a pinched corner.
+    const rib = waist + (x - waist) * 0.38;
+    const middle = waist + Math.max(0, hip - waist - 3) * 0.36;
+    p(
+      ink,
+      0,
+      34,
+      7,
+      28,
+      x - 1,
+      30,
+      x + 1,
+      40,
+      rib + 1.5,
+      45,
+      middle + 1,
+      49,
+      hip,
+      57 - bob,
+      hip,
+      60 - bob,
+      0,
+      60 - bob
+    );
+    p(under, 0, 35, 7, 29, x - 2, 31, x, 40, rib + 0.5, 45, middle, 49, hip - 1, bottom, 0, bottom);
+    p(
+      crop ? shade : seam,
+      x - 4,
+      38,
+      x,
+      40,
+      rib + 0.5,
+      45,
+      middle,
+      49,
+      hip - 1,
+      bottom,
+      middle - 2,
+      bottom,
+      middle - 2,
+      48
+    );
     if (crop) {
-      p(accent, 0, 34, 7, 29, x - 2, 31, x, 40, x - 2, 44, 0, 44);
-      r(navy, 0, 43, x - 2, 3);
-      r(shade, 0, 50, 1, 2);
+      if (f && !rear) {
+        p(shade, middle - 1, 46, middle - 1, 49, hip - 1.5, 55, hip - 3, 54, middle - 2.5, 49);
+        p(light, 3, 46, 5, 46, 4, 50, 3, 51);
+        p(shade, 3, 54, hip - 2, 52, hip - 3, 54);
+      }
+      p(accent, 0, 34, 7, 29, x - 2, 31, x, 40, rib + 1, 44, 0, 44);
+      r(navy, 0, 43, rib + 0.5, 2.5);
+      r(shade, 0, 50, 0.5, 1.33);
     }
     if (!crop) {
       p(seam, waist - 1, 49, waist - 1, bottom, 2, bottom, 5, 52, 3, 52);
@@ -554,8 +889,10 @@ export function portrait(
     p(shine, 3, 37, x - 4, 34, x - 6, 36, 3, 38);
     if (ridge > 1) p(seam, x - 3, 41, x - 2, 42, waist - 2, 49, waist - 4, 48);
     if (size.core > 0.05 || definition.core > 0.14) {
-      for (let i = 0; i < 2; i++) r(crop ? shade : seam, 2, 47 + i * 4, Math.min(5, waist - 3));
-      r(crop ? shade : seam, 0, 46, 1, 7);
+      const length = Math.min(waist - 2, 2 + Math.sqrt(size.core) * 4 * fit.lines);
+      for (let i = 0; i < 2; i++)
+        p(crop ? shade : seam, 1, 48 + 3 * i, length, 46 + 3 * i, length - 0.5, 47 + 3 * i, 2, 48.66 + 3 * i);
+      r(crop ? shade : seam, 0, 46, 0.66, 6);
     }
     if (rear) {
       p(accent, 0, 29, 6, 29, x - 2, 32, x - 1, 39, waist - 1, 48, 0, 51);
@@ -564,12 +901,20 @@ export function portrait(
       p(shine, 6, 29, x - 2, 31, x - 3, 33, 6, 31);
       if (scap) p(shine, 1, 33, 5 + scap, 31, x - 2, 34, 5, 36 + scap, 2, 36);
       if (wings) p(seam, x - 1, 36, waist, 48, waist - 4, 48, waist - 3, 44);
-      r(navy, 1, 56, hip - 2, 3);
-      p(slate, 1, 60, hip - 3, 59, hip - 4, 62, 4, 63);
-      r(ink, 1, 67, Math.max(6, hip - 3));
-      r(shade, Math.floor(thigh / 2) + 4, 80, 3);
+      r(pantsBase, 1, 56, hip - 2, 3);
+      p(panel, 1, 60, hip - 3, 59, hip - 4, 62, 4, 63);
+      if (!pose.legs) r(ink, 1, shortHem - 2, Math.max(6, hip - 3));
     }
     if (!rear) {
+      // Two-tone side gusset follows the selected kit and torso contour.
+      if (!crop) {
+        p(navy, x - 1, 40, waist, 50, hip - 1, 54, hip - 3, 54, waist - 2, 49);
+        p(shine, waist - 1, 48, hip - 1, 54, hip - 2, 54, waist - 2, 49);
+        p(seam, 0, 53, waist - 5, 50, waist - 4, 51, 3, 53);
+      } else {
+        r(shine, 0, 44, rib, 0.5);
+        p(seam, x - 1, 37, x, 40, x - 3, 43, x - 5, 43);
+      }
       // Contrast binding, tapered side panels and a stitched hem.
       p(navy, 6, 29, 7, 29, 5, 35, 1, 36, 5, 34);
       p(seam, x - 2, 34, x, 39, waist, 48, waist - 1, 46);
@@ -580,341 +925,169 @@ export function portrait(
         r(navy, 0, 54, hip - 1, 1);
       }
     }
-    r(slate, 0, bottom, hip - 1, 2);
+    r(panel, 0, bottom, hip - 1, 2);
   });
-  r(accent, -2, 55 - bob, 4, 2);
+  r(accent, -2, 57 - bob, 4, 2);
   if (!rear) {
-    r(cream, 4, 38, 3, 2);
-    r(cream, 5, 37);
+    // Exposed collarbone and contrast binding follow the cut of the top.
+    // Printed and seasonal jerseys keep their own bib and neckline clear.
+    const scoop = f && crop && !a.wear.jacket && !a.wear.jersey && !season;
+    const depth = scoop ? 37 : tee ? 32 : 35;
+    sides((right) => {
+      p(ink, 0, 26, neck + 0.5, 25, neck + 0.5, 28, 7, 29, 6, 33, 4, depth - 0.5, 0, depth + 1);
+      p(base, 0, 25, neck, 25, neck, 28, 6, 29, 5, 32, 3, depth - 0.5, 0, depth);
+      p(shade, 0, 25, neck, 25, neck, 28, 2, 30, 0, 31);
+      p(dark, 0, 25, neck, 25, neck - 1, 27, 0, 28);
+      p(light, neck - 0.5, 28, 5.5, 29, 4, 29.5, 3, 30);
+      if (!tee) {
+        p(shade, 1, 32, 3, 31, 5, 31, 3, 31.5, 1, 32.5);
+        p(light, 1.5, 32.5, 4.5, 32, 3, 32.5, 2, 33);
+      }
+      if (!tee) {
+        // Flatlock seams trace the armhole on the expanded chest.
+        const edge = chestEdge;
+        p(ink, edge - 2, 30, edge, 30, edge, 34, edge + 1, 38, edge - 1, 36);
+        p(accent, edge - 4, 31, edge - 2, 31, edge - 1, 36, edge - 2, 35);
+        p(shine, edge - 3, 31, edge - 2, 31, edge - 2, 34);
+      }
+      if (scoop) {
+        // A high-support scoop with a soft central shadow and a narrow piped edge.
+        p(shade, 0, 36, 1.5, 34.5, 0.5, 36.5, 1, 38, 0, 38);
+        p(light, 1.5, 35, 3, 33.5, 4, 33.5, 3, 35, 1.5, 36);
+        p(seam, 0, 39, 3, 38, 5, 35, 6, 30, 8, 30, 7, 35, 4.5, 39, 0, 40);
+        p(shine, 0, 39, 3, 38, 5.5, 33, 6, 30, 6.5, 30, 6, 34, 4, 38.5, 0, 39.5);
+        p(accent, 5, 38, 7, 33, 8, 31, 10, 36, 9, 40, 2, 42);
+        p(shine, 7, 30, 8, 30, 7.5, 33, 6, 36);
+        p(shine, 6, 38.5, 8, 37.5, 9, 38, 7, 39);
+        p(seam, 0, 42, 5, 42, 9, 40, 8, 42, 5, 43, 0, 43);
+        r(navy, 0, 43, Math.min(10, waist + 0.5), 2.5);
+        r(accent, 0, 43.5, Math.min(9, waist), 0.5);
+      } else if (!tee) {
+        p(right ? shine : seam, 7, 30, 8, 30, 7, 34, 4, 36, 0, 37, 4, 35);
+      }
+    });
+    if (scoop) {
+      r(cream, -1, 43.5, 2, 1);
+    } else {
+      // Split sun stitch.
+      p(cream, 3, 39, 5, 36.5, 6, 36.5, 4, 39);
+      p(cream, 5, 39, 7, 36.5, 8, 36.5, 6, 39);
+    }
+    {
+      r(cream, -2, 57 - bob, 1, 2.5);
+      r(cream, 0.5, 57 - bob, 1, 3.5);
+    }
   } else {
     r(navy, -5, 29, 10, 2);
     r(shine, -1, 33, 2, 4);
   }
 
+  if (a.wear.jacket) {
+    sides(() => {
+      p(navy, 0, 33, 6, 27, shoulder, 31, waist - 1, 48, hip - 1, 54, 0, 54);
+      p(accent, 1, 33, 6, 28, shoulder - 1, 32, waist - 2, 47, hip - 2, 52, 1, 52);
+      p(seam, 0, 34, 5, 27, 10, 29, 5, 35);
+      r(shine, 1, 33, 1, 19);
+      p(navy, 4, 48, 8, 44, 8, 46, 4, 50);
+    });
+  }
+  if (season) {
+    // The seasonal jersey follows the existing garment cut, including crops.
+    sides(() => {
+      const edge = Math.min(10, waist);
+      if (season.pattern === 'stripe') {
+        r(navy, 0, 37, edge, 5);
+        r(season.trim, 0, 37, edge);
+        r(season.trim, 0, 41, edge);
+      } else if (season.pattern === 'wings') {
+        p(navy, 1, 38, edge, 35, edge - 2, 39, 2, 42);
+        p(season.trim, 1, 39, edge, 36, edge - 1, 37, 1, 40);
+        p(season.trim, 3, 42, edge, 39, edge - 2, 42, 3, 43);
+      } else {
+        p(navy, 0, 41, edge, 36, edge, 40, 0, 45);
+        p(season.trim, 0, 42, edge, 37, edge, 38, 0, 43);
+      }
+      if (!crop) {
+        p(seam, 0, 46, edge - 2, 42, edge - 4, 45, 0, 48);
+        r(season.trim, 0, 52, waist - 1, 1);
+      }
+    });
+    p(ink, -3, 39, 0, 36, 3, 39, 0, 42);
+    r(season.trim, -0.5, 37, 1, 4);
+    r(cream, -1.5, 38.5, 3, 1);
+  }
+  if (a.wear.hem || a.wear.cut)
+    finishKit(
+      ctx,
+      a.wear,
+      density,
+      chestEdge,
+      waist,
+      hip,
+      Math.max(hip, thigh + 1) + (rear ? ham : quad) * 0.82,
+      [light, base, shade],
+      [shine, accent, seam],
+      [panel, pantsBase, fold],
+      rear,
+      phase,
+      pose.legs ? Math.abs(pose.legs[1][0][0] - pose.legs[0][0][0]) * 0.25 : 0
+    );
+  if (a.wear.jersey) print(ctx, a.wear.jersey, waist, shoulder, rear, density);
+  if (a.wear.cut || a.wear.chain || a.wear.bag || a.wear.towel)
+    tailoring(
+      ctx,
+      a.wear,
+      density,
+      chestEdge,
+      hip,
+      waist,
+      [light, base, shade],
+      [shine, accent, seam],
+      rear,
+      phase
+    );
+  if (a.wear.belt) {
+    r(ink, -waist - 1, 48, waist * 2 + 2, 7);
+    r('#673739', -waist, 49, waist * 2, 5);
+    r('#dc9d55', -4, 49, 8, 5);
+    r(ink, -2, 50, 4, 3);
+    r(cream, -3, 49, 6);
+  }
   // Moving limbs share the same proportions, clothing and wrist anchors as the standing portrait.
   for (const side of [-1, 1]) {
     const path = side === 1 ? pose.right : pose.left;
     if (!path) continue;
     const [e, w] = path,
       joint: [number, number] = [side * (shoulder - 1), 35];
+    const limb = [light, base, shade],
+      sleeve = [shine, accent, seam];
+    const fabric = longSleeve ? sleeve : limb;
     for (const border of [true, false]) {
-      const col = border ? ink : base,
-        d = border ? 2 : 0;
-      stroke(ctx, col, joint, e, arm + d);
-      stroke(ctx, col, e, w, forearm + d);
-      disk(ctx, col, ...joint, Math.ceil(arm / 2) + d / 2);
-      disk(ctx, col, ...e, Math.ceil(forearm / 2) + d / 2);
-      disk(ctx, col, ...w, 3 + d / 2);
-      if (tee)
-        stroke(ctx, border ? ink : accent, joint, [(joint[0] + e[0]) / 2, (35 + e[1]) / 2], arm + 1 + d);
+      const d = border ? 1 : 0;
+      segment(ctx, density, joint, e, arm, forearm, fabric, border);
+      segment(ctx, density, e, w, forearm, 4, fabric, border);
+      disk(ctx, border ? ink : tee ? accent : base, ...joint, Math.round(arm / 2) + d);
+      disk(ctx, border ? ink : longSleeve ? accent : base, ...e, Math.round(forearm / 2) + d);
+      if (tee && !longSleeve)
+        segment(
+          ctx,
+          density,
+          joint,
+          [(joint[0] + e[0]) / 2, (35 + e[1]) / 2],
+          arm + 1,
+          arm + 1,
+          sleeve,
+          border
+        );
+      disk(ctx, border ? ink : base, ...w, 3 + d);
     }
-    stroke(ctx, tee ? shine : light, [joint[0], 33], [(joint[0] + e[0]) / 2, (35 + e[1]) / 2 - 2], 2);
-    stroke(ctx, shade, e, [w[0], w[1] + 1], 2);
-    disk(ctx, a.wear.band === 1 ? accent : slate, e[0] * 0.27 + w[0] * 0.73, e[1] * 0.27 + w[1] * 0.73, 3);
+    p(tee ? shine : light, joint[0] - 2, 34, joint[0], 32, joint[0] + 2, 33, joint[0] + 1, 34);
+    wristwear(ctx, a.wear, e[0] * 0.27 + w[0] * 0.73, e[1] * 0.27 + w[1] * 0.73, side === 1, accent);
     disk(ctx, base, ...w, 3);
     r(light, w[0] - 1, w[1] - 2, 3, 1);
+    p(shade, w[0] - 3, w[1], w[0], w[1] + 2, w[0] + 3, w[1], w[0] + 2, w[1] + 3, w[0] - 2, w[1] + 3);
   }
-  // A common head anchor keeps the eyes, jaw and hairline registered on every pose.
-  ctx.translate(action === 'wave' ? 1 : 0, action === 'rest' ? 1 : 0);
-  const style = a.hairStyle % 6;
-  const long = f && [0, 1, 3, 5].includes(style);
-  const jaw = (f ? 5 : 6) + [0, 1, 2, 0][a.faceShape % 4];
-  const blush = ['#fc9979', '#ed9277', '#d47a5c', '#ae5643', '#9b4f43', '#834333', '#672f29', '#d57c6a'][
-    a.skinTone % 8
-  ];
-  const blink = action === 'sleep' || action === 'rest' || frame % 49 === 38;
-  const joy = cheer || action === 'smile';
-  const iris = ['#744333', '#30818a', '#4779ac', '#5e8241', '#ae6333', '#866aa7'][a.eyeColor % 6];
-  if (style === 4 || (style === 2 && f)) {
-    const swing = action === 'idle' ? 0 : Math.round(phase * 2);
-    if (style === 4) {
-      // A high tied tail with wind-swept tips.
-      p(
-        ink,
-        -5,
-        10,
-        -6,
-        5,
-        -11,
-        5,
-        -16,
-        9,
-        -18,
-        17,
-        -17 + swing,
-        23,
-        -21 + swing,
-        30,
-        -15 + swing,
-        28,
-        -13 + swing,
-        31,
-        -10,
-        23,
-        -12,
-        15
-      );
-      p(
-        locks,
-        -7,
-        9,
-        -10,
-        6,
-        -15,
-        10,
-        -17,
-        16,
-        -16 + swing,
-        24,
-        -19 + swing,
-        28,
-        -15 + swing,
-        26,
-        -14 + swing,
-        28,
-        -11,
-        23,
-        -13,
-        15
-      );
-      p(tuft, -7, 7, -12, 8, -16, 14, -15, 20, -13, 14);
-      r(glint, -15, 12, 2, 2);
-      r(tuft, -16 + swing, 22, 2, 4);
-      r(accent, -10, 7, 3, 3);
-    } else {
-      p(ink, -7, 10, -7, 6, -4, 3, 4, 3, 7, 5, 7, 10);
-      r(locks, -6, 6, 12, 5);
-      r(tuft, -4, 4, 8, 3);
-      r(glint, -3, 4, 3);
-      r(accent, -6, 8, 12, 2);
-    }
-  }
-  sides((right) => {
-    if (long) {
-      const end = style === 3 ? 25 : style === 0 ? 34 : 28;
-      p(ink, 3, 10, 10, 12, 12, 20, 14, end - 1, 10, end - 2, 9, end, 5, 23);
-      p(locks, 6, 12, 10, 15, 11, 20, 12, end - 3, 8, end - 5);
-      r(tuft, 10, 17, 1, end - 20);
-    }
-    p(ink, 0, 8, 8, 10, 10, 14, 10, 18, 11, 18, 11, 22, 9, 22, jaw, 26, 3, 28, 0, 28);
-    p(shade, 0, 9, 7, 10, 9, 15, 9, 19, 10, 19, 10, 21, 8, 21, jaw - 1, 25, 3, 27, 0, 27);
-    p(base, 0, 11, 7, 11, 8, 16, 8, 21, jaw - 1, 24, 3, 26, 0, 26);
-    r(light, 1, 15, 2, 1);
-    if (!blink && !joy) {
-      const brow = a.eyeShape === 1 ? 1 : 0;
-      r(locks, 2, 15 + brow, 4);
-      r(locks, 5, 15, 2);
-      r(ink, 2, 17, 5);
-      r(cream, 2, 18, 5, f ? 4 : 3);
-      r(ink, 3, 18, 3, f ? 4 : 3);
-      r(iris, 4, f ? 21 : 20, 2);
-      r('#ffffff', 3, 18);
-      if (f) {
-        r(ink, 6, 16, 2);
-        r(ink, 7, 17);
-        r(blush, 6, 22, 2);
-      } else {
-        r(ink, 2, 16, 2);
-        r(ink, 6, 18);
-      }
-    } else {
-      r(locks, 3, 16, 4);
-      r(ink, 2, joy ? 18 : 20, 5);
-      r(ink, 2, 19);
-      r(ink, 6, 19);
-      r(blush, 5, 21, 2);
-    }
-    if (a.mark === 2) {
-      r(dark, 5, 22);
-      r(dark, 7, 21);
-    }
-    if (a.facialHair) {
-      p(locks, 8, 21, jaw, 26, 3, 28, 0, 28, 0, 26, 4, 25);
-      if (a.facialHair > 1) r(locks, 0, 23, 4);
-    }
-    if (right && a.wear.band === 2) {
-      r('#ffe899', 9, 21, 2, 2);
-      r(cream, 10, 21);
-    }
-  });
-  r(shade, 0, 21, 1, 2);
-  r(dark, -2, 24, 4);
-  r(dark, 2, 23);
-  if (joy) {
-    r(ink, -3, 23, 6, 3);
-    r(cream, -2, 23, 4);
-    r(blush, -1, 25, 3);
-  }
-  if (f && style === 1) {
-    for (let i = 0; i < 5; i++) {
-      const x = 9 + (i % 2),
-        y = 22 + i * 3;
-      r(ink, x - 2, y, 6, 5);
-      r(tuft, x - 1, y + 1, 4, 3);
-      r(glint, x, y + 1, 2);
-    }
-    r(accent, 8, 36, 5, 2);
-  }
-  if (!f && style === 3) {
-    p(ink, -10, 19, -11, 12, -8, 8, 7, 8, 11, 11, 10, 19, 8, 18, 7, 13, -7, 13, -8, 19);
-    r(locks, -9, 11, 18, 2);
-    r(tuft, -7, 9, 14, 2);
-    r(glint, -6, 9, 4);
-  } else {
-    const y = f && style === 2 ? 8 : 6;
-    p(
-      ink,
-      -10,
-      19,
-      -12,
-      13,
-      -10,
-      9,
-      -6,
-      y,
-      3,
-      y - 1,
-      8,
-      y + 1,
-      11,
-      11,
-      10,
-      19,
-      8,
-      18,
-      6,
-      13,
-      2,
-      14,
-      3,
-      12,
-      -4,
-      15,
-      -3,
-      13,
-      -7,
-      16,
-      -8,
-      20
-    );
-    p(
-      locks,
-      -10,
-      17,
-      -11,
-      13,
-      -9,
-      10,
-      -6,
-      y + 1,
-      3,
-      y,
-      7,
-      y + 2,
-      10,
-      11,
-      9,
-      17,
-      6,
-      12,
-      2,
-      13,
-      3,
-      10,
-      -4,
-      14,
-      -3,
-      12,
-      -8,
-      15
-    );
-    p(tuft, -10, 13, -7, 9, -3, y + 1, 4, y + 1, 0, 10, -5, 12, -3, 10);
-    p(tuft, 4, y + 1, 8, 10, 9, 14, 5, 11);
-    r(glint, -7, 10, 3);
-    r(glint, -4, 9, 2);
-    r(glint, 7, 10);
-    if (!f && style === 1) {
-      p(ink, -10, 11, -12, 7, -7, 8, -8, 4, -2, 6, 2, 4, 5, 6, 10, 5, 9, 9, 12, 10, 10, 13, 6, 9, -3, 9);
-      p(locks, -9, 10, -10, 8, -6, 9, -6, 6, -2, 7, 2, 5, 5, 8, 9, 6, 8, 10);
-      r(tuft, 0, 7, 3);
-      r(glint, -4, 8, 2);
-    }
-    if (!f && style === 2) {
-      for (const x of [-9, -5, -1, 3, 7]) {
-        r(ink, x, 5 + ((x + 9) % 3), 4, 5);
-        r(tuft, x, 6 + ((x + 9) % 3), 3, 2);
-      }
-    }
-    if (style === 5) {
-      r(ink, -10, 11, 20, 4);
-      r(accent, -10, 12, 20, 2);
-      r(shine, 3, 12, 5);
-    }
-  }
-  if (style !== 3 && style !== 5) {
-    p(tuft, -8, 14, -3, 9, 3, 8, -2, 12, -1, 11, -6, 16);
-    p(locks, -7, 15, -3, 12, -6, 17);
-    r(glint, -5, 11, 2);
-    r(glint, 2, 8, 2);
-    p(ink, 5, 11, 9, 12, 9, 19, 7, 15);
-  }
-  if (rear) {
-    p(ink, -10, 12, 10, 12, 10, 22, 6, 27, -6, 27, -10, 22);
-    p(locks, -9, 12, 9, 12, 9, 21, 4, 26, -5, 25, -9, 22);
-    for (const x of [-7, -3, 1, 5]) p(tuft, x, 12, x + 3, 12, x + 1, 20, x - 1, 17);
-    if (long || style === 4) {
-      p(ink, -4, 14, 4, 14, 8, 27, 6, 38, 1, 43, -4, 37, -6, 29);
-      p(locks, -3, 15, 3, 15, 7, 27, 5, 38, 1, 41, -4, 30);
-      p(tuft, 0, 17, 4, 23, 4, 33, 1, 26);
-      r(accent, -4, 16, 9, 2);
-    }
-  } else if (!joy && !blink) {
-    sides(() => {
-      p(locks, 1, 17, 6, 15, 8, 16, 3, 17);
-      r(ink, 3, 17, 4);
-      // A single catchlight leaves the pupil readable on small displays.
-      r(cream, 2, 18, 5, 3);
-      r(ink, 3, 18, 3, f ? 4 : 3);
-      r(iris, 4, f ? 21 : 20, 2);
-      r('#ffffff', 3, 18);
-      if (f) r(blush, 6, 22, 2);
-
-      r(shade, 7, 22, 2);
-    });
-    r(light, -1, 21, 2);
-    r(shade, -1, 26, 3);
-  }
-  if (density > 1) {
-    // Half-cell locks, edge lighting and a distinct iris layer on dense surfaces.
-    if (style !== 3) {
-      p(tuft, -8, 12, -5, 8, 0, 7, -4, 8.5);
-      p(glint, -7, 11, -5, 8.5, -3, 8, -5, 9.5);
-      p(tuft, 1, 9, 3, 7.5, 7, 9.5, 8, 12, 5, 9.5);
-      p(glint, 2, 8.5, 3, 8, 5, 9.5);
-    }
-    if (!rear) {
-      sides((right) => {
-        if (!joy && !blink) {
-          p(ink, 1.5, 17.5, 5.5, 16.5, 7.5, 16.5, 6.5, 18, 2, 18.5);
-          r(cream, 2, 18, 4.5, 2.5);
-          r(ink, 3, 17.5, 3, f ? 4 : 3.5);
-          r(iris, 3.5, 19.5, 2, 1.5);
-          r(ink, 4, 18, 1, 2);
-          r('#fffdf2', 3, 18, 1, 1);
-          r(shine, 5, 20, 0.5, 0.5);
-          p(locks, 1.5, f ? 15 : 16, 6, 14.5, 7.5, 15, 3, 16);
-          if (f) r(blush, 5.5, 22, 2, 0.5);
-        }
-        if (right) r(light, 7.5, 20, 0.5, 2);
-      });
-      if (!joy && !a.facialHair) {
-        r(shade, -0.5, 21, 1, 1.5);
-        r(light, -1, 21, 1, 0.5);
-        r(dark, -1.5, 24, 3, 0.5);
-        r(dark, 1.5, 23.5, 1, 0.5);
-      }
-    }
-  }
+  head();
   pose.prop?.(ctx);
   ctx.restore();
 }

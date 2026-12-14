@@ -140,3 +140,11 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 - Copy Text previously left both dumbbell presses unmatched and displayed
   every movement picker. Resolve the equipment-specific names separately
   from barbell records and expand only unrecognised lifts by default.
+
+- A full-width outfit title intercepted taps on the comparison switch during
+  testing. Stack the switch below Rear and exercise both states at 360 × 560.
+  Offset the Home hoop when the fir is equipped to keep its star clear of
+  the net. Basketball still uses its original court coordinates.
+- Selected pet items originally included a decorative tick in their accessible
+  name. Keep the label stable and expose selection via aria-pressed so the
+  same button can be used to remove an item.

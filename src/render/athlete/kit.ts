@@ -189,6 +189,10 @@ export function footwear(g: Brush, w: TrainingWear, x: number, y: number, kx: nu
     r(trim, x - 3, y + 4, 11);
     r(trim, x - 3, y - 1, 2, 4);
     r(w.trainers === 'midnight' ? ice : trim, x + 4, y + 2, 3, 2);
+    if(w.trainers==='noel'||w.trainers==='solstice'||w.trainers==='lagoon'){
+      r(w.trainers==='noel'?'#10514a':w.trainers==='lagoon'?'#1c50b5':'#972f42',x-3,y+2,6,2);
+      for(let i=0;i<3;i++)r(white,x-2+i*2,y+2-i,1,2);
+    }
     if (w.trainers === 'sakura') {
       r('#e77da7', x - 1, y, 3, 2);
       r('#bb497e', x + 2, y + 2, 2, 2);

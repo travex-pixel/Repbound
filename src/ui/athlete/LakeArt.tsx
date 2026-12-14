@@ -1,3 +1,4 @@
+import type { PetLook } from '../../core/types';
 import { edition } from '../../render/athlete/seasons';
 // Original 18px designs, shared by the shelf, invitation and the little trail companion.
 // Each palette runs from deep shadow through body, highlight and blush.
@@ -195,14 +196,140 @@ const art = sprites.map(([ramp, bitmap]) => {
     });
   return { paths, colours };
 });
-export function LakeArt({ id, coat }: { id: number; coat?: number }) {
+// Pixel anchors follow each friend's ears and chin rather than the bounding box.
+const crowns = [3, 0, 2, 2, 2, 2, 1],
+  collars = [13, 10, 12, 11, 12, 10, 12];
+const accessories = {
+  bow: [
+    10,
+    -5,
+    `
+.###...###
+#whh###hhw#
+#hhrhwhrrh#
+#rrrhrhrrr#
+.##r###r##
+..#h#.#h#
+.#rr#.#rr#
+..##...##
+`,
+  ],
+  sun: [
+    0,
+    -5,
+    `
+......#######
+.....#wwyyyyo#
+....#yyyyyyyyo#
+....#ttttttttd#
+..##dddddddddd###
+.#wwwwyyyyyyyyyyo#
+..##ooooooooyyy##
+....###########
+`,
+  ],
+  santa: [
+    2,
+    -7,
+    `
+......#######
+.....#hrrrrrr##
+....#hrrrrrbrhr#
+...#hrrrrrrb#rr#
+..#hrrrrrrrrb##w#
+..#rrrrrrrrrb#www#
+.#############www#
+#wwwwwwwwwwwwa###
+#waaaaaaaaaaaa#
+.#############
+`,
+  ],
+  lei: [
+    2,
+    -2,
+    `
+..#w#.....#w#
+.#wyw#####wyw#
+..#w#h#w#h#w#
+...#hywywyh#
+....#h#w#h#
+.....##w##
+`,
+  ],
+  scarf: [
+    3,
+    -1,
+    `
+..########
+.#rrwrrwrr#
+.#rrwrrwrr##
+..#bbabbabb#
+...#######rh#
+.........#ww#
+.........#rr#
+.........#aa#
+`,
+  ],
+  tie: [
+    4,
+    -1,
+    `
+.###...###
+#tlt###tlt#
+#tdtwytddt#
+#ddtoyotdd#
+.###...###
+`,
+  ],
+} as const;
+function PetPiece({ item, y }: { item: NonNullable<PetLook[keyof PetLook]>; y: number }) {
+  const [x, top, bitmap] = accessories[item];
+  const palette: Record<string, string> = {
+    '#': '#271634',
+    w: '#fffadf',
+    a: '#bad9ea',
+    h: '#ff8793',
+    r: '#ed304f',
+    b: '#a41b44',
+    y: '#ffcc4d',
+    o: '#cb7535',
+    t: '#29cab8',
+    l: '#8effdf',
+    d: '#126275',
+  };
+  const paths: Record<string, string> = {};
+  bitmap
+    .trim()
+    .split('\n')
+    .forEach((row, i) => {
+      for (const run of row.matchAll(/([^.])\1*/g)) {
+        const n = run[0].length;
+        paths[run[1]] = (paths[run[1]] ?? '') + 'M' + run.index + ' ' + i + 'h' + n + 'v1h-' + n + 'z';
+      }
+    });
+  return (
+    <g transform={'translate(' + x + ' ' + (y + top) + ')'}>
+      {Object.entries(paths).map(([k, d]) => (
+        <path key={k} fill={palette[k]} d={d} />
+      ))}
+    </g>
+  );
+}
+export function LakeArt({ id, coat, look }: { id: number; coat?: number; look?: PetLook }) {
   const { paths, colours } = art[id];
   const t = coat && edition(coat);
   const palette = t ? [...colours.slice(0, 4), t.shadow, t.main, t.light, t.trim] : colours;
   return (
-    <svg aria-hidden="true" className="lake-art" viewBox="0 0 19 18" shapeRendering="crispEdges">
+    <svg
+      aria-hidden="true"
+      className="lake-art"
+      viewBox={look?.head ? '0 -7 20 26' : look?.neck ? '0 0 19 20' : '0 0 19 18'}
+      shapeRendering="crispEdges"
+    >
       {paths.map((d, i) => d && <path key={i} fill={palette[i]} d={d} />)}
       {t && <path fill={t.trim} d="M16 0h1v4h-1zM15 1h3v2h-3zM1 12h1v3H1zM0 13h3v1H0z" />}
+      {look?.head && <PetPiece item={look.head} y={crowns[id]} />}
+      {look?.neck && <PetPiece item={look.neck} y={collars[id]} />}
     </svg>
   );
 }

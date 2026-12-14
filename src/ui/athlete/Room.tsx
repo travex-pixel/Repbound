@@ -98,6 +98,9 @@ const labels = {
   canvas: 'Take a nap under canvas',
   cedar: 'Warm up in a timber lodge',
   maple: 'Unwind beneath tiled eaves',
+  villa:'Rest beneath the bougainvillea',
+  fir:'Wave to light up the star',
+  chaise:'Curl up with a book by lamplight',
   berry: 'Sip a brew with Mochi',
   reef: 'Wave to the koi',
   book: 'Settle in and turn a page',
@@ -176,7 +179,7 @@ export function Decorate({
           : zone === 'Deck'
             ? 'tree'
             : zone === 'Display'
-              ? room.Display === 'reef'
+              ? room.Display === 'reef'||room.Display==='fir'
                 ? 'wave'
                 : room.Display === 'bonsai'
                   ? 'tend'

@@ -14,7 +14,63 @@ export function shelter(g: Brush, home: Retreat['Stay'], tick: number, open = fa
   const cedar = home === 'cedar';
   r(ink, 14, 133, 79, 5);
   r(oak, 17, 133, 72, 2);
-  if (cedar) {
+  if (home === 'villa') {
+    // Whitewashed portico with arched windows and trailing bougainvillea.
+    r(ink, 10, 95, 81, 39);
+    r('#d89e87', 12, 97, 77, 35);
+    r('#ffeed1', 12, 96, 67, 35);
+    r('#ffcb91', 12, 127, 67, 4);
+    for (const x of [25, 47, 68]) {
+      disk(g, '#cf806d', x, 111, 9);
+      r('#cf806d', x - 9, 111, 18, 20);
+      disk(g, ink, x, 112, 8);
+      r(ink, x - 8, 112, 16, 19);
+      disk(g, honey, x, 112, 6);
+      r(honey, x - 6, 112, 12, 18);
+      r(cream, x - 5, 109, 9, 14);
+      r('#875559', x - 1, 106, 2, 25);
+      r('#875559', x - 6, 114, 12, 2);
+      r('#295574', x - 9, 128, 18, 3);
+    }
+    for (const [x, y, w] of [
+      [9, 92, 83],
+      [30, 83, 35],
+    ]) {
+      r(ink, x, y, w, 7);
+      r('#dc7657', x + 1, y + 2, w - 2, 4);
+      r('#fff3d5', x + 2, y + 1, w - 4, 3);
+      r('#c55548', x + 4, y - 2, w - 8, 3);
+      for (let i = 4; i < w - 5; i += 4) r('#ffb486', x + i, y - 2, 2, 2);
+    }
+    r('#fff3d5', 33, 89, 28, 6);
+    for (let x = 36; x < 60; x += 5) r('#975654', x, 90, 3, 3);
+    for (const [x, y] of [
+      [14, 91],
+      [22, 88],
+      [29, 94],
+      [20, 96],
+      [13, 101],
+      [15, 108],
+      [80, 94],
+      [85, 100],
+      [82, 106],
+      [87, 114],
+    ]) {
+      disk(g, '#153a4a', x, y, 6);
+      disk(g, '#218264', x - 1, y - 2, 4);
+      for (let i = 0; i < 4; i++) {
+        const u = x + Math.round(Math.sin(5 * i + y) * 4),
+          v = y + i * 2 - 4;
+        r('#ad3562', u, v, 4, 4);
+        r('#ff6693', u, v, 3, 3);
+        r('#ffd1b2', u, v, 1, 1);
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const t = (tick / 2 + 7 * i) % 26;
+      r('#ff8d9c', 19 + Math.sin(t * 0.32 + i) * 5, 105 + t, 2, 1);
+    }
+  } else if (cedar) {
     r(ink, 67, 81, 9, 32);
     r('#a75946', 69, 83, 5, 23);
     r('#383045', 65, 81, 12, 4);
@@ -104,6 +160,57 @@ export function showcase(
 ) {
   if (wall === 'pennant') return;
   const { rect: r, poly: p } = paintTools(g);
+  if (wall === 'fir') {
+    // Gold-tipped cedar, ceramic plinth, wrapped parcels and reactive fairy lights.
+    r(ink, 181, 111, 54, 5);
+    r('#e6aa6c', 182, 111, 52, 2);
+    r('#833d3b', 204, 97, 9, 14);
+    for (let i = 0; i < 3; i++) {
+      const y = 107 - i * 8,
+        w = 23 - i * 5;
+      for (const [colour, top, lip] of [
+        [ink, 0, 2],
+        ['#0c4946', 1, 0],
+        ['#188568', 2, -4],
+        ['#60bf7e', 3, -8],
+      ] as const)
+        p(colour, 208, y - 17 + top, 208 + w - top, y + lip, 208, y + lip - 2, 208 - w + top, y + lip);
+      for (let j = 0; j < 7; j++) {
+        const x = 208 + ((j - 3) * (w - 6)) / 3,
+          v = y - 6 + 2 * Math.sin(j / 2);
+        if (j < 6) stroke(g, honey, [x, v], [x + (w - 6) / 3, y - 6 + 2 * Math.sin((j + 1) / 2)], 1);
+        const lit = active || Math.floor(tick / 4 + i + j) % 4 === 0;
+        if (lit) disk(g, '#ffdb6a59', x, v, 4);
+        r(lit ? '#fffada' : (i + j) % 2 ? '#fd5b59' : '#ffc758', x - 1, v - 1, 2, 3);
+      }
+    }
+    for (const [x, y, c] of [
+      [186, 102, '#ce3547'],
+      [196, 105, '#298490'],
+      [219, 100, '#ba2044'],
+    ] as const) {
+      r(ink, x, y, 12, 11);
+      r(c, x + 1, y + 1, 10, 110 - y);
+      r(honey, x, y + 1, 12, 2);
+      r(cream, x + 5, y, 2, 111 - y);
+      r(cream, x + 3, y - 2, 2, 2);
+      r(cream, x + 7, y - 2, 2, 2);
+    }
+    disk(g, active ? '#ffb335aa' : '#ffd77155', 208, 77, active ? 12 : 7);
+    p('#ffc446', 208, 69, 210, 75, 216, 75, 211, 79, 213, 85, 208, 82, 203, 85, 205, 79, 200, 75, 206, 75);
+    r(cream, 207, 73, 2, 8);
+    r(cream, 204, 76, 8, 2);
+    if (active)
+      for (let i = 0; i < 9; i++) {
+        const a = i * 2.4 + tick * 0.025,
+          d = 10 + ((tick + i * 4) % 16);
+        const x = 208 + Math.cos(a) * d,
+          y = 84 + Math.sin(a) * d;
+        r(cream, x - 2, y, 5);
+        r(cream, x, y - 2, 1, 5);
+      }
+    return;
+  }
   if (wall === 'reef') {
     r(ink, 181, 79, 54, 36);
     r('#284364', 183, 81, 50, 31);
@@ -220,6 +327,45 @@ export function corner(g: Brush, item: Retreat['Lounge'], tick: number, active =
   for (const x of [172, 212]) {
     r(ink, x, 127, 5, 20);
     r(oak, x + 1, 132, 2, 14);
+  }
+  if (item === 'chaise') {
+    // Brass reading lamp, scalloped ivory upholstery and jade velvet cushions.
+    r(ink, 167, 104, 4, 37);
+    r('#df935d', 168, 104, 2, 37);
+    r(ink, 160, 141, 18, 4);
+    r(honey, 161, 141, 16, 2);
+    disk(g, active ? '#ffcd6a66' : '#ffca692a', 169, 113, active ? 19 : 11);
+    p(ink, 162, 100, 176, 100, 180, 114, 158, 114);
+    p('#ffc477', 163, 102, 175, 102, 178, 112, 160, 112);
+    p(cream, 166, 102, 172, 102, 174, 112, 164, 112);
+    r('#fff0b1', 160, 112, 18, 2);
+    if (active) p('#ffda7844', 161, 114, 177, 114, 200, 143, 150, 143);
+    for (const x of [185, 197, 209]) {
+      disk(g, ink, x, 124, 9);
+      r(ink, x - 9, 124, 18, 14);
+      disk(g, '#fff2cb', x, 124, 7);
+      r('#ecc8a4', x - 7, 124, 14, 10);
+      r('#ac7469', x, 125, 2, 2);
+      r('#fff6d6', x, 127, 2, 1);
+    }
+    r(ink, 169, 132, 57, 11);
+    r('#bc8270', 171, 133, 53, 7);
+    r('#ffe2c0', 175, 132, 43, 6);
+    r('#fff9dd', 176, 132, 42, 2);
+    r(honey, 170, 141, 54);
+    for (const x of [170, 216]) {
+      r(ink, x, 126, 10, 15);
+      r('#c78b70', x + 1, 128, 8, 12);
+      r('#fff2d8', x + 1, 127, 8, 6);
+      r('#edc59b', x + 2, 130, 6, 4);
+    }
+    for (const x of [180, 212]) {
+      p('#134051', x - 6, 124, x + 3, 122, x + 6, 131, x - 3, 133);
+      p('#1e887b', x - 5, 125, x + 2, 123, x + 4, 130, x - 3, 131);
+      r(cream, x - 2, 126, 4, 1);
+      r(honey, x, 125, 1, 4);
+    }
+    return;
   }
   if (item === 'berry') {
     // Mochi peeks over the counter and blinks. The cup leaves the tray during a sip.

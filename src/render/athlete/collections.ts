@@ -7,6 +7,9 @@ const gold = '#ffca55',
   paper = '#fff7d9',
   navy = '#161633';
 export const cloth = {
+  lagoon: ['#64ffef', '#23bbdf', '#1365ab', '#c6fffd', '#3ddccc'],
+  solstice: ['#fff9d9', '#ffd899', '#e89450', '#ff602f', '#fff0da'],
+  noel: ['#ff6d66', '#cf2745', '#781d3f', '#ffda80', '#b41f38'],
   sakura: ['#ffe3da', '#ec83a2', '#a44271', '#ffdad6', '#fff4e9'],
   varsity: ['#3dbc96', '#12635c', '#102d37', '#ffcc67', '#156264'],
   founders: ['#fff5bf', '#137578', '#0d3952', gold, '#1db6a6'],
@@ -24,7 +27,7 @@ export function tailored(w: TrainingWear): TrainingWear {
     ...(id
       ? {
           top:
-            id === 'sakura'
+            id === 'sakura' || id === 'lagoon'
               ? 'sports-top'
               : id === 'varsity' || id === 'founders' || id === 'midnight'
                 ? 'tee'
@@ -32,7 +35,12 @@ export function tailored(w: TrainingWear): TrainingWear {
           jacket: id === 'founders',
         }
       : {}),
-    ...(w.shorts ? { bottom: w.shorts === 'sakura' || w.shorts === 'midnight' ? 'leggings' : 'shorts' } : {}),
+    ...(w.shorts
+      ? {
+          bottom:
+            w.shorts === 'noel' || w.shorts === 'sakura' || w.shorts === 'midnight' ? 'leggings' : 'shorts',
+        }
+      : {}),
     ...(w.trainers
       ? {
           shoeStyle:
@@ -41,12 +49,89 @@ export function tailored(w: TrainingWear): TrainingWear {
       : {}),
   };
 }
-export function print(g: Brush, id: KitId, waist: number, shoulder: number, rear: boolean, density: number) {
+export function print(
+  g: Brush,
+  id: KitId,
+  waist: number,
+  shoulder: number,
+  rear: boolean,
+  density: number,
+  development = 0
+) {
   const { poly: p, rect: r } = paintTools(g, density);
   const [, body, shade, trim] = cloth[id],
     edge = Math.min(shoulder, 12);
   // Custom sewn yokes, racing sash, reflective piping and race markings.
-  if (id === 'sakura') {
+  // Contour piping widens with the fabric stretched across the chest or back.
+  const arc = Math.min(shoulder - 1, 9 + Math.sqrt(development) * 5);
+  if (id === 'lagoon') {
+    const surf = '#2356b6';
+    for (const d of [-1, 1]) {
+      p(surf, d * 5, 31, d * 7, 29, d * 9, 30, d * 7, 35);
+      p(trim, d * 5, 32, d * 6, 30, d * 7, 30, d * 6, 34);
+      p(shade, d * arc, 36, d * arc, 40, d * waist * 0.8, 44, d * 3, 43);
+    }
+    p(surf, -arc, 41, -5, 40, 3, 38, arc, 32, arc, 36, 6, 41, 1, 43, -waist, 44);
+    p(trim, -arc, 40, -4, 39, 3, 37, arc, 32, arc, 33, 4, 38, -4, 40, -arc, 41);
+    p(ice, -4, 43, 5, 40, arc, 36, arc, 38, 5, 42, 0, 44);
+    r('#142e73', -waist, 43, waist * 2, 2);
+    r(trim, -waist, 43, waist * 2, 0.65);
+    r(paper, -6, 36, 3, 1);
+    r(paper, -5, 35, 1, 3);
+    if (rear) for (const d of [-1, 1]) p(ice, d * 6, 31, d * 8, 31, -d * 4, 42, -d * 6, 42);
+  } else if (id === 'solstice') {
+    // Sunset reflected on the water, with a side-bound racer cut.
+    for (const d of [-1, 1]) {
+      p(trim, d * 5, 32, d * 6, 29, d * 8, 30, d * 6, 33, 0, 37, 0, 36);
+      p('#b8384c', d * arc, 36, d * arc, 40, d * waist, 52, d * (waist - 4), 52);
+      p(trim, d * arc, 37, d * (waist - 1), 48, d * (waist - 3), 48);
+    }
+    for (let i = 0; i <= 5; i++) {
+      const w = Math.round(Math.sqrt(36 - (5 - i) ** 2));
+      r(i < 2 ? '#ff9b31' : trim, -w, 37 + i, w * 2);
+    }
+    for (let y = 0; y < 4; y++) {
+      const w = 7 - y;
+      r(y < 2 ? '#c63749' : '#822240', -w, 43 + y * 2, 2 * w, 1);
+      r(paper, -2 + (y % 2), 43 + y * 2, 3 - y * 0.5, 1);
+    }
+    for (const [x, y] of [
+      [-5, 37],
+      [1, 39],
+      [4, 36],
+    ]) {
+      r(navy, x - 1, y, 1);
+      r(navy, x, y + 1, 1);
+      r(navy, x + 1, y, 1);
+    }
+    if (rear) {
+      r(navy, -waist + 1, 51, waist * 2 - 2);
+      r(trim, -waist + 1, 52, waist * 2 - 2);
+    }
+  } else if (id === 'noel') {
+    for (const d of [-1, 1]) {
+      p(paper, 0, 33, 6 * d, 29, 8 * d, 30, 0, 36);
+      p(shade, d * arc, 38, d * waist, 42, d * waist, 52, d * (waist - 3), 50);
+      for (let j = 0; j < 2; j++) {
+        const x = d * (5 + j * 3);
+        r(trim, x, 37 + j, 1, 1);
+        r(paper, x, 45 - j, 1, 1);
+      }
+      for (let i = 0; i < 4; i++) {
+        r(paper, d * i, 41 + i, 1, 1);
+        r(paper, d * i, 41 - i, 1, 1);
+      }
+    }
+    r(paper, -4, 41, 9);
+    r(paper, 0, 37, 1, 9);
+    r(trim, -1, 40, 3, 3);
+    r('#08514b', -waist, 47, 2 * waist, 5);
+    for (let x = -waist + 1; x < waist - 1; x += 4) {
+      r(paper, x, 49, 3);
+      r(paper, x + 1, 48, 1, 3);
+    }
+    r(trim, -waist, 52, 2 * waist);
+  } else if (id === 'sakura') {
     // Ballet crossover with embroidered five-petal blossom.
     for (const d of [-1, 1]) {
       p(shade, d * edge, 38, d * edge, 41, d * 6, 44, 0, 44);
@@ -155,9 +240,41 @@ export function print(g: Brush, id: KitId, waist: number, shoulder: number, rear
     r(c, 1, y + 3, 1, 2);
   }
 }
-export function trimLeg(g: Brush, id: KitId, outer: number, hip: number, knee: number, density: number) {
+export function trimLeg(
+  g: Brush,
+  id: KitId,
+  outer: number,
+  hip: number,
+  knee: number,
+  density: number,
+  development = 0
+) {
   const { poly: p, rect: r } = paintTools(g, density);
   const [light, body, shade, trim] = cloth[id];
+  const side = outer - 2 - 3 * Math.sqrt(development);
+  if (id === 'lagoon' || id === 'solstice') {
+    const cool = id === 'lagoon';
+    const binding = cool ? ice : paper;
+    p(cool ? '#2356b6' : '#8a2646', 0, 55, hip - 1, 55, outer, 66, 3, 69, 0, 65);
+    p(cool ? '#153678' : '#551c3d', 0, 57, hip - 5, 61, side, 66, 3, 68, 0, 65);
+    p(cool ? body : trim, hip - 3, 56, hip - 1, 55, outer, 66, side, 67);
+    p(binding, 3, 67, side, 65, outer, 61, outer, 64, side, 66, 3, 68);
+    p(binding, 0, 56, hip - 1, 53, hip - 1, 55, 0, 58);
+    if (!cool) {
+      r(trim, 1, 56, 1, 4);
+      r(paper, 1, 60, 1);
+    }
+    return;
+  }
+  if (id === 'noel') {
+    p('#112c36', 0, 54, hip - 1, 54, hip - 1, 59, 0, 58);
+    r(trim, 0, 55, hip - 1);
+    r(paper, 0, 55, 2, 3);
+    p('#c62742', hip - 3, 58, hip - 1, 58, outer, 68, side, 70);
+    p(paper, side, 68, outer, 66, outer, 68, side, 70);
+    p(trim, knee - 3, 75, knee + 2, 73, knee + 2, 74, knee - 3, 76);
+    return;
+  }
   if (id === 'sakura') {
     p('#713b64', 0, 53, hip - 1, 53, hip, 59, 0, 57);
     p('#f49cb5', 0, 56, hip - 1, 53, hip - 1, 54, 0, 57);

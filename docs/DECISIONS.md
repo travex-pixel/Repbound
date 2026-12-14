@@ -289,3 +289,14 @@ training credit or records.
 - A text share can omit duration. Leave it blank and ask for a preset or
   custom minutes. Never estimate training credit from the set count.
   A new unchecked Gym draft does not require a previous duration.
+
+### Summer and festive styling
+
+- Lagoon, Solstice and Noël use the Season Zero locker. The fitting room compares
+  the same clothes on the starting and current game builds when visual growth
+  is enabled and a workout exists. It does not estimate changes in body fat.
+- Lake friends each keep a head and neck accessory independently. Preview is
+  local to the dialog. Save outfit updates the chosen friend's appearance only.
+  Existing visits, monthly stamps, coats and training credit are unchanged.
+- The villa, reading sofa and fir reuse the Stay, Lounge and Display anchors.
+  They inherit existing rest, read and wave actions.

@@ -314,3 +314,94 @@
 .rb .hv-lift summary small {
   color: #a4cfe1;
 }
+
+.rb .kit-stage button.fit-check {
+  top: 56px;
+  right: 6px;
+  left: auto;
+  bottom: auto;
+}
+.rb .kit-stage button.fit-check[aria-pressed='true'] {
+  color: var(--thread);
+  box-shadow: inset 0 0 0 1px;
+}
+.rb .pet-actions {
+  display: flex;
+  gap: 6px;
+}
+.rb .lake-album .pet-actions button {
+  flex: 1;
+  padding: 4px;
+  margin: 0;
+  min-height: 48px;
+}
+.rb .pet-styles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.rb .pet-styles button {
+  display: grid;
+  justify-items: center;
+  padding: 4px 0 6px;
+  gap: 2px;
+  position: relative;
+  font-size: 15px;
+  background: #192f48;
+}
+.rb .pet-styles button[aria-pressed='true'] {
+  background: #103f43;
+  box-shadow: inset 0 0 0 2px #67eed0;
+  color: #95ffe5;
+}
+.rb .pet-styles button[aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  right: 5px;
+  top: 4px;
+}
+.rb .pet-styles svg {
+  height: clamp(40px, 8dvh, 64px);
+  width: 74%;
+}
+.rb .lake-album .lake-scene {
+  grid-template-rows: 28px minmax(0, 1fr);
+}
+.rb .lake-album .lake-scene .lake-art {
+  height: 94%;
+  width: auto;
+  max-width: 60%;
+}
+.rb .den-items:has(button:nth-child(6)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: row;
+}
+.rb .den-items:has(button:nth-child(6)) button {
+  padding: 4px;
+  gap: 0;
+  font-size: 15px;
+}
+.rb .den-items:has(button:nth-child(6)) button canvas {
+  height: clamp(25px, 5dvh, 48px);
+}
+.rb .lake-album:has(.pet-styles) .rb-main {
+  margin: 0;
+  min-height: 46px;
+  padding: 6px;
+}
+.rb .lake-album:has(.pet-styles) .lake-scene {
+  height: 0;
+  min-height: 112px;
+  flex-basis: 112px;
+}
+
+/* Keep long histories on one line beside the sport icon. */
+.rb .rb-scoreline b.score-wide,
+.rb .rb-scoreline b.score-long {
+  font: 750 clamp(17px, 5vw, 22px) / 1.4 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  gap: 3px;
+}
+.rb .rb-scoreline b.score-long .sig-mark {
+  display: none;
+}

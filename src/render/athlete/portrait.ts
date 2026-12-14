@@ -132,7 +132,11 @@ export function portrait(
   const bob = Math.max(-1, dip + Math.round((0.5 - a.height) * 2));
   const longSleeve = ['zip', 'compression', 'hood', 'shrug', 'surf'].includes(a.wear.cut ?? '');
   const baggy = a.wear.cut === 'drop' || a.wear.cut === 'loose' || a.wear.cut === 'hood';
-  const [panel, pantsBase, fold] = a.wear.shorts==='sakura'? ['#955680','#603959','#39223f']:a.wear.shorts==='varsity'?['#ffffff','#fff4df','#beab97']:bottoms[a.wear.trouserColor ?? 0] ?? bottoms[0];
+  const [panel, pantsBase, fold] =
+    a.wear.shorts==='lagoon' ? ['#317bda','#173f99','#151e50'] :
+    a.wear.shorts==='solstice' ? ['#cf5347','#772445','#3d193d'] :
+    a.wear.shorts==='noel' ? ['#259074','#09504d','#102836'] :
+    a.wear.shorts==='sakura'? ['#955680','#603959','#39223f']:a.wear.shorts==='varsity'?['#ffffff','#fff4df','#beab97']:bottoms[a.wear.trouserColor ?? 0] ?? bottoms[0];
   const joggers = a.wear.bottom === 'trousers';
   const shortHem = f && !a.wear.shorts && !a.wear.lakeKit ? 66 : 69;
   const sides = (draw: (right: boolean) => void) => {
@@ -469,7 +473,7 @@ export function portrait(
         p(panel, hip - 3, 58, 5, 62, hip - 3, 60);
         p(fold, hip - 1, 59, hip - 4, 62, hip - 1, 60);
       }
-      if (a.wear.shorts) trimLeg(ctx, a.wear.shorts, outer, hip, knee, density);
+      if (a.wear.shorts) trimLeg(ctx, a.wear.shorts, outer, hip, knee, density, size.thighs);
     });
   ctx.translate(0, bob - 2);
   // Neck and shoulder girdle
@@ -1093,7 +1097,7 @@ export function portrait(
     phase,
     spread
   );
-  if (a.wear.jersey) print(ctx, a.wear.jersey, waist, shoulder, rear, density);
+  if (a.wear.jersey) print(ctx, a.wear.jersey, waist, shoulder, rear, density, rear ? size.back : size.chest);
   if (a.wear.cut || a.wear.chain || a.wear.bag || a.wear.towel)
     tailoring(
       ctx,

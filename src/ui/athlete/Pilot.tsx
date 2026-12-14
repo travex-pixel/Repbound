@@ -557,6 +557,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       )}
       {fitting && current && !readOnly && !failed && !error && (
         <Shop
+          baseline={!fixedBuild && rows.length ? startingBuild : undefined}
           fitting={fitting}
           furnish={fitting.draft?undefined:()=>{openShop(undefined);showPanel('home')}}
           hero={current}
@@ -827,6 +828,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                       },
                     }}
                     friend={current.lake?.active}
+                    petLook={current.lake?.styles?.[current.lake?.active??0]}
                     coat={current.lake?.coat}
                     lights={current.lake?.lights}
                     {...hoops}
@@ -861,7 +863,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   {scores.map(({ name, score }) => (
                     <span key={name}>
                       {name}
-                      <b>
+                      <b className={score >= 10000 ? 'score-long' : score >= 1000 ? 'score-wide' : undefined}>
                         <Insignia name={name} />
                         {score}
                       </b>

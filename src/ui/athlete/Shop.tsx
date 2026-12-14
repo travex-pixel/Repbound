@@ -31,6 +31,9 @@ export function ShopButton({ open }: { open: () => void }) {
 
 export type Fitting = { draft?: FullAppearance; apply?: (w: TrainingWear) => void };
 const reactions = {
+  lagoon: 'wave',
+  solstice: 'proud',
+  noel: 'smile',
   sakura: 'wave',
   varsity: 'proud',
   founders: 'wave',
@@ -39,6 +42,9 @@ const reactions = {
   court: 'proud',
 } as const;
 const scene = {
+  lagoon: ['#0c3762', '#28d6d8', '#115376'],
+  solstice: ['#972965', '#ff9941', '#772c43'],
+  noel: ['#13153b', '#558da3', '#163643'],
   sakura: ['#352352', '#fe96a3', '#663d68'],
   varsity: ['#113252', '#3fbca8', '#164c49'],
   founders: ['#274565', '#da7652', '#412e42'],
@@ -50,6 +56,7 @@ const scene = {
 export function Shop({
   hero,
   morph,
+  baseline,
   motion,
   fitting,
   furnish,
@@ -62,6 +69,7 @@ export function Shop({
 }: {
   hero: Hero;
   morph: Morphology;
+  baseline?: Morphology;
   motion: boolean;
   fitting: Fitting;
   furnish?: () => void;
@@ -79,6 +87,7 @@ export function Shop({
   const [flash, say] = useState('');
   const [last, undo] = useState<TrainingWear>();
   const [draft, tryOn] = useState(fitting.draft);
+  const [compare, compareToStart] = useState(false);
   const [rear, turn] = useState(false);
   const [reaction, pose] = useState(0);
   const init = useRef(diary);
@@ -100,7 +109,12 @@ export function Shop({
   const worn = slots.every((s) => wearing(base, id, s));
   const preview = view === 'Kits' || (view === 'Pieces' && !owned) ? fullKit(base, id) : base;
   const c = catalogue[id];
-  const pieces = [c.top, id === 'midnight' || id === 'sakura' ? 'Tights' : 'Shorts', 'Shoes', c.accessory];
+  const pieces = [
+    c.top,
+    id === 'midnight' || id === 'sakura' || id === 'noel' ? 'Tights' : 'Shorts',
+    'Shoes',
+    c.accessory,
+  ];
   const [sky, sun, ground] = scene[id];
   function celebrate(text: string) {
     say(text);
@@ -109,6 +123,7 @@ export function Shop({
   }
   function put(w: TrainingWear, text: string, back = false) {
     const done = () => {
+      compareToStart(false);
       undo(back ? undefined : base);
       say(text);
       pose((n) => n + 1);
@@ -233,7 +248,7 @@ export function Shop({
                 studio
                 label={view === 'Kits' ? c.name + ' preview' : 'Current look'}
                 look={{ ...look, wear: preview }}
-                morph={morph}
+                morph={compare && baseline ? baseline : morph}
                 motion={motion}
                 rear={rear}
                 action={motion && reaction ? reactions[id] : 'idle'}
@@ -244,7 +259,15 @@ export function Shop({
                   Undo
                 </button>
               )}
-              <b>{view === 'Kits' ? c.name : 'Your outfit'}</b>
+              {baseline && (
+                <button className="fit-check" aria-pressed={compare} onClick={() => compareToStart(!compare)}>
+                  {compare ? 'View today' : 'View start'}
+                </button>
+              )}
+              <b>
+                {compare && baseline ? 'Start · ' : ''}
+                {view === 'Kits' ? c.name : 'Your outfit'}
+              </b>
             </div>
             <div className="kit-tabs">
               {(['Kits', 'Pieces', 'Looks'] as const).map((t) => (

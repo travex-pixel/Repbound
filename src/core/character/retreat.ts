@@ -1,8 +1,15 @@
 // Each piece has a fixed footprint. Layouts are visual preferences only.
 export const furniture = {
-  Stay: { canvas: 'Base camp', cedar: 'Cedar lodge', maple: 'Maple inn' },
-  Lounge: { berry: 'Paw café', embers: 'Firepit', book: 'Book club', tea: 'Tea bar', keys: 'Sunset keys' },
-  Display: { reef: 'Koi garden', pennant: 'Pennant', case: 'Trophy case', bonsai: 'Bonsai' },
+  Stay: { canvas: 'Base camp', cedar: 'Cedar lodge', maple: 'Maple inn', villa: 'Sun villa' },
+  Lounge: {
+    chaise: 'Ivory sofa',
+    berry: 'Paw café',
+    embers: 'Firepit',
+    book: 'Book club',
+    tea: 'Tea bar',
+    keys: 'Sunset keys',
+  },
+  Display: { fir: 'Star fir', reef: 'Koi garden', pennant: 'Pennant', case: 'Trophy case', bonsai: 'Bonsai' },
   Sky: { stars: 'Fireflies', bloom: 'Blossom', polar: 'Aurora' },
   Deck: { pier: 'Redwood', slate: 'Bluestone', tatami: 'Woven mat' },
 } as const;
@@ -23,6 +30,7 @@ export function layout(value: unknown): Retreat | undefined {
   return Object.fromEntries(zones.map((k) => [k, raw[k]])) as Retreat;
 }
 export const loungeActions = {
+  chaise: 'read',
   berry: 'sip',
   embers: 'sit',
   book: 'read',
@@ -32,7 +40,7 @@ export const loungeActions = {
 export function routines(room: Retreat) {
   const lounge = { spot: 5, to: room.Lounge === 'embers' ? 47 : 74, move: loungeActions[room.Lounge] };
   const display =
-    room.Display === 'reef'
+    room.Display === 'reef' || room.Display === 'fir'
       ? { spot: 6, to: 44, move: 'wave' as const }
       : room.Display === 'bonsai'
         ? { spot: 6, to: 44, move: 'tend' as const }

@@ -292,7 +292,7 @@ export function Stage({
         // Court and a pair of shoes hanging by the laces.
         if (shot.move !== 'shoot') {
           g.save();
-          g.translate(134, !court && room.Display !== 'pennant' ? 26 : 45);
+          g.translate(!court && room.Display === 'fir' ? 108 : 134, !court && room.Display !== 'pennant' ? 26 : 45);
           hoop(g);
           g.restore();
         }
@@ -669,6 +669,7 @@ export function Camp({sprint,talk=true,cool=false,away=false,
   shuttle,
   openAwards,
   friend,
+  petLook,
   coat,
   lights,
   look,
@@ -698,6 +699,7 @@ export function Camp({sprint,talk=true,cool=false,away=false,
   last?: Sport;
   onFlag: () => void;
   friend?: number | null;
+  petLook?: import('../../core/types').PetLook;
   coat?: number;
   lights?: number;
   onRest: () => void;
@@ -766,17 +768,18 @@ export function Camp({sprint,talk=true,cool=false,away=false,
       {
         embers: 'Firelight and a little peace',
         book: 'Just one more chapter…',
+        chaise:'Just me and my book',
         berry:'Thanks, Mochi!',tea: 'Freshly brewed',
         keys: 'Finding a tune',
       }[lounge],
     ],
     [
-      wall==='reef'?'Wave to the koi':wall === 'case' ? 'Trophy cabinet' : wall === 'bonsai' ? 'Water bonsai' : 'Achievement flag',
+      wall==='fir'?'Light the tree':wall==='reef'?'Wave to the koi':wall === 'case' ? 'Trophy cabinet' : wall === 'bonsai' ? 'Water bonsai' : 'Achievement flag',
       207,
       wall === 'pennant' ? 94 : 79,
-      wall==='reef'?'wave':wall === 'bonsai' ? 'tend' : 'proud',
+      wall==='fir'||wall==='reef'?'wave':wall === 'bonsai' ? 'tend' : 'proud',
       44,
-      wall==='reef'?'They know me!':wall === 'case'
+      wall==='fir'?'Make a wish!':wall==='reef'?'They know me!':wall === 'case'
         ? 'Our favourite moments'
         : wall === 'bonsai'
           ? 'A splash for the little tree'
@@ -785,7 +788,7 @@ export function Camp({sprint,talk=true,cool=false,away=false,
             : 'A place for your first flag',
     ],
     ['Running shoes', 23, 70, 'run', 0, 'To the finish line!'],
-    ['Play hoops', 204, wall === 'pennant' ? 58 : 39, 'walk', 14, 'Three shots · Aim for gold'],
+    ['Play hoops', wall === 'fir' ? 178 : 204, wall === 'pennant' ? 58 : 39, 'walk', 14, 'Three shots · Aim for gold'],
   ];
   const position = useCallback((x: number) => {
     xNow.current = x;
@@ -817,7 +820,7 @@ export function Camp({sprint,talk=true,cool=false,away=false,
         const pool = choices.filter(
           (a) =>
             a.spot !== lastMoment.current &&
-            (a.spot !== 6 || room.Display==='reef'||room.Display === 'bonsai' || flags || awards?.length)
+            (a.spot !== 6 || room.Display==='fir'||room.Display==='reef'||room.Display === 'bonsai' || flags || awards?.length)
         );
         const next =
           ambient.current++ === 0 && (room.Lounge !== 'embers'||cool)
@@ -1093,7 +1096,7 @@ export function Camp({sprint,talk=true,cool=false,away=false,
                 data-sfx="none"
                 onClick={() => interact(0, true)}
               >
-                <LakeArt id={friend} coat={coat} />
+                <LakeArt look={petLook} id={friend} coat={coat} />
                 {secret && (
                   <i aria-hidden="true">
                     {secret === 'nap' ? 'z Z' : secret === 'sip' ? '°º' : secret === 'stars' ? '✦ ✦ ✦' : '✦'}

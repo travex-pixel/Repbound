@@ -1,8 +1,9 @@
 import { offerFor, pieces, type LakeAction } from '../../core/character/book';
 import { SeasonBook, names } from './SeasonBook';
 import { useEffect, useRef, useState } from 'react';
-import type { Hero, Morphology } from '../../core/types';
-import { companions } from '../../core/character/visits';
+import type { Hero, Morphology, PetLook } from '../../core/types';
+import { play } from '../hooks';
+import { companions, petPieces } from '../../core/character/visits';
 import { LakeArt } from './LakeArt';
 
 const stories = [
@@ -50,6 +51,7 @@ export function Visitors({
     recent && log?.lastDay === today && recent.stamps > 1 ? names[pieces[recent.stamps - 1]] : null;
   const active = log?.active;
   const [preview, previewAt] = useState(0);
+  const [outfit, tryOn] = useState<PetLook>();
   const offer = ready && invite && preview === count;
   const visitor = companions[preview];
   const commit = (choice: LakeAction) => {
@@ -61,6 +63,7 @@ export function Visitors({
       <button
         className="lake-link"
         onClick={() => {
+          tryOn(undefined);
           const day = clock().slice(0, 10);
           refresh(day);
           const gift = offerFor(log, day);
@@ -69,7 +72,11 @@ export function Visitors({
           ref.current?.showModal();
         }}
       >
-        <LakeArt id={ready ? companions.length : (active ?? 0)} coat={ready ? undefined : log?.coat} />
+        <LakeArt
+          look={ready ? undefined : log?.styles?.[active ?? 0]}
+          id={ready ? companions.length : (active ?? 0)}
+          coat={ready ? undefined : log?.coat}
+        />
         <div>
           <small>{label}</small>
           <b>{ready ? 'Free gift' : 'Lake friends · ' + count + '/' + companions.length} ›</b>
@@ -78,10 +85,22 @@ export function Visitors({
       <dialog className="lake-album" aria-label="Lakeside collection" ref={ref}>
         <div className="lake-head">
           <div className="rb-tabs">
-            <button aria-pressed={!book} onClick={() => openBook(false)}>
+            <button
+              aria-pressed={!book}
+              onClick={() => {
+                tryOn(undefined);
+                openBook(false);
+              }}
+            >
               Friends
             </button>
-            <button aria-pressed={book} onClick={() => openBook(true)}>
+            <button
+              aria-pressed={book}
+              onClick={() => {
+                tryOn(undefined);
+                openBook(true);
+              }}
+            >
               Monthly book
             </button>
           </div>
@@ -92,61 +111,112 @@ export function Visitors({
         ) : (
           <>
             <div className="lake-scene">
-              <small>{offer ? 'TODAY’S GIFT' : active === preview ? 'AT HOME' : 'YOUR COLLECTION'}</small>
-              <LakeArt key={preview} id={preview} coat={log?.coat} />
+              <small>
+                {outfit
+                  ? visitor.toUpperCase() + ' · DRESS UP'
+                  : offer
+                    ? 'TODAY’S GIFT'
+                    : active === preview
+                      ? 'AT HOME'
+                      : 'YOUR COLLECTION'}
+              </small>
+              <LakeArt look={outfit ?? log?.styles?.[preview]} key={preview} id={preview} coat={log?.coat} />
             </div>
-            <div aria-live="polite">
-              <h3>{visitor}</h3>
-              <p>
-                {offer && !count ? 'One free friend each visit day. Rest days count too.' : stories[preview]}
-              </p>
-            </div>
-            <div className="lake-shelf">
-              {companions.map((name, i) => {
-                const locked = i >= count && !(i === count && ready);
-                return (
+            {outfit ? (
+              <>
+                <div className="pet-styles">
+                  {(['head', 'neck'] as const).flatMap((slot) =>
+                    Object.entries(petPieces[slot]).map(([id, name]) => {
+                      const on = outfit[slot] === id;
+                      return (
+                        <button
+                          key={id}
+                          aria-label={name}
+                          aria-pressed={on}
+                          onClick={() => {
+                            const next = { ...outfit };
+                            if (on) delete next[slot];
+                            tryOn(on ? next : { ...next, [slot]: id });
+                            play('equip');
+                          }}
+                        >
+                          <LakeArt id={preview} coat={log?.coat} look={{ [slot]: id }} />
+                          <span>{name}</span>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+                <p>Tap again to remove</p>
+                <button className="rb-main" onClick={() => commit({ dress: preview, look: outfit })}>
+                  Save outfit
+                </button>
+              </>
+            ) : (
+              <>
+                <div aria-live="polite">
+                  <h3>{visitor}</h3>
+                  <p>
+                    {offer && !count
+                      ? 'One free friend each visit day. Rest days count too.'
+                      : stories[preview]}
+                  </p>
+                </div>
+                <div className="lake-shelf">
+                  {companions.map((name, i) => {
+                    const locked = i >= count && !(i === count && ready);
+                    return (
+                      <button
+                        key={name}
+                        aria-label={locked ? 'Friend ' + (i + 1) + ' locked' : name}
+                        aria-pressed={i === preview}
+                        disabled={locked}
+                        onClick={() => previewAt(i)}
+                      >
+                        {locked ? (
+                          <svg aria-hidden viewBox="0 0 16 16">
+                            <path
+                              fill="currentColor"
+                              d="M5 1h6v2h2v4h1v8H2V7h1V3h2zm0 6h6V3H5z"
+                              fillRule="evenodd"
+                            />
+                          </svg>
+                        ) : (
+                          <LakeArt look={log?.styles?.[i]} id={i} coat={log?.coat} />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button className="edition-link" onClick={() => openBook(true)}>
+                  {ready && next
+                    ? 'Also today · ' + names[next]
+                    : latest
+                      ? latest + ' · View in book'
+                      : next
+                        ? 'Next visit · ' + names[next]
+                        : 'View monthly collection'}{' '}
+                  ›
+                </button>
+                <div className="pet-actions">
+                  {preview < count && (
+                    <button className="rb-main" onClick={() => tryOn(log?.styles?.[preview] ?? {})}>
+                      Dress {visitor}
+                    </button>
+                  )}
                   <button
-                    key={name}
-                    aria-label={locked ? 'Friend ' + (i + 1) + ' locked' : name}
-                    aria-pressed={i === preview}
-                    disabled={locked}
-                    onClick={() => previewAt(i)}
+                    className={offer ? 'rb-main' : ''}
+                    onClick={() => commit(offer ? 'collect' : active === preview ? null : preview)}
                   >
-                    {locked ? (
-                      <svg aria-hidden viewBox="0 0 16 16">
-                        <path
-                          fill="currentColor"
-                          d="M5 1h6v2h2v4h1v8H2V7h1V3h2zm0 6h6V3H5z"
-                          fillRule="evenodd"
-                        />
-                      </svg>
-                    ) : (
-                      <LakeArt id={i} coat={log?.coat} />
-                    )}
+                    {offer
+                      ? 'Invite ' + visitor + ' home'
+                      : active === preview
+                        ? 'Go solo'
+                        : 'Bring ' + visitor + ' home'}
                   </button>
-                );
-              })}
-            </div>
-            <button className="edition-link" onClick={() => openBook(true)}>
-              {ready && next
-                ? 'Also today · ' + names[next]
-                : latest
-                  ? latest + ' · View in book'
-                  : next
-                    ? 'Next visit · ' + names[next]
-                    : 'View monthly collection'}{' '}
-              ›
-            </button>
-            <button
-              className="rb-main"
-              onClick={() => commit(offer ? 'collect' : active === preview ? null : preview)}
-            >
-              {offer
-                ? 'Invite ' + visitor + ' home'
-                : active === preview
-                  ? 'Go solo'
-                  : 'Bring ' + visitor + ' home'}
-            </button>
+                </div>
+              </>
+            )}
           </>
         )}
       </dialog>

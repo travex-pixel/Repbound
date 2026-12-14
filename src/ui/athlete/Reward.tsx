@@ -141,7 +141,7 @@ export function Reward({signature,talk,
         {reveal && lake?.active != null && (
           <div className="friend-cheer" aria-hidden="true">
             <i />
-            <LakeArt id={lake.active} coat={lake.coat} />
+            <LakeArt look={lake.styles?.[lake.active]} id={lake.active} coat={lake.coat} />
           </div>
         )}
         {comeback && reveal && (

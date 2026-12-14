@@ -74,7 +74,7 @@ it.skipIf(!hasChromium)(
         draw(upper);summer.add(canvas.toDataURL());
         draw(lower,'proud',0,true);draw(push,'wave',6);draw(novice,'stride',4);
       }
-      if(summer.size!==6)throw Error('missing summer outfit art '+frame);
+      if(summer.size!==8)throw Error('missing summer outfit art '+frame);
       delete a.wear;
       if (frame==='female') {
         const neck=()=>{

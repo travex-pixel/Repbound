@@ -1,7 +1,7 @@
 import { parent } from '../../core/workouts/muscles';
 import { spotlight } from '../../render/athlete/spotlight';
 import type { Target } from '../../core/types';
-import { Hurdles } from './Hurdles';
+import { Hurdles, type HurdleRecord } from './Hurdles';
 import { DinkWall } from './DinkWall';
 import { pickle } from '../../render/athlete/dink';
 import { Garland } from './Garland';
@@ -617,7 +617,7 @@ export function Camp({
   lights?: number;
   onRest: () => void;
   best: number;
-  hurdles?: { best: number; saveBest: (value: number) => void };
+  hurdles?: HurdleRecord;
   pickleball?: { best: number; saveBest: (value: number) => void };
   challenge?: boolean;
   owned: boolean;

@@ -1054,6 +1054,11 @@ test('regional form follows the date, keeps one peak and recovers after repeat',
   await expect(detail).toContainText('1 Jan 2026');
   await tap('Today', 'Compare form');
   await expect(page.getByRole('dialog', { name: 'Your form' })).toContainText('Peak form · 1 Jan 2026');
+  await tap('Compare up close', 'Split');
+  const slider = page.getByRole('slider', { name: 'Reveal today over peak' });
+  await expect(slider).toHaveValue('50');
+  await page.getByRole('dialog').getByRole('button', { name: 'Today' }).click();
+  await expect(slider).toHaveValue('100');
   await tap('Close');
   for (const [width, height] of [[360, 560], [360, 640], [390, 844], [430, 932]]) {
     await page.setViewportSize({ width, height });
@@ -1066,7 +1071,10 @@ test('regional form follows the date, keeps one peak and recovers after repeat',
   }
   await page.reload();
   await page.getByRole('button', { name: /^Repeat.*45 min/ }).first().click();
-  await tap('Save workout', 'Done', 'Me');
+  await tap('Save workout');
+  await expect(page.locator('.return-banner')).toContainText('30% → 45%');
+  await expect(button(page, 'Impact')).toBeVisible();
+  await tap('Done', 'Me');
   await expect(detail).toContainText('45% form');
 });
 
@@ -1086,17 +1094,19 @@ test.describe('Lakeside hurdles and the new wardrobe', () => {
     await expect(board.nth(1)).toHaveText('1');
     await expect(button(page, 'Run again')).toBeVisible();
     await expect(board.last()).toHaveText('1');
+    await expect(button(page, 'Ghost on · 1')).toBeVisible();
     await tap('Run again');
     await tap('Jump');
     await expect(page.getByText('Early · wait for green')).toBeVisible();
     await tap('Practice');
     await tap('Start run');
-    for (let n = 1; n <= 2; n++) {
+    for (let n = 1; n <= 3; n++) {
       await expect(button(page, 'Jump now!')).toBeVisible();
       await page.waitForTimeout(680);
       await tap('Jump now!');
       await expect(board.nth(1)).toHaveText(String(n));
     }
+    await expect(button(page, 'Wear Relay shoes')).toBeInViewport({ ratio: 1 });
     await tap('Exit hurdles');
     await expect(page.locator('.rb-scoreline')).toHaveText(before!);
     await page.reload();
@@ -1115,7 +1125,9 @@ test.describe('Lakeside hurdles and the new wardrobe', () => {
     const tap = async (...names: string[]) => {
       for (const name of names) await button(page, name).tap();
     };
-    await tap('Me', 'Change look', 'Outfits', 'Club', 'Overtime', 'Back view', 'Front');
+    await tap('Me', 'Change look', 'Shoes');
+    await expect(page.getByRole('button', { name: /^Relay locked/ })).toBeDisabled();
+    await tap('Outfits', 'Club', 'Overtime', 'Back view', 'Front');
     for (const [width, height] of [
       [360, 560],
       [360, 640],

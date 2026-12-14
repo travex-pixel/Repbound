@@ -1,5 +1,5 @@
 import type { HeroAppearance, Morphology } from '../../core/types';
-import { apex, flightMs, pace, prompt, spacing, type Run } from '../../ui/athlete/hurdles';
+import { apex, flightMs, ghostAir, pace, prompt, spacing, type Run } from '../../ui/athlete/hurdles';
 import { disk, type Pose } from './actions';
 import { paintTools, type Brush } from './landscape';
 import { portrait, proportions } from './portrait';
@@ -65,7 +65,14 @@ function barrier(g: Brush, x: number, lit: boolean, fall = false) {
   g.restore();
 }
 
-export function drawRace(g: Brush, look: HeroAppearance, morph: Morphology, s: Run, motion: boolean) {
+export function drawRace(
+  g: Brush,
+  look: HeroAppearance,
+  morph: Morphology,
+  s: Run,
+  motion: boolean,
+  trace?: readonly number[]
+) {
   const { rect: r, poly: p } = paintTools(g);
   const status = prompt(s),
     live = s.phase === 'running',
@@ -135,6 +142,42 @@ export function drawRace(g: Brush, look: HeroAppearance, morph: Morphology, s: R
     r('#a55552', u + 19, 149, 6);
     p(cream, u, 158, u + 7, 158, u + 10, 161, u + 3, 161);
     r('#414368', u, 166, 34, 3);
+  }
+  // Replay in the far lane with the saved timings and the current outfit.
+  const air = trace && ghostAir(s, trace);
+  if (air !== undefined) {
+    const u = air / flightMs;
+    const floor = 129 - Math.round(29 * 4 * u * (1 - u));
+    const gx = line + 38;
+    r('#1b2d4899', gx - 13, 127, 26, 3);
+    g.save();
+    g.translate(gx, floor);
+    g.scale(0.65, 0.72);
+    g.transform(1, 0, -0.105, 1, 0, 0);
+    g.translate(-40, -105);
+    g.globalAlpha = 0.68;
+    portrait(
+      g,
+      look,
+      morph,
+      'run',
+      Math.floor(dist / 5),
+      false,
+      false,
+      2,
+      sprintPose(dist, air, proportions(look, morph).shoulder)
+    );
+    g.restore();
+    p(ink, gx - 6, floor - 87, gx + 6, floor - 87, gx, floor - 79);
+    p(mint, gx - 4, floor - 86, gx + 4, floor - 86, gx, floor - 81);
+    for (let i = 0; i < 4; i++) r(mint, gx - 25 - i * 2, floor - 20 - 8 * i, 8 + i, 1.5);
+    g.save();
+    g.translate(gx + toGate, 130);
+    g.scale(0.76, 0.76);
+    g.translate(0, -ground - 4);
+    if (s.score) barrier(g, -spacing / 0.76, false);
+    barrier(g, 0, true);
+    g.restore();
   }
   const center = x - speed * apex;
   if (!miss) {

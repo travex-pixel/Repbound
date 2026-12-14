@@ -281,12 +281,32 @@ export const KIT_IDS=['founders','midnight','race','court'] as const;
 export type KitId = typeof KIT_IDS[number];
 export interface StyleLocker {
   owned: KitId[];
+  relay?: true;
   looks?: (TrainingWear | null)[];
 }
 export const GROWTH_STYLES = ['Toned', 'Athletic', 'Muscular', 'Powerful', 'Natural'] as const;
 export type GrowthStyle = (typeof GROWTH_STYLES)[number];
-export const CUTS = ['zip','hood','loose','asymmetric','compression','wrap','rib','shrug','pace','club','drop','tank','halo','surf','varsity','flight'] as const;
-export const HEMS = ['flare','high','pleats','liner','track','wrap','mesh','split'] as const;
+export const CUTS = [
+  'zip',
+  'hood',
+  'loose',
+  'asymmetric',
+  'compression',
+  'wrap',
+  'rib',
+  'shrug',
+  'pace',
+  'club',
+  'drop',
+  'tank',
+  'halo',
+  'surf',
+  'varsity',
+  'flight',
+  'racer',
+  'sash',
+] as const;
+export const HEMS = ['flare', 'high', 'pleats', 'liner', 'track', 'wrap', 'mesh', 'split'] as const;
 export interface TrainingWear {
   cut?: (typeof CUTS)[number];
   hem?: (typeof HEMS)[number];
@@ -316,7 +336,9 @@ export interface TrainingWear {
   socks?: boolean;
   stud?: boolean;
   jacket?: boolean;
-  shoeStyle?: 0 | 1 | 2;
+  shoeStyle?: 0 | 1 | 2 | 3 | 4 | 5;
+  pearls?: boolean;
+  glacier?: boolean;
   shoes?: number; // trainer palette, default matches top
   band?: number; // optional cosmetic trim
   top: TrainingTop;

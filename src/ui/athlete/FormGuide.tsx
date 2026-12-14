@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { dateOfForm, displayForm, FORM } from '../../core/character/form';
 import { computeProgress } from '../../core/progression';
 import type { Hero, Target } from '../../core/types';
@@ -22,6 +22,9 @@ export function FormGuide({
   flex: boolean;
   close: () => void;
 }) {
+  const [split, setSplit] = useState(50);
+  const [zoom, setZoom] = useState(false);
+  const lower = ['quads', 'thighs', 'hamstrings', 'glutes', 'calves'].includes(region);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current!;
@@ -47,26 +50,70 @@ export function FormGuide({
         <h2>Your form</h2>
         <button onClick={close}>Close</button>
       </header>
-      <div className="form-lineup">
-        <Skylight />
-        {[computeProgress([]).morphology, history.current, history.peak].map((m, i) => {
-          const name = ['Start', 'Current', 'Peak'][i];
-          return (
-            <div key={name}>
-              <Picture
-                label={name}
-                look={hero.appearance}
-                morph={m}
-                studio
-                motion={false}
-                rear={rear}
-                action={flex ? 'proud' : 'idle'}
-              />
-              <b>{name}</b>
-            </div>
-          );
-        })}
-      </div>
+      {zoom ? (
+        <>
+          <div className="form-lens" data-lower={lower}>
+            <Skylight />
+            {[history.peak, history.current].map((morph, i) => (
+              <div
+                key={i}
+                className="lens-side"
+                style={i ? { clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' } : {}}
+              >
+                <Picture
+                  studio
+                  label={i ? 'Today' : 'Peak'}
+                  look={hero.appearance}
+                  morph={morph}
+                  motion={false}
+                  rear={rear}
+                  action={flex ? 'proud' : 'idle'}
+                />
+              </div>
+            ))}
+            <div className="lens-line" style={{ left: split + '%' }} />
+            <span>Today</span>
+            <span>Peak</span>
+            <input
+              type="range"
+              aria-label="Reveal today over peak"
+              value={split}
+              onChange={(e) => setSplit(e.currentTarget.valueAsNumber)}
+            />
+          </div>
+          <div className="rb-choice">
+            <button onClick={() => setSplit(100)}>Today</button>
+            <button onClick={() => setSplit(50)}>Split</button>
+            <button onClick={() => setSplit(0)}>Peak</button>
+          </div>
+        </>
+      ) : (
+        <div className="form-lineup">
+          <Skylight />
+          {[computeProgress([]).morphology, history.current, history.peak].map((m, i) => {
+            const name = ['Start', 'Current', 'Peak'][i];
+            return (
+              <div key={name}>
+                <Picture
+                  label={name}
+                  look={hero.appearance}
+                  morph={m}
+                  studio
+                  motion={false}
+                  rear={rear}
+                  action={flex ? 'proud' : 'idle'}
+                />
+                <b>{name}</b>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {!!peak.total && (
+        <button className="lens-toggle" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
+          {zoom ? 'Show all three' : 'Compare up close'}
+        </button>
+      )}
       <p className="form-stamp">Peak form · {peakDate}</p>
       {present > 0 && (
         <div className="form-curve">

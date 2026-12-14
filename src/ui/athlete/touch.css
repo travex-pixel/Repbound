@@ -619,7 +619,8 @@
 }
 .rb .tile-space {
   display: grid;
-  flex: 1 0 170px;
+  /* Keep three rows at 48px plus two gaps as browser chrome moves. */
+  flex: 1 0 152px;
   container: tiles / size;
 }
 .rb .rb-picker .rb-tiles {
@@ -1448,4 +1449,14 @@
 .rb .closet .full-looks button[aria-pressed='true'] {
   outline: 2px solid #81e7ce;
   outline-offset: -2px;
+}
+
+.rb .closet .full-looks[data-count='4'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rb .closet .full-looks[data-count='4'] button:last-child {
+  --sky: #43609c;
+}
+.rb .closet .full-looks[data-line='Coast'] button:last-child {
+  --sky: #9d4c8a;
 }

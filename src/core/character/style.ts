@@ -38,6 +38,7 @@ export type StyleSlot = (typeof slots)[number];
 export type StyleAction =
   | { kind: 'claim'; id: KitId }
   | { kind: 'round' }
+  | { kind: 'relay' }
   | { kind: 'wear'; wear: TrainingWear }
   | { kind: 'pin'; index: number; wear: TrainingWear | null };
 export function wearing(w: TrainingWear, id: KitId, slot: StyleSlot) {
@@ -49,6 +50,7 @@ export function wearing(w: TrainingWear, id: KitId, slot: StyleSlot) {
 export function stylePiece(base: TrainingWear, id: KitId, slot: StyleSlot, off = false): TrainingWear {
   const w = { ...base };
   if (slot !== 'extra') {
+    if (!off && slot === 'trainers') delete w.shoeStyle;
     if (off) delete w[slot];
     else {
       w[slot] = id;
@@ -73,6 +75,7 @@ export function fullKit(base: TrainingWear, id: KitId) {
 }
 export function allowed(w: TrainingWear, locker?: StyleLocker) {
   return (
+    (w.shoeStyle !== 5 || !!locker?.relay) &&
     (!w.jersey || locker?.owned.includes(w.jersey)) &&
     (!w.shorts || locker?.owned.includes(w.shorts)) &&
     (!w.trainers || locker?.owned.includes(w.trainers))
@@ -80,6 +83,7 @@ export function allowed(w: TrainingWear, locker?: StyleLocker) {
 }
 export function restyle(hero: Hero, action: StyleAction): Hero {
   const locker = hero.locker ?? { owned: [] as KitId[] };
+  if (action.kind === 'relay') return locker.relay ? hero : { ...hero, locker: { ...locker, relay: true } };
   if (action.kind === 'claim' || action.kind === 'round') {
     const id = action.kind === 'round' ? 'court' : action.id;
     if (!kitIds.includes(id) || locker.owned.includes(id) || (catalogue[id].play && action.kind !== 'round'))
@@ -102,9 +106,14 @@ export function readLocker(value: unknown, hero: Hero, fix: (msg: string) => voi
       const owned = [...new Set(raw.owned.filter((k) => kitIds.includes(k)))];
       if (owned.length !== raw.owned.length) fix('Unknown or repeated outfit');
       hero.locker = { owned };
+      if (raw.relay === true) hero.locker.relay = true;
     }
   }
   function check(w: TrainingWear) {
+    if (w.shoeStyle === 5 && !hero.locker?.relay) {
+      delete w.shoeStyle;
+      fix('Unowned shoes unequipped');
+    }
     for (const key of ['jersey', 'shorts', 'trainers'] as const)
       if (w[key] && !hero.locker?.owned.includes(w[key])) {
         delete w[key];

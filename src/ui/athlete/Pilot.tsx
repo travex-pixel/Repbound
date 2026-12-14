@@ -5,6 +5,7 @@ import { Visitors } from './Visitors';
 import { Insignia } from './Insignia';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { bootRuntime, requestPersistence, type GameRuntime } from '../../state/boot';
+import { readTrace } from './hurdles';
 import type { Target, Workout } from '../../core/types';
 import { SAVE_PREFIX, BACKUP_PREFIX } from '../../core/save/store';
 import { registerItems } from '../../core/items/inventory';
@@ -211,6 +212,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [initialRegion, inspect] = useState<Target>();
   const [statsFirst, openStats] = useState(false);
   const [selected, select] = useState<Workout>();
+  const [priorForm, setPriorForm] = useState<Record<Target, number>>();
   const [reaction, setReaction] = useState<Workout>();
   const [flag, setFlag] = useState(false);
   const [fixedBuild, freeze] = useState(() => storage.getItem('repbound:athlete:fixed') === 'yes');
@@ -226,6 +228,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     [rows]
   );
   const [runBest, setRunBest] = useState(() => Number(storage.getItem('repbound:athlete:hurdles')) || 0);
+  const [trace, setTrace] = useState(() => readTrace(storage.getItem('repbound:athlete:ghost'), runBest));
   const [dinkBest, setDinkBest] = useState(() => Number(storage.getItem('repbound:athlete:dinks')) || 0);
   const [best, setBest] = useState(() => Number(storage.getItem('repbound:athlete:hoops')) || 0);
   const [pr, setPr] = useState(false);
@@ -407,6 +410,11 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
         }
         const { reward } = result;
         store.consumeReward(reward.id);
+        setPriorForm(
+          !edit && reward.workout?.performedAt.slice(0, 10) === calendarDay
+            ? history.form.current.rate
+            : undefined
+        );
         setReaction(reward.workout ?? undefined);
         setFlag(
           milestones.some((m) => m[0] === reward.after.totals.activeDays) &&
@@ -725,10 +733,35 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   <Camp
                     hurdles={{
                       best: runBest,
-                      saveBest: (value) => {
+                      trace,
+                      relay: !!current.locker?.relay,
+                      unlock: () =>
+                        void run(
+                          () => store.style({ kind: 'relay' }),
+                          () => play('item_unlock')
+                        ),
+                      equip: () =>
+                        void run(
+                          () =>
+                            store.style({
+                              kind: 'wear',
+                              wear: { ...appearanceOf(look).wear, shoeStyle: 5, trainers: undefined },
+                            }),
+                          () => {
+                            play('equip');
+                            go('mirror');
+                          }
+                        ),
+                      saveBest: (value, times) => {
                         if (!readOnly) {
                           setRunBest(value);
-                          storage.setItem('repbound:athlete:hurdles', String(value));
+                          setTrace(times);
+                          try {
+                            storage.setItem('repbound:athlete:hurdles', String(value));
+                            storage.setItem('repbound:athlete:ghost', JSON.stringify(times));
+                          } catch {
+                            setMessage('Running best kept for this visit only.');
+                          }
                         }
                       },
                     }}
@@ -970,6 +1003,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 session={reaction}
                 regions={history.regions.get(reaction.id)}
                 rates={history.form.current.rate}
+                prior={priorForm}
                 routine={(done) =>
                   run(() => store.saveRoutine(reaction.id, reaction.title || 'Gym workout'), done)
                 }

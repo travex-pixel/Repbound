@@ -209,12 +209,16 @@ export function Customise({
   }
 
   const extras: Item[] = [
-    ['Sun shield', { shield: true, shades: undefined }, !!wear.shield, 40, 16, 22],
+    ['Sun shield', { shield: true, glacier: undefined, shades: undefined }, !!wear.shield, 40, 16, 22],
     ['Silk scarf', { headwear: 'scarf' }, wear.headwear === 'scarf', 40, 13, 32],
-    ['Star charm', { pendant: true, chain: undefined }, !!wear.pendant, 40, 32, 21],
+    ['Star charm', { pendant: true, pearls: undefined, chain: undefined }, !!wear.pendant, 40, 32, 21],
     ['Snapback', { headwear: 'reverse' }, wear.headwear === 'reverse', 40, 12, 29],
     ['Sling bag', { sling: true, bag: undefined }, !!wear.sling, 40, 42, 40],
     ['Arm sleeve', { gauntlet: true }, !!wear.gauntlet, 55, 50, 25],
+  ];
+  const jewels: Item[] = [
+    ['Glacier', { glacier: true, shield: undefined, shades: undefined }, !!wear.glacier, 40, 15, 25],
+    ['Pearls', { pearls: true, chain: undefined, pendant: undefined }, !!wear.pearls, 40, 32, 21],
   ];
   const allItems: Record<string, Item[]> = {
     Tops: [
@@ -258,6 +262,8 @@ export function Customise({
       ['Surf zip', { top: 'sports-top', cut: 'surf', jacket: false }, wear.cut === 'surf', 40, 42, 49],
       ['Varsity', { top: 'singlet', cut: 'varsity', jacket: false }, wear.cut === 'varsity', 40, 44, 45],
       ['Feather', { top: 'tee', cut: 'flight', jacket: false }, wear.cut === 'flight', 40, 43, 46],
+      ['Racer', { top: 'sports-top', cut: 'racer', jacket: false }, wear.cut === 'racer', 40, 38, 40],
+      ['Sash', { top: 'singlet', cut: 'sash', jacket: false }, wear.cut === 'sash', 40, 42, 44],
       ['Tank', { top: 'singlet', cut: 'tank', jacket: false }, wear.cut === 'tank', 40, 42, 45],
     ],
     Bottoms: [
@@ -274,26 +280,27 @@ export function Customise({
       ['Split shorts', { bottom: 'shorts', hem: 'split' }, wear.hem === 'split', 40, 63, 45],
       ['Track pants', { bottom: 'trousers', hem: 'track' }, wear.hem === 'track', 40, 77, 69],
     ],
-    Shoes: ['Running', 'Court', 'Lifting'].map((label, i) => [
+    Shoes: ['Running', 'Court', 'Lifting', 'Comet', 'Prism', 'Relay'].map((label, i) => [
       label,
-      { shoeStyle: i as 0 | 1 | 2 },
+      { shoeStyle: i as Wear['shoeStyle'] },
       (wear.shoeStyle ?? 0) === i,
-      50,
+      52,
       99,
-      25,
+      21,
     ]),
     Accessories: [
       ['Headphones', { headset: true }, !!wear.headset, 40, 14, 31],
       ['Cap', { headwear: 'cap' }, wear.headwear === 'cap', 40, 11, 30],
-      ['Shades', { shades: true, shield: undefined }, !!wear.shades, 40, 15, 23],
+      ...jewels,
       ['Watch', { watch: true }, !!wear.watch, 55, 57, 24],
       ['Headband', { headwear: 'band' }, wear.headwear === 'band', 40, 13, 32],
+      ['Stud', { stud: true }, !!wear.stud || wear.band === 2, 46, 18, 13],
+      ['Shades', { shades: true, glacier: undefined, shield: undefined }, !!wear.shades, 40, 15, 23],
       ['Belt', { belt: true }, !!wear.belt, 40, 51, 36],
       ['Wraps', { band: 1 }, wear.band === 1, 25, 57, 22],
       ['Sleeves', { sleeves: true }, !!wear.sleeves, 40, 79, 42],
       ['Socks', { socks: true }, !!wear.socks, 51, 96, 27],
-      ['Stud', { stud: true }, !!wear.stud || wear.band === 2, 46, 18, 13],
-      ['Necklace', { chain: true, pendant: undefined }, !!wear.chain, 40, 32, 24],
+      ['Necklace', { chain: true, pearls: undefined, pendant: undefined }, !!wear.chain, 40, 32, 24],
       ['Towel', { towel: true }, !!wear.towel, 40, 37, 43],
       ['Gym bag', { bag: true, sling: undefined }, !!wear.bag, 29, 56, 58],
       ['Visor', { headwear: 'visor' }, wear.headwear === 'visor', 40, 12, 33],
@@ -342,7 +349,7 @@ export function Customise({
     const { name, top } = catalogue[id];
     allItems.Tops.push([top, { jersey: id, lakeKit: undefined }, wear.jersey === id, 40, 42, 43]);
     allItems.Bottoms.push([name, { shorts: id }, wear.shorts === id, 40, 70, 51]);
-    allItems.Shoes.push([name, { trainers: id }, wear.trainers === id, 50, 99, 25]);
+    allItems.Shoes.push([name, { trainers: id, shoeStyle: undefined }, wear.trainers === id, 50, 99, 25]);
   }
   const selected = group === 'Accessories' && featured ? extras : allItems[group];
   const pages = selected && selected.length > 6 ? Math.ceil(selected.length / 5) : 1;
@@ -470,7 +477,11 @@ export function Customise({
                 </button>
               ))}
             </div>
-            <div className="closet-grid full-looks" data-line={line}>
+            <div
+              data-count={Object.keys(lines[line]).length}
+              className="closet-grid full-looks"
+              data-line={line}
+            >
               {Object.entries(lines[line]).map(([title, kit]) => (
                 <button
                   type="button"
@@ -610,7 +621,12 @@ export function Customise({
           <div className="closet-grid">
             {selected.slice(page * 5, pages === 1 ? 6 : page * 5 + 5).map(([label, change, on, x, y, w]) => (
               <button
-                aria-label={label}
+                aria-label={
+                  label === 'Relay' && !hero?.locker?.relay
+                    ? 'Relay locked. Clear 3 hurdles in one run or practice'
+                    : label
+                }
+                disabled={label === 'Relay' && !hero?.locker?.relay}
                 type="button"
                 key={label}
                 data-sfx="equip"
@@ -618,7 +634,7 @@ export function Customise({
                 onClick={() => equip(change, on && !(change.headwear && wear.lakeBand))}
               >
                 <Tile look={{ ...a, wear: { ...wear, ...change } }} morph={morph} crop={[x, y, w]} />
-                {label}
+                {label === 'Relay' && !hero?.locker?.relay ? '3 hurdles' : label}
               </button>
             ))}
             {pages > 1 && (

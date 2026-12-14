@@ -114,7 +114,17 @@ export function headgear(g: Brush, w: TrainingWear, c: string, rear: boolean) {
       r(white, x - 1, 15, 2);
     }
   }
-  if (w.shield && !rear) {
+  if (w.glacier && !rear) {
+    p(ink, -11, 14, -7, 13, 0, 14, 7, 13, 11, 14, 8, 19, 3, 20, 0, 17, -3, 20, -8, 19);
+    for (const side of [-1, 1]) {
+      g.save();
+      g.scale(side, 1);
+      p('#4281cb', 1, 15, 9, 14, 7, 18, 3, 19);
+      p(ice, 2, 15, 9, 14, 8, 16, 3, 17);
+      r(white, 4, 15, 2, 1);
+      g.restore();
+    }
+  } else if (w.shield && !rear) {
     p(ink, -10, 14, 10, 14, 8, 19, 3, 20, 0, 18, -3, 20, -8, 19);
     p('#e96966', -9, 15, 9, 15, 7, 18, 3, 19, 0, 17, -3, 19, -7, 18);
     r('#ffca6a', -9, 15, 18, 1.5);

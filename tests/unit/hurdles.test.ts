@@ -1,5 +1,16 @@
 import { expect, it } from 'vitest';
-import { advanceRun, apex, leap, pad, pace, prompt, start, type Run } from '../../src/ui/athlete/hurdles';
+import {
+  advanceRun,
+  apex,
+  ghostAir,
+  leap,
+  readTrace,
+  pad,
+  pace,
+  prompt,
+  start,
+  type Run,
+} from '../../src/ui/athlete/hurdles';
 
 function step(s: Run, ms: number, practice = false) {
   while (ms > 0) {
@@ -44,4 +55,17 @@ it('practice holds each takeoff for as long as needed and ignores stray taps', (
     s = step(leap(s, true), apex, true);
     expect(s.score).toBe(n);
   }
+});
+
+it('replays only saved jumps and carries a landing over the gate boundary', () => {
+  const recorded = readTrace('[470,220]', 2);
+  for (const stale of [null, '[470]', '[false,220]', '[900, 380]', 'broken'])
+    expect(readTrace(stale, 2)).toEqual([]);
+  const run: Run = { ...start, phase: 'running' };
+  expect(ghostAir(run, [])).toBeUndefined();
+  expect(ghostAir({ ...run, remaining: 380 }, recorded)).toBe(670);
+  expect(ghostAir({ ...run, remaining: 0 }, recorded)).toBe(290);
+  expect(ghostAir({ ...run, score: 1, remaining: pace(1) - 10 }, recorded)).toBe(280);
+  expect(ghostAir({ ...run, score: 1, remaining: 360 }, recorded)).toBe(0);
+  expect(ghostAir({ ...run, score: 2, remaining: 330 }, recorded)).toBeUndefined();
 });

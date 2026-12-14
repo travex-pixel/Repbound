@@ -52,3 +52,34 @@ export function advanceRun(s: Run, ms: number, practice: boolean): Run {
     air,
   };
 }
+
+// A local best stores only successful takeoff times, in ms before each gate.
+// An older numeric best has no replay until a timed run matches or beats it.
+export const traceLimit = 512;
+export function readTrace(raw: string | null, best: number): number[] {
+  if (!raw || raw.length > traceLimit * 24) return [];
+  try {
+    const times: unknown = JSON.parse(raw);
+    if (
+      Array.isArray(times) &&
+      times.length === Math.min(best, traceLimit) &&
+      times.every((value, i) => typeof value === 'number' && Math.abs(value - apex) <= pad(i))
+    )
+      return times;
+  } catch {
+    /* The score remains usable without a replay. */
+  }
+  return [];
+}
+
+export function ghostAir(s: Run, times: readonly number[]): number | undefined {
+  if (s.phase !== 'running' || !times.length) return;
+  const i = s.score;
+  if (i > 0 && times[i - 1] !== undefined) {
+    const air = flightMs - times[i - 1] - (pace(i) - s.remaining);
+    if (air > 0) return air;
+  }
+  if (times[i] === undefined) return;
+  const since = times[i] - s.remaining;
+  return since < 0 ? 0 : Math.max(0, flightMs - since);
+}

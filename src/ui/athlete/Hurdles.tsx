@@ -1,27 +1,51 @@
 import { useEffect, useRef, useState } from 'react';
 import type { HeroAppearance, Morphology } from '../../core/types';
 import { drawRace } from '../../render/athlete/hurdles';
-import { advanceRun, apex, leap, prompt, start, type Run } from './hurdles';
+import { advanceRun, apex, leap, prompt, start, traceLimit, type Run } from './hurdles';
 import { play } from '../hooks';
 import { Canopy } from './Canopy';
 
-type Props = {
+export type HurdleRecord = {
+  best: number;
+  trace: number[];
+  saveBest: (value: number, times: number[]) => void;
+  relay: boolean;
+  unlock: () => void;
+  equip: () => void;
+};
+type Props = HurdleRecord & {
   look: HeroAppearance;
   morph: Morphology;
   night: boolean;
   motion: boolean;
-  best: number;
-  saveBest: (value: number) => void;
   exit: () => void;
   background: () => HTMLCanvasElement;
 };
 
-export function Hurdles({ look, morph, night, motion, best, saveBest, exit, background }: Props) {
+export function Hurdles({
+  look,
+  morph,
+  night,
+  motion,
+  best,
+  saveBest,
+  trace,
+  relay,
+  unlock,
+  equip,
+  exit,
+  background,
+}: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [backdrop] = useState(background);
   const [practice, setPractice] = useState(!motion);
   const [view, setView] = useState(start);
   const run = useRef(start);
+  const timings = useRef<number[]>([]);
+  const [opponent, compete] = useState(trace);
+  const [race, enableRace] = useState(true);
+  const [prize, earn] = useState(false);
+  const ghost = race && motion && !practice ? opponent : undefined;
   const [previousBest, remember] = useState(best);
   const state = prompt(view);
   const failed = state === 'early' || state === 'late';
@@ -46,7 +70,7 @@ export function Hurdles({ look, morph, night, motion, best, saveBest, exit, back
       last = performance.now();
     function paint(s: Run) {
       g.drawImage(backdrop, 0, 0);
-      drawRace(g, look, morph, s, motion);
+      drawRace(g, look, morph, s, motion, ghost);
     }
     function tick(now: number) {
       if (document.hidden) return;
@@ -57,7 +81,15 @@ export function Hurdles({ look, morph, night, motion, best, saveBest, exit, back
       const waiting = practice && next.remaining === apex && prompt(next) === 'go';
       const transition = prompt(next) !== prompt(old);
       if (next.score > old.score) {
-        if (!practice && next.score > best) saveBest(next.score);
+        if (!practice && old.takeoff !== undefined) {
+          if (timings.current.length < traceLimit) timings.current.push(old.takeoff);
+          if (next.score > best || (next.score === best && !trace.length))
+            saveBest(next.score, timings.current.slice());
+        }
+        if (next.score === 3 && !relay) {
+          unlock();
+          earn(true);
+        }
         play(next.score === 5 ? 'best' : next.perfect ? 'net' : 'dink');
       } else if (next.phase !== 'running') play('rim');
       else if (transition && prompt(next) === 'go') play('ui_tap');
@@ -79,12 +111,17 @@ export function Hurdles({ look, morph, night, motion, best, saveBest, exit, back
       cancelAnimationFrame(frame);
       document.removeEventListener('visibilitychange', resume);
     };
-  }, [active, held, practice, motion, best, saveBest, backdrop, look, morph]);
+  }, [active, held, practice, motion, best, saveBest, trace, ghost, unlock, relay, backdrop, look, morph]);
 
   function tap() {
     const next = leap(run.current, practice);
     if (next === run.current) return;
-    if (!active) remember(best);
+    if (!active) {
+      remember(best);
+      compete(trace);
+      timings.current = [];
+      earn(false);
+    }
     run.current = next;
     play(active ? 'takeoff' : 'ui_confirm');
     setView(next);
@@ -107,7 +144,7 @@ export function Hurdles({ look, morph, night, motion, best, saveBest, exit, back
     <>
       <div className="court-board dink-board race-board" data-scored={state === 'clear'}>
         <div>
-          <small>Lakeside</small>
+          <small>{active && ghost?.length ? 'vs ghost' : 'Lakeside'}</small>
           <b>Hurdles</b>
         </div>
         <div>
@@ -126,13 +163,17 @@ export function Hurdles({ look, morph, night, motion, best, saveBest, exit, back
             <i key={n} data-on={n <= view.score} />
           ))}
         </div>
-        {record && failed
-          ? 'New best!'
-          : practice
-            ? 'Practice waits for your tap'
-            : view.score >= 5
-              ? 'Golden stride!'
-              : 'Clear 5 for a gold trail'}
+        {prize && relay
+          ? 'Relay shoes earned!'
+          : !relay && !practice && !failed
+            ? 'Clear 3 to earn Relay shoes'
+            : record && failed
+              ? 'New best!'
+              : practice
+                ? 'Practice waits for your tap'
+                : view.score >= 5
+                  ? 'Golden stride!'
+                  : 'Clear 5 for a gold trail'}
       </div>
       <div className="rb-camp dink-court">
         <canvas
@@ -143,6 +184,16 @@ export function Hurdles({ look, morph, night, motion, best, saveBest, exit, back
           aria-label="Lakeside running track"
         />
         <button className="dink-glass" aria-label="Tap track to play" {...trigger} />
+        {(!active || (practice && prize && relay)) && (
+          <div className="race-options">
+            {motion && !practice && trace.length > 0 && (
+              <button aria-pressed={race} onClick={() => enableRace(!race)}>
+                Ghost {race ? 'on' : 'off'} · {best}
+              </button>
+            )}
+            {prize && relay && <button onClick={equip}>Wear Relay shoes</button>}
+          </div>
+        )}
       </div>
       <div className="court-panel dink-panel hurdles" data-phase={state}>
         <div className="court-line">

@@ -148,6 +148,32 @@ export function coast(
     }
     r(sea, -x + 2, 37, 4, 1.4);
   }
+  if (cut === 'racer') {
+    mirror(() => {
+      p(body, 4, 29, 7, 28, x, 35, x, 41, 0, 43, 0, 34);
+      p(seam, 0, 38, x, 34, x, 42, 0, 44);
+      p(shine, 0, 39, x, 35, x, 36, 0, 40);
+      p(milk, 4, 29, 6, 28, x, 35, x - 1, 36);
+      p(milk, 0, 42, x, 40, x, 42, 0, 44);
+      if (rear) p(seam, 6, 28, 8, 30, -5, 39, -6, 38);
+    });
+    r(milk, -1, 37, 2, 3);
+  }
+  if (cut === 'sash') {
+    p(ink, -x, 35, x, 43, waist, 52, -x, 39);
+    p(sea, -x, 32, x, 42, x, 46, -x, 36);
+    p(shine, -x, 37, x - 1, 47, waist, 49, -x, 39);
+    for (let i = 0; i < 3; i++)
+      p(milk, x - 8 + i * 2, 34, x - 6 + i * 2, 33, x - 7 + i * 2, 37, x - 9 + i * 2, 38);
+    r(sea, -waist, 52, waist * 2, 1);
+  }
+  if (w.pearls) {
+    for (let j = -4; j <= 4; j++) {
+      const y = (rear ? 28 : 31) - Math.abs(j) ** 2 * 0.14;
+      r(ink, 1.35 * j - 1, y, 2, 2);
+      r(j === 0 ? gold : milk, 1.35 * j - 0.55, y, 1.2, j ? 1.3 : 2.6);
+    }
+  }
   if (w.pendant && !rear) {
     mirror(() => {
       p(ink, 5, 28, 5, 31, 0, 35, 0, 34, 4, 30);

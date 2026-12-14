@@ -1,6 +1,7 @@
 import type { KitId, ActivityCategory, BodyRegion, Workout } from '../../core/types';
-import { computeProgress } from '../../core/progression';
-import { regionalShares } from '../../core/workouts/muscles';
+import { replayLedger } from '../../core/progression/engine';
+import type { RegionCredit } from '../../core/character/physique';
+import type { Target } from '../../core/types';
 import type { GameRuntime } from '../../state/boot';
 import { createMemoryStorage, SaveStore, SAVE_PREFIX, BACKUP_PREFIX } from '../../core/save/store';
 import { PLAYER_SLOT } from '../../core/save/schema';
@@ -37,12 +38,13 @@ export function sportOf(w: Workout): Sport {
   }
   return matching.find((s) => s === w.title) ?? matching[0];
 }
-export function focus(w: Workout) {
-  const shares = Object.entries(regionalShares(w)).sort((a, b) => b[1] - a[1]);
-  return shares
-    .filter(([,v])=>v>0).slice(0, w.targets?4:2)
-    .map(([key]) => key)
-    .join(' + ');
+// Only the applied regional stimulus, after recovery and caps. These proportions
+// are shares of a single workout, not estimated changes in muscle mass.
+export function impact(credit?: RegionCredit) {
+  const entries = Object.entries(credit ?? {}) as [Target, number][];
+  const total = entries.reduce((sum, [, amount]) => sum + amount, 0);
+  if (!total) return [];
+  return entries.sort((a, b) => b[1] - a[1]).map(([region, amount]) => ({ region, share: amount / total }));
 }
 
 // A comparison uses the same appearance and rules on both sides. The ledger is
@@ -51,9 +53,9 @@ export function timeline(workouts: Workout[]) {
   const rows = workouts
     .filter((w) => w.source.kind !== 'demo')
     .sort((a, b) => Date.parse(a.performedAt) - Date.parse(b.performedAt) || a.id.localeCompare(b.id));
-  const now = computeProgress(rows);
+  const { progress: now, regions } = replayLedger(rows, { includeRegions: true });
   const moments = [0, 1, 3, 5, 10, 20, 35, 60, 100, 200].filter((n) => n < rows.length);
-  return { rows, now, moments, latest: rows.at(-1) };
+  return { rows, now, regions: regions ?? new Map<string, RegionCredit>(), moments, latest: rows.at(-1) };
 }
 
 export function checkImport(rt: GameRuntime, text: string) {

@@ -10,7 +10,7 @@ const GameApp = dynamic(() => import('../src/ui/GameRoot').then((m) => m.GameRoo
 });
 
 const Athlete = dynamic(() => import('../src/ui/athlete/Pilot').then(m => m.Pilot), {
-  ssr: false, loading: () => <BootScreen />,
+  ssr: false, loading: () => <BootScreen message="Getting your athlete ready…" />,
 });
 
 // Share both requests across React Strict Mode remounts. A waiting tab never opens a storage mirror.
@@ -37,11 +37,12 @@ export default function GameClient({ athlete = false }: { athlete?: boolean }) {
   if (athlete && access === 'owner') return <Athlete />;
   if (athlete && access === 'unavailable') return <BootScreen message="Open this link in Safari or Chrome to protect your training history. No save was opened." />;
   if (access === 'owner' || temporary) return <GameApp temporary={temporary} />;
+  if (athlete && access === 'waiting') return <BootScreen message="Your athlete is open in another tab. Close that tab to continue here. Your latest save will load automatically." />;
   if (access === 'waiting') return <BootScreen message="Your hero is open in another tab. Close that tab to continue here. Your latest save will load automatically." />;
   if (access === 'unavailable') return (
     <BootScreen message="This browser cannot protect shared saves. You can play a temporary copy and export it from Settings before closing.">
       <button className="min-h-tap rounded-lg bg-ember px-5 font-bold text-ink" onClick={() => setTemporary(true)}>Play a temporary copy</button>
     </BootScreen>
   );
-  return <BootScreen />;
+  return athlete ? <BootScreen message="Getting your athlete ready…" /> : <BootScreen />;
 }

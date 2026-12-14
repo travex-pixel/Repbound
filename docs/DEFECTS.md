@@ -75,3 +75,13 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 - P2 · Adding the soundtrack selector left 13 px of scroll at 360 × 560.
   Reduce spacing between closed settings groups on short displays. Keep
   the existing tap targets and allow expanded groups to scroll.
+
+### Athlete impact and input fixes
+
+- The finish, region history and weekly summary could attribute work to a capped region and miss
+  legitimate regional work when the score limit was reached. Derive all three from the actual
+  capped region ledger. Verify a mixed split, duplicates, a short session and late-week training.
+- The timing meter kept moving between press and release. Latch its displayed value on contact,
+  cancel on pointer exit, and retain the marker through the shot. Preserve untimed keyboard play.
+- The example previously required an extra tap before the athletes matched, and its frame choice
+  was lost on creation. Start with a matched comparison and carry over only the initial appearance.

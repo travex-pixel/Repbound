@@ -67,11 +67,25 @@ export function print(g: Brush, id: KitId, waist: number, shoulder: number, rear
       r(body, -6, 37, 12, 11);
       r(trim, -waist, 52, waist * 2);
     }
-    // Number 07
-    const y = id === 'race' ? 41 : 39,
-      c = id === 'race' ? paper : gold;
+    if (id === 'race') {
+      // Race bib 21, with pinned corners and a split finish stripe.
+      for (const x of [-5.5, 4.5]) r(paper, x, 38.5, 1);
+      r(paper, -4, 41, 4);
+      r(paper, -1, 42, 1);
+      r(paper, -4, 43, 4);
+      r(paper, -4, 44, 1);
+      r(paper, -4, 45, 4);
+      r(paper, 2, 41, 1, 5);
+      r(paper, 1, 42, 1);
+      r(paper, 1, 45, 3);
+      return;
+    }
+    // Court number 07. A gold star sits above the back number.
+    if (rear) p(gold, 0, 30, 1, 32, 4, 32, 2, 34, 2, 36, 0, 35, -2, 36, -2, 34, -4, 32, -1, 32);
+    const y = 39,
+      c = gold;
     r(c, -4, y, 3, 5);
-    r(id === 'race' ? navy : body, -3, y + 1, 1, 3);
+    r(body, -3, y + 1, 1, 3);
     r(c, 0, y, 4);
     r(c, 3, y, 1, 2);
     r(c, 2, y + 2, 1, 1);

@@ -75,12 +75,14 @@ function Swatches({
 }
 
 export function Customise({
+  initial = sample,
   hero,
   morph,
   motion,
   shop,
   submit,
 }: {
+  initial?: Hero['appearance'];
   hero: Hero | undefined;
   morph: Morphology;
   motion: boolean;
@@ -88,7 +90,7 @@ export function Customise({
   submit(name: string, look: Hero['appearance'], keepDiary: boolean): void;
 }) {
   const [name, setName] = useState(hero?.name ?? '');
-  const [a, set] = useState(() => appearanceOf(hero?.appearance ?? sample));
+  const [a, set] = useState(() => appearanceOf(hero?.appearance ?? initial));
   const [group, tab] = useState('Body');
   const [tone, colour] = useState('');
   const [undo, remember] = useState<Look[]>([]);

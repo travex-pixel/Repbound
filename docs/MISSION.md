@@ -1,5 +1,7 @@
 # REPBOUND — mission (condensed from the operator's brief of 2026-12-09)
 
+> Historical Classic reference. For current Athlete scope and navigation, see [AGENTS.md](../AGENTS.md).
+
 > Condensed by the orchestrator so a new session can resume without the conversation. Where this
 > file and the operator's later words disagree, the operator wins. Concept boards: `docs/concept/`.
 

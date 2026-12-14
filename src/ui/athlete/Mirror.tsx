@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Hero, Morphology } from '../../core/types';
+import type { Hero, Morphology, Target } from '../../core/types';
 import { computeProgress } from '../../core/progression';
 import type { GameRuntime } from '../../state/boot';
 import { landscape } from '../../render/athlete/landscape';
@@ -104,6 +104,7 @@ function drawCard(
 }
 
 interface Props {
+  initial?: Target;
   rt: GameRuntime;
   history: ReturnType<typeof timeline>;
   hero: Hero;

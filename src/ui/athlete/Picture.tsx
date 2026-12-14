@@ -54,7 +54,15 @@ export function Picture({
         const second = other.current.getContext('2d')!;
         second.setTransform(2, 0, 0, 2, 0, 0);
         second.clearRect(0, 0, 80, 112);
-        portrait(second, companion, companionMorph ?? morph, action, companionMorph ? frame - 1 : frame + 7);
+        portrait(
+          second,
+          companion,
+          companionMorph ?? morph,
+          action,
+          companionMorph ? frame - 1 : frame + 7,
+          false,
+          rear
+        );
       }
     };
     draw();

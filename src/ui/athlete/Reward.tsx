@@ -1,13 +1,13 @@
 import { LakeArt } from './LakeArt';
 import type { LakeVisits } from '../../core/types';
 import { Insignia } from './Insignia';
-import { regionalShares } from '../../core/workouts/muscles';
+import type { RegionCredit } from '../../core/character/physique';
 import type { Target } from '../../core/types';
 import { actions, labels } from './Regions';
 import { useMemo, useState, useCallback, useRef } from 'react';
 import type { HeroAppearance, Morphology, Workout, WorkoutReward } from '../../core/types';
 import { Stage } from './Stage';
-import { focus, sportOf } from './model';
+import { impact, sportOf } from './model';
 import { type Move, moves } from './director';
 import { family, nameOf, summary } from './gym';
 import { contribution, reason, milestones } from './training';
@@ -28,6 +28,7 @@ export function Reward({
   previous,
   routine,
   session,
+  regions,
   credit,
   flag,
   days,
@@ -44,6 +45,7 @@ export function Reward({
   count: number;
   routine: (done: () => void) => void;
   session: Workout;
+  regions?: RegionCredit;
   credit?: WorkoutReward;
   flag: boolean;
   days: number;
@@ -52,7 +54,7 @@ export function Reward({
   motion: boolean;
   fixed?: boolean;
   home: () => void;
-  progress: () => void;
+  progress: (region?: Target) => void;
 }) {
   const montage = useMemo(() => montageOf(session), [session]);
   const [current, setCurrent] = useState<Move>();
@@ -99,8 +101,9 @@ export function Reward({
     },
     [flag, motion, personalBest]
   );
-  const shares = regionalShares(session);
-  const parts = focus(session).split(' + ').filter(Boolean) as Target[];
+  const applied = impact(regions);
+  const parts = applied.slice(0, 4).map((x) => x.region);
+  const details = useRef<HTMLDialogElement>(null);
   const sport = sportOf(session),
     mark = milestones.find((m) => m[0] === days);
   return (
@@ -111,8 +114,8 @@ export function Reward({
           kind="reward"
           montage={montage}
           onAction={action}
-          focus={focus(session)}
-          pump={!!credit?.effort && !fixed}
+          focus={parts.join(' + ')}
+          pump={!!parts.length && !fixed}
           move={moves[sport]}
           look={look}
           morph={morph}
@@ -171,7 +174,7 @@ export function Reward({
             </div>
           </div>
         )}
-        <div className="rb-impact" role="status">
+        <div className="rb-impact" role="status" aria-hidden={!reveal}>
           <small>
             {session.distanceKm != null ? session.distanceKm + ' KM · ' : ''}
             {memory ? 'Memory saved' : 'Workout saved'}
@@ -185,7 +188,9 @@ export function Reward({
           <h3>
             {credit?.effort
               ? contribution[sport] + ' +' + Math.round(credit.effort) + ' pts'
-              : reason(credit)}
+              : parts.length
+                ? 'Regional training recorded'
+                : reason(credit)}
           </h3>
           {!memory && previous !== undefined && (
             <div className="previous">
@@ -195,21 +200,25 @@ export function Reward({
             </div>
           )}
           {!!session.exercises?.length && <strong>{summary(session.exercises)}</strong>}
-          <div className="rb-pulses">
-            {parts.length > 0 && parts.length <= 2 && <b className="focus-tag">Focus</b>}
-            {parts.map((name, i) => (
-              <span
-                key={name}
-                style={{
-                  backgroundSize: Math.round(shares[name] * 100) + '% 3px',
-                  animationDelay: 0.18 + i * 0.12 + 's',
-                }}
-              >
-                {labels[name]}
-                {parts.length <= 2 && shares[name] > 0 ? ' · ' + Math.round(shares[name] * 100) + '%' : ''}
-              </span>
-            ))}
-          </div>
+          {applied.length ? (
+            <div className="growth-links" role="group" aria-label="Top trained regions">
+              {applied.slice(0, 2).map(({ region, share }) => (
+                <button
+                  key={region}
+                  aria-label={'Inspect ' + labels[region]}
+                  onClick={() => progress(region)}
+                >
+                  {labels[region]} <span>›</span>
+                  <i style={{ width: share * 100 + '%' }} />
+                </button>
+              ))}
+              <button className="all-regions" onClick={() => details.current?.showModal()}>
+                {applied.length > 2 ? '+' + (applied.length - 2) + ' more' : 'Impact'}
+              </button>
+            </div>
+          ) : credit?.effort ? (
+            <p>Regional limit reached. Workout saved.</p>
+          ) : null}
           {credit?.personalBests.length ? (
             <p>
               <Insignia name="Trophy" /> {nameOf(credit.personalBests[0].exerciseId)} ·{' '}
@@ -224,6 +233,21 @@ export function Reward({
           )}
         </div>
       </div>
+      <dialog ref={details} aria-label="Training impact" className="growth-sheet">
+        <h2>Training impact</h2>
+        <p>
+          Your athlete’s share of this workout by region, after recovery limits. Tap a region to see its
+          history.
+        </p>
+        {applied.map(({ region, share }) => (
+          <button key={region} onClick={() => progress(region)}>
+            {labels[region]} <b>{share < 0.01 ? '<1' : Math.round(share * 100)}% ›</b>
+          </button>
+        ))}
+        <button className="rb-main" onClick={() => details.current?.close()}>
+          Close
+        </button>
+      </dialog>
       <div className="rb-choice">
         {!!session.exercises?.length && (
           <button
@@ -235,7 +259,7 @@ export function Reward({
             {saved ? 'In routines' : 'Save routine'}
           </button>
         )}
-        <button onClick={progress}>Progress</button>
+        <button onClick={() => progress(parts[0])}>Progress</button>
         <button className="rb-main" onClick={home}>
           Done
         </button>

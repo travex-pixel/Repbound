@@ -5,7 +5,7 @@ import { Visitors } from './Visitors';
 import { Insignia } from './Insignia';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { bootRuntime, requestPersistence, type GameRuntime } from '../../state/boot';
-import type { Workout } from '../../core/types';
+import type { Target, Workout } from '../../core/types';
 import { SAVE_PREFIX, BACKUP_PREFIX } from '../../core/save/store';
 import { registerItems } from '../../core/items/inventory';
 import { loadRegistry } from '../../assets/registry';
@@ -32,7 +32,7 @@ import { Goals, aspiration } from './Ambition';
 import { Gym } from './Gym';
 import { begin, draftKey, readDraft, favKey, nameOf, type Draft } from './gym';
 import { choices } from './model';
-import { illustration, routes, type Route } from './illustration';
+import { illustration, routes, examples, type SampleCount, type Route } from './illustration';
 import { Memories } from './Memories';
 import { highlights } from './memories';
 import { labels } from './Regions';
@@ -72,7 +72,9 @@ async function open() {
   for (let i = 0; i < rt.storage.length; i++) {
     const key = rt.storage.key(i);
     if (key?.startsWith('repbound:linked:') && rt.storage.getItem(key) === 'player')
-      throw Error('This browser is linked to an online account. Use a separate browser for the local pilot.');
+      throw Error(
+        'This browser is linked to an online account. Open Repbound in another browser to keep your saves separate.'
+      );
   }
   registerItems((await loadRegistry()).items());
   rt.store.boot();
@@ -90,45 +92,64 @@ async function open() {
 }
 
 // A separate, explicitly labelled example. No store or player input.
-function Introduction({ motion }: { motion: boolean }) {
-  const [route, show] = useState<Route>();
-  const [female, swap] = useState(false);
+function Introduction({
+  motion,
+  female,
+  swap,
+}: {
+  motion: boolean;
+  female: boolean;
+  swap: (f: boolean) => void;
+}) {
+  const [route, show] = useState<Route>('Upper');
+  const [count, setCount] = useState<SampleCount>(100);
   const example = female ? partner : sample;
-  const morph = useMemo(() => illustration(route), [route]);
+  const start = useMemo(() => illustration(), []);
+  const morph = useMemo(() => illustration(route, count), [route, count]);
   return (
     <div className="rb-example">
-      <Picture
-        motion={motion}
-        label="Athletes at a lakeside camp"
-        companion={route ? example : partner}
-        companionMorph={route ? morph : undefined}
-        look={route ? example : sample}
-        morph={illustration()}
-      />
-      <div className="demo-switch">
-        <button
-          aria-label={route ? 'Reset preview' : 'Preview 100 workouts ›'}
-          aria-pressed={!route}
-          onClick={() => show(route ? undefined : 'Upper')}
-        >
-          {route ? 'Reset' : 'Try 100 sessions'}
-        </button>
+      <div className="demo-switch" role="group" aria-label="Training examples">
         {routes.map((r) => (
           <button key={r} aria-pressed={route === r} onClick={() => show(r)}>
             {r}
           </button>
         ))}
       </div>
-      {route && (
-        <>
-          <span className="demo-note" role="status">
-            Demo · Start → 100 {route.toLowerCase()} sessions
+      <div className="demo-scene">
+        <Picture
+          motion={motion}
+          label={`Demo. Same athlete before and after ${count} ${route.toLowerCase()} workouts`}
+          companion={example}
+          companionMorph={morph}
+          look={example}
+          rear={route === 'Back'}
+          morph={start}
+        />
+        <div className="demo-captions" role="status">
+          <span>Start</span>
+          <span className="demo-arrow" aria-hidden="true">
+            →
           </span>
-          <button className="switch-athlete" aria-label="Switch athlete" onClick={() => swap(!female)}>
-            ⇄
+          <span>After {count} workouts</span>
+          <span className="demo-sr">Demo · {route}</span>
+        </div>
+      </div>
+      <div className="demo-controls" role="group" aria-label="Example workout count">
+        <span>Demo</span>
+        {examples.map((n) => (
+          <button
+            key={n}
+            aria-label={`Preview ${n} workouts`}
+            aria-pressed={count === n}
+            onClick={() => setCount(n)}
+          >
+            {n}
           </button>
-        </>
-      )}
+        ))}
+        <button className="switch-athlete" onClick={() => swap(!female)}>
+          Switch athlete
+        </button>
+      </div>
     </div>
   );
 }
@@ -166,8 +187,10 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [screen, setScreen] = useState<Screen>(() =>
     !storage.getItem(consentKey) ? 'intro' : save ? 'home' : 'look'
   );
+  const [female, swap] = useState(false);
   const [fitting, openShop] = useState<Fitting>();
   const [memory, setMemory] = useState(0);
+  const [initialRegion, inspect] = useState<Target>();
   const [statsFirst, openStats] = useState(false);
   const [selected, select] = useState<Workout>();
   const [reaction, setReaction] = useState<Workout>();
@@ -273,7 +296,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     if (screen === 'mirror') record(rt, 'mirror');
     if (screen === 'reward') record(rt, 'reaction');
   }, [screen, rt]);
-  function go(next: Screen, stats = false) {
+  function go(next: Screen, stats = false, region?: Target) {
+    inspect(region);
     if (next !== 'reel') setMemory(0);
     openStats(stats);
     setError('');
@@ -596,15 +620,15 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
           <fieldset disabled={busy || failed} className="rb-stack">
             {screen === 'intro' && (
               <>
-                <Introduction motion={motion} />
+                <Introduction motion={motion} female={female} swap={swap} />
                 <div className="rb-stack rb-intro">
                   <h1 ref={heading} tabIndex={-1}>
                     Grow through <em>sweat.</em>
                   </h1>
                   <p>
                     {save
-                      ? 'This opens your Classic player. Both modes share your look, settings and training journal.'
-                      : 'Real workouts shape your athlete. Try Upper or Legs to see where they grow.'}
+                      ? 'Your saved look and workouts will carry over. Both versions share one training history.'
+                      : 'Your real workouts shape your athlete. Try a different training focus above.'}
                   </p>
                   <label className="rb-check">
                     <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
@@ -766,6 +790,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {screen === 'look' && !readOnly && (
               <Customise
+                initial={female ? partner : sample}
                 shop={
                   current
                     ? (draft, apply) => <ShopButton open={() => openShop({ draft, apply })} />
@@ -900,6 +925,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 morph={appearanceMorph}
                 motion={motion}
                 session={reaction}
+                regions={history.regions.get(reaction.id)}
                 routine={(done) =>
                   run(() => store.saveRoutine(reaction.id, reaction.title || 'Gym workout'), done)
                 }
@@ -907,7 +933,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 flag={flag}
                 days={achievement}
                 home={home}
-                progress={() => go('mirror')}
+                progress={(region) => go('mirror', false, region)}
               />
             )}
             {screen === 'history' && (
@@ -1037,6 +1063,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               <Mirror
                 story={() => go('history')}
                 statsFirst={statsFirst}
+                initial={initialRegion}
                 rt={rt}
                 history={history}
                 hero={current}
@@ -1290,8 +1317,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     <summary>Remove my data</summary>
                     <div className="rb-stack">
                       <p>
-                        This deletes your local player in both modes, your backup copy and diary. Download an
-                        external backup first.
+                        This deletes your athlete, shared training history, local backup and diary. Download
+                        an external backup first.
                       </p>
                       <button
                         className="rb-warn"

@@ -30,6 +30,7 @@ export function ShopButton({ open }: { open: () => void }) {
 }
 
 export type Fitting = { draft?: FullAppearance; apply?: (w: TrainingWear) => void };
+const reactions = { founders: 'wave', midnight: 'proud', race: 'smile', court: 'proud' } as const;
 const scene = {
   founders: ['#274565', '#da7652', '#412e42'],
   midnight: ['#171837', '#5243a1', '#251a45'],
@@ -218,7 +219,7 @@ export function Shop({
                 morph={morph}
                 motion={motion}
                 rear={rear}
-                action={motion && reaction ? 'proud' : 'idle'}
+                action={motion && reaction ? reactions[id] : 'idle'}
               />
               <button onClick={() => turn(!rear)}>{rear ? 'Front' : 'Rear'}</button>
               {last && (
@@ -262,7 +263,7 @@ export function Shop({
                 (view === 'Looks'
                   ? 'Save your current outfit or tap a look to wear it.'
                   : !owned && c.play
-                    ? 'Take 3 shots to unlock. Untimed aim available.'
+                    ? 'Take 3 shots. Misses count. Untimed aim available.'
                     : view === 'Pieces' && owned
                       ? 'Tap a piece to put it on or take it off.'
                       : pieces.join(' · '))}

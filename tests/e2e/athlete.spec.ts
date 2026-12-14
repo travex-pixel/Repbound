@@ -276,7 +276,8 @@ test('the core game fits short and tall viewports, with creation and navigation 
   };
   await join(page);
   await check('landing');
-  await button(page, 'Preview 100 workouts ›').click();
+  await button(page, 'Preview 10 workouts').click();
+  await button(page, 'Preview 100 workouts').click();
   await button(page, 'Build my athlete').click();
   await page.getByLabel('Athlete name').fill('Rowan');
   for (const name of ['Body', 'Hair', 'Face', 'Accessories', 'Shoes', 'Bottoms', 'Tops']) {
@@ -337,7 +338,7 @@ test('two athlete tabs cannot overwrite one another', async ({ page, context }) 
   await create(page);
   const second = await context.newPage();
   await second.goto('/athlete');
-  await expect(second.getByText('Your hero is open in another tab.', { exact: false })).toBeVisible({
+  await expect(second.getByText('Your athlete is open in another tab.', { exact: false })).toBeVisible({
     timeout: 15000,
   });
   await save(page);
@@ -816,4 +817,36 @@ test('outfits, saved looks and three real inputs survive restore without awardin
     expect(re.data.hero).toEqual(snap.data.hero);
     expect(re.data.workouts).toEqual(original.data.workouts);
   }
+});
+
+test('a matched demo leads into a clean athlete and the saved workout opens the correct region', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const tap = async (...names: string[]) => {
+    for (const name of names) await button(page, name).click();
+  };
+  await join(page);
+  await expect(page.getByRole('status')).toContainText('After 100 workouts');
+  await tap('Switch athlete', 'Back', 'Preview 30 workouts');
+  await expect(page.getByRole('status')).toContainText('After 30 workouts');
+  await tap('Build my athlete');
+  await expect(button(page, 'Female')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByLabel('Athlete name').fill('Rae');
+  await tap('Create athlete');
+  await expect(page.getByText('0 ACTIVE DAYS')).toBeVisible();
+  await tap('Train', 'Strength', 'Chest & triceps', '45', 'Save workout', 'Impact');
+  const sheet = page.getByRole('dialog', { name: 'Training impact' });
+  await expect(sheet).toContainText('50%');
+  await sheet.getByRole('button', { name: /Triceps/ }).click();
+  await expect(page.getByRole('img', { name: 'Rear view' })).toBeVisible();
+  await expect(button(page, 'Highlight')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.rb-body .rb-cycle')).toContainText('Triceps · 1 session');
+  await tap('Start');
+  await expect(page.getByText('Same outfit · Starting build')).toBeVisible();
+  await tap('Today', 'Home', 'Train', 'Run');
+  await page.getByLabel('Minutes', { exact: true }).fill('1');
+  await tap('Save workout');
+  await expect(page.getByText('Under 8 credited minutes')).toBeVisible();
+  await expect(page.locator('.growth-links')).toHaveCount(0);
 });

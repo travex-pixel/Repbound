@@ -7,10 +7,10 @@ import { useEffect, useMemo, useState, useRef } from 'react';
 import { Skylight } from './Skylight';
 import { Insignia } from './Insignia';
 import { muscleMorphOf } from '../../core/character/physique';
-import { muscleShares, regionalShares } from '../../core/workouts/muscles';
+import { parent } from '../../core/workouts/muscles';
 import { getExercise } from '../../core/workouts/catalog';
 import type { Hero } from '../../core/types';
-import { sportOf, timeline } from './model';
+import { impact, sportOf, timeline } from './model';
 import { contribution, milestones, training, reason } from './training';
 import { Picture } from './Picture';
 import { MapView, labels } from './Regions';
@@ -25,30 +25,37 @@ function Meter({ value }: { value: number }) {
     </span>
   );
 }
-export function Body({ history, hero, records }: { history: History; hero: Hero; records: () => void }) {
+export function Body({
+  history,
+  hero,
+  records,
+  initial,
+}: {
+  initial?: Target;
+  history: History;
+  hero: Hero;
+  records: () => void;
+}) {
   const [flex, pose] = useState(false);
 
   const [start, compare] = useState(false);
-  const [key, pick] = useState<Target>(() =>
-    history.latest
-      ? (Object.entries(regionalShares(history.latest)).sort((a, b) => b[1] - a[1])[0][0] as Target)
-      : 'chest'
+  const [key, pick] = useState<Target>(
+    () => initial ?? (history.latest && impact(history.regions.get(history.latest.id))[0]?.region) ?? 'chest'
   );
   const [rear, turn] = useState(() =>
     ['triceps', 'back', 'lats', 'upperBack', 'traps', 'hamstrings', 'glutes'].includes(key)
   );
-  const [lit, light] = useState(false);
+  const [lit, light] = useState(!!initial);
   const baseline = useMemo(() => computeProgress([]).morphology, []);
   const size =
     { ...muscleMorphOf(history.now.morphology).size, ...history.now.morphology.muscles?.detail }[key] ?? 0;
-  const log = useMemo(() => {
-    const effort = new Map(history.now.rewards.map((r) => [r.workoutId, r.effort]));
-    const share = (w: History['rows'][number]) =>
-      key === 'arms' || key === 'thighs' || key === 'back' ? muscleShares(w)[key] : regionalShares(w)[key];
-    return history.rows
-      .map((w) => ({ w, points: (effort.get(w.id) ?? 0) * share(w) }))
-      .filter((a) => a.points > 0);
-  }, [history, key]);
+  const log = useMemo(
+    () =>
+      history.rows.filter((w) =>
+        Object.keys(history.regions.get(w.id) ?? {}).some((k) => k === key || parent(k as Target) === key)
+      ),
+    [history, key]
+  );
   const last = log.at(-1);
   function inspect(k: Target) {
     pick(k);
@@ -119,7 +126,7 @@ export function Body({ history, hero, records }: { history: History; hero: Hero;
         {start
           ? 'Same outfit · Starting build'
           : last
-            ? sportOf(last.w) + ' · ' + dayLabel(last.w.performedAt)
+            ? sportOf(last) + ' · ' + dayLabel(last.performedAt)
             : 'Tap your athlete to inspect a region'}
       </p>
     </div>
@@ -355,8 +362,7 @@ export function Journey({
       const r = credits.get(w.id);
       best += r?.personalBests.length ?? 0;
       sports.set(sportOf(w), (sports.get(sportOf(w)) ?? 0) + 1);
-      for (const [k, v] of Object.entries(regionalShares(w))) {
-        const pts = (r?.effort ?? 0) * v;
+      for (const [k, pts] of Object.entries(history.regions.get(w.id) ?? {})) {
         if (pts > 0) parts.set(k, (parts.get(k) ?? 0) + pts);
       }
     }

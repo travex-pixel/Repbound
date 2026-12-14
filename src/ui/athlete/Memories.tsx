@@ -2,14 +2,14 @@ import { useMemo, useState, useCallback } from 'react';
 import type { HeroAppearance } from '../../core/types';
 import { computeProgress } from '../../core/progression';
 import { dayLabel, type History, type highlights } from './memories';
-import { focus, sportOf } from './model';
+import { impact, sportOf } from './model';
 import { Stage } from './Stage';
 import { moves } from './director';
 import { Insignia } from './Insignia';
 import { montageOf } from './Reward';
 import { Badge } from './Activities';
 import { labels } from './Regions';
-import type { Target } from '../../core/types';
+
 import { play } from '../hooks';
 
 export function Memories({
@@ -41,7 +41,7 @@ export function Memories({
   );
   const montage = useMemo(() => montageOf(w), [w]);
   const sport = sportOf(w);
-  const parts = focus(w).split(' + ').filter(Boolean) as Target[];
+  const parts = impact(history.regions.get(w.id)).slice(0,4).map(x => x.region);
   function start(i: number) {
     choose(i);
     replay((n) => n + 1);
@@ -73,7 +73,7 @@ export function Memories({
           key={w.id + ':' + take}
           kind="reward"
           montage={montage}
-          focus={focus(w)}
+          focus={parts.join(' + ')}
           move={moves[sport]}
           look={look}
           morph={morph}

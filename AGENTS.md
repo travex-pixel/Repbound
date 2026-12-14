@@ -4,7 +4,16 @@ Read this file first if you are a coding agent (Codex, Claude Code or similar) c
 self-contained: you do not need any earlier conversation. Detailed references are linked; where this file
 and a linked document disagree, the code and its tests win, then this file.
 
-*Every rep shapes your legend.*
+**Current product direction · Grow through sweat**
+
+Build the athlete experience at `/athlete`. Keep Home, Train and Me as the three primary destinations.
+Prioritise visible training history, easy logging and personal expression. Only recorded training
+affects athletic development. Gameplay rewards are cosmetic. Preserve the shared save, writer lock,
+backup format, offline operation and deterministic replay.
+
+The fantasy design, battle priorities and progression terminology below describe Classic at `/`.
+Maintain its compatibility and regression tests. Keep that vocabulary out of the Athlete interface.
+Review existing work and verify the current branch and PR before editing. Route changes need approval.
 
 ---
 
@@ -21,8 +30,7 @@ npm run verify               # the release gate: typecheck, lint, unit tests, as
 - **Live site: https://repbound.vercel.app** (Vercel, Local Demo Mode, no environment variables). Vercel is
   connected to this GitHub repository: **every push to `ccr-0cb96369-b0s4g2` goes live in production**, and
   every pull request gets its own preview URL (Vercel posts it on the PR).
-- **Branches:** `ccr-0cb96369-b0s4g2` is the repository's default branch, its production branch and, so far,
-  its only branch. Do your work on your own branch cut from it, and open a pull request back into it.
+- **Branches:** `ccr-0cb96369-b0s4g2` is the repository's default branch, its production branch. Do your work on your own branch cut from it, and open a pull request back into it.
   Merging, pushing straight to the default branch (that is a production deploy), deploying and publishing
   are decisions for the repository owner. Do not do them unprompted.
 - **The repository is public.** Everything you commit is world-readable, including history. Never commit
@@ -39,7 +47,7 @@ npm run verify               # the release gate: typecheck, lint, unit tests, as
 
 ---
 
-## 1. Product vision
+## 1. Classic product vision
 
 REPBOUND is a mobile-first fantasy RPG in which real-world workouts forge a living, evolving hero. It is a
 game, not a fitness dashboard with points attached:
@@ -451,12 +459,10 @@ authoring session deployed nothing.
 - Open `/athlete` directly. This is an unlisted route without access control. The default route
   remains Classic. Both share the player slot, settings and training journal on the same origin.
   Use a separate browser profile for fixtures. Back up before switching devices or origins.
-- The five tabs are Hearth, Train, Mirror, Journey and Profile. Open Full history to correct a
-  workout and Profile to edit appearance or download a backup. The 14 activities use shared
-  motion cues for previews and confirmed saves. Only workout writes affect training.
-- The front-facing portrait, training kit, lakeside Hearth, recovery poses, journal, Mirror and
-  private PNG export use the existing workout rules. The Mirror replays history under current
-  rules with today's appearance. No server sync or sign-in. The optional event diary is local.
+- Home hosts the lake, repeat logging and basketball. Train has activity logging and live Gym sessions.
+  Me contains Change look, Shop, Progress and History. The gear opens Settings and backup controls.
+  Intro comparisons use synthetic data without writing to the player slot. History and memories replay
+  recorded sessions under current rules with today's appearance. Keep the optional event diary local.
 - `tests/e2e/athlete.spec.ts` covers offline use, backup recovery, journal corrections and export.
   The 390×844 examples in `docs/qa/athlete-*.png` use a fictional profile and 0 or 100 synthetic
   strength sessions. The exported card is 960×1080. Physical devices are NOT VERIFIED.

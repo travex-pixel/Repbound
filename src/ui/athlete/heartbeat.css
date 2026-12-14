@@ -1,12 +1,3 @@
-.rb .rb-example button.switch-athlete {
-  inset: 48% auto auto 50%;
-  translate: -50% -50%;
-  transform: none;
-  font-size: 23px;
-  border-radius: 50%;
-  padding: 2px;
-  color: var(--calm);
-}
 .rb .rb-intro h1 {
   font-size: clamp(25px, 8vw, 36px);
 }
@@ -305,4 +296,192 @@
   .rb[data-screen='settings'] fieldset {
     gap: 2px;
   }
+}
+.rb .rb-example {
+  container-type: inline-size;
+  display: flex;
+  flex: 1 0 234px;
+  flex-direction: column;
+  justify-content: center;
+}
+.rb .rb-example button {
+  position: relative;
+  inset: auto;
+  font-size: 15px;
+  padding: 3px;
+  min-width: 44px;
+  border: none;
+  background: none;
+}
+.rb .demo-switch,
+.rb .demo-controls {
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  background: #14253a;
+  font-weight: 600;
+}
+.rb .demo-switch {
+  border-radius: 12px 12px 0 0;
+}
+.rb .demo-switch button {
+  flex: 1;
+  border-radius: 7px;
+}
+.rb .demo-switch button[aria-pressed='true'],
+.rb .demo-controls button[aria-pressed='true'] {
+  color: #ffca92;
+  background: #30394a;
+  box-shadow: inset 0 -3px var(--glow);
+}
+.rb .demo-controls {
+  border-radius: 0 0 12px 12px;
+  padding-inline: 8px;
+  color: #adc3d7;
+}
+.rb .demo-controls button.switch-athlete {
+  margin-left: auto;
+  color: var(--calm);
+}
+.rb .demo-scene {
+  flex: 1 0 138px;
+  position: relative;
+  max-height: 103cqw;
+}
+.rb .rb-example .rb-picture {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.rb .rb-example .rb-picture canvas:not([data-art='hearth']) {
+  height: min(81cqw, calc(100% - 29px));
+  width: auto;
+  left: 74%;
+  bottom: 1%;
+}
+.rb .rb-example .rb-picture [data-art='partner'] + canvas {
+  left: 26%;
+}
+.demo-captions {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 44px 1fr;
+  text-align: center;
+  background: #0b1320d6;
+  color: var(--paper);
+  line-height: 28px;
+  font-weight: bold;
+  font-size: 15px;
+}
+.demo-captions span:nth-child(3) {
+  color: var(--calm);
+}
+.demo-arrow {
+  font-size: 23px;
+  color: var(--glow);
+}
+.demo-sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@container (max-width: 320px) {
+  .rb .rb-example button,
+  .demo-captions,
+  .demo-controls {
+    font-size: 14px;
+  }
+}
+@media (max-height: 660px) {
+  .rb[data-screen='intro'] fieldset,
+  .rb .rb-intro {
+    gap: 4px;
+  }
+  .rb[data-screen='intro'] .rb-page {
+    padding-block: 4px;
+  }
+  .rb .rb-intro h1 {
+    font-size: 25px;
+  }
+  .rb .rb-intro p,
+  .rb .rb-intro .rb-check {
+    font-size: 15px;
+    line-height: 1.16;
+  }
+}
+.rb .growth-links {
+  display: flex;
+  gap: 6px;
+  margin-block: 5px;
+}
+.rb .growth-links button {
+  flex: 1;
+  padding: 4px;
+  position: relative;
+  font-size: 16px;
+  background: #153942;
+  border: 1px solid #366265;
+  border-radius: 7px;
+  color: var(--calm);
+  box-shadow: none;
+  overflow: hidden;
+}
+.growth-links button span {
+  font-size: 18px;
+}
+.growth-links button i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: currentColor;
+  transform-origin: left;
+}
+.rb[data-motion='on'] .rb-reward[data-reveal='true'] .growth-links button i {
+  animation: grow-share 0.34s ease-out;
+}
+@keyframes grow-share {
+  from {
+    transform: scaleX(0);
+  }
+}
+.rb .growth-links .all-regions {
+  flex: 0 0 25%;
+  color: var(--paper);
+  background: var(--sky);
+  border-color: var(--rule);
+}
+.rb .growth-sheet {
+  color: var(--paper);
+  background: var(--sky);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  margin: auto;
+  padding: 18px;
+  width: min(92vw, 390px);
+  max-height: 85dvh;
+  overflow: auto;
+}
+.growth-sheet::backdrop {
+  background: #090e1bd9;
+}
+.rb .growth-sheet p {
+  color: #b5c8dd;
+  margin: 8px 0 14px;
+}
+.rb .growth-sheet button {
+  width: 100%;
+  margin-top: 5px;
+}
+.rb .growth-sheet button:not(.rb-main) {
+  display: flex;
+  justify-content: space-between;
+}
+.growth-sheet button b {
+  color: var(--calm);
 }

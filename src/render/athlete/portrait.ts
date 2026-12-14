@@ -498,7 +498,11 @@ export function portrait(
         edge = leg ? ink : shade;
       const outer = Math.max(hip, thigh + 2) + (rear ? ham : quad) * 1.08;
       const knee = foot - 2;
-      const shin = knee + Math.floor(calf / 2);
+      // Sustained aerobic work produces a higher calf and a tapered knee.
+      // Use only the accumulated drawing inputs, never the selected sport.
+      const aerobic = Math.min(1, Math.max(0, (definition.calves - 0.2 * size.calves - 0.25) * 3));
+      const spring = Math.round(aerobic * Math.sqrt(size.calves) * 5) / 2;
+      const shin = knee + Math.floor(calf / 2) + spring;
       const tendon = Math.round(contour(size.thighs) * 2) / 2 + (rear ? ham * 0.18 : quad * 0.56);
       // Quads, knee and calf share a contour under both shorts and tights.
       p(
@@ -515,10 +519,10 @@ export function portrait(
         73,
         (outer + knee + 4 + tendon) / 2 + 0.75,
         77,
-        knee + 4 + tendon,
+        knee + 4 + tendon - spring * .6,
         81,
         shin + 1,
-        87,
+        87 - spring,
         foot + 3,
         99,
         foot - 3,
@@ -544,10 +548,10 @@ export function portrait(
         73,
         (outer + knee + 4 + tendon) / 2 - 0.25,
         77,
-        knee + 3 + tendon,
+        knee + 3 + tendon - spring * .6,
         81,
         shin,
-        87,
+        87 - spring,
         foot + 2,
         98,
         foot - 2,
@@ -585,6 +589,10 @@ export function portrait(
       if (size.calves > 0.03) p(leg ? slate : light, shin - 3, 84, shin - 1, 87, foot + 1, 92);
       r(leg ? slate : light, outer - 4, 69, 2, 4);
       r(leg ? slate : light, shin - 2, 85, 1, 5);
+      if (spring > 0) {
+        p(edge,knee-2,82,knee+1,85,knee,91,knee-1,88);
+        p(leg ? slate : light,shin-3,83,shin-1,85,foot,92,knee+1,90);
+      }
       if (rear && ham) {
         p(edge, outer - 3, 68, outer - 2, 73, knee + 2, 79, knee + 1, 78, outer - 4, 73);
         p(leg ? slate : light, knee - 3, 69, knee, 70, knee + 1, 75, knee - 2, 74);

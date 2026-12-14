@@ -1,5 +1,5 @@
 // Per-muscle-group physique. Pure and deterministic.
-import type { Morphology, MuscleGroup, MuscleRecord, Physique, Workout } from '../types';
+import type { Morphology, MuscleGroup, MuscleRecord, Physique, Target, Workout } from '../types';
 import { DETAIL,type Detail,MUSCLE_GROUPS } from '../types';
 import { muscleShares,parents,regionalShares } from '../workouts/muscles';
 
@@ -58,9 +58,11 @@ export const PHYSIQUE = {
   wSize: 0.2,
 };
 
+// Optional session breakdown for the athlete screen. Never persisted or fed back into training.
+export type RegionCredit = Partial<Record<Target, number>>;
 export interface PhysiqueAccumulator {
   /** Credit one workout. `effort` is what the engine already credited (after its caps); `week` is its ISO week key. */
-  add(w: Workout, effort: number, performedMs: number, week: string): void;
+  add(w: Workout, effort: number, performedMs: number, week: string, breakdown?: RegionCredit): void;
   result(): Physique;
 }
 
@@ -76,7 +78,7 @@ export function createPhysiqueAccumulator(precise=false): PhysiqueAccumulator {
   let aero = 0;
 
   return {
-    add(w, effort, ms, week) {
+    add(w, effort, ms, week, breakdown) {
       if (!(effort > 0)) return;
       weeks.add(week);
       const shares = muscleShares(w);
@@ -95,7 +97,16 @@ export function createPhysiqueAccumulator(precise=false): PhysiqueAccumulator {
         bank[g] += credit;
         stim[g] += credit;
         // Divide the existing capped budget. Never award an extra set of points.
-        if(parts)for(const k of DETAIL)if(parents[k]===g)fine[k]+=credit*parts[k]/shares[g]
+        if (breakdown && credit > 0) {
+          const broad = parts ? credit * parts[g] / shares[g] : credit;
+          if (broad > 0) breakdown[g] = broad;
+        }
+        if (parts) for (const k of DETAIL) {
+          if (parents[k] !== g) continue;
+          const specific = credit * parts[k] / shares[g];
+          fine[k] += specific;
+          if (breakdown && specific > 0) breakdown[k] = specific;
+        }
       }
       if (P.aerobic.includes(w.category)) {
         const used = aeroWeek.get(week) ?? 0;

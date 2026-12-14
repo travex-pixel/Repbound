@@ -179,3 +179,15 @@ training credit or records.
 - Training previews are synthetic and isolated. Historical comparisons use the
   current appearance and rules on both sides. The brief flex after a credited
   workout uses a temporary copy of the drawing inputs.
+
+### Athlete comparison and session impact
+
+- Keep Classic at `/` and the unlisted athlete experience at `/athlete`. Both use the existing
+  shared writer. Keep the compatibility link under Advanced and explain the shared journal on entry.
+- The welcome screen uses two matched renders and isolated examples. Only the chosen starting
+  appearance can pass into creation. No example sessions or credits enter the journal.
+- Athlete requests an optional breakdown during the same chronological replay. Capture region
+  amounts after daily, repeat and muscle limits. The general score has a separate weekly cap.
+  Keep the breakdown outside persisted progress. A correction recomputes all affected sessions.
+- A tap on a training contribution opens its inspection view. The impact sheet shows shares
+  of the applied regional budget. These shares describe the game, not physiological changes.

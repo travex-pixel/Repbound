@@ -4,12 +4,13 @@ import type {
 import { ATTRIBUTES, FAMILIES } from '../types';
 import { parseIso, weekKeyOfDayNumber } from '../time';
 import { deriveArchetype, stageTitleFor } from '../character/archetype';
-import { createPhysiqueAccumulator } from '../character/physique';
+import { createPhysiqueAccumulator, type RegionCredit } from '../character/physique';
 import { RULES, RULES_VERSION } from './rules';
 import { baseEffort, round2, upperFraction, workoutRegion } from './effort';
 
 export interface ComputeOptions {
   rulesVersion?: number;
+  includeRegions?: boolean;
 }
 
 const ATTR_BASE = ATTRIBUTES.filter((a): a is Exclude<AttributeId, 'mastery'> => a !== 'mastery');
@@ -66,6 +67,7 @@ interface Entry {
 }
 
 export interface ReplayResult {
+  regions?: ReadonlyMap<string, RegionCredit>;
   progress: ProgressState;
   rekindleLeft: number;
   lastTrainingDay: string | null;
@@ -96,6 +98,7 @@ export function replayLedger(workouts: readonly Workout[], opts: ComputeOptions 
   const latestMs = entries.length ? entries[entries.length - 1].ms : 0;
   const halfLifeMs = RULES.focus.halfLifeDays * DAY_MS;
 
+  const regions = opts.includeRegions ? new Map<string, RegionCredit>() : undefined;
   const rewards: WorkoutReward[] = [];
   const unlocks: Unlock[] = [];
   const attributeXp = zeroAttrs();
@@ -284,7 +287,9 @@ export function replayLedger(workouts: readonly Workout[], opts: ComputeOptions 
     morph.flow += famGain.flow;
     // The physique takes the day-capped effort: the weekly cap paces levelling, while the physique has its own
     // per-muscle-group weekly recovery cap, so a late-week session still shows in the muscles it trained.
-    physique.add(w, round2(afterDaily), e.ms, e.week);
+    const breakdown = regions ? {} : undefined;
+    physique.add(w, round2(afterDaily), e.ms, e.week, breakdown);
+    if (regions && breakdown && Object.keys(breakdown).length) regions.set(w.id, breakdown);
     for (const a of ATTRIBUTES) attributeXp[a] += attrGain[a];
 
     const xp = Math.floor(effort * RULES.xpPerEffort + 1e-9);
@@ -355,7 +360,7 @@ export function replayLedger(workouts: readonly Workout[], opts: ComputeOptions 
     personalBests: { ...personalBests },
     totals: { sessions, minutes, activeDays: activeDays.size, byCategory },
   };
-  return { progress, rekindleLeft, lastTrainingDay: lastTrainDay };
+  return { progress, rekindleLeft, lastTrainingDay: lastTrainDay, ...(regions ? { regions } : {}) };
 }
 
 /** Pure function of the workout ledger. Idempotent by workout id; order of the input does not matter. */

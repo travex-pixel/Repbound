@@ -51,47 +51,6 @@
   background: linear-gradient(#f4984924, transparent);
   color: #ffb673;
 }
-.rb .demo-switch {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  display: flex;
-  gap: 3px;
-  padding: 3px;
-  background: #0d1523d9;
-}
-.rb .demo-switch button {
-  inset: auto;
-  position: relative;
-  flex: auto;
-  min-width: 44px;
-  padding: 4px;
-  font-size: 15px;
-  background: none;
-  border-color: transparent;
-  border-radius: 6px;
-}
-.rb .demo-switch button[aria-pressed='true'] {
-  background: #26404c;
-  color: #93fbe1;
-}
-.rb .demo-note {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--sky);
-  padding: 1px 10px;
-  white-space: nowrap;
-  font: 600 14px var(--font-body);
-  color: var(--calm);
-}
-.rb .rb-picture [data-art='partner'],
-.rb .rb-picture [data-art='partner'] + canvas {
-  height: calc(100% - 61px);
-  bottom: 10px;
-}
 .rb .rb-intro h1 {
   font-style: italic;
   letter-spacing: -1.5px;

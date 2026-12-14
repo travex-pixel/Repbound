@@ -456,15 +456,20 @@ export function Stage({
   );
 }
 
-type Round = { tries: number; total: number; result?: number; aiming: boolean };
+type Round = { tries: number; total: number; result?: number; release?: number; aiming: boolean };
 function Meter({ round, motion, fire }: { round: Round; motion: boolean; fire: (value: number) => void }) {
   const slider = useRef<HTMLInputElement>(null);
+  // Score what the player saw on touch-down, even on slow touch releases.
+  // A cancelled gesture never shoots. Keyboard activation uses the current meter.
+  const press = useRef<number | undefined>(undefined);
   useEffect(() => {
+    press.current = undefined;
     if (!motion || !round.aiming) return;
     let id = 0;
     const start = performance.now();
     function update() {
-      if (slider.current) slider.current.value = String(aim(performance.now() - start, round.tries));
+      if (slider.current && press.current === undefined)
+        slider.current.value = String(aim(performance.now() - start, round.tries));
       id = requestAnimationFrame(update);
     }
     update();
@@ -474,15 +479,31 @@ function Meter({ round, motion, fire }: { round: Round; motion: boolean; fire: (
     <div className="rb-shooter">
       <input
         type="range"
-        key={round.tries}
+        key={round.tries + (round.aiming ? '-aim' : '-flight')}
         min={0}
         max={100}
-        defaultValue={0}
+        defaultValue={round.aiming ? 0 : (round.release ?? 0)}
         ref={slider}
         disabled={motion || !round.aiming}
         aria-label="Aim at 50"
       />
-      <button disabled={!round.aiming} onClick={() => fire(Number(slider.current?.value))}>
+      <button
+        disabled={!round.aiming}
+        onPointerDown={(e) => {
+          if (e.isPrimary && e.button === 0) press.current = Number(slider.current?.value);
+        }}
+        onPointerCancel={() => {
+          press.current = undefined;
+        }}
+        onPointerLeave={() => {
+          press.current = undefined;
+        }}
+        onClick={(e) => {
+          const v = e.detail ? press.current : undefined;
+          press.current = undefined;
+          fire(v ?? Number(slider.current?.value));
+        }}
+      >
         Shoot
       </button>
     </div>
@@ -630,7 +651,13 @@ export function Camp({
   function fire(value: number) {
     if (!round?.aiming) return;
     const score = points(value);
-    const next = { tries: round.tries + 1, total: round.total + score, aiming: false, result: score };
+    const next = {
+      tries: round.tries + 1,
+      total: round.total + score,
+      aiming: false,
+      result: score,
+      release: value,
+    };
     game(next);
     choose(8);
     send({ from: xNow.current, to: 14, move: 'shoot', miss: !score });
@@ -664,7 +691,9 @@ export function Camp({
         ? 'Swish! +3'
         : round.result === 2
           ? 'In! +2'
-          : 'Bonk! Off the rim';
+          : (round.release ?? 0) < 50
+            ? 'Bonk! Too short'
+            : 'Clang! Too long';
   return (
     <>
       {' '}
@@ -757,12 +786,16 @@ export function Camp({
             ? complete
               ? 'Final ' + round.total + '/9 · Best ' + Math.max(best, round.total)
               : round.aiming
-                ? (result || (motion && !manual ? 'Shoot on gold' : 'Slide to 50')) +
+                ? (result
+                    ? result + ' · ' + round.total + '/9'
+                    : motion && !manual
+                      ? 'Shoot on gold'
+                      : 'Slide to 50') +
                   ' · ' +
                   (round.tries + 1) +
                   '/3'
                 : round.tries
-                  ? 'Shot ' + round.tries + ' / 3'
+                  ? 'Shot ' + round.tries + ' / 3' + ' · ' + round.total + '/9'
                   : 'Three shots · Aim for gold'
             : gameWithFriend
               ? buddy +
@@ -802,7 +835,11 @@ export function Camp({
             )}
             {complete ? (
               <div className="kit-score">
-                {unlocked && owned && <strong>Court Legends unlocked!</strong>}
+                {unlocked && owned ? (
+                  <strong>Court Legends unlocked!</strong>
+                ) : (
+                  <strong>{round.total === 9 ? 'Perfect round!' : result}</strong>
+                )}
                 <div>
                   {unlocked && owned && wearPrize && <button onClick={wearPrize}>Wear outfit</button>}
                   <button className="rb-again" onClick={() => game({ tries: 0, total: 0, aiming: true })}>

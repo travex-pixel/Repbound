@@ -132,7 +132,7 @@ export function portrait(
   const bob = Math.max(-1, dip + Math.round((0.5 - a.height) * 2));
   const longSleeve = ['zip', 'compression', 'hood', 'shrug', 'surf'].includes(a.wear.cut ?? '');
   const baggy = a.wear.cut === 'drop' || a.wear.cut === 'loose' || a.wear.cut === 'hood';
-  const [panel, pantsBase, fold] = bottoms[a.wear.trouserColor ?? 0] ?? bottoms[0];
+  const [panel, pantsBase, fold] = a.wear.shorts==='sakura'? ['#955680','#603959','#39223f']:a.wear.shorts==='varsity'?['#ffffff','#fff4df','#beab97']:bottoms[a.wear.trouserColor ?? 0] ?? bottoms[0];
   const joggers = a.wear.bottom === 'trousers';
   const shortHem = f && !a.wear.shorts && !a.wear.lakeKit ? 66 : 69;
   const sides = (draw: (right: boolean) => void) => {

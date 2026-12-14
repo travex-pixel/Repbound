@@ -95,9 +95,64 @@ export function shelter(g: Brush, home: Retreat['Stay'], tick: number, open = fa
   }
   for (let i = 0; i < 3; i++) r(i === 1 ? timber : honey, x - 2 - i, 133 + i, 19 + i * 2);
 }
-export function showcase(g: Brush, wall: Retreat['Display'], awards: Keepsake[], tick: number) {
+export function showcase(
+  g: Brush,
+  wall: Retreat['Display'],
+  awards: Keepsake[],
+  tick: number,
+  active = false
+) {
   if (wall === 'pennant') return;
   const { rect: r, poly: p } = paintTools(g);
+  if (wall === 'reef') {
+    r(ink, 181, 79, 54, 36);
+    r('#284364', 183, 81, 50, 31);
+    r('#0a495f', 184, 84, 48, 25);
+    r('#10798b', 184, 84, 48, 14);
+    r('#2fb9bd', 184, 84, 48, 7);
+    r('#b4fff5', 184, 84, 48, 2);
+    for (let i = 0; i < 9; i++) {
+      r(i % 2 ? mint : '#65cac6', 185 + i * 5, 86 + Math.sin(i + tick / 4) * 1.4, 4);
+      r(i % 2 ? oak : honey, 184 + i * 5, 108 - (i % 3), 6, 2 + (i % 3));
+    }
+    for (const x of [186, 189, 192, 224, 228]) {
+      const y = 94 + (x % 7) * 1.4;
+      p('#29bb96', x - 1, 108, x - 2, y + 4, x + Math.cos(tick / 5) * 2, y, x + 1, 108);
+      r('#c8f28f', x - 1, y + 2, 1, 5);
+    }
+    for (let i = 0; i < 7; i++) {
+      const d = (tick + 5 * i) % 18;
+      r('#bafff1', 189 + (i % 3) * 17 + Math.cos((tick + i) / 3), 104 - d, 1 + (i % 2), 1 + (i % 2));
+    }
+    for (const i of [0, 1]) {
+      const u = tick / 11 + i * 3;
+      const x = Math.round(active ? 195 + i * 7 + Math.sin(u) * 2 : 208 + 12 * Math.sin(u)),
+        y = Math.round(92 + 8 * i + Math.cos(u * 2) * 2);
+      g.save();
+      g.translate(x, y);
+      g.scale(!active && Math.cos(u) > 0 ? -1 : 1, 1);
+      const c = i ? '#ffb433' : '#ff6634';
+      p(c, 3, 0, 8, -3, 7, tick % 3 ? 3 : 2);
+      r(c, -5, -1, 10, 3);
+      r(cream, -3, -2, 6, 5);
+      r(c, -4, -2, 3, 4);
+      r(c, 1, -1, 2, 2);
+      r(ink, -4, -1, 1, 2);
+      g.restore();
+    }
+    r('#aafff579', 185, 85, 2, 16);
+    r('#aafff579', 230, 85, 1, 21);
+    r(oak, 182, 111, 52, 2);
+    r(honey, 182, 111, 51);
+    if (active) {
+      const y = 77 - (tick % 4);
+      r('#ff92ab', 191, y, 3, 2);
+      r('#ff92ab', 195, y, 3, 2);
+      r('#ff92ab', 192, y + 2, 5, 2);
+      r('#ff92ab', 194, y + 4, 1);
+    }
+    return;
+  }
   if (wall === 'bonsai') {
     r(ink, 188, 110, 43, 4);
     r(oak, 189, 110, 41);
@@ -166,7 +221,62 @@ export function corner(g: Brush, item: Retreat['Lounge'], tick: number, active =
     r(ink, x, 127, 5, 20);
     r(oak, x + 1, 132, 2, 14);
   }
-  if (item === 'book') {
+  if (item === 'berry') {
+    // Mochi peeks over the counter and blinks. The cup leaves the tray during a sip.
+    const rose = '#dc5676',
+      pink = '#ff9ba2',
+      white = '#fff2d9';
+    r(ink, 164, 120, 64, 26);
+    r('#95355a', 166, 124, 60, 20);
+    r(rose, 167, 125, 58, 17);
+    for (let i = 0; i < 9; i++) r(pink, 168 + 6 * i, 130, 3, 11);
+    r(ink, 162, 119, 68, 8);
+    r(white, 163, 120, 66, 4);
+    r(honey, 164, 124, 64, 2);
+    r(ink, 186, 128, 19, 14);
+    r(white, 187, 129, 17, 12);
+    r(rose, 190, 132, 5, 4);
+    r(rose, 196, 132, 5, 4);
+    r(rose, 192, 135, 7, 3);
+    r(rose, 194, 138, 3);
+    const h = active ? -2 : tick % 24 === 1 ? 1 : 0;
+    g.save();
+    g.translate(215, 112 + h);
+    for (const s of [-1, 1]) {
+      g.save();
+      g.scale(s, 1);
+      p(ink, 2, -5, 9, -12, 10, 3, 0, 3);
+      p(white, 3, -4, 8, -9, 8, 2, 0, 2);
+      p(pink, 5, -4, 7, -7, 7, -3);
+      g.restore();
+    }
+    r(ink, -11, -4, 22, 11);
+    r(white, -10, -4, 20, 9);
+    r(white, -8, -6, 16, 13);
+    r('#f09b4f', -8, -6, 6, 3);
+    r('#574056', 4, -6, 4, 3);
+    for (const x of [-6, 4]) {
+      r(ink, x, tick % 25 === 2 || active ? 0 : -2, 2, tick % 25 === 2 || active ? 1 : 3);
+      r(pink, x - 1, 2, 4);
+      r(white, x - 2, 6 - h, 6, 3);
+    }
+    r(timber, -1, 1, 2, 2);
+    g.restore();
+    r(ink, 168, 110, 12, 9);
+    r('#368889', 169, 111, 10, 7);
+    r(mint, 170, 112, 3, 6);
+    for (const x of [168, 173, 178]) disk(g, x === 173 ? cream : pink, x, 106 + Math.sin(tick / 4 + x), 3);
+    if (!active) {
+      r(ink, 188, 108, 12, 11);
+      r(white, 189, 109, 10, 9);
+      r(timber, 190, 109, 8, 2);
+      r(rose, 193, 113, 3, 3);
+      for (let i = 0; i < 3; i++) {
+        const t = (tick + i * 4) % 12;
+        r('#fffaf2b3', 192 + Math.sin(t / 2) * 2, 107 - t, 3, 2);
+      }
+    }
+  } else if (item === 'book') {
     r(ink, 168, 102, 52, 35);
     r(ink, 171, 98, 46, 37);
     r('#914048', 171, 104, 46, 29);

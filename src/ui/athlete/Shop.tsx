@@ -30,8 +30,17 @@ export function ShopButton({ open }: { open: () => void }) {
 }
 
 export type Fitting = { draft?: FullAppearance; apply?: (w: TrainingWear) => void };
-const reactions = { founders: 'wave', midnight: 'proud', race: 'smile', court: 'proud' } as const;
+const reactions = {
+  sakura: 'wave',
+  varsity: 'proud',
+  founders: 'wave',
+  midnight: 'proud',
+  race: 'smile',
+  court: 'proud',
+} as const;
 const scene = {
+  sakura: ['#352352', '#fe96a3', '#663d68'],
+  varsity: ['#113252', '#3fbca8', '#164c49'],
   founders: ['#274565', '#da7652', '#412e42'],
   midnight: ['#171837', '#5243a1', '#251a45'],
   race: ['#123852', '#48aba1', '#153657'],
@@ -42,7 +51,8 @@ export function Shop({
   hero,
   morph,
   motion,
-  fitting, furnish,
+  fitting,
+  furnish,
   close,
   save,
   busy,
@@ -53,7 +63,8 @@ export function Shop({
   hero: Hero;
   morph: Morphology;
   motion: boolean;
-  fitting: Fitting; furnish?:()=>void;
+  fitting: Fitting;
+  furnish?: () => void;
   close: () => void;
   save: (action: StyleAction, success: () => void) => void;
   busy: boolean;
@@ -89,7 +100,7 @@ export function Shop({
   const worn = slots.every((s) => wearing(base, id, s));
   const preview = view === 'Kits' || (view === 'Pieces' && !owned) ? fullKit(base, id) : base;
   const c = catalogue[id];
-  const pieces = [c.top, id === 'midnight' ? 'Tights' : 'Shorts', 'Shoes', c.accessory];
+  const pieces = [c.top, id === 'midnight' || id === 'sakura' ? 'Tights' : 'Shorts', 'Shoes', c.accessory];
   const [sky, sun, ground] = scene[id];
   function celebrate(text: string) {
     say(text);
@@ -140,7 +151,13 @@ export function Shop({
       <div className="kit-shell">
         <div className="kit-title">
           <strong>Shop</strong>
-          {furnish&&!game?<button disabled={busy} onClick={furnish}>Furniture · Free</button>:<span>Free · Season Zero</span>}
+          {furnish && !game ? (
+            <button disabled={busy} onClick={furnish}>
+              Furniture · Free
+            </button>
+          ) : (
+            <span>Free · Season Zero</span>
+          )}
           <button disabled={busy} onClick={close}>
             Close
           </button>

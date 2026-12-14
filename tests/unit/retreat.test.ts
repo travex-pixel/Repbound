@@ -15,7 +15,7 @@ it('allows exactly the known furniture, independent of workout credit and clothi
     (options, k) => options.flatMap((r) => Object.keys(furniture[k]).map((v) => ({ ...r, [k]: v }))),
     [lakeside]
   );
-  expect(rooms).toHaveLength(324);
+  expect(rooms).toHaveLength(540);
   for (const room of rooms) {
     expect(layout(room)).toEqual(room);
     expect(routines(room)[0].spot).toEqual(5);

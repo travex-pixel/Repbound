@@ -1,3 +1,4 @@
+import { fromHevy } from '../../core/workouts/hevy';
 import { EXERCISES } from '../../core/workouts/catalog';
 import { useEffect, useState } from 'react';
 import type { HeroAppearance, Morphology, Workout, WorkoutTemplate } from '../../core/types';
@@ -42,7 +43,7 @@ const timer = (sec: number) => Math.floor(sec / 60) + ':' + String(sec % 60).pad
 export function Gym(props: Props) {
   const { rows, routines, start, draft } = props;
   if (draft) return <Active {...props} draft={draft} />;
-  const latest = rows.findLast((w) => w.source.kind === 'manual' && w.exercises?.length);
+  const latest = rows.findLast((w) => (w.source.kind === 'manual' || fromHevy(w)) && w.exercises?.length);
   return (
     <div className="rb-stack">
       <button className="rb-main" onClick={() => start()}>

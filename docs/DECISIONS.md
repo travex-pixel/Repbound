@@ -264,3 +264,19 @@ training credit or records.
 - Workout shortcuts, unused custom definitions, favourites and arcade bests
   are local preferences. Saved sets carry their own movement definitions.
   Quick log opens a review. Live routines open unchecked.
+
+### Reviewed strength imports in Athlete
+
+- Train reads a Hevy CSV or pasted set list on-device. Only an explicit public
+  link check sends the short workout ID to a fixed public Hevy page via
+  Repbound. It uses no account token. Unsupported pages fall back to text
+  or CSV. This is a best-effort reader, with no automatic synchronisation.
+- Choose a single session and review the mappings. Unsupported sets require
+  explicit exclusion. Notes default off. The Gym path opens unchecked sets.
+  Saving a completed session writes one unverified external entry through
+  the existing ledger. Recheck the original start-minute key and nearby
+  strength or bodyweight sessions within ten minutes on write. The original
+  key survives edits. Deleting the entry permits a later import.
+- Sakura and Varsity use the existing locker. Paw café and Koi garden use
+  the existing lounge and display anchors. Neither style nor room actions
+  affect workouts.

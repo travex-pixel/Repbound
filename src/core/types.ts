@@ -282,7 +282,7 @@ export type TrainingTop = 'singlet' | 'tee' | 'sports-top' | 'none';
 export type TrainingBottom = 'shorts' | 'leggings' | 'trousers';
 
 /** Training clothes worn in the sanctuary and on inspection. Combat always shows equipped gear. */
-export const KIT_IDS=['founders','midnight','race','court'] as const;
+export const KIT_IDS=['founders','midnight','race','court','sakura','varsity'] as const;
 export type KitId = typeof KIT_IDS[number];
 export interface StyleLocker {
   retreat?: import('./character/retreat').Retreat;

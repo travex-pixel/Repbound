@@ -132,3 +132,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 - In shared heats, rendering every runner on every controller increased
   feedback delay. Keep the field on the spectator view and show the local
   lane in larger races. Derive the final result from the server clock.
+
+- A stripped equipment suffix can turn a machine press into a barbell PR.
+  Use equipment-aware Hevy matches and require an explicit choice for
+  unknown lifts. Recheck the imported key after restoring a backup.

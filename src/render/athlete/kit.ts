@@ -189,6 +189,15 @@ export function footwear(g: Brush, w: TrainingWear, x: number, y: number, kx: nu
     r(trim, x - 3, y + 4, 11);
     r(trim, x - 3, y - 1, 2, 4);
     r(w.trainers === 'midnight' ? ice : trim, x + 4, y + 2, 3, 2);
+    if (w.trainers === 'sakura') {
+      r('#e77da7', x - 1, y, 3, 2);
+      r('#bb497e', x + 2, y + 2, 2, 2);
+      r('#ffb3cc', x - 2, y + 4, 9);
+    }
+    if (w.trainers === 'varsity') {
+      r(white, x - 3, y - 1, 6, 2);
+      r(white, x + 2, y + 1, 3);
+    }
     if (w.trainers === 'court') r(trim, x - 3, y - 2, 6);
   }
 }

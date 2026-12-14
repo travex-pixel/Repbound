@@ -25,6 +25,9 @@ import { Picture, download } from './Picture';
 import { confirmWrite, consentKey, diaryKey, record, sportOf, timeline } from './model';
 import { Camp } from './Stage';
 import { Reward } from './Reward';
+import { Hevy } from './Hevy';
+import {fromHevy} from '../../core/workouts/hevy'
+import './glow.css'
 import { Activities } from './Activities';
 import { earned, milestones, training } from './training';
 import type { Sport } from './model';
@@ -333,7 +336,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     if (screen === 'reward') record(rt, 'reaction');
   }, [screen, rt]);
   function go(next: Screen, stats = false, region?: Target) {
-    relax(false);manage(undefined);showPanel(undefined);
+    importing(false);relax(false);manage(undefined);showPanel(undefined);
     inspect(region);
     if (next !== 'reel') setMemory(0);
     openStats(stats);
@@ -376,6 +379,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     const next={...prefs,...v};updatePrefs(next);storage.setItem(prefKey,JSON.stringify(next))
     void storage.flush().then(()=>{if(storage.lastError)setError('Could not save device preferences.')})
   }
+  const [hevy,importing]=useState(false)
   const [raw, setRaw] = useState(() => storage.getItem(draftKey));
   const draft = useMemo(() => readDraft(raw, owner), [raw, owner]);
   const [plans, setPlans] = useState(() => readPlans(storage));
@@ -391,24 +395,26 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       if (storage.lastError) setError('Draft write failed. Keep this tab open and retry.');
     });
   }
-  function start(source?: Parameters<typeof begin>[2], edit?: Workout) {
+  function start(source?: Parameters<typeof begin>[2], edit?: Workout, notes?: string) {
     if (raw) {
       go('gym');
       setMessage('Finish or discard the current draft first.');
       return;
     }
     try {
-      update(begin(owner, rt.clock(), source, edit));
+      const session = begin(owner, rt.clock(), source, edit);
+      if(notes)session.notes=notes;
+      update(session);
       go('gym');
     } catch {
       setError('Could not read this routine. Your history is unchanged.');
     }
   }
-  function log(session: Session, gym?: Draft) {
+  function log(session: Session, gym?: Draft,hevyId?:string) {
     if (readOnly) return;
     const edit = gym?.edit ? rows.find((w) => w.id === gym.edit!.id) : screen === 'edit' && selected;
     if (gym?.edit && !edit) return setError('This session no longer exists.');
-    if (edit && edit.source.kind !== 'manual') return;
+    if (edit && edit.source.kind !== 'manual'&&!fromHevy(edit)) return;
     const similar = rows.some(
       (w) =>
         w.id !== (edit ? edit.id : null) &&
@@ -425,7 +431,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       () => {
         const result = edit
           ? store.editWorkout(edit.id, session)
-          : store.logWorkout(gym ? { ...session, id: gym.id } : session);
+          : store.logWorkout(gym ? { ...session, id: gym.id } : session,hevyId);
         if (!result.ok) throw Error(result.errors.join(' '));
         if (gym && !store.getState().storageError) {
           storage.removeItem(draftKey);
@@ -536,6 +542,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const detail = ['edit', 'backup', 'look'].includes(screen);
   return (
     <main className="rb" data-motion={motion ? 'on' : 'off'} data-screen={screen}>
+      {hevy&&!readOnly&&!failed&&<Hevy now={rt.clock} rows={rows} busy={busy} resume={!!raw} error={error} close={()=>{importing(false);setError('')}} save={(s,id)=>log(s,undefined,id)} start={s=>start({...s,name:s.title||'Hevy workout',id:'preview',builtIn:false},undefined,s.notes)}/>}
       {arena&&current&&<Arena look={look} morph={appearanceMorph} motion={motion} points={scores[1].score+scores[2].score} close={()=>racing(false)}/>}
       {current&&!readOnly&&!failed&&!error&&panelMode==='home'&&<Decorate hero={current} morph={appearanceMorph} motion={motion} busy={busy}
           close={()=>showPanel(undefined)} save={room=>run(()=>store.style({kind:'decorate',room}),()=>{play('equip');go('home')})}/>}
@@ -948,7 +955,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {screen === 'log' && readOnly && <p role="alert">This newer save is read-only.</p>}
             {!readOnly && screen === 'log' && (
-              <Activities
+              <Activities openImport={()=>{setError('');importing(true)}}
                 plans={plans ?? []}
                 load={(p) => {
                   select(undefined);
@@ -1115,7 +1122,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 {[...rows].reverse().map((w) => (
                   <div className="rb-box rb-stack" key={w.id}>
                     <small>
-                      {dayLabel(w.performedAt)} · {w.source.kind === 'manual' ? 'SELF-REPORTED' : 'IMPORTED'}
+                      {dayLabel(w.performedAt)} · {w.source.kind === 'manual' ? 'SELF-REPORTED' : fromHevy(w)?'HEVY · SELF-REPORTED':'IMPORTED'}
                     </small>
                     <h3>
                       {w.title || sportOf(w)} · {w.durationMin} min
@@ -1127,7 +1134,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         now.rewards.find((r) => r.workoutId === w.id)
                       )}
                     </p>
-                    {!!w.exercises?.length && w.source.kind === 'manual' && !readOnly && (
+                    {!!w.exercises?.length && (w.source.kind === 'manual'||fromHevy(w)) && !readOnly && (
                       <button
                         onClick={() =>
                           run(
@@ -1148,7 +1155,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         {x.loadKg != null ? ' · ' + x.loadKg + ' kg' : ''}
                       </p>
                     ))}
-                    {!readOnly && w.source.kind === 'manual' && (
+                    {!readOnly && (w.source.kind === 'manual'||fromHevy(w)) && (
                       <div className="rb-choice">
                         <button
                           onClick={() => {

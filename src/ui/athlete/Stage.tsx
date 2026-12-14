@@ -319,7 +319,7 @@ export function Stage({
         if (!court && room.Display !== 'pennant') {
           g.save();
           g.translate(0, -16);
-          showcase(g, room.Display, awards ?? [], tick);
+          showcase(g, room.Display, awards ?? [], tick,shot.beat==='act' && move==='wave');
           g.restore();
         }
         if (flags && !court && room.Display === 'pennant') {
@@ -766,17 +766,17 @@ export function Camp({sprint,talk=true,cool=false,away=false,
       {
         embers: 'Firelight and a little peace',
         book: 'Just one more chapter…',
-        tea: 'Freshly brewed',
+        berry:'Thanks, Mochi!',tea: 'Freshly brewed',
         keys: 'Finding a tune',
       }[lounge],
     ],
     [
-      wall === 'case' ? 'Trophy cabinet' : wall === 'bonsai' ? 'Water bonsai' : 'Achievement flag',
+      wall==='reef'?'Wave to the koi':wall === 'case' ? 'Trophy cabinet' : wall === 'bonsai' ? 'Water bonsai' : 'Achievement flag',
       207,
       wall === 'pennant' ? 94 : 79,
-      wall === 'bonsai' ? 'tend' : 'proud',
+      wall==='reef'?'wave':wall === 'bonsai' ? 'tend' : 'proud',
       44,
-      wall === 'case'
+      wall==='reef'?'They know me!':wall === 'case'
         ? 'Our favourite moments'
         : wall === 'bonsai'
           ? 'A splash for the little tree'
@@ -817,7 +817,7 @@ export function Camp({sprint,talk=true,cool=false,away=false,
         const pool = choices.filter(
           (a) =>
             a.spot !== lastMoment.current &&
-            (a.spot !== 6 || room.Display === 'bonsai' || flags || awards?.length)
+            (a.spot !== 6 || room.Display==='reef'||room.Display === 'bonsai' || flags || awards?.length)
         );
         const next =
           ambient.current++ === 0 && (room.Lounge !== 'embers'||cool)
@@ -949,7 +949,7 @@ export function Camp({sprint,talk=true,cool=false,away=false,
   const reactions: Record<number, string> = {
     2: 'hop',
     3: 'sip',
-    5: lounge === 'keys' ? 'hop' : lounge === 'tea' ? 'sip' : 'nap',
+    5: lounge === 'keys' ? 'hop' : loungeActions[lounge] === 'sip' ? 'sip' : 'nap',
     7: 'race',
   };
   const secret = gameWithFriend ? tricks[trick % tricks.length] : (reactions[spot] ?? '');

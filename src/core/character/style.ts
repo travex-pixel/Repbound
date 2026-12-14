@@ -4,6 +4,8 @@ import { defaultWear, sanitizeAppearance } from './appearance';
 
 // Permanent collection IDs. Piece identity is the pair (collection, slot).
 export const catalogue = {
+  sakura: { name: 'Sakura', trim: '#ffb1cb', top: 'Wrap top', accessory: 'Studs', play: false },
+  varsity: { name: 'Varsity', trim: '#a2ebcd', top: 'Club polo', accessory: 'Cap', play: false },
   founders: {
     name: 'Founders',
     trim: '#ffcf65',
@@ -45,6 +47,8 @@ export type StyleAction =
   | { kind: 'pin'; index: number; wear: TrainingWear | null };
 export function wearing(w: TrainingWear, id: KitId, slot: StyleSlot) {
   if (slot !== 'extra') return w[slot] === id;
+  if (id === 'sakura') return !!w.stud || w.band === 2;
+  if (id === 'varsity') return w.headwear === 'cap';
   if (id === 'founders') return w.band === 1;
   if (id === 'court') return w.headwear === 'band' && !w.lakeBand;
   return !!(id === 'midnight' ? w.headset : w.watch);
@@ -57,6 +61,15 @@ export function stylePiece(base: TrainingWear, id: KitId, slot: StyleSlot, off =
     else {
       w[slot] = id;
       if (slot === 'jersey') delete w.lakeKit;
+    }
+  } else if (id === 'sakura') {
+    w.stud = !off;
+    if (off && w.band === 2) w.band = 0;
+  } else if (id === 'varsity') {
+    if (off) delete w.headwear;
+    else {
+      w.headwear = 'cap';
+      delete w.lakeBand;
     }
   } else if (id === 'midnight') w.headset = !off;
   else if (id === 'race') w.watch = !off;
@@ -114,7 +127,7 @@ export function readLocker(value: unknown, hero: Hero, fix: (msg: string) => voi
       hero.locker = { owned };
       if (raw.retreat !== undefined) {
         const room = layout(raw.retreat);
-        if(room) hero.locker.retreat = room;
+        if (room) hero.locker.retreat = room;
         else fix('Unknown furniture layout. Default camp shown.');
       }
       if (raw.relay === true) hero.locker.relay = true;

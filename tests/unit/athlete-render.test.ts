@@ -68,6 +68,16 @@ it.skipIf(!hasChromium)(
       }
       if(kits.size!==4)throw Error('missing collection art '+frame);
       delete a.wear;
+      if (frame==='female') {
+        const neck=()=>{
+          draw(novice);
+          return ctx.getImageData(39,26,2,1).data.join(',');
+        };
+        const exposed=neck();
+        a.hairStyle=0;
+        if(neck()!==exposed)throw Error('long hair painted over the throat');
+        a.hairStyle=4;
+      }
       rows.push({novice:draw(novice),upper:draw(upper),lower:draw(lower)});
       for(const pose of ['wave','proud','stride','rest'])for(const i of [0,4,12])draw(upper,pose,i);
     }

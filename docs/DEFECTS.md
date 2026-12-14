@@ -97,3 +97,5 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 - The walking ankles used the same phase for their lift, and flexing ended in
   rectangular fists. Alternate stance and swing, taper limbs in their local axes
   and keep the grip and sneaker attached to the moving hand and ankle.
+- Long hair covered the front of the neck in the creator. Split the front locks
+  at the jaw and reserve the full hair panel for rear views.

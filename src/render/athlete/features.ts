@@ -73,9 +73,40 @@ export function features(
     }
   } else if (f) {
     const h = style === 3 ? 25 : 34 + sway;
-    p(ink, -7, 12, 7, 12, 8, h - 8, 10, h - 3, 7, h - 5, 8, h - 1, -8, h, -7, h - 4, -10, h - 2, -8, h - 9);
-    p(root, -6, 13, 6, 13, 7, h - 4, 2, h - 8, -7, h - 2);
-    p(mid, -7, 13, -5, 14, -6, h - 5, -8, h - 3, -7, h - 12);
+    // Only the rear curtain covers the nape. Keep the front locks clear of
+    // the neck, necklace and shirt collar even at full swing.
+    if (rear) {
+      p(ink, -7, 12, 7, 12, 8, h - 6, 7, h, 4, h - 2, -2, h + 1, -8, h - 1);
+      p(root, -6, 13, 6, 13, 7, h - 2, 4, h - 4, -2, h, -7, h - 2);
+      p(mid, -4, 18, -1, 21, 0, h - 3, -3, h - 7);
+    }
+    for (const sign of [-1, 1]) {
+      const tip = h - (sign === 1 ? 2 : 0);
+      const edge = 8 + sign * sway;
+      ctx.save();
+      ctx.scale(sign, 1);
+      p(ink, 4, 13, 7, 12, edge, tip - 6, edge + 2, tip - 2, edge, tip - 3, edge, tip + 1, 5, tip - 4, 4, 21);
+      p(
+        root,
+        5,
+        14,
+        6.66,
+        15,
+        edge - 0.66,
+        tip - 6,
+        edge + 1,
+        tip - 3,
+        edge - 1,
+        tip - 5,
+        edge - 0.66,
+        tip - 1,
+        5.66,
+        tip - 5
+      );
+      p(mid, 6, 16, edge - 1, tip - 7, edge, tip - 4, 6, tip - 6);
+      if (style === 0) p(rim, 6, 21, 7, 24, 6.66, 27);
+      ctx.restore();
+    }
   }
   const crop = !f && style === 3;
   p(

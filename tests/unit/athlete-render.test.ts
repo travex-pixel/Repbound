@@ -97,7 +97,7 @@ it.skipIf(!hasChromium)(
         if(frames.size<3)throw Error('static action '+frame+' '+move);
         signatures.add([...frames].join('|'));
       }
-      if(signatures.size!==14)throw Error('duplicate actions on '+frame);
+      if(signatures.size!==15)throw Error('duplicate actions on '+frame);
     }
     window.masks=rows;
   `,

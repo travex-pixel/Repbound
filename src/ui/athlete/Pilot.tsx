@@ -802,6 +802,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             {screen === 'look' && !readOnly && (
               <Customise
                 initial={female ? partner : sample}
+                fixed={fixedBuild}
                 shop={
                   current
                     ? (draft, apply) => <ShopButton open={() => openShop({ draft, apply })} />

@@ -18,7 +18,7 @@ export function tailored(w: TrainingWear): TrainingWear {
   return {
     ...w,
     ...(id || w.lakeKit ? { cut: undefined } : {}),
-    ...(w.shorts ? { halfTights: false, trouserColor: undefined } : {}),
+    ...(w.shorts ? { halfTights: false, hem: undefined, trouserColor: undefined } : {}),
     ...(id
       ? { top: id === 'founders' || id === 'midnight' ? 'tee' : 'singlet', jacket: id === 'founders' }
       : {}),

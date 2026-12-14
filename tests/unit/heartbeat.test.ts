@@ -79,3 +79,48 @@ it('preserves layered sportswear in a backup and a saved look under a collection
   expect(restored.save?.hero.appearance.wear).toMatchObject({ ...wear, jersey: 'midnight' });
   expect(restored.save?.workouts).toEqual([]);
 });
+
+import { lines } from '../../src/ui/athlete/outfits';
+import { GROWTH_STYLES } from '../../src/core/types';
+import { illustration } from '../../src/ui/athlete/illustration';
+import { proportions } from '../../src/render/athlete/portrait';
+
+it('keeps studio looks and growth choices through save repair without adding training', () => {
+  const looks = Object.values(lines).flatMap((line) => Object.values(line));
+  expect(looks).toHaveLength(15);
+  for (const frame of ['male', 'female'] as const) {
+    for (const wear of looks) {
+      for (const growthStyle of GROWTH_STYLES) {
+        const appearance = { ...base.appearance, frame, growthStyle, wear };
+        const hero = restyle({ ...base, appearance }, { kind: 'pin', index: 0, wear });
+        const restored = sanitizeSave(
+          JSON.parse(JSON.stringify(newSave('player', hero, createdAt))),
+          createdAt
+        );
+        expect(restored.repairs).toEqual([]);
+        expect(restored.save?.hero.appearance).toEqual(appearance);
+        expect(restored.save?.hero.locker?.looks?.[0]).toEqual(wear);
+        expect(restored.save?.workouts).toEqual([]);
+      }
+    }
+  }
+});
+
+it('renders the same history with different size responses and preserves the old default', () => {
+  const earned = illustration('Hybrid'),
+    start = illustration();
+  const snapshot = JSON.stringify(earned);
+  for (const frame of ['male', 'female'] as const) {
+    const look = { ...base.appearance, frame };
+    const values = GROWTH_STYLES.map((growthStyle) => proportions({ ...look, growthStyle }, earned));
+    const [toned, athletic, muscular, powerful, natural] = values;
+    expect(natural).toEqual(proportions(look, start));
+    expect(athletic).toEqual(proportions(look, earned));
+    for (const region of ['arm', 'thigh', 'shoulder'] as const) {
+      expect(toned[region]).toBeLessThan(athletic[region]);
+      expect(athletic[region]).toBeLessThanOrEqual(muscular[region]);
+      expect(muscular[region]).toBeLessThanOrEqual(powerful[region]);
+    }
+  }
+  expect(JSON.stringify(earned)).toBe(snapshot);
+});

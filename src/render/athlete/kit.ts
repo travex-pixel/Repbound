@@ -1,4 +1,4 @@
-import {cloth} from './collections';
+import { cloth } from './collections';
 import { edition } from './seasons';
 import type { TrainingWear } from '../../core/types';
 import { paintTools, type Brush } from './landscape';
@@ -30,6 +30,14 @@ export function headgear(g: Brush, w: TrainingWear, c: string, rear: boolean) {
     r(c, -10, 10.5, 20, 3.5);
     r(white, -10, 11, 20, 0.5);
     r(ink, -2, 12, 4, 1);
+  } else if (w.headwear === 'visor') {
+    r(ink, -11, 10, 22, 4);
+    r(white, -10, 10.5, 20, 2.5);
+    r(c, -9, 12, 18, 0.5);
+    if (!rear) {
+      p(ink, -8, 12, 10, 12, 15, 15, 8, 16, -8, 14);
+      p(white, -8, 12, 9, 12, 14, 14, 7, 15);
+    }
   } else if (w.headwear === 'cap') {
     p(ink, -11, 12, -11, 6, -7, 2, 5, 1, 10, 5, 11, 13);
     p(steel, -10, 11, -10, 6, -6, 3, 4, 2, 9, 6, 10, 11);
@@ -94,6 +102,12 @@ export function headgear(g: Brush, w: TrainingWear, c: string, rear: boolean) {
       r(white, x + 2, 16, 1, 2);
     }
   }
+  if (w.hoops)
+    for (const s of [-1, 1]) {
+      r('#ba7e47', s * 10, 20, 1, 4);
+      r('#ffd68b', s * 10 - 1, 23, 3, 1);
+      r(white, s * 10, 21, 1, 1);
+    }
   if (w.stud || w.band === 2) r(white, 9, 20, 1.5, 1.5);
 }
 export function wrist(g: Brush, w: TrainingWear, x: number, y: number, near: boolean, c: string) {
@@ -134,11 +148,11 @@ export function footwear(g: Brush, w: TrainingWear, x: number, y: number, kx: nu
     r(c, x - 3, y + 4, 6, 2);
     r(white, x - 2, y, 3, 4);
   }
-  if(w.trainers){
-    const trim=cloth[w.trainers][3];
-    r(trim,x-3,y+4,11);
-    r(trim,x-3,y-1,2,4);
-    r(w.trainers==='midnight'?ice:trim,x+4,y+2,3,2);
-    if(w.trainers==='court')r(trim,x-3,y-2,6);
+  if (w.trainers) {
+    const trim = cloth[w.trainers][3];
+    r(trim, x - 3, y + 4, 11);
+    r(trim, x - 3, y - 1, 2, 4);
+    r(w.trainers === 'midnight' ? ice : trim, x + 4, y + 2, 3, 2);
+    if (w.trainers === 'court') r(trim, x - 3, y - 2, 6);
   }
 }

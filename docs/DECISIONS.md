@@ -207,3 +207,7 @@ training credit or records.
   still come from the training history. Saved looks retain the underlying cut and
   trouser colour when a collection covers them. Revisit density if phone profiling
   shows sustained frame loss.
+- Athlete growth styles affect illustration only. Existing saves default to Athletic.
+  The fitting room's labelled example uses a synthetic history that never enters
+  the save. Coordinated outfits use ordinary editable wardrobe selections.
+  Yoga shares mobility credit and retains its title for replay and repeats.

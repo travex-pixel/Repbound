@@ -95,13 +95,38 @@ export function floorPose(
     const hem: Point = [knee[0] - 9, knee[1]];
     const jog = w.bottom === 'trousers' ? 2 : 0;
     for (const border of [true, false]) {
-      segment(g, 2, knee, ankle, calf + jog, 4 + jog, shorts ? bare : pants, border);
+      segment(
+        g,
+        2,
+        knee,
+        ankle,
+        calf + jog,
+        w.hem === 'flare' || w.hem === 'track' ? 10 : 4 + jog,
+        shorts ? bare : pants,
+        border
+      );
       segment(g, 2, hip, knee, thigh + jog, calf + jog, shorts && !w.halfTights ? bare : pants, border);
       disk(g, border ? ink : shorts ? bare[1] : pants[1], ...knee, Math.floor(calf / 2) + (border ? 1 : 0));
       if (shorts && !w.halfTights) segment(g, 2, hip, hem, thigh, thigh, pants, border);
     }
     stroke(g, near ? color : rim, [hip[0], hip[1] - 3], [knee[0] - 9, knee[1] - 3], 1);
+    if (w.hem === 'pleats' || w.hem === 'liner') {
+      segment(g, 2, hip, hem, thigh + 1, thigh + 4, pants, false);
+      stroke(g, shine, hip, hem, 1);
+      if (w.hem === 'pleats') stroke(g, pants[2], [hip[0], hip[1] + 3], [hem[0], hem[1] + 5], 2);
+    }
     const [x, y] = ankle;
+    if (w.warmers)
+      segment(
+        g,
+        2,
+        [(knee[0] + x) / 2, (knee[1] + y) / 2],
+        ankle,
+        7,
+        7,
+        ['#fff6db', '#fff6db', '#cabec5'],
+        false
+      );
     sneaker(g, w, 2, x, y, ...knee, shoe);
   }
   function limb(near: boolean) {
@@ -111,7 +136,7 @@ export function floorPose(
       ? [hand[0] + (near ? 1 : -1) + down * (near ? 4 : 2), hand[1] + 14 + down * 1.5]
       : [hand[0] + 15 * dip, 85 + dip * 2];
     const c = near ? base : shade;
-    const long = w.cut === 'zip' || w.cut === 'hood' || w.cut === 'compression';
+    const long = w.cut === 'shrug' || w.cut === 'zip' || w.cut === 'hood' || w.cut === 'compression';
     const fabric = long ? kit : near ? skin : [base, shade, shade];
     for (const border of [true, false]) {
       segment(g, 2, joint, elbow, arm, forearm, fabric, border);
@@ -182,6 +207,10 @@ export function floorPose(
   p(trim, -24, sy, -12, sy + 4, 8, hy + 3, 8, hy + 7, -17, sy + 9);
   if (w.top === 'sports-top' && !w.jacket) p(base, -6, sy - 5, 9, hy - h + 1, 9, hy + 6, -6, sy + 7);
   stroke(g, shine, [-18, sy - chest + 1], [-10, sy - chest + 2], 2);
+  if (w.cut === 'wrap' || w.cut === 'asymmetric') stroke(g, shine, [-20, sy - 4], [-6, sy + 4], 2);
+  if (w.cut === 'pace' || w.cut === 'club') stroke(g, '#fff6db', [-22, sy], [7, hy + 3], 2);
+  if (w.hem === 'high' || w.hem === 'flare')
+    p(pants[1], 3, hy - h + 2, 13, hy - h + 1, 13, hy + 6, 3, hy + 6);
   if (w.cut === 'zip' || w.cut === 'hood') {
     stroke(g, trim, [-25, sy - 5], [-17, sy - 1], 3);
     stroke(g, shine, [-23, sy - 5], [-14, sy - 7], 1);

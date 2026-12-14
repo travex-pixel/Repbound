@@ -19,6 +19,7 @@ export const sports = {
   Swim: 'swim',
   Bodyweight: 'bodyweight',
   Mobility: 'mobility',
+  Yoga: 'mobility',
   'Other sport': 'sport',
   'Racket sport': 'racket',
 } as const satisfies Record<string, ActivityCategory>;

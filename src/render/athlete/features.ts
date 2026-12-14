@@ -341,6 +341,12 @@ export function features(
   ctx.save();
   ctx.translate(0, 6);
   ctx.scale(0.63, 0.66);
+  if (a.wear.tie && a.wear.headwear !== 'cap') {
+    p(ink, -9, 7, -15, 4, -14, 11, -11, 10, -13, 16, -10, 14, -8, 10, -5, 12, -4, 6);
+    p(accent, -9, 8, -14, 5, -13, 10, -10, 9, -12, 14, -9, 13, -8, 9, -6, 11, -5, 7);
+    r('#fff3d5', -10, 7, 2, 2);
+    r('#fff3d5', -13, 7, 2, 0.66);
+  }
   headgear(ctx, a.wear, accent, rear);
   ctx.restore();
 }

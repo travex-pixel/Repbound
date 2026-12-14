@@ -122,7 +122,29 @@ export function choreography(move: Move, frame: number, span: number, miss: bool
     [s * (hand + 3 + 7 * Math.sin(n * Math.PI)), 62 - 29 * n],
   ];
   const sitting = move === 'sit' || move === 'sleep';
-  if (move === 'dink') {
+  if (move === 'tree') {
+    // Weight shifts over the planted foot, then the hands rise into a held tree pose.
+    const ease = (v:number) => v*v*(3-2*v);
+    const opening = ease(ramp(0, .29)) - ease(ramp(.77,1));
+    const rise = ease(ramp(.18,.48)) - ease(ramp(.64,.94));
+    pose.dx = -4*opening;
+    pose.legs = [
+      [[-6+3*opening,78],[-8+4*opening,98]],
+      [[7+14*opening,78-11*opening],[9-8*opening,98-20*opening]],
+    ];
+    const arm=(s:number):Arm=>[
+      [s*(hand+2+2*rise+10*Math.sin(rise*Math.PI)),48-29*rise],
+      [s*(hand+1-3*rise+21*Math.sin(rise*Math.PI)),62-57*rise],
+    ];
+    pose.left=arm(-1);pose.right=arm(1);
+    pose.back=g=>{
+      const {poly:p,rect:r}=paintTools(g);
+      g.save();g.translate(-Math.round(pose.dx),0)
+      p('#173245',-34,101,34,101,40,108,-40,108);
+      p('#3c928f',-33,101,33,101,38,106,-38,106);
+      r('#94ead8',-33,104,65,1);g.restore()
+    };
+  } else if (move === 'dink') {
     // The forward face of the paddle reaches (55,54) at contact.
     const reach = Math.sin(Math.PI * t);
     const lift = Math.max(0, Math.sin((t - 0.5) * 2 * Math.PI));

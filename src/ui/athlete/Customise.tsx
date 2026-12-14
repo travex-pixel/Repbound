@@ -1,3 +1,7 @@
+import { lines, descriptions } from './outfits';
+import { illustration } from './illustration';
+import { GROWTH_STYLES } from '../../core/types';
+import { useMemo } from 'react';
 import { bottoms } from '../../render/athlete/track';
 import { catalogue } from '../../core/character/style';
 import { edition } from '../../render/athlete/seasons';
@@ -17,7 +21,7 @@ export const sample: Hero['appearance'] = {
   faceShape: 1,
   mark: 1,
   frame: 'male',
-  wear: { top: 'singlet', bottom: 'shorts', color: 0 },
+  wear: { top: 'singlet', cut: 'pace', bottom: 'shorts', hem: 'liner', halfTights: true, color: 0 },
 };
 
 export const partner: Hero['appearance'] = {
@@ -26,24 +30,35 @@ export const partner: Hero['appearance'] = {
   hairStyle: 4,
   hairColor: 1,
   skinTone: 1,
-  wear: { top: 'sports-top', bottom: 'shorts', color: 3 },
+  wear: lines.Yoga.Rosewater,
 };
 
 type Look = ReturnType<typeof appearanceOf>;
 type Wear = Look['wear'];
 type Item = [string, Partial<Wear>, boolean, number, number, number];
-export function Tile({ look, morph, crop }: { look: Look; morph: Morphology; crop: number[] }) {
+export function Tile({
+  look,
+  morph,
+  crop,
+  full = false,
+}: {
+  full?: boolean;
+  look: Look;
+  morph: Morphology;
+  crop: number[];
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [x, y, w] = crop;
   useEffect(() => {
     const g = ref.current!.getContext('2d')!;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, 100, 76);
+    g.clearRect(0, 0, g.canvas.width, g.canvas.height);
     const k = 100 / w;
-    g.setTransform(k, 0, 0, k, 50 - k * x, 38 - k * y);
+    if (full) g.setTransform(2, 0, 0, 2, 0, 0);
+    else g.setTransform(k, 0, 0, k, 50 - k * x, 38 - k * y);
     portrait(g, look, morph, 'idle', 0, false, false, 2);
-  }, [look, morph, x, y, w]);
-  return <canvas aria-hidden="true" ref={ref} width="100" height="76" />;
+  }, [look, morph, x, y, w, full]);
+  return <canvas aria-hidden="true" ref={ref} width={full ? 160 : 100} height={full ? 224 : 76} />;
 }
 function Swatches({
   palette,
@@ -77,12 +92,14 @@ function Swatches({
 
 export function Customise({
   initial = sample,
+  fixed = false,
   hero,
   morph,
   motion,
   shop,
   submit,
 }: {
+  fixed?: boolean;
   initial?: Hero['appearance'];
   hero: Hero | undefined;
   morph: Morphology;
@@ -93,6 +110,12 @@ export function Customise({
   const [name, setName] = useState(hero?.name ?? '');
   const [a, set] = useState(() => appearanceOf(hero?.appearance ?? initial));
   const [group, tab] = useState('Body');
+  const [line, chooseLine] = useState(a.frame === 'female' ? 'Yoga' : 'Gym');
+  const [demo, showDemo] = useState(false);
+  const preview = useMemo(
+    () => (group === 'Growth' && demo ? illustration('Hybrid') : morph),
+    [demo, group, morph]
+  );
   const [tone, colour] = useState('');
   const [undo, remember] = useState<Look[]>([]);
   const [page, pageTo] = useState(0);
@@ -208,12 +231,24 @@ export function Customise({
         40,
         48,
       ],
+      ['Wrap', { top: 'sports-top', cut: 'wrap', jacket: false }, wear.cut === 'wrap', 40, 39, 42],
+      ['Ribbed bra', { top: 'sports-top', cut: 'rib', jacket: false }, wear.cut === 'rib', 40, 39, 42],
+      ['Shrug', { top: 'sports-top', cut: 'shrug', jacket: false }, wear.cut === 'shrug', 40, 39, 48],
+      ['Race vest', { top: 'singlet', cut: 'pace', jacket: false }, wear.cut === 'pace', 40, 42, 44],
+      ['Polo', { top: 'tee', cut: 'club', jacket: false }, wear.cut === 'club', 40, 42, 48],
+      ['Box tee', { top: 'tee', cut: 'drop', jacket: false }, wear.cut === 'drop', 40, 43, 52],
+      ['Tank', { top: 'singlet', cut: 'tank', jacket: false }, wear.cut === 'tank', 40, 42, 45],
     ],
     Bottoms: [
       ['Shorts', { bottom: 'shorts' }, wear.bottom === 'shorts', 40, 70, 51],
       ['Leggings', { bottom: 'leggings' }, wear.bottom === 'leggings', 40, 76, 61],
       ['Joggers', { bottom: 'trousers' }, wear.bottom === 'trousers', 40, 76, 62],
       ['Half tights', { bottom: 'shorts', halfTights: true }, !!wear.halfTights, 40, 67, 43],
+      ['High waist', { bottom: 'leggings', hem: 'high' }, wear.hem === 'high', 40, 62, 45],
+      ['Flares', { bottom: 'leggings', hem: 'flare' }, wear.hem === 'flare', 40, 77, 69],
+      ['Court skirt', { bottom: 'shorts', hem: 'pleats' }, wear.hem === 'pleats', 40, 64, 46],
+      ['2-in-1', { bottom: 'shorts', hem: 'liner', halfTights: true }, wear.hem === 'liner', 40, 66, 47],
+      ['Track pants', { bottom: 'trousers', hem: 'track' }, wear.hem === 'track', 40, 77, 69],
     ],
     Shoes: ['Running', 'Court', 'Lifting'].map((label, i) => [
       label,
@@ -237,6 +272,10 @@ export function Customise({
       ['Necklace', { chain: true }, !!wear.chain, 40, 32, 24],
       ['Towel', { towel: true }, !!wear.towel, 40, 37, 43],
       ['Gym bag', { bag: true }, !!wear.bag, 29, 56, 58],
+      ['Visor', { headwear: 'visor' }, wear.headwear === 'visor', 40, 12, 33],
+      ['Hoops', { hoops: true }, !!wear.hoops, 48, 20, 13],
+      ['Bow', { tie: true }, !!wear.tie, 33, 10, 23],
+      ['Warmers', { warmers: true }, !!wear.warmers, 51, 94, 26],
     ],
   };
   for (const [, change] of allItems.Tops) {
@@ -260,6 +299,10 @@ export function Customise({
     if (wear.jersey) item[2] = false;
   }
   for (const item of allItems.Bottoms) {
+    if (!item[1].hem) {
+      item[1].hem = undefined;
+      if (wear.hem) item[2] = false;
+    }
     if (!item[1].halfTights) {
       item[1].halfTights = undefined;
       if (wear.halfTights) item[2] = false;
@@ -316,11 +359,12 @@ export function Customise({
           studio
           label="Your athlete preview"
           look={a}
-          morph={morph}
+          morph={preview}
           motion={motion}
           action={motion && changed ? 'smile' : 'idle'}
         />
         {shop?.(a, (wear) => update({ wear }))}
+        {group === 'Growth' && demo && <span className="growth-badge">Demo · 100 workouts</span>}
         <div className="try-actions">
           <button type="button" onClick={shuffle}>
             Shuffle
@@ -330,6 +374,16 @@ export function Customise({
             onClick={() => update(appearanceOf(hero?.appearance ?? (f ? partner : sample)))}
           >
             Reset
+          </button>
+          <button
+            type="button"
+            disabled={!undo.length}
+            onClick={() => {
+              set(undo.at(-1)!);
+              remember(undo.slice(0, -1));
+            }}
+          >
+            ↶ Undo
           </button>
         </div>
         {palette && (
@@ -344,11 +398,11 @@ export function Customise({
         )}
       </div>
       <div className="closet-cats">
-        {['Body', 'Face', 'Hair', 'Tops', 'Bottoms', 'Shoes', 'Accessories'].map((x) => (
+        {['Body', 'Face', 'Hair', 'Tops', 'Bottoms', 'Shoes', 'Accessories', 'Outfits'].map((x) => (
           <button
             key={x}
             type="button"
-            aria-pressed={group === x}
+            aria-pressed={group === x || (group === 'Growth' && x === 'Body')}
             onClick={() => {
               tab(x);
               colour('');
@@ -358,20 +412,59 @@ export function Customise({
             {x}
           </button>
         ))}
-        <button
-          type="button"
-          disabled={!undo.length}
-          onClick={() => {
-            set(undo.at(-1)!);
-            remember(undo.slice(0, -1));
-          }}
-        >
-          ↶ Undo
-        </button>
       </div>
       <div className="rack">
         {tone ? (
           colours[tone as keyof typeof colours]
+        ) : group === 'Outfits' ? (
+          <>
+            <div className="rb-choice">
+              {Object.keys(lines).map((key) => (
+                <button type="button" key={key} aria-pressed={line === key} onClick={() => chooseLine(key)}>
+                  {key}
+                </button>
+              ))}
+            </div>
+            <div className="closet-grid full-looks">
+              {Object.entries(lines[line]).map(([title, kit]) => (
+                <button
+                  type="button"
+                  key={title}
+                  aria-label={title}
+                  data-sfx="equip"
+                  aria-pressed={Object.keys({ ...wear, ...kit }).every(
+                    (k) => wear[k as keyof Wear] === kit[k as keyof Wear]
+                  )}
+                  onClick={() => update({ wear: kit })}
+                >
+                  <Tile full crop={[0, 0, 80]} look={{ ...a, wear: kit }} morph={morph} />
+                  {title}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : group === 'Growth' ? (
+          <>
+            <div className="growth-options">
+              {GROWTH_STYLES.map((growthStyle) => (
+                <button
+                  key={growthStyle}
+                  type="button"
+                  aria-pressed={a.growthStyle === growthStyle}
+                  onClick={() => update({ growthStyle })}
+                >
+                  {growthStyle}
+                </button>
+              ))}
+              <button type="button" onClick={() => showDemo(!demo)}>
+                {demo ? 'My athlete' : 'Try demo'}
+              </button>
+            </div>
+            <span className="growth-copy" aria-live="polite">
+              {fixed ? 'Extra detail in Progress only. ' : ''}
+              {descriptions[a.growthStyle]}
+            </span>
+          </>
         ) : group === 'Body' ? (
           <>
             <div className="body-row">
@@ -385,7 +478,8 @@ export function Customise({
                 autoComplete="off"
               />
               {options(['Male', 'Female'], +f, (i) => {
-                if (!!i !== f)
+                if (!!i !== f) {
+                  chooseLine(i ? 'Yoga' : 'Gym');
                   update({
                     frame: i ? 'female' : 'male',
                     facialHair: 0,
@@ -394,20 +488,32 @@ export function Customise({
                       ? { wear: (i ? partner : sample).wear! }
                       : {}),
                   });
+                }
               })}
             </div>
             {options(['Slim', 'Balanced', 'Broad'], [0, 0.5, 1].indexOf(a.build), (i) =>
               update({ build: i / 2 })
             )}
-            <input
-              aria-label="Starting build"
-              type="range"
-              min="0"
-              max="1"
-              step=".05"
-              value={a.build}
-              onChange={(e) => update({ build: Number(e.target.value) })}
-            />
+            <div className="build-style">
+              <input
+                aria-label="Starting build"
+                type="range"
+                min="0"
+                max="1"
+                step=".05"
+                value={a.build}
+                onChange={(e) => update({ build: Number(e.target.value) })}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  tab('Growth');
+                  showDemo(true);
+                }}
+              >
+                Growth · {a.growthStyle} ›
+              </button>
+            </div>
           </>
         ) : group === 'Face' ? (
           <>

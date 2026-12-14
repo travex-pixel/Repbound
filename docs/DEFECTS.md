@@ -99,3 +99,6 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
   and keep the grip and sneaker attached to the moving hand and ankle.
 - Long hair covered the front of the neck in the creator. Split the front locks
   at the jaw and reserve the full hair panel for rear views.
+- Keep the fitting preview anchored when switching to the outfit rail. Give the
+  selected outfit an explicit accessible name so its checkmark cannot change
+  the button name. Exercise selection, undo and reload on a compact viewport.

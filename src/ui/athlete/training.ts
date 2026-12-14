@@ -20,6 +20,7 @@ export const contribution: Record<Sport, Axis> = {
   'Other sport': 'Skill',
   'Racket sport': 'Skill',
   Mobility: 'Skill',
+  Yoga: 'Skill',
 };
 export function training(rows: Workout[], progress: ProgressState) {
   const ledger = new Map(progress.rewards.map((r) => [r.workoutId, r.effort]));

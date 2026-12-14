@@ -969,3 +969,19 @@ test('wardrobe stays anchored and retains the new layers after reload', async ({
   await tap('Shoes', 'Colour');
   await expect(button(page, 'Shoe colour 11')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('Yoga outfits, undo, visual growth demo and Yoga log persist separately', async ({page})=>{
+  await page.emulateMedia({ reducedMotion:'reduce' })
+  await page.setViewportSize({width:360,height:560})
+  await create(page)
+  const tap=async(...names:string[])=>{for(const name of names)await button(page,name).click()}
+  await tap('Me','Change look','Growth · Athletic ›','Toned','Outfits','Yoga','Matcha','Cocoa','↶ Undo')
+  await expect(button(page,'Matcha')).toHaveAttribute('aria-pressed','true')
+  await tap('Save changes','Home')
+  await expect(page.getByText('0 ACTIVE DAYS')).toBeVisible()
+  await page.reload()
+  await tap('Me','Change look','Growth · Toned ›','Outfits','Yoga')
+  await expect(button(page,'Matcha')).toHaveAttribute('aria-pressed','true')
+  await tap('Save changes','Train','Yoga','30','Save workout','Done')
+  await expect(button(page,'Repeat Yoga · 30 min')).toBeVisible()
+})

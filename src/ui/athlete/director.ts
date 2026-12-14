@@ -12,6 +12,7 @@ export const moves = {
   Swim: 'swim',
   Bodyweight: 'squat',
   Mobility: 'stretch',
+  Yoga: 'tree',
   'Other sport': 'jump',
   'Racket sport': 'serve',
 } as const satisfies Record<Sport, string>;
@@ -48,7 +49,7 @@ export function direct(
   const pose = (beat: Beat, move: Move, frame: number, x = 0, done = false) => ({
     beat,
     move,
-    frame: move === 'shoot' ? frame : Math.floor(frame),
+    frame: move === 'shoot' || move === 'tree' ? frame : Math.floor(frame),
     x: Math.round(x),
     done,
   });

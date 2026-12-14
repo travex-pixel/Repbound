@@ -65,6 +65,18 @@ export function Badge({ sport }: { sport: Sport }) {
         r(white, 15, 12, 6, 2);
         for (let x = 1; x < 34; x++) r(t, x, 25 + 2 * Math.sin(x * 0.4), 1, 2);
         break;
+      case 'Yoga':
+        disk(g, white, 18, 6, 3);
+        for (const s of [-1, 1]) {
+          stroke(g, t, [18 + s * 3, 11], [18 + s * 9, 7], 2);
+          stroke(g, t, [18 + s * 9, 7], [18 + s * 6, 2], 2);
+        }
+        p(a, 13, 10, 24, 10, 21, 19, 15, 19);
+        stroke(g, white, [16, 19], [16, 28], 3);
+        stroke(g, white, [19, 19], [27, 21], 3);
+        stroke(g, white, [27, 21], [19, 25], 3);
+        r(t, 4, 30, 29, 2);
+        break;
       case 'Mobility':
       case 'Bodyweight':
       case 'Other sport': {
@@ -98,7 +110,7 @@ const list: Sport[] = [
   'Pickleball',
   'Cycling',
   'Swim',
-  'Mobility',
+  'Yoga',
   'Walk',
 ];
 const catalogue = [...list, ...choices.filter((s) => !list.includes(s))];

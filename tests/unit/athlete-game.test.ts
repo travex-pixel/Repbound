@@ -4,8 +4,8 @@ import { choices, sports, timeline } from '../../src/ui/athlete/model';
 import { training } from '../../src/ui/athlete/training';
 
 it('gives each supported activity a distinct action and a single training axis', () => {
-  expect(choices).toHaveLength(14);
-  expect(new Set(choices.map((s) => moves[s])).size).toBe(14);
+  expect(choices).toHaveLength(15);
+  expect(new Set(choices.map((s) => moves[s])).size).toBe(15);
   const { rows, now } = timeline(
     choices.map((s, i) => {
       const performedAt = new Date(Date.UTC(2025, 0, 1 + i)).toISOString();

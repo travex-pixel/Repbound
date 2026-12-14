@@ -1,6 +1,6 @@
 // Player appearance: defaults, option counts and repair. Pure; shared by the save sanitiser,
 // the UI pickers and (bundled) the server functions that accept a friend's hero card.
-import {CUTS, KIT_IDS, type KitId} from '../types';
+import {GROWTH_STYLES, HEMS, CUTS, KIT_IDS, type KitId} from '../types';
 import type { BodyFrame, HeroAppearance, TrainingBottom, TrainingTop, TrainingWear } from '../types';
 
 export const BODY_FRAMES: readonly BodyFrame[] = ['male', 'female'];
@@ -42,6 +42,7 @@ export function appearanceOf(a: HeroAppearance): FullAppearance {
     build: a.build,
     eyeColor: a.eyeColor,
     frame,
+    growthStyle: a.growthStyle ?? 'Athletic',
     height: a.height ?? 0.5,
     faceShape: a.faceShape ?? 0,
     eyeShape: a.eyeShape ?? 0,
@@ -86,6 +87,9 @@ export function sanitizeAppearance(raw: unknown, fix: (msg: string) => void = ()
     fix(`${path}.height invalid: reset`);
     out.height = 0.5;
   }
+  if (GROWTH_STYLES.some(style => style === a.growthStyle))
+    out.growthStyle = a.growthStyle as HeroAppearance['growthStyle'];
+  else if (a.growthStyle !== undefined) fix('Unknown growth style');
   if (a.wear !== undefined) {
     const w = (typeof a.wear === 'object' && a.wear !== null ? a.wear : {}) as Record<string, unknown>;
     const d = defaultWear(frame);
@@ -99,12 +103,14 @@ export function sanitizeAppearance(raw: unknown, fix: (msg: string) => void = ()
       if(KIT_IDS.includes(id))out.wear[k]=id;
       else if(id!==undefined)fix('Unknown clothing design');
     }
-    if (isNum(w.trouserColor) && Number.isInteger(w.trouserColor) && w.trouserColor >= 0 && w.trouserColor < 6)
+    if (isNum(w.trouserColor) && Number.isInteger(w.trouserColor) && w.trouserColor >= 0 && w.trouserColor < 12)
       out.wear.trouserColor = w.trouserColor;
     else if (w.trouserColor !== undefined) fix('Invalid trouser colour');
+    if (HEMS.includes(w.hem as typeof HEMS[number])) out.wear.hem = w.hem as TrainingWear['hem'];
+    else if (w.hem !== undefined) fix('Unknown hem');
     if (CUTS.includes(w.cut as typeof CUTS[number])) out.wear.cut = w.cut as TrainingWear['cut'];
     else if (w.cut !== undefined) fix('Unknown garment cut');
-    for (const key of ['shades', 'headset', 'watch', 'sleeves', 'belt', 'socks', 'stud', 'jacket', 'bag', 'towel', 'chain', 'halfTights'] as const) {
+    for (const key of ['shades', 'headset', 'watch', 'sleeves', 'belt', 'socks', 'stud', 'jacket', 'bag', 'towel', 'chain', 'halfTights','hoops','tie','warmers'] as const) {
       if (typeof w[key] === 'boolean') out.wear[key] = w[key];
       else if (w[key] !== undefined) fix(`${path}.wear.${key} invalid: reset`);
     }
@@ -113,7 +119,7 @@ export function sanitizeAppearance(raw: unknown, fix: (msg: string) => void = ()
       if (isNum(v) && Number.isInteger(v) && v >= 1 && v <= 12) out.wear[k] = v;
       else if (v !== undefined) fix('Invalid lake clothing');
     }
-    if (w.headwear === 'cap' || w.headwear === 'band') out.wear.headwear = w.headwear;
+    if (w.headwear === 'cap' || w.headwear === 'band' || w.headwear === 'visor') out.wear.headwear = w.headwear;
     else if (w.headwear !== undefined) fix(`${path}.wear.headwear invalid: reset`);
     if (w.shoeStyle === 0 || w.shoeStyle === 1 || w.shoeStyle === 2) out.wear.shoeStyle = w.shoeStyle;
     else if (w.shoeStyle !== undefined) fix(`${path}.wear.shoeStyle invalid: reset`);

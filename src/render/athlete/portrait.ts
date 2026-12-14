@@ -1,3 +1,4 @@
+import { finishKit, hemDetail, shape } from './fit';
 import { cloth, print, tailored, trimLeg } from './collections';
 import { edition } from './seasons';
 import { floorPose } from './floor';
@@ -58,16 +59,17 @@ export function proportions(a: HeroAppearance, m: Morphology) {
   const { size: s } = muscleMorphOf(m);
   const f = a.frame === 'female',
     b = (a.build - 0.5) * 3.4;
-  const growth = (v: number, max: number) => Math.round(2 * max * Math.pow(v, 0.52)) / 2;
+  const scale = shape[a.growthStyle ?? 'Athletic'].width;
+  const growth = (v: number, max: number) => Math.round(2 * scale * max * Math.pow(v, 0.52)) / 2;
   return {
     shoulder:
       Math.round((f ? 10 : 11.5) + b) +
       growth(0.62 * s.shoulders + 0.25 * s.back + 0.13 * s.chest, f ? 4 : 5),
     waist: Math.round((f ? 7.5 : 9) + b) + growth(s.core, 2),
     hip: Math.round((f ? 11 : 10) + b) + growth(s.glutes, 3),
-    arm: Math.round((f ? 5 : 6) + b * 0.4) + Math.round(3.5 * contour(s.arms)),
+    arm: Math.round((f ? 5 : 6) + b * 0.4) + Math.round(3.5 * scale * contour(s.arms)),
     forearm: Math.round((f ? 4.8 : 5.8) + b * 0.35) + growth(s.forearms, 2.7),
-    thigh: Math.round((f ? 10 : 9) + b * 0.6) + Math.round(4 * contour(s.thighs)),
+    thigh: Math.round((f ? 10 : 9) + b * 0.6) + Math.round(4 * scale * contour(s.thighs)),
     calf: Math.round((f ? 6 : 7) + b * 0.4) + growth(s.calves, 3),
   };
 }
@@ -87,6 +89,7 @@ export function portrait(
   sourceDensity?: number
 ) {
   const a = appearanceOf(appearance);
+  const fit = shape[a.growthStyle];
   a.wear = tailored(a.wear);
   const f = a.frame === 'female';
   const [light, base, shade, dark] = skin[a.skinTone % skin.length];
@@ -106,7 +109,7 @@ export function portrait(
   const tools = paintTools(ctx, density);
   const { rect: r, poly: p } = tools;
   const detail = morphology.muscles?.detail;
-  const bump = (v = 0) => Math.round(6 * contour(v)) / 2;
+  const bump = (v = 0) => Math.round(6 * fit.contour * contour(v)) / 2;
   const bi = bump(detail?.biceps),
     tri = bump(detail?.triceps),
     quad = bump(detail?.quads),
@@ -116,15 +119,15 @@ export function portrait(
     trap = bump(detail?.traps);
   const { shoulder, waist, hip, arm, forearm, thigh, calf } = proportions(a, morphology);
   const { size, definition } = muscleMorphOf(morphology);
-  const pec = Math.round((f ? 3 : 3.5) * Math.sqrt(size.chest));
-  const lat = Math.round((f ? 3 : 4) * Math.sqrt(size.back));
+  const pec = Math.round((f ? 3 : 3.5) * fit.width * Math.sqrt(size.chest));
+  const lat = Math.round((f ? 3 : 4) * fit.width * Math.sqrt(size.back));
   const phase = Math.sin((frame * Math.PI) / 8);
   const stride = action === 'stride' ? Math.round(phase * 3) : 0;
   const cheer = action === 'proud' || action === 'wave';
   const dip = action === 'rest' ? 2 : Math.round(phase * (action === 'idle' ? 1.5 : 2)) / 3;
   const bob = Math.max(-1, dip + Math.round((0.5 - a.height) * 2));
-  const longSleeve = ['zip', 'compression', 'hood'].includes(a.wear.cut ?? '');
-  const baggy = a.wear.cut === 'loose' || a.wear.cut === 'hood';
+  const longSleeve = ['zip', 'compression', 'hood', 'shrug'].includes(a.wear.cut ?? '');
+  const baggy = a.wear.cut === 'drop' || a.wear.cut === 'loose' || a.wear.cut === 'hood';
   const [panel, pantsBase, fold] = bottoms[a.wear.trouserColor ?? 0] ?? bottoms[0];
   const joggers = a.wear.bottom === 'trousers';
   const shortHem = f && !a.wear.shorts && !a.wear.lakeKit ? 66 : 69;
@@ -216,6 +219,21 @@ export function portrait(
       }
       stroke(ctx, accent, [joint[0] + sign * 3, 56], [hem[0] + sign * 3, hem[1]], 1);
       if (!tights) r(cream, x - 2, y - 4, 4, 4);
+      if (a.wear.hem === 'flare' || a.wear.hem === 'track') {
+        for (const outline of [true, false])
+          segment(ctx, density, knee, ankle, calf, a.wear.hem === 'flare' ? 12 : 10, pants, outline);
+      }
+      if (a.wear.warmers)
+        segment(
+          ctx,
+          density,
+          [(knee[0] + x) / 2, (knee[1] + y) / 2],
+          ankle,
+          7,
+          7,
+          [cream, cream, '#cabec5'],
+          false
+        );
       sneaker(ctx, a.wear, density, x, y, ...knee, trainer, sign);
     }
     r(pantsBase, -hip, 54, hip * 2, 9);
@@ -231,11 +249,11 @@ export function portrait(
       // Sustained aerobic work produces a higher calf and a tapered knee.
       // Use only the accumulated drawing inputs, never the selected sport.
       const aerobic = Math.min(1, Math.max(0, (definition.calves - 0.2 * size.calves - 0.25) * 3));
-      const spring = Math.round(aerobic * Math.sqrt(size.calves) * 5) / 2;
+      const spring = Math.round(aerobic * fit.width * Math.sqrt(size.calves) * 5) / 2;
       const shin = knee + calf / 2 + 0.75 + spring * 0.16;
       const inside = knee - calf / 2 + 0.6;
-      const kneeWidth = 4 + size.thighs;
-      const tendon = Math.round(contour(size.thighs) * 2) / 2 + (rear ? ham * 0.18 : quad * 0.4);
+      const kneeWidth = 4 + fit.width * size.thighs;
+      const tendon = Math.round(fit.width * contour(size.thighs) * 2) / 2 + (rear ? ham * 0.18 : quad * 0.4);
       // Quads, knee and calf share a contour under both shorts and tights.
       p(
         ink,
@@ -339,7 +357,11 @@ export function portrait(
         70
       );
       p(leg ? panel : light, outer - 5, 69, outer - 2, 69, outer - 3, 74, knee, 79);
-      if (size.thighs > 0.04) p(edge, knee - 3, 70, knee - 1, 75, knee, 79, knee - 3, 76);
+      if (size.thighs > 0.04) {
+        p(edge, knee - 3, 70, knee - 1, 75, knee, 79, knee - 3, 76);
+        const line = Math.sqrt(size.thighs) * fit.lines * 2;
+        p(leg ? panel : light, knee + 0.5, 67, knee + line, 69, knee + 1, 75, knee, 72);
+      }
       if (size.calves > 0.03) p(leg ? panel : light, shin - 3, 84, shin - 1, 87, foot + 1, 92);
       r(leg ? panel : light, outer - 4, 69, 2, 4);
       r(leg ? panel : light, shin - 2, 85, 1, 5);
@@ -420,6 +442,7 @@ export function portrait(
         r(panel, foot - 2, 95, 4, 0.66);
       }
       sneaker(ctx, a.wear, density, foot, y, knee, 79, shoe);
+      hemDetail(ctx, a.wear, density, foot, knee, [panel, pantsBase, fold]);
       if (a.wear.halfTights) {
         p(pantsBase, 0, 56, hip, 56, outer, 69, knee + 3, 76, 4, 77, 0, 66);
         p(panel, hip - 2, 58, outer - 1, 69, knee + 2, 76, knee, 76, outer - 4, 68);
@@ -445,7 +468,7 @@ export function portrait(
   p(dark, -neck, 22, neck, 22, neck, 24, -neck, 27);
   p(base, neck - 1, 24, neck, 24, neck, 27, 6, 29, 0, 30, -2, 28);
   const crop = a.wear.top === 'sports-top';
-  const tee = a.wear.top === 'tee' || a.wear.jacket;
+  const tee = longSleeve || a.wear.top === 'tee' || a.wear.jacket;
   sides((right) => {
     if (right ? pose.right : pose.left) return;
     const x = Math.min(
@@ -582,9 +605,9 @@ export function portrait(
     // Separate deltoid and upper arm contours, tapering down into the elbow.
     // A deltoid cap leads into two independently shaped bellies. Keep
     // the elbow narrower than the upper arm and attached to the forearm.
-    const cap = Math.min(35, x + arm + 0.25 - 1.5 * contour(size.arms));
-    const belly = Math.min(36, cap - 0.5 + bi * (rear ? 0.13 : 0.59) + tri * 0.18);
-    const tail = Math.min(36, cap - 1 + tri * (rear ? 0.76 : 0.47) + bi * 0.18);
+    const cap = Math.min(35, x + arm + 0.25 - 1.5 * fit.width * contour(size.arms));
+    const belly = Math.min(36, Math.max(far - 0.65, cap - 0.5) + bi * (rear ? 0.13 : 0.59) + tri * 0.18);
+    const tail = Math.min(36, Math.max(far - 0.9, cap - 1) + tri * (rear ? 0.76 : 0.47) + bi * 0.18);
     const join = (cap + belly) / 2 - 0.25;
     for (const d of [0, 1]) {
       p(
@@ -607,7 +630,7 @@ export function portrait(
         41.5,
         tail - d,
         43,
-        (tail + far) / 2 + 0.5 - d,
+        (tail + far) / 2 - d,
         45,
         far - d,
         48,
@@ -623,9 +646,9 @@ export function portrait(
     }
     p(shade, x - 1, 35, x + 2, 38, elbow - 1, 44, inner, 48, x, 44);
     p(light, x + 1, 32, cap - 3, 33.5, cap - 1.5, 36, elbow + 1, 36, x + 1, 34);
-    p(shade, x + 2, 37, elbow, 37.5, cap - 1, 36.5, join - 1, 37.5, elbow, 39);
-    p(dark, x, 42, elbow, 46, inner, 47);
-    p(shade, belly - 2, 40, tail - 1, 43, far - 1, 46, elbow, 46, tail - 3, 43);
+    if (size.shoulders > 0.02) p(shade, x + 2, 37, elbow, 37.5, cap - 1, 36.5, join - 1, 37.5, elbow, 39);
+    p(shade, x, 42, elbow - 1, 46, inner, 47);
+    p(shade, belly - 1, 39, tail - 0.66, 43, far - 1, 46, elbow + 0.5, 46, tail - 2, 43);
     p(tone, elbow - 1, 39, belly - 2, 39, elbow, 43);
     if (bi && !rear) {
       p(shade, x, 40, elbow - 1, 44, belly - 1, 41, elbow, 46, x + 1, 44);
@@ -678,6 +701,7 @@ export function portrait(
       p(base, inner, 45, far - 1, 45, far - 1, 49, inner - 1, 50);
       p(shade, inner, 46, elbow, 49, inner, 51, wrist - 0.5, 58, wrist - 2, 58, inner - 1, 51);
       p(light, elbow + 0.5, 49, far - 0.5, 48, far - 1, 52, wrist + 1, 57);
+      if (size.forearms > 0.04) p(shade, inner + 0.5, 49, elbow, 50, wrist - 1, 55 + fit.lines);
       p(dark, wrist - 1.66, 62, wrist - 1, 64, wrist - 2, 65);
       p(light, wrist - 2.33, 61, wrist - 0.66, 60, wrist - 2, 64);
       if (longSleeve) {
@@ -759,6 +783,11 @@ export function portrait(
       r(light, wrist, 61.5, 1.5, 2);
       r(dark, wrist - 1, 64.5, 0.5, 1);
       r(dark, wrist + 0.5, 65, 0.5, 0.5);
+    }
+    if (!tee && !longSleeve && size.arms > 0.025) {
+      const cut = Math.sqrt(size.arms) * fit.lines;
+      p(shade, x + 1, 37, belly - 2, 37, belly - 3, 38 + cut, x + 2, 38);
+      p(light, x + 2, 39, belly - 1, 38, belly - 2, 40 + cut, x + 2, 42);
     }
     if (longSleeve) {
       p(ink, x - 5, 29, x, 29, cap, 32, cap + 0.5, 36, belly, 40, tail, 43, x - 1, 42);
@@ -860,8 +889,10 @@ export function portrait(
     p(shine, 3, 37, x - 4, 34, x - 6, 36, 3, 38);
     if (ridge > 1) p(seam, x - 3, 41, x - 2, 42, waist - 2, 49, waist - 4, 48);
     if (size.core > 0.05 || definition.core > 0.14) {
-      for (let i = 0; i < 2; i++) r(crop ? shade : seam, 2, 47 + i * 4, Math.min(5, waist - 3));
-      r(crop ? shade : seam, 0, 46, 1, 7);
+      const length = Math.min(waist - 2, 2 + Math.sqrt(size.core) * 4 * fit.lines);
+      for (let i = 0; i < 2; i++)
+        p(crop ? shade : seam, 1, 48 + 3 * i, length, 46 + 3 * i, length - 0.5, 47 + 3 * i, 2, 48.66 + 3 * i);
+      r(crop ? shade : seam, 0, 46, 0.66, 6);
     }
     if (rear) {
       p(accent, 0, 29, 6, 29, x - 2, 32, x - 1, 39, waist - 1, 48, 0, 51);
@@ -985,6 +1016,22 @@ export function portrait(
     r(season.trim, -0.5, 37, 1, 4);
     r(cream, -1.5, 38.5, 3, 1);
   }
+  if (a.wear.hem || a.wear.cut)
+    finishKit(
+      ctx,
+      a.wear,
+      density,
+      chestEdge,
+      waist,
+      hip,
+      Math.max(hip, thigh + 1) + (rear ? ham : quad) * 0.82,
+      [light, base, shade],
+      [shine, accent, seam],
+      [panel, pantsBase, fold],
+      rear,
+      phase,
+      pose.legs ? Math.abs(pose.legs[1][0][0] - pose.legs[0][0][0]) * 0.25 : 0
+    );
   if (a.wear.jersey) print(ctx, a.wear.jersey, waist, shoulder, rear, density);
   if (a.wear.cut || a.wear.chain || a.wear.bag || a.wear.towel)
     tailoring(

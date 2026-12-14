@@ -16,6 +16,12 @@ export const bottoms = [
   ['#c8988d', '#835956', '#573e46'],
   ['#69647a', '#343344', '#1d1c2a'],
   ['#d29aa4', '#a56778', '#6c404e'],
+  ['#c5d9b0', '#859e80', '#4a635d'],
+  ['#fffefa', '#f4f0e8', '#a3aaba'],
+  ['#bbcafd', '#7b96cd', '#47527b'],
+  ['#bf7082', '#763348', '#451f3b'],
+  ['#78768a', '#474452', '#232334'],
+  ['#f6b19f', '#ce6257', '#893846'],
 ];
 
 // The heel is the contact point used in standing, locomotion and floor work.

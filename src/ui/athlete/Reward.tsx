@@ -22,7 +22,7 @@ export function montageOf(session: Workout) {
     ),
   ].slice(0, 3);
 }
-export function Reward({
+export function Reward({signature,talk,
   lake,
   memory,
   count,
@@ -42,6 +42,7 @@ export function Reward({
   home,
   progress,
 }: {
+  talk?:boolean;signature?:'proud'|'wave'|'smile';
   lake?: LakeVisits;
   previous?: number;
   memory?: string;
@@ -125,7 +126,7 @@ export function Reward({
       <div className="film-shot">
         <Stage
           key={run}
-          kind="reward"
+          kind="reward" signature={signature}
           montage={montage}
           onAction={action}
           focus={parts.join(' + ')}
@@ -140,7 +141,7 @@ export function Reward({
         {reveal && lake?.active != null && (
           <div className="friend-cheer" aria-hidden="true">
             <i />
-            <LakeArt id={lake.active} coat={lake.coat} />
+            <LakeArt look={lake.styles?.[lake.active]} id={lake.active} coat={lake.coat} />
           </div>
         )}
         {comeback && reveal && (
@@ -204,7 +205,7 @@ export function Reward({
         <div className="rb-impact" role="status" aria-hidden={!reveal}>
           <small>
             {session.distanceKm != null ? session.distanceKm + ' KM · ' : ''}
-            {memory ? 'Memory saved' : 'Workout saved'}
+            {talk?(personalBest?'We set a record!':sport==='Run'?'That was a good run.':sport==='Basketball'?'Nice one, teammate!':count===1?'Our first one!':'We did it together.'):(memory ? 'Memory saved' : 'Workout saved')}
           </small>
           {memory && (
             <div className="engraving">

@@ -242,3 +242,61 @@ training credit or records.
   a live Gym session. Me groups Shop and Inventory beneath the athlete.
 - Shuttle Flight only saves a device best in timed play. Slow practice is
   unranked. Neither mode nor ambient actions write training history.
+
+### Athlete race pilot
+- Home → Play → Sunset Sprint extends the existing hurdle clock and athlete rig.
+  One 14-gate heat uses equal rules by default. Athlete mode adds up to 10%
+  clearance tolerance from recorded Speed and Endurance. Perfect timing stays
+  identical. Virtual scores never enter a workout or unlock training credit.
+- A race link contains a v1 appearance, race alias, visual proportions, bonus
+  and jump timings. The fragment can be forwarded. Validate and rebuild on
+  read. Treat every link and athlete as self-reported, including cosmetics.
+  Do not send account IDs, notes, raw training stats or workout history.
+- Local test only. Run the app at http://localhost:3000 and run
+  `node_modules/.bin/tsx scripts/arena/host.ts` in a second shell. Use separate
+  browser profiles on that computer. Open the race, choose Local party and
+  Host TV. Match the mode in two more profiles, enter the code and join.
+  Accept on the TV, ready both players and start. Reload a controller and
+  return to Local party to reconnect in the same tab. Close the room on TV.
+  The server listens on loopback and keeps ephemeral room tokens and
+  timestamped inputs in memory. No account identity, durable friends or
+  network hosting. Never expose the test server publicly.
+- Workout shortcuts, unused custom definitions, favourites and arcade bests
+  are local preferences. Saved sets carry their own movement definitions.
+  Quick log opens a review. Live routines open unchecked.
+
+### Reviewed strength imports in Athlete
+
+- Train reads a Hevy CSV or pasted set list on-device. Only an explicit public
+  link check sends the short workout ID to a fixed public Hevy page via
+  Repbound. It uses no account token. Unsupported pages fall back to text
+  or CSV. This is a best-effort reader, with no automatic synchronisation.
+- Choose a single session and review the mappings. Unsupported sets require
+  explicit exclusion. Notes default off. The Gym path opens unchecked sets.
+  Saving a completed session writes one unverified external entry through
+  the existing ledger. Recheck the original start-minute key and nearby
+  strength or bodyweight sessions within ten minutes on write. The original
+  key survives edits. Deleting the entry permits a later import.
+- Sakura and Varsity use the existing locker. Paw café and Koi garden use
+  the existing lounge and display anchors. Neither style nor room actions
+  affect workouts.
+
+### Hevy Workout Text
+
+- Start with Share → Copy Text → Workout Text. Only a user action may read
+  the clipboard. A normal paste also opens a local review. A link in the
+  footer is ignored. Checking a standalone public link still needs a tap.
+- A text share can omit duration. Leave it blank and ask for a preset or
+  custom minutes. Never estimate training credit from the set count.
+  A new unchecked Gym draft does not require a previous duration.
+
+### Summer and festive styling
+
+- Lagoon, Solstice and Noël use the Season Zero locker. The fitting room compares
+  the same clothes on the starting and current game builds when visual growth
+  is enabled and a workout exists. It does not estimate changes in body fat.
+- Lake friends each keep a head and neck accessory independently. Preview is
+  local to the dialog. Save outfit updates the chosen friend's appearance only.
+  Existing visits, monthly stamps, coats and training credit are unchanged.
+- The villa, reading sofa and fir reuse the Stay, Lounge and Display anchors.
+  They inherit existing rest, read and wave actions.

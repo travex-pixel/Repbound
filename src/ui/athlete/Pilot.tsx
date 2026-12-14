@@ -25,6 +25,9 @@ import { Picture, download } from './Picture';
 import { confirmWrite, consentKey, diaryKey, record, sportOf, timeline } from './model';
 import { Camp } from './Stage';
 import { Reward } from './Reward';
+import { Hevy } from './Hevy';
+import {fromHevy} from '../../core/workouts/hevy'
+import './glow.css'
 import { Activities } from './Activities';
 import { earned, milestones, training } from './training';
 import type { Sport } from './model';
@@ -44,6 +47,11 @@ import './heartbeat.css';
 import './awards.css';
 import './form.css';
 import './retreat.css';
+import './arena.css'
+import {Arena} from '../../arena/Arena'
+import {Pins,EditRoutine,readPrefs,type Prefs} from './Pins'
+import type {WorkoutTemplate} from '../../core/types'
+
 import { Decorate,Inventory } from './Room';
 import { Awards } from './Awards';
 import { Shop, ShopButton, type Fitting } from './Shop';
@@ -199,6 +207,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       window.removeEventListener('pageshow', refresh);
     };
   }, [rt]);
+  const [invited]=useState(()=>location.hash.startsWith('#heat='))
   const history = useMemo(() => timeline(save?.workouts ?? [], calendarDay), [save?.workouts, calendarDay]);
   const { rows, now, latest } = history;
   const reel = useMemo(() => highlights(history), [history]);
@@ -218,6 +227,10 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [statsFirst, openStats] = useState(false);
   const [selected, select] = useState<Workout>();
   const [priorForm, setPriorForm] = useState<Record<Target, number>>();
+  const [arena,racing]=useState(false)
+  const [cool,relax]=useState(false)
+  const [talk,chat]=useState(()=>storage.getItem('repbound:athlete:talk')!=='off')
+  const [pose,celebrate]=useState<'proud'|'wave'|'smile'>(()=>{const p=storage.getItem('repbound:athlete:pose');return p==='wave'||p==='smile'?p:'proud'})
   const [reaction, setReaction] = useState<Workout>();
   const [flag, setFlag] = useState(false);
   const [fixedBuild, freeze] = useState(() => storage.getItem('repbound:athlete:fixed') === 'yes');
@@ -323,7 +336,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     if (screen === 'reward') record(rt, 'reaction');
   }, [screen, rt]);
   function go(next: Screen, stats = false, region?: Target) {
-    showPanel(undefined);
+    importing(false);relax(false);manage(undefined);showPanel(undefined);
     inspect(region);
     if (next !== 'reel') setMemory(0);
     openStats(stats);
@@ -359,6 +372,14 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     }
   }
   const owner = save?.createdAt ?? '';
+  const prefKey='repbound:athlete:shortcuts:'+owner;
+  const [prefs,updatePrefs]=useState(()=>readPrefs(storage.getItem(prefKey)))
+  const [editingRoutine,manage]=useState<{source:WorkoutTemplate;copy:boolean}>()
+  function prefer(v:Partial<Prefs>){
+    const next={...prefs,...v};updatePrefs(next);storage.setItem(prefKey,JSON.stringify(next))
+    void storage.flush().then(()=>{if(storage.lastError)setError('Could not save device preferences.')})
+  }
+  const [hevy,importing]=useState(false)
   const [raw, setRaw] = useState(() => storage.getItem(draftKey));
   const draft = useMemo(() => readDraft(raw, owner), [raw, owner]);
   const [plans, setPlans] = useState(() => readPlans(storage));
@@ -374,24 +395,26 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       if (storage.lastError) setError('Draft write failed. Keep this tab open and retry.');
     });
   }
-  function start(source?: Parameters<typeof begin>[2], edit?: Workout) {
+  function start(source?: Parameters<typeof begin>[2], edit?: Workout, notes?: string) {
     if (raw) {
       go('gym');
       setMessage('Finish or discard the current draft first.');
       return;
     }
     try {
-      update(begin(owner, rt.clock(), source, edit));
+      const session = begin(owner, rt.clock(), source, edit);
+      if(notes)session.notes=notes;
+      update(session);
       go('gym');
     } catch {
       setError('Could not read this routine. Your history is unchanged.');
     }
   }
-  function log(session: Session, gym?: Draft) {
+  function log(session: Session, gym?: Draft,hevyId?:string) {
     if (readOnly) return;
     const edit = gym?.edit ? rows.find((w) => w.id === gym.edit!.id) : screen === 'edit' && selected;
     if (gym?.edit && !edit) return setError('This session no longer exists.');
-    if (edit && edit.source.kind !== 'manual') return;
+    if (edit && edit.source.kind !== 'manual'&&!fromHevy(edit)) return;
     const similar = rows.some(
       (w) =>
         w.id !== (edit ? edit.id : null) &&
@@ -408,7 +431,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       () => {
         const result = edit
           ? store.editWorkout(edit.id, session)
-          : store.logWorkout(gym ? { ...session, id: gym.id } : session);
+          : store.logWorkout(gym ? { ...session, id: gym.id } : session,hevyId);
         if (!result.ok) throw Error(result.errors.join(' '));
         if (gym && !store.getState().storageError) {
           storage.removeItem(draftKey);
@@ -519,6 +542,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const detail = ['edit', 'backup', 'look'].includes(screen);
   return (
     <main className="rb" data-motion={motion ? 'on' : 'off'} data-screen={screen}>
+      {hevy&&!readOnly&&!failed&&<Hevy now={rt.clock} rows={rows} busy={busy} resume={!!raw} error={error} close={()=>{importing(false);setError('')}} save={(s,id)=>log(s,undefined,id)} start={s=>start({...s,name:s.title||'Hevy workout',id:'preview',builtIn:false},undefined,s.notes)}/>}
+      {arena&&current&&<Arena look={look} morph={appearanceMorph} motion={motion} points={scores[1].score+scores[2].score} close={()=>racing(false)}/>}
       {current&&!readOnly&&!failed&&!error&&panelMode==='home'&&<Decorate hero={current} morph={appearanceMorph} motion={motion} busy={busy}
           close={()=>showPanel(undefined)} save={room=>run(()=>store.style({kind:'decorate',room}),()=>{play('equip');go('home')})}/>}
       {current&&!readOnly&&!failed&&!error&&panelMode==='items'&&<Inventory hero={current} morph={appearanceMorph} motion={motion} busy={busy}
@@ -532,6 +557,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       )}
       {fitting && current && !readOnly && !failed && !error && (
         <Shop
+          baseline={!fixedBuild && rows.length ? startingBuild : undefined}
           fitting={fitting}
           furnish={fitting.draft?undefined:()=>{openShop(undefined);showPanel('home')}}
           hero={current}
@@ -748,8 +774,11 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   </div>
                 )}
                 <div className="lake-frame">
+                  {invited&&<button className="ar-invite" onClick={()=>racing(true)}>Race invite</button>}
                   <Camp
                     key={JSON.stringify(current.locker?.retreat)}
+                    sprint={()=>racing(true)}
+                    talk={talk} cool={cool} away={!!away}
                     room={current.locker?.retreat} awards={current.awards}
                     openAwards={()=>showCabinet(true)}
                     shuttle={{best:flight,saveBest:v=>{if(!readOnly){
@@ -799,6 +828,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                       },
                     }}
                     friend={current.lake?.active}
+                    petLook={current.lake?.styles?.[current.lake?.active??0]}
                     coat={current.lake?.coat}
                     lights={current.lake?.lights}
                     {...hoops}
@@ -815,7 +845,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     flags={flags}
                     souvenirs={souvenirs}
                     last={latest ? sportOf(latest) : undefined}
-                    motion={motion}
+                    motion={motion && !arena}
                     look={look}
                     morph={appearanceMorph}
                     onFlag={() => go(feature ? 'reel' : 'history')}
@@ -833,7 +863,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   {scores.map(({ name, score }) => (
                     <span key={name}>
                       {name}
-                      <b>
+                      <b className={score >= 10000 ? 'score-long' : score >= 1000 ? 'score-wide' : undefined}>
                         <Insignia name={name} />
                         {score}
                       </b>
@@ -854,7 +884,9 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                       </button>
                     )}
                     <div className="home-action">
-                      {latest?.source.kind === 'manual' && !raw && (
+                      {!raw&&<div className="ar-pins">
+                      <Pins key={owner} plans={plans??[]} rows={rows} templates={save?.templates??[]} pins={prefs.links} save={links=>prefer({links})} start={start} quick={(sport,plan,row)=>{select(row);loadPlan(plan);pick(sport);go('quick')}}/>
+                      {latest?.source.kind === 'manual' && prefs.links.length===0 && (
                         <button
                           className="repeat-line"
                           aria-label={'Repeat ' + sportOf(latest) + ' · ' + latest.durationMin + ' min'}
@@ -872,6 +904,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                           <b>{latest.exercises?.length?'Start again':'Repeat'} ↻</b>
                         </button>
                       )}
+                      </div>}
                       <div className="den-train">
                       <button
                         className="rb-main"
@@ -924,7 +957,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {screen === 'log' && readOnly && <p role="alert">This newer save is read-only.</p>}
             {!readOnly && screen === 'log' && (
-              <Activities
+              <Activities openImport={()=>{setError('');importing(true)}}
                 plans={plans ?? []}
                 load={(p) => {
                   select(undefined);
@@ -990,7 +1023,16 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   </button>
                 </>
               ) : (
+                <>
+                {editingRoutine&&<EditRoutine {...editingRoutine} close={()=>manage(undefined)} save={t=>run(()=>store.reviseRoutine(editingRoutine.source,t,editingRoutine.copy),()=>manage(undefined))}/>}
                 <Gym
+                  manage={(source,copy)=>manage({source,copy})}
+                  local={prefs} star={v=>prefer(v)}
+                  pin={t=>{const id='gym:'+t.id
+                   if(prefs.links.length===2&&!prefs.links.some(x=>x.id===id)&&!confirm('Replace your second shortcut?'))return
+                   prefer({links:[{id,label:t.name.slice(0,24)},...prefs.links.filter(k=>k.id!==id)].slice(0,2)})
+                   go('home')
+                  }}
                   remove={(t) => {
                     if (confirm('Remove the routine ' + t.name + '? Your sessions will stay in History.'))
                       run(
@@ -1008,7 +1050,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   look={look}
                   morph={appearanceMorph}
                   motion={motion}
-                />
+                /></>
               ))}
             {screen === 'reward' && reaction && (
               <Reward
@@ -1037,7 +1079,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 credit={now.rewards.find((r) => r.workoutId === reaction.id)}
                 flag={flag}
                 days={achievement}
-                home={home}
+                talk={talk} signature={pose}
+                home={()=>{home();relax(true)}}
                 progress={(region) => go('mirror', false, region)}
               />
             )}
@@ -1081,7 +1124,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 {[...rows].reverse().map((w) => (
                   <div className="rb-box rb-stack" key={w.id}>
                     <small>
-                      {dayLabel(w.performedAt)} · {w.source.kind === 'manual' ? 'SELF-REPORTED' : 'IMPORTED'}
+                      {dayLabel(w.performedAt)} · {w.source.kind === 'manual' ? 'SELF-REPORTED' : fromHevy(w)?'HEVY · SELF-REPORTED':'IMPORTED'}
                     </small>
                     <h3>
                       {w.title || sportOf(w)} · {w.durationMin} min
@@ -1093,7 +1136,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         now.rewards.find((r) => r.workoutId === w.id)
                       )}
                     </p>
-                    {!!w.exercises?.length && w.source.kind === 'manual' && !readOnly && (
+                    {!!w.exercises?.length && (w.source.kind === 'manual'||fromHevy(w)) && !readOnly && (
                       <button
                         onClick={() =>
                           run(
@@ -1108,11 +1151,13 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     {w.notes && <p>{w.notes}</p>}
                     {w.exercises?.map((x, i) => (
                       <p key={i}>
-                        {nameOf(x.exerciseId)} · {x.sets} × {x.reps}
+                        {nameOf(x.exerciseId)} · {x.sets} × {x.seconds?x.seconds+' sec':x.metres?x.metres+' m':x.reps}
+                        {x.assistanceKg!==undefined?' · '+x.assistanceKg+' kg assist':''}
+                        {x.note&&<small>{x.note}</small>}
                         {x.loadKg != null ? ' · ' + x.loadKg + ' kg' : ''}
                       </p>
                     ))}
-                    {!readOnly && w.source.kind === 'manual' && (
+                    {!readOnly && (w.source.kind === 'manual'||fromHevy(w)) && (
                       <div className="rb-choice">
                         <button
                           onClick={() => {
@@ -1325,6 +1370,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     <details className="reel-settings">
                       <summary>Appearance &amp; accessibility</summary>
                       <div className="rb-stack">
+                    <div className="rb-stack">
+                      <h3>Training buddy</h3>
+                      <button aria-pressed={talk} onClick={()=>run(()=>storage.setItem('repbound:athlete:talk',talk?'off':'on'),()=>chat(!talk))}>Dialogue · {talk?'On':'Off'}</button>
+                      <h3>After a workout</h3>
+                      <div className="rb-choice">{(['proud','wave','smile'] as const).map((key,i)=><button key={key} aria-pressed={pose===key} onClick={()=>run(()=>storage.setItem('repbound:athlete:pose',key),()=>celebrate(key))}>{['Flex','Wave','Smile'][i]}</button>)}</div>
+                    </div>
                         <label className="rb-check">
                           <input
                             type="checkbox"

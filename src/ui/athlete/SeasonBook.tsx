@@ -143,7 +143,7 @@ export function SeasonBook({
         {selected === 'lights' ? (
           <>
             <Garland month={month} />
-            <LakeArt id={friend} coat={log?.coat} />
+            <LakeArt look={log?.styles?.[friend]} id={friend} coat={log?.coat} />
           </>
         ) : selected === 'coat' ? (
           <LakeArt id={friend} coat={month} />

@@ -35,6 +35,7 @@ import { play } from '../hooks';
 
 type Actor = { look: HeroAppearance; morph: Morphology; motion: boolean };
 interface StageProps extends Actor {
+  signature?:'proud'|'wave'|'smile';
   room?: Retreat;
   awards?: Keepsake[];
   route?: Route;
@@ -156,7 +157,7 @@ export function Stage({
   morph,
   motion,
   kind,
-  room = lakeside,
+  signature,room = lakeside,
   awards,
   move,
   route,
@@ -205,6 +206,7 @@ export function Stage({
       const shot = route
         ? routeFrame(route, elapsed, motion)
         : direct({ kind, move, offset, montage }, elapsed, motion);
+      if(signature&&shot.beat==='cheer'&&kind==='reward')shot.move=signature;
       // Crossings, not equality, keep the sound in sync on slower phones.
       if (
         motion &&
@@ -290,7 +292,13 @@ export function Stage({
         // Court and a pair of shoes hanging by the laces.
         if (shot.move !== 'shoot') {
           g.save();
-          g.translate(134, !court && room.Display !== 'pennant' ? 26 : 45);
+          if (!court && room.Display === 'fir') {
+            // Hang the practice hoop above the tree, clear of the athlete's face.
+            r(ink, 200, 42, 4, 86);
+            r('#805163', 201, 42, 2, 86);
+            g.translate(137, 22);
+            g.scale(0.75, 0.75);
+          } else g.translate(134, !court && room.Display !== 'pennant' ? 26 : 45);
           hoop(g);
           g.restore();
         }
@@ -317,7 +325,7 @@ export function Stage({
         if (!court && room.Display !== 'pennant') {
           g.save();
           g.translate(0, -16);
-          showcase(g, room.Display, awards ?? [], tick);
+          showcase(g, room.Display, awards ?? [], tick,shot.beat==='act' && move==='wave');
           g.restore();
         }
         if (flags && !court && room.Display === 'pennant') {
@@ -547,7 +555,7 @@ export function Stage({
     route,
     track,
     montage,
-    room,
+    signature,room,
     awards,
     focus,
     pump,
@@ -661,12 +669,13 @@ function Meter({ round, motion, fire }: { round: Round; motion: boolean; fire: (
     </div>
   );
 }
-export function Camp({
+export function Camp({sprint,talk=true,cool=false,away=false,
   room = lakeside,
   awards,
   shuttle,
   openAwards,
   friend,
+  petLook,
   coat,
   lights,
   look,
@@ -687,7 +696,7 @@ export function Camp({
   onStart,
   wearPrize,
 }: Actor & {
-  room?: Retreat;
+  room?: Retreat;sprint?:()=>void;talk?:boolean;cool?:boolean;away?:boolean;
   awards?: Keepsake[];
   openAwards?: () => void;
   shuttle?: { best: number; saveBest: (v: number) => void };
@@ -696,6 +705,7 @@ export function Camp({
   last?: Sport;
   onFlag: () => void;
   friend?: number | null;
+  petLook?: import('../../core/types').PetLook;
   coat?: number;
   lights?: number;
   onRest: () => void;
@@ -727,6 +737,8 @@ export function Camp({
     xNow = useRef(0),
     hit = useRef<HTMLButtonElement>(null);
   const [hint, guide] = useState(!last);
+  const [hello,greet]=useState(talk)
+  useEffect(()=>{const timer=setTimeout(()=>greet(false),3200);return ()=>clearTimeout(timer)},[])
   const [spot, choose] = useState(-1);
   const [route, send] = useState<Route>({ from: 0, to: 0, move: 'idle', hold: true });
   const [arcade, openGame] = useState<'dink' | 'run' | 'shuttle'>();
@@ -762,17 +774,18 @@ export function Camp({
       {
         embers: 'Firelight and a little peace',
         book: 'Just one more chapter…',
-        tea: 'Freshly brewed',
+        chaise:'Just me and my book',
+        berry:'Thanks, Mochi!',tea: 'Freshly brewed',
         keys: 'Finding a tune',
       }[lounge],
     ],
     [
-      wall === 'case' ? 'Trophy cabinet' : wall === 'bonsai' ? 'Water bonsai' : 'Achievement flag',
+      wall==='fir'?'Light the tree':wall==='reef'?'Wave to the koi':wall === 'case' ? 'Trophy cabinet' : wall === 'bonsai' ? 'Water bonsai' : 'Achievement flag',
       207,
       wall === 'pennant' ? 94 : 79,
-      wall === 'bonsai' ? 'tend' : 'proud',
+      wall==='fir'||wall==='reef'?'wave':wall === 'bonsai' ? 'tend' : 'proud',
       44,
-      wall === 'case'
+      wall==='fir'?'Make a wish!':wall==='reef'?'They know me!':wall === 'case'
         ? 'Our favourite moments'
         : wall === 'bonsai'
           ? 'A splash for the little tree'
@@ -781,7 +794,7 @@ export function Camp({
             : 'A place for your first flag',
     ],
     ['Running shoes', 23, 70, 'run', 0, 'To the finish line!'],
-    ['Play hoops', 204, wall === 'pennant' ? 58 : 39, 'walk', 14, 'Three shots · Aim for gold'],
+    ['Play hoops', wall === 'fir' ? 193 : 204, wall === 'pennant' ? 58 : wall === 'fir' ? 34 : 39, 'walk', 14, 'Three shots · Aim for gold'],
   ];
   const position = useCallback((x: number) => {
     xNow.current = x;
@@ -813,21 +826,21 @@ export function Camp({
         const pool = choices.filter(
           (a) =>
             a.spot !== lastMoment.current &&
-            (a.spot !== 6 || room.Display === 'bonsai' || flags || awards?.length)
+            (a.spot !== 6 || room.Display==='fir'||room.Display==='reef'||room.Display === 'bonsai' || flags || awards?.length)
         );
         const next =
-          ambient.current++ === 0 && room.Lounge !== 'embers'
-            ? choices[0]
+          ambient.current++ === 0 && (room.Lounge !== 'embers'||cool)
+            ? (cool&&room.Lounge==='embers'?choices[4]:choices[0])
             : pool[Math.floor(Math.random() * pool.length)];
         lastMoment.current = next.spot;
         auto(true);
         choose(next.spot);
         send({ from: xNow.current, to: next.to, move: next.move });
       },
-      ambient.current ? 6700 + Math.random() * 6500 : 4100
+      ambient.current ? 6700 + Math.random() * 6500 : cool?700:4100
     );
     return () => clearTimeout(timer);
-  }, [motion, spot, round, route, arcade, room, menu, awards, flags]);
+  }, [motion, spot, round, route, arcade, room, menu, awards, flags,cool]);
   function interact(i: number, withFriend = false) {
     if (round || (!isAmbient && spot === i && (i !== 0 || withFriend === playing))) return;
     guide(false);
@@ -945,7 +958,7 @@ export function Camp({
   const reactions: Record<number, string> = {
     2: 'hop',
     3: 'sip',
-    5: lounge === 'keys' ? 'hop' : lounge === 'tea' ? 'sip' : 'nap',
+    5: lounge === 'keys' ? 'hop' : loungeActions[lounge] === 'sip' ? 'sip' : 'nap',
     7: 'race',
   };
   const secret = gameWithFriend ? tricks[trick % tricks.length] : (reactions[spot] ?? '');
@@ -988,7 +1001,7 @@ export function Camp({
             Play
           </button>
           {menu && (
-            <Games
+            <Games sprint={sprint?()=>{list(false);sprint()}:undefined}
               close={() => list(false)}
               select={(mode) => {
                 list(false);
@@ -1089,7 +1102,7 @@ export function Camp({
                 data-sfx="none"
                 onClick={() => interact(0, true)}
               >
-                <LakeArt id={friend} coat={coat} />
+                <LakeArt look={petLook} id={friend} coat={coat} />
                 {secret && (
                   <i aria-hidden="true">
                     {secret === 'nap' ? 'z Z' : secret === 'sip' ? '°º' : secret === 'stars' ? '✦ ✦ ✦' : '✦'}
@@ -1106,7 +1119,7 @@ export function Camp({
         )}
         {!round && (
           <span role="status">
-            {gameWithFriend
+            {hello&&spot===-1?(cool?'We earned a breather.':away?'Hey, welcome back!':last?'Good to see you!':'Hey! Tap the scenery.'):gameWithFriend
               ? buddy +
                 (secret === 'stars'
                   ? ' found a shooting star!'

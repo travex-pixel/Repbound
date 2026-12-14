@@ -1,11 +1,16 @@
-import type { Hero, LakeVisits } from '../types';
+import type { Hero, LakeVisits, PetLook } from '../types';
 import { defaultWear } from './appearance';
 import { localDayKey } from '../time';
-import { companions, visitLake } from './visits';
+import { companions, visitLake, validLook } from './visits';
 
 export const pieces = ['lights', 'lakeBand', 'lakeKit', 'coat'] as const;
 export type Piece = (typeof pieces)[number];
-export type LakeAction = number | null | 'collect' | { piece: Piece; month: number; claim?: boolean };
+export type LakeAction =
+  | number
+  | null
+  | 'collect'
+  | { dress: number; look: PetLook; claim?: never }
+  | { piece: Piece; month: number; claim?: boolean };
 
 export function stamps(log: LakeVisits | undefined, month: number) {
   return log?.book?.find((page) => page.month === month)?.stamps ?? 0;
@@ -29,6 +34,16 @@ export function offerFor(log: LakeVisits | undefined, day: string) {
 
 export function updateLake(hero: Hero, now: string, action: LakeAction): Hero {
   const log = hero.lake;
+  if (action && typeof action === 'object' && 'dress' in action) {
+    const { dress, look } = action;
+    if (!log || !Number.isInteger(dress) || dress < 0 || dress >= log.count || !validLook(look)) return hero;
+    const prev = log.styles?.[dress];
+    if (prev?.head === look.head && prev?.neck === look.neck) return hero;
+    const styles = { ...log.styles };
+    if (look.head || look.neck) styles[dress] = { ...look };
+    else delete styles[dress];
+    return { ...hero, lake: { ...log, styles } };
+  }
   if (typeof action === 'object' && action?.claim) {
     const { ready, month, next } = offerFor(log, localDayKey(now));
     if (!ready || month !== action.month || next !== action.piece) return hero;
@@ -64,7 +79,7 @@ export function updateLake(hero: Hero, now: string, action: LakeAction): Hero {
   if (wear[piece] === month) delete wear[piece];
   else {
     wear[piece] = month;
-    if(piece==='lakeKit')delete wear.jersey;
+    if (piece === 'lakeKit') delete wear.jersey;
   }
   return { ...hero, appearance: { ...hero.appearance, wear } };
 }

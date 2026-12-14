@@ -48,6 +48,7 @@ export function Log({
   submit(session: Session): void;
 }) {
   const sport = initial ? sportOf(initial) : choice;
+  const [note,writeNote]=useState(editing?initial?.notes??'':'')
   const [effort, setEffort] = useState(initial?.rpe);
   const [detail, expand] = useState(false);
   const [intervals, interval] = useState(initial?.notes?.match(/^Sprint intervals: (\d+)$/)?.[1] ?? '');
@@ -89,6 +90,7 @@ export function Log({
         if (intervals && (!Number.isInteger(+intervals) || +intervals < 1 || +intervals > 999))
           return setError('Enter 1–999 intervals.');
         const clock = now();
+        if (!date || date > clock.slice(0, 10)) return setError('Choose today or an earlier day.');
         const performedAt =
           editing && date === initial!.performedAt.slice(0, 10)
             ? initial!.performedAt
@@ -122,9 +124,7 @@ export function Log({
           notes:
             sport === 'Sprints' && intervals
               ? 'Sprint intervals: ' + intervals
-              : editing && !(sport === 'Sprints' && /^Sprint intervals: \d+$/.test(initial?.notes ?? ''))
-                ? initial?.notes
-                : undefined,
+              : sport==='Sprints'&&/^Sprint intervals: \d+$/.test(note)?undefined:note.trim()||undefined,
           targets: strength && targets.length ? targets : undefined,
           region:
             strength && targets.length
@@ -279,6 +279,7 @@ export function Log({
                 : 'Details & date'}
         </button>
         <div hidden={!detail} className="rb-stack rb-box rb-details">
+  {(sport!=='Sprints'||(initial?.notes&&!/^Sprint intervals: \d+$/.test(initial.notes)))&&<label>Session notes<input value={note} maxLength={2000} onChange={e=>writeNote(e.target.value)} placeholder="Optional · private"/></label>}
           {sport === 'Sprints' && (!initial?.notes || /^Sprint intervals: \d+$/.test(initial.notes)) && (
             <label>
               Intervals

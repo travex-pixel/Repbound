@@ -19,10 +19,11 @@ function drawCard(
   count: number | null,
   solo: boolean,
   pose: number,
-  scene: number
+  scene: number, poster: boolean, rear: boolean
 ) {
   const g = canvas.getContext('2d')!;
-  canvas.height = solo ? 960 : 1080;
+  canvas.width = solo && poster ? 1080 : 960;
+  canvas.height = solo && poster ? 1920 : solo ? 960 : 1080;
   const h = canvas.height;
   const stamp = (text: string, y: number, size: number, color: string, x = 480) => {
     g.textAlign = 'center';
@@ -67,6 +68,29 @@ function drawCard(
     for (const y of [122, 127, 135, 146, 161]) sky.fillRect(0, y, 240, 1);
   }
   g.imageSmoothingEnabled = false;
+  if(solo && poster){
+    g.fillStyle = '#0c172b';
+    g.fillRect(0,0,1080,1920);
+    g.drawImage(art,60,0,120,170,0,174,1080,1530);
+    g.fillStyle='#0c172b';
+    g.fillRect(0,1570,1080,350);
+    g.fillStyle='#091120aa';
+    g.fillRect(240,1484,600,28);
+    g.save();
+    g.translate(60,240);
+    g.scale(12,12);
+    portrait(g,hero.appearance,today,poses[pose],0,false,rear,4);
+    g.restore();
+    for(const y of [161,1570]) {
+      g.fillStyle='#ff9957';g.fillRect(0,y,1080,12);
+      g.fillStyle='#78e4d6';g.fillRect(0,y,286,12);
+    }
+    stamp('REPBOUND',124,108,'#fff2db',540);
+    stamp('GROW THROUGH',1712,88,'#fff2db',540);
+    stamp('SWEAT.',1834,142,'#ff9957',540);
+    stamp(count===null?'MY ATHLETE':count+' TRAINING SESSION'+(count===1?'':'S'),1890,36,'#81e7db',540);
+    return;
+  }
   g.drawImage(art, 0, 116, 960, 680);
   g.fillStyle = '#0e1b30';
   g.fillRect(0, 792, 960, h - 792);
@@ -91,7 +115,7 @@ function drawCard(
     g.save();
     g.translate(x - 40 * scale, 750 - 105 * scale);
     g.scale(scale, scale);
-    portrait(g, hero.appearance, m, solo ? poses[pose] : 'idle', 0, false, false, 3);
+    portrait(g, hero.appearance, m, solo ? poses[pose] : 'idle', 0, false, solo && rear, 3);
     g.restore();
     stamp(solo ? 'MY ATHLETE' : i ? 'TODAY' : title, 862, 52, i || solo ? '#80dfce' : '#ffd095', x);
   });
@@ -150,6 +174,7 @@ function Timeline({ rt, history, hero }: Props) {
   const [split, slide] = useState(50);
   const [step, setStep] = useState(0);
   const [show, setShow] = useState(false);
+  const [poster, setPoster] = useState(false), [rear, turn] = useState(false);
   const [solo, change] = useState(false);
   const [count, setCount] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -176,7 +201,7 @@ function Timeline({ rt, history, hero }: Props) {
       count ? history.now.totals.sessions : null,
       solo,
       pose,
-      scene
+      scene, poster, rear
     );
     canvas.toBlob((blob) => {
       if (!active) return;
@@ -186,7 +211,7 @@ function Timeline({ rt, history, hero }: Props) {
     return () => {
       active = false;
     };
-  }, [show, solo, pose, scene, count, hero, before, today, title, history]);
+  }, [show, solo, poster, rear, pose, scene, count, hero, before, today, title, history]);
   async function share() {
     if (!file) return;
     try {
@@ -277,11 +302,12 @@ function Timeline({ rt, history, hero }: Props) {
             </div>
           )}
           <p>Same outfit and pose · Rebuilt with today’s rules</p>
+          <button onClick={()=>{setShow(true);change(true);setPoster(true);setFile(null);}}>Pose studio</button>
           {history.rows.length ? (
             <button
               className="rb-main"
               onClick={() => {
-                setShow(true);
+                setShow(true);change(false);setPoster(false);
                 record(rt, 'share_started');
               }}
             >
@@ -293,13 +319,13 @@ function Timeline({ rt, history, hero }: Props) {
         </>
       ) : (
         <>
-          <div className="rb-choice">
-            {['Transformation', 'Athlete square'].map((name, i) => (
+          <div className="rb-choice ar-format">
+            {['Compare', 'Square','Portrait'].map((name, i) => (
               <button
                 key={name}
-                aria-pressed={solo === !!i}
+                aria-pressed={i === (solo ? poster ? 2 : 1 : 0)}
                 onClick={() => {
-                  if (solo !== !!i) {
+                  if (solo !== !!i || poster !== (i===2)) {setPoster(i===2);
                     setFile(null);
                     change(!!i);
                   }
@@ -309,7 +335,7 @@ function Timeline({ rt, history, hero }: Props) {
               </button>
             ))}
           </div>
-          <canvas className="rb-card" ref={ref} width={960} height={1080} aria-label="Journey card preview" />
+          <canvas className="rb-card" style={poster?{height:"32dvh",objectFit:"contain",background:"none",border:"none"}:undefined} ref={ref} width={960} height={1080} aria-label="Journey card preview" />
           <div className="rb-choice">
             {solo && (
               <button
@@ -329,6 +355,8 @@ function Timeline({ rt, history, hero }: Props) {
             >
               Scene · {backgrounds[scene]}
             </button>
+          {solo && <button onClick={()=>{turn(!rear);setFile(null)}}>View · {rear?'Rear':'Front'}</button>}
+
           </div>
           <label className="rb-check">
             <input

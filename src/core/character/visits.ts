@@ -1,5 +1,5 @@
 import { localDayKey, parseIso } from '../time';
-import type { LakeVisits } from '../types';
+import type { LakeVisits, PetLook } from '../types';
 
 // Stable collection order. One new companion per local calendar day. Missed days
 // never reduce the collection. Only the latest visit date is retained.
@@ -23,9 +23,21 @@ function owns(index: unknown, count: number) {
   );
 }
 
+export const petPieces = {
+  head: { bow: 'Berry bow', sun: 'Sun hat', santa: 'Santa hat' },
+  neck: { lei: 'Flower lei', tie: 'Bow tie', scarf: 'Cosy scarf' },
+} as const satisfies { [K in keyof Required<PetLook>]: Record<NonNullable<PetLook[K]>, string> };
+export function validLook(value: unknown): value is PetLook {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  return Object.entries(value).every(
+    ([slot, v]) =>
+      (slot === 'head' || slot === 'neck') && typeof v === 'string' && Object.hasOwn(petPieces[slot], v)
+  );
+}
+
 export function readVisits(raw: unknown, fix: (reason: string) => void): LakeVisits | undefined {
   if (raw === undefined) return;
-  const { count, lastDay, active, book, lights, coat } = (raw ?? {}) as Partial<LakeVisits>;
+  const { count, lastDay, active, book, lights, coat, styles } = (raw ?? {}) as Partial<LakeVisits>;
   if (
     typeof count !== 'number' ||
     !Number.isInteger(count) ||
@@ -40,6 +52,15 @@ export function readVisits(raw: unknown, fix: (reason: string) => void): LakeVis
   }
   const log: LakeVisits = { count, lastDay, active: owns(active, count) ? active! : null };
   if (active !== log.active) fix('Unknown companion unequipped');
+  if (styles !== undefined) {
+    if (styles && typeof styles === 'object' && !Array.isArray(styles)) {
+      for (const [index, look] of Object.entries(styles)) {
+        const id = Number(index);
+        if (String(id) !== index || !owns(id, count) || !validLook(look)) fix('Unknown lake friend outfit');
+        else (log.styles ??= {})[id] = { ...look };
+      }
+    } else fix('Invalid lake friend outfits');
+  }
   if (Array.isArray(book)) {
     const pages = new Map<number, number>();
     for (const page of book) {

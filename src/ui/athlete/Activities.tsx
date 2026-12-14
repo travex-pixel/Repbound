@@ -115,7 +115,7 @@ const list: Sport[] = [
 ];
 const catalogue = [...list, ...choices.filter((s) => !list.includes(s))];
 export function Activities({
-  plans,
+  openImport,plans,
   load,
   favourites,
   star,
@@ -125,7 +125,7 @@ export function Activities({
   pick,
   repeat,
 }: {
-  plans: Plan[];
+  openImport:()=>void;plans: Plan[];
   load: (p: Plan) => void;
   favourites: Sport[];
   star: (sport: Sport) => void;
@@ -166,6 +166,7 @@ export function Activities({
       </button>
       <div className="picker-title">
         <h2>{choosing ? 'Tap to pin favourites' : 'Log an activity'}</h2>
+        {!(filter==='Favourites'&&favourites.length>0)&&<button className="hv-open" onClick={openImport}>Import Hevy</button>}
         {filter === 'Favourites' && favourites.length > 0 && (
           <button
             onClick={() => {

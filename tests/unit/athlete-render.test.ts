@@ -64,10 +64,12 @@ it.skipIf(!hasChromium)(
       const kits=new Set();
       for(const id of kitIds){
         a.wear=fullKit({top:'singlet',bottom:'shorts',color:0},id);
+        const start=draw(novice);
+        if(draw(upper).shoulders<=start.shoulders || draw(lower).legs<=start.legs)throw Error('outfit hides training '+id+' '+frame+' '+build);
         draw(upper);kits.add(canvas.toDataURL());
         draw(lower,'proud',0,true);draw(push,'wave',6);
       }
-      if(kits.size!==4)throw Error('missing collection art '+frame);
+      if(kits.size!==kitIds.length||kits.size!==9)throw Error('missing collection art '+frame);
       const summer=new Set();
       for(const wear of [...Object.values(lines.Coast),...Object.values(lines.Club)]){
         a.wear=wear;

@@ -2,6 +2,7 @@
 // battles and settings meet. Framework-agnostic (React binds through ./react.ts). Every rule lives in
 // src/core; this file only sequences them and persists the result.
 
+import {fromHevy,priorImport} from '../core/workouts/hevy';
 import { collect, type AwardAction } from '../core/character/events';
 import {restyle,type StyleAction} from '../core/character/style';
 import type {
@@ -202,10 +203,17 @@ export class GameStore {
     this.commit({ ...save, templates: save.templates.filter(t => t !== template) });
   }
 
+  reviseRoutine(source:import('../core/types').WorkoutTemplate,edited:import('../core/types').WorkoutTemplate,copy:boolean){
+    const save=this.requireSave();
+    if(this.state.readOnly||this.state.isDemo||!save.templates.includes(source)||!edited.name.trim()||!edited.exercises?.length)throw Error('Reopen the saved routine.');
+    const templates=copy?[...save.templates,{...edited,id:newId('routine')}]:save.templates.map(t=>t===source?edited:t)
+    this.commit({...save,templates})
+  }
+
   saveRoutine(workoutId: string, name: string) {
     const save = this.requireSave();
     const w = save.workouts.find(row => row.id === workoutId);
-    if (this.state.isDemo || this.state.readOnly || w?.source.kind !== 'manual' || !w.exercises?.length || !name.trim()) {
+    if (this.state.isDemo || this.state.readOnly || !w || (w.source.kind !== 'manual' && !fromHevy(w)) || !w.exercises?.length || !name.trim()) {
       throw Error('Choose a completed gym session and give the routine a name.');
     }
     this.commit({ ...save, templates: [...save.templates, {
@@ -214,13 +222,16 @@ export class GameStore {
     }] });
   }
 
-  logWorkout(draft: Omit<Workout, 'id' | 'loggedAt' | 'source'> & { id?: string }):
+  logWorkout(draft: Omit<Workout, 'id' | 'loggedAt' | 'source'> & { id?: string }, hevyId?:string):
     { ok: true; reward: RewardEvent } | { ok: false; errors: string[] } {
     if (this.state.readOnly) return { ok: false, errors: [READ_ONLY_TRAINING] };
     const save = this.requireSave();
     const now = this.clock();
+    if(hevyId && (this.state.isDemo||!/^hevy:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(hevyId)||draft.category!=='strength'||!draft.exercises?.length||Date.parse(draft.performedAt)>Date.parse(now)))return {ok:false,errors:['Check the workout time and sets.']}
+    if(hevyId && priorImport(save.workouts,hevyId,draft.performedAt))
+      return {ok:false,errors:['This time is already in History.']}
     const candidate: Workout = {
-      ...draft, id: draft.id ?? newId('w'), loggedAt: now, source: this.state.isDemo ? { kind: 'demo' } : { kind: 'manual' },
+      ...draft, id: hevyId ?? draft.id ?? newId('w'), loggedAt: now, source: hevyId? {kind:'external',provider:'hevy',externalId:hevyId,verified:false}:this.state.isDemo ? { kind: 'demo' } : { kind: 'manual' },
     };
     const v = validateWorkout(candidate);
     if (!v.ok) return { ok: false, errors: v.errors };

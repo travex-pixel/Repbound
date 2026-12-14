@@ -123,3 +123,31 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
   ambient destination and use the chosen furniture for the next interaction.
 - Repeated inputs must not reset elapsed time between flight frames.
   Apply lift independently of the simulation clock and cap long background gaps.
+
+### Athlete note round-trip
+- A 1,000 character Gym session note was accepted, then reopened with 500
+  characters. Keep the save, editor and restore limits aligned at 2,000.
+  Verify a backup after reloading and retry rejected writes with the same
+  identity. Text truncated by older builds cannot be reconstructed.
+- In shared heats, rendering every runner on every controller increased
+  feedback delay. Keep the field on the spectator view and show the local
+  lane in larger races. Derive the final result from the server clock.
+
+- A stripped equipment suffix can turn a machine press into a barbell PR.
+  Use equipment-aware Hevy matches and require an explicit choice for
+  unknown lifts. Recheck the imported key after restoring a backup.
+
+- Copy Text previously left both dumbbell presses unmatched and displayed
+  every movement picker. Resolve the equipment-specific names separately
+  from barbell records and expand only unrecognised lifts by default.
+
+- A full-width outfit title intercepted taps on the comparison switch during
+  testing. Stack the switch below Rear and exercise both states at 360 × 560.
+  Offset the Home hoop when the fir is equipped to keep its star clear of
+  the net. Basketball still uses its original court coordinates.
+- Selected pet items originally included a decorative tick in their accessible
+  name. Keep the label stable and expose selection via aria-pressed so the
+  same button can be used to remove an item.
+- In a close-up the rim still lined up with the athlete's head during the
+  tree interaction. Mount a compact hoop above the fir, move its hit target
+  with it, and check that it opens the full court at the shortest viewport.

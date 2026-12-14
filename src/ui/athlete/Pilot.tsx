@@ -45,6 +45,7 @@ import './awards.css';
 import './form.css';
 import './retreat.css';
 import './arena.css'
+import {Arena} from '../../arena/Arena'
 import {Pins,EditRoutine,readPrefs,type Prefs} from './Pins'
 import type {WorkoutTemplate} from '../../core/types'
 
@@ -203,6 +204,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       window.removeEventListener('pageshow', refresh);
     };
   }, [rt]);
+  const [invited]=useState(()=>location.hash.startsWith('#heat='))
   const history = useMemo(() => timeline(save?.workouts ?? [], calendarDay), [save?.workouts, calendarDay]);
   const { rows, now, latest } = history;
   const reel = useMemo(() => highlights(history), [history]);
@@ -222,6 +224,10 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [statsFirst, openStats] = useState(false);
   const [selected, select] = useState<Workout>();
   const [priorForm, setPriorForm] = useState<Record<Target, number>>();
+  const [arena,racing]=useState(false)
+  const [cool,relax]=useState(false)
+  const [talk,chat]=useState(()=>storage.getItem('repbound:athlete:talk')!=='off')
+  const [pose,celebrate]=useState<'proud'|'wave'|'smile'>(()=>{const p=storage.getItem('repbound:athlete:pose');return p==='wave'||p==='smile'?p:'proud'})
   const [reaction, setReaction] = useState<Workout>();
   const [flag, setFlag] = useState(false);
   const [fixedBuild, freeze] = useState(() => storage.getItem('repbound:athlete:fixed') === 'yes');
@@ -327,7 +333,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     if (screen === 'reward') record(rt, 'reaction');
   }, [screen, rt]);
   function go(next: Screen, stats = false, region?: Target) {
-    manage(undefined);showPanel(undefined);
+    relax(false);manage(undefined);showPanel(undefined);
     inspect(region);
     if (next !== 'reel') setMemory(0);
     openStats(stats);
@@ -530,6 +536,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const detail = ['edit', 'backup', 'look'].includes(screen);
   return (
     <main className="rb" data-motion={motion ? 'on' : 'off'} data-screen={screen}>
+      {arena&&current&&<Arena look={look} morph={appearanceMorph} motion={motion} points={scores[1].score+scores[2].score} close={()=>racing(false)}/>}
       {current&&!readOnly&&!failed&&!error&&panelMode==='home'&&<Decorate hero={current} morph={appearanceMorph} motion={motion} busy={busy}
           close={()=>showPanel(undefined)} save={room=>run(()=>store.style({kind:'decorate',room}),()=>{play('equip');go('home')})}/>}
       {current&&!readOnly&&!failed&&!error&&panelMode==='items'&&<Inventory hero={current} morph={appearanceMorph} motion={motion} busy={busy}
@@ -759,8 +766,11 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   </div>
                 )}
                 <div className="lake-frame">
+                  {invited&&<button className="ar-invite" onClick={()=>racing(true)}>Race invite</button>}
                   <Camp
                     key={JSON.stringify(current.locker?.retreat)}
+                    sprint={()=>racing(true)}
+                    talk={talk} cool={cool} away={!!away}
                     room={current.locker?.retreat} awards={current.awards}
                     openAwards={()=>showCabinet(true)}
                     shuttle={{best:flight,saveBest:v=>{if(!readOnly){
@@ -826,7 +836,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     flags={flags}
                     souvenirs={souvenirs}
                     last={latest ? sportOf(latest) : undefined}
-                    motion={motion}
+                    motion={motion && !arena}
                     look={look}
                     morph={appearanceMorph}
                     onFlag={() => go(feature ? 'reel' : 'history')}
@@ -1060,7 +1070,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 credit={now.rewards.find((r) => r.workoutId === reaction.id)}
                 flag={flag}
                 days={achievement}
-                home={home}
+                talk={talk} signature={pose}
+                home={()=>{home();relax(true)}}
                 progress={(region) => go('mirror', false, region)}
               />
             )}
@@ -1217,6 +1228,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               <>
                 {!readOnly && (
                   <>
+                    <details className="reel-settings">
+                      <summary>Training buddy</summary>
+                      <button aria-pressed={talk} onClick={()=>run(()=>storage.setItem('repbound:athlete:talk',talk?'off':'on'),()=>chat(!talk))}>Dialogue · {talk?'On':'Off'}</button>
+                      <h3>After a workout</h3>
+                      <div className="rb-choice">{(['proud','wave','smile'] as const).map((key,i)=><button key={key} aria-pressed={pose===key} onClick={()=>run(()=>storage.setItem('repbound:athlete:pose',key),()=>celebrate(key))}>{['Flex','Wave','Smile'][i]}</button>)}</div>
+                    </details>
                     <Goals
                       id={goal}
                       choose={(i) =>

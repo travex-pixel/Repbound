@@ -204,7 +204,7 @@ function Active({
                 ? 'CORRECTING'
                 : 'SESSION · ' + timer(elapsed)}
           </small>
-          <div>{mode === 'library' ? (preview ? nameOf(preview) : 'No matches') : summary(done)}</div>
+          <div>{mode === 'library' ? (preview ? nameOf(preview) : 'Find a movement') : summary(done)}</div>
         </div>
         {!!left && <button onClick={() => change({ until: 0 })}>Rest {timer(left)} ×</button>}
       </div>

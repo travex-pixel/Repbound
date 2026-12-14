@@ -35,6 +35,7 @@ import { play } from '../hooks';
 
 type Actor = { look: HeroAppearance; morph: Morphology; motion: boolean };
 interface StageProps extends Actor {
+  signature?:'proud'|'wave'|'smile';
   room?: Retreat;
   awards?: Keepsake[];
   route?: Route;
@@ -156,7 +157,7 @@ export function Stage({
   morph,
   motion,
   kind,
-  room = lakeside,
+  signature,room = lakeside,
   awards,
   move,
   route,
@@ -205,6 +206,7 @@ export function Stage({
       const shot = route
         ? routeFrame(route, elapsed, motion)
         : direct({ kind, move, offset, montage }, elapsed, motion);
+      if(signature&&shot.beat==='cheer'&&kind==='reward')shot.move=signature;
       // Crossings, not equality, keep the sound in sync on slower phones.
       if (
         motion &&
@@ -547,7 +549,7 @@ export function Stage({
     route,
     track,
     montage,
-    room,
+    signature,room,
     awards,
     focus,
     pump,
@@ -661,7 +663,7 @@ function Meter({ round, motion, fire }: { round: Round; motion: boolean; fire: (
     </div>
   );
 }
-export function Camp({
+export function Camp({sprint,talk=true,cool=false,away=false,
   room = lakeside,
   awards,
   shuttle,
@@ -687,7 +689,7 @@ export function Camp({
   onStart,
   wearPrize,
 }: Actor & {
-  room?: Retreat;
+  room?: Retreat;sprint?:()=>void;talk?:boolean;cool?:boolean;away?:boolean;
   awards?: Keepsake[];
   openAwards?: () => void;
   shuttle?: { best: number; saveBest: (v: number) => void };
@@ -727,6 +729,8 @@ export function Camp({
     xNow = useRef(0),
     hit = useRef<HTMLButtonElement>(null);
   const [hint, guide] = useState(!last);
+  const [hello,greet]=useState(talk)
+  useEffect(()=>{const timer=setTimeout(()=>greet(false),3200);return ()=>clearTimeout(timer)},[])
   const [spot, choose] = useState(-1);
   const [route, send] = useState<Route>({ from: 0, to: 0, move: 'idle', hold: true });
   const [arcade, openGame] = useState<'dink' | 'run' | 'shuttle'>();
@@ -816,18 +820,18 @@ export function Camp({
             (a.spot !== 6 || room.Display === 'bonsai' || flags || awards?.length)
         );
         const next =
-          ambient.current++ === 0 && room.Lounge !== 'embers'
-            ? choices[0]
+          ambient.current++ === 0 && (room.Lounge !== 'embers'||cool)
+            ? (cool&&room.Lounge==='embers'?choices[4]:choices[0])
             : pool[Math.floor(Math.random() * pool.length)];
         lastMoment.current = next.spot;
         auto(true);
         choose(next.spot);
         send({ from: xNow.current, to: next.to, move: next.move });
       },
-      ambient.current ? 6700 + Math.random() * 6500 : 4100
+      ambient.current ? 6700 + Math.random() * 6500 : cool?700:4100
     );
     return () => clearTimeout(timer);
-  }, [motion, spot, round, route, arcade, room, menu, awards, flags]);
+  }, [motion, spot, round, route, arcade, room, menu, awards, flags,cool]);
   function interact(i: number, withFriend = false) {
     if (round || (!isAmbient && spot === i && (i !== 0 || withFriend === playing))) return;
     guide(false);
@@ -988,7 +992,7 @@ export function Camp({
             Play
           </button>
           {menu && (
-            <Games
+            <Games sprint={sprint?()=>{list(false);sprint()}:undefined}
               close={() => list(false)}
               select={(mode) => {
                 list(false);
@@ -1106,7 +1110,7 @@ export function Camp({
         )}
         {!round && (
           <span role="status">
-            {gameWithFriend
+            {hello&&spot===-1?(cool?'We earned a breather.':away?'Hey, welcome back!':last?'Good to see you!':'Hey! Tap the scenery.'):gameWithFriend
               ? buddy +
                 (secret === 'stars'
                   ? ' found a shooting star!'

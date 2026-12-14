@@ -123,3 +123,12 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
   ambient destination and use the chosen furniture for the next interaction.
 - Repeated inputs must not reset elapsed time between flight frames.
   Apply lift independently of the simulation clock and cap long background gaps.
+
+### Athlete note round-trip
+- A 1,000 character Gym session note was accepted, then reopened with 500
+  characters. Keep the save, editor and restore limits aligned at 2,000.
+  Verify a backup after reloading and retry rejected writes with the same
+  identity. Text truncated by older builds cannot be reconstructed.
+- In shared heats, rendering every runner on every controller increased
+  feedback delay. Keep the field on the spectator view and show the local
+  lane in larger races. Derive the final result from the server clock.

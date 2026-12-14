@@ -242,3 +242,25 @@ training credit or records.
   a live Gym session. Me groups Shop and Inventory beneath the athlete.
 - Shuttle Flight only saves a device best in timed play. Slow practice is
   unranked. Neither mode nor ambient actions write training history.
+
+### Athlete race pilot
+- Home → Play → Sunset Sprint extends the existing hurdle clock and athlete rig.
+  One 14-gate heat uses equal rules by default. Athlete mode adds up to 10%
+  clearance tolerance from recorded Speed and Endurance. Perfect timing stays
+  identical. Virtual scores never enter a workout or unlock training credit.
+- A race link contains a v1 appearance, race alias, visual proportions, bonus
+  and jump timings. The fragment can be forwarded. Validate and rebuild on
+  read. Treat every link and athlete as self-reported, including cosmetics.
+  Do not send account IDs, notes, raw training stats or workout history.
+- Local test only. Run the app at http://localhost:3000 and run
+  `node_modules/.bin/tsx scripts/arena/host.ts` in a second shell. Use separate
+  browser profiles on that computer. Open the race, choose Local party and
+  Host TV. Match the mode in two more profiles, enter the code and join.
+  Accept on the TV, ready both players and start. Reload a controller and
+  return to Local party to reconnect in the same tab. Close the room on TV.
+  The server listens on loopback and keeps ephemeral room tokens and
+  timestamped inputs in memory. No account identity, durable friends or
+  network hosting. Never expose the test server publicly.
+- Workout shortcuts, unused custom definitions, favourites and arcade bests
+  are local preferences. Saved sets carry their own movement definitions.
+  Quick log opens a review. Live routines open unchecked.

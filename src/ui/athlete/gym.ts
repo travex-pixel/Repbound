@@ -34,7 +34,7 @@ export function blocks(sets: ExerciseSet[], done = false) {
   const result: Block[] = [];
   for (const set of sets) {
     if (
-      !set ||
+      !set || (set.note!==undefined && typeof set.note!=='string') ||
       typeof set.exerciseId !== 'string' ||
       !Number.isInteger(set.sets) ||
       set.sets < 1 ||

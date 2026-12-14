@@ -61,15 +61,16 @@ const games = [
   ['run', 'Run', 'Hurdles', 'Jump on green'],
   ['shuttle', 'Badminton', 'Shuttle flight', 'Tap to lift'],
 ] as const;
-export function Games({
+export function Games({sprint,
   close,
   select,
 }: {
   close: () => void;
-  select: (game: (typeof games)[number][0]) => void;
+  sprint?:()=>void;select: (game: (typeof games)[number][0]) => void;
 }) {
   return (
     <Sheet name="Lakeside games" close={close}>
+      {sprint&&<button className="ar-launch" onClick={sprint}><Badge sport="Run"/><span>Sunset Sprint<small>Race a mate · Hurdles</small></span>›</button>}
       <div className="games-list">
         {games.map(([id, sport, name, cue]) => (
           <button key={id} aria-label={'Play ' + name} onClick={() => select(id)}>

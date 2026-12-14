@@ -18,7 +18,7 @@ import { Stage } from './Stage';
 import type { Route } from './director';
 import { play } from '../hooks';
 
-function Sheet({
+export function Sheet({
   name,
   close,
   children,

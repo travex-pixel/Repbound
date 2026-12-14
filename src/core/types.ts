@@ -20,6 +20,10 @@ export type BodyRegion = 'upper' | 'lower' | 'full' | 'core';
 
 /** One resistance or bodyweight exercise inside a session. */
 export interface ExerciseSet {
+  note?: string;
+  assistanceKg?: number;
+  seconds?: number;
+  metres?: number;
   exerciseId: string; // from the exercise catalogue (src/core/workouts/catalog.ts)
   sets: number; // working sets, 1..20
   reps: number; // reps per set, 1..100
@@ -64,6 +68,7 @@ export interface WorkoutSourceAdapter {
 }
 
 export interface WorkoutTemplate {
+  description?: string;
   id: string;
   name: string;
   category: ActivityCategory;

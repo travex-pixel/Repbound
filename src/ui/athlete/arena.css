@@ -1,0 +1,21 @@
+.ar-wrap,.ar-list,.ar-pins,.ar-grid button,.rb .ar-pins .ar-chip{display:flex;align-items:center;gap:6px;min-width:0}
+.ar-wrap{flex-wrap:wrap}
+.rb .ar-wrap button,.rb .ar-list button,.rb .ar-pins button{padding:5px 9px;font-size:16px;min-height:44px}
+.rb .ar-wrap [aria-pressed=true],.rb .ar-list [aria-pressed=true]{background:#154240;color:#8af8d9}
+.ar-routine button:first-child,.ar-list>*:first-child,.ar-pins button:not(.ar-pin){flex:1;min-width:0;text-align:left}
+.ar-list button:first-child{display:flex;flex-direction:column}
+.ar-list small,.ar-routine small,.ar-chip small,.ar-grid small{display:block;font-size:14px;color:#85e4cf}
+.ar-note summary{cursor:pointer;padding:10px 4px;color:#9fdbc9;min-height:44px;overflow-wrap:anywhere}
+.rb .ar-pins button.ar-pin{color:#9ae7d8;order:3;background:#14283a}
+.rb .ar-pins:has(>button:only-child){justify-content:flex-end}
+.rb .ar-pins .ar-chip{font-size:15px;line-height:1.05;padding:3px 6px;background:#1c3046}
+.ar-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:40dvh;overflow:auto}
+.rb .ar-grid button{font-size:16px;text-align:left;line-height:1.1;overflow-wrap:anywhere;padding:8px}
+.ar-grid canvas,.ar-pins canvas{width:26px;image-rendering:pixelated}
+.ar-chip span,.rb .ar-pins .repeat-line span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ar-pins .repeat-line b{white-space:nowrap}
+.rb .rb-lift h3{overflow-wrap:anywhere}
+.rb .home-action:has(.ar-pins>button:only-child){position:relative}
+.rb .ar-pins:has(>button:only-child){position:absolute;bottom:calc(100% + 10px);right:0}
+.rb-shell:has(.ar-pins>button:only-child) .rb-scoreline{margin-bottom:48px}
+@media(max-height:700px){.rb .ar-pins:has(>button:only-child){position:static}.rb-shell:has(.ar-pins>button:only-child) .rb-scoreline{margin-bottom:0}}

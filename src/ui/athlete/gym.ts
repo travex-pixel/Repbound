@@ -2,10 +2,12 @@ import type { ExerciseSet, Workout, WorkoutTemplate } from '../../core/types';
 import { getExercise } from '../../core/workouts/catalog';
 import type { Move } from './director';
 
+import { movement } from '../../core/workouts/library';
+export const modeOf = (id: string) => movement(id)?.[2] ?? 'Weight';
 export const draftKey = 'repbound:athlete:gym';
 export const favKey = 'repbound:athlete:favourites';
 export type Row = { kg: string; reps: string; done: boolean };
-export type Block = { id: string; rows: Row[] };
+export type Block = { id: string; note?: string; rows: Row[] };
 export type Draft = {
   owner: string;
   id: string;
@@ -19,23 +21,36 @@ export type Draft = {
   blocks: Block[];
   edit?: { id: string; loggedAt: string };
 };
-export const nameOf = (id: string) => getExercise(id)?.name ?? id;
-export function valid(row: Row) {
+export const nameOf = (id: string) => movement(id)?.[0] ?? getExercise(id)?.name ?? id;
+export function valid(row: Row, id = '') {
   return (
     /^\d+$/.test(row.reps) &&
     +row.reps >= 1 &&
-    +row.reps <= 100 &&
+    +row.reps <= (['Seconds', 'Metres'].includes(modeOf(id)) ? 100000 : 100) &&
     (!row.kg || (/^\d+(\.\d+)?$/.test(row.kg) && +row.kg <= 500))
   );
 }
 export function blocks(sets: ExerciseSet[], done = false) {
   const result: Block[] = [];
   for (const set of sets) {
-    if (!set || typeof set.exerciseId !== 'string' || !Number.isInteger(set.sets) || set.sets < 1 || set.sets > 20)
+    if (
+      !set ||
+      typeof set.exerciseId !== 'string' ||
+      !Number.isInteger(set.sets) ||
+      set.sets < 1 ||
+      set.sets > 20
+    )
       throw Error('Invalid set');
-    if (result.at(-1)?.id !== set.exerciseId) result.push({ id: set.exerciseId, rows: [] });
+    if (result.at(-1)?.id !== set.exerciseId || set.note)
+      result.push({ id: set.exerciseId, ...(set.note ? { note: set.note } : {}), rows: [] });
     for (let i = 0; i < set.sets; i++)
-      result.at(-1)!.rows.push({ kg: set.loadKg?.toString() ?? '', reps: String(set.reps), done });
+      result
+        .at(-1)!
+        .rows.push({
+          kg: (set.assistanceKg ?? set.loadKg)?.toString() ?? '',
+          reps: String(set.seconds ?? set.metres ?? set.reps),
+          done,
+        });
   }
   return result;
 }
@@ -43,9 +58,23 @@ export function completed(list: Block[]): ExerciseSet[] {
   return list.flatMap((b) =>
     b.rows
       .filter((r) => r.done)
-      .map((row) => {
-        if (!valid(row)) throw Error('Check the marked sets.');
-        return { exerciseId: b.id, sets: 1, reps: +row.reps, ...(row.kg ? { loadKg: +row.kg } : {}) };
+      .map((row, index) => {
+        if (!valid(row, b.id)) throw Error('Check the marked sets.');
+        const type = modeOf(b.id);
+        const base = {
+          exerciseId: b.id,
+          sets: 1,
+          ...(!index && b.note?.trim() ? { note: b.note.trim() } : {}),
+        };
+        if (type === 'Seconds' || type === 'Metres')
+          return { ...base, reps: 1, [type === 'Seconds' ? 'seconds' : 'metres']: +row.reps };
+        return {
+          ...base,
+          reps: +row.reps,
+          ...(row.kg && type !== 'Reps'
+            ? { [type === 'Assisted' ? 'assistanceKg' : 'loadKg']: +row.kg }
+            : {}),
+        };
       })
   );
 }
@@ -87,10 +116,11 @@ export function readDraft(raw: string | null, owner: string): Draft | undefined 
       d.blocks.every(
         (b) =>
           typeof b.id === 'string' &&
+          (b.note === undefined || typeof b.note === 'string') &&
           b.rows.length > 0 &&
           b.rows.every(
             (r) =>
-              (!r.done || valid(r)) &&
+              (!r.done || valid(r, b.id)) &&
               typeof r.done === 'boolean' &&
               typeof r.reps === 'string' &&
               typeof r.kg === 'string'
@@ -103,7 +133,8 @@ export function readDraft(raw: string | null, owner: string): Draft | undefined 
   }
 }
 export const kit = (id: string) =>
-  getExercise(id)?.category === 'bodyweight'
+  movement(id)?.[1] ??
+  (getExercise(id)?.category === 'bodyweight'
     ? 'Bodyweight'
     : /^(leg-|lat-|woodchop|face-pull|tricep)/.test(id)
       ? 'Machine'
@@ -111,7 +142,7 @@ export const kit = (id: string) =>
         ? 'Dumbbell'
         : id === 'kettlebell-swing'
           ? 'Kettlebell'
-          : 'Barbell';
+          : 'Barbell');
 const families: Record<string, Move> = {
   'bench-press': 'bench',
   'incline-press': 'incline',

@@ -44,6 +44,10 @@ import './heartbeat.css';
 import './awards.css';
 import './form.css';
 import './retreat.css';
+import './arena.css'
+import {Pins,EditRoutine,readPrefs,type Prefs} from './Pins'
+import type {WorkoutTemplate} from '../../core/types'
+
 import { Decorate,Inventory } from './Room';
 import { Awards } from './Awards';
 import { Shop, ShopButton, type Fitting } from './Shop';
@@ -323,7 +327,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     if (screen === 'reward') record(rt, 'reaction');
   }, [screen, rt]);
   function go(next: Screen, stats = false, region?: Target) {
-    showPanel(undefined);
+    manage(undefined);showPanel(undefined);
     inspect(region);
     if (next !== 'reel') setMemory(0);
     openStats(stats);
@@ -359,6 +363,13 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     }
   }
   const owner = save?.createdAt ?? '';
+  const prefKey='repbound:athlete:shortcuts:'+owner;
+  const [prefs,updatePrefs]=useState(()=>readPrefs(storage.getItem(prefKey)))
+  const [editingRoutine,manage]=useState<{source:WorkoutTemplate;copy:boolean}>()
+  function prefer(v:Partial<Prefs>){
+    const next={...prefs,...v};updatePrefs(next);storage.setItem(prefKey,JSON.stringify(next))
+    void storage.flush().then(()=>{if(storage.lastError)setError('Could not save device preferences.')})
+  }
   const [raw, setRaw] = useState(() => storage.getItem(draftKey));
   const draft = useMemo(() => readDraft(raw, owner), [raw, owner]);
   const [plans, setPlans] = useState(() => readPlans(storage));
@@ -854,7 +865,9 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                       </button>
                     )}
                     <div className="home-action">
-                      {latest?.source.kind === 'manual' && !raw && (
+                      {!raw&&<div className="ar-pins">
+                      <Pins key={owner} plans={plans??[]} rows={rows} templates={save?.templates??[]} pins={prefs.links} save={links=>prefer({links})} start={start} quick={(sport,plan,row)=>{select(row);loadPlan(plan);pick(sport);go('quick')}}/>
+                      {latest?.source.kind === 'manual' && prefs.links.length===0 && (
                         <button
                           className="repeat-line"
                           aria-label={'Repeat ' + sportOf(latest) + ' · ' + latest.durationMin + ' min'}
@@ -872,6 +885,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                           <b>{latest.exercises?.length?'Start again':'Repeat'} ↻</b>
                         </button>
                       )}
+                      </div>}
                       <div className="den-train">
                       <button
                         className="rb-main"
@@ -990,7 +1004,16 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   </button>
                 </>
               ) : (
+                <>
+                {editingRoutine&&<EditRoutine {...editingRoutine} close={()=>manage(undefined)} save={t=>run(()=>store.reviseRoutine(editingRoutine.source,t,editingRoutine.copy),()=>manage(undefined))}/>}
                 <Gym
+                  manage={(source,copy)=>manage({source,copy})}
+                  local={prefs} star={v=>prefer(v)}
+                  pin={t=>{const id='gym:'+t.id
+                   if(prefs.links.length===2&&!prefs.links.some(x=>x.id===id)&&!confirm('Replace your second shortcut?'))return
+                   prefer({links:[{id,label:t.name.slice(0,24)},...prefs.links.filter(k=>k.id!==id)].slice(0,2)})
+                   go('home')
+                  }}
                   remove={(t) => {
                     if (confirm('Remove the routine ' + t.name + '? Your sessions will stay in History.'))
                       run(
@@ -1008,7 +1031,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   look={look}
                   morph={appearanceMorph}
                   motion={motion}
-                />
+                /></>
               ))}
             {screen === 'reward' && reaction && (
               <Reward
@@ -1108,7 +1131,9 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     {w.notes && <p>{w.notes}</p>}
                     {w.exercises?.map((x, i) => (
                       <p key={i}>
-                        {nameOf(x.exerciseId)} · {x.sets} × {x.reps}
+                        {nameOf(x.exerciseId)} · {x.sets} × {x.seconds?x.seconds+' sec':x.metres?x.metres+' m':x.reps}
+                        {x.assistanceKg!==undefined?' · '+x.assistanceKg+' kg assist':''}
+                        {x.note&&<small>{x.note}</small>}
                         {x.loadKg != null ? ' · ' + x.loadKg + ' kg' : ''}
                       </p>
                     ))}

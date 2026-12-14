@@ -68,7 +68,15 @@ export function validateWorkout(input: unknown): ValidationResult {
         let loadKg: number | undefined;
         if (raw.loadKg !== undefined && range(errors, `Exercise ${n} load`, raw.loadKg, 0, 500, ' kg')) loadKg = raw.loadKg as number;
         if (okSets && okReps) {
-          exercises!.push({ exerciseId: raw.exerciseId, sets: raw.sets as number, reps: raw.reps as number, ...(loadKg !== undefined ? { loadKg } : {}) });
+          const detail:Partial<ExerciseSet>={};
+          if(raw.note!==undefined){
+           if(typeof raw.note==='string'&&raw.note.length<=400)detail.note=raw.note;
+           else errors.push('Use up to 400 characters per exercise note.');
+          }
+          for(const key of ['seconds','metres','assistanceKg'] as const)
+            if(raw[key]!==undefined&&range(errors,key,raw[key],key==='assistanceKg'?0:1,key==='assistanceKg'?500:100000,'',key!=='assistanceKg'))detail[key]=raw[key] as number;
+          if(raw.assistanceKg!==undefined&&raw.loadKg!==undefined)errors.push('Assistance cannot be lifted weight.');
+          exercises!.push({ ...detail, exerciseId: raw.exerciseId, sets: raw.sets as number, reps: raw.reps as number, ...(loadKg !== undefined ? { loadKg } : {}) });
         }
       });
     }

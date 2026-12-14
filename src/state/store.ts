@@ -202,6 +202,13 @@ export class GameStore {
     this.commit({ ...save, templates: save.templates.filter(t => t !== template) });
   }
 
+  reviseRoutine(source:import('../core/types').WorkoutTemplate,edited:import('../core/types').WorkoutTemplate,copy:boolean){
+    const save=this.requireSave();
+    if(this.state.readOnly||this.state.isDemo||!save.templates.includes(source)||!edited.name.trim()||!edited.exercises?.length)throw Error('Reopen the saved routine.');
+    const templates=copy?[...save.templates,{...edited,id:newId('routine')}]:save.templates.map(t=>t===source?edited:t)
+    this.commit({...save,templates})
+  }
+
   saveRoutine(workoutId: string, name: string) {
     const save = this.requireSave();
     const w = save.workouts.find(row => row.id === workoutId);

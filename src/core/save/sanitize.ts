@@ -8,6 +8,7 @@ import type {
 import { EQUIP_SLOTS, SAVE_SCHEMA } from '../types';
 import { getItem } from '../items/inventory';
 import { sanitizeAppearance } from '../character/appearance';
+import { restoreAwards } from '../character/events';
 import { readLocker } from '../character/style';
 import { readVisits } from '../character/visits';
 import { BATTLE_HISTORY_CAP, defaultAppearance, defaultLoadout, defaultSettings } from './schema';
@@ -71,6 +72,7 @@ export function sanitizeSave(raw: unknown, nowIso: string): SanitizeResult {
       createdAt: isIso(h.createdAt) ? h.createdAt : createdAt,
     };
     readLocker(h.locker, hero, fix);
+    restoreAwards(h.awards, hero, fix);
   } else {
     fix('hero missing: default hero created');
     hero = { name: 'Wanderer', appearance: defaultAppearance(), createdAt };

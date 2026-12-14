@@ -1,3 +1,4 @@
+import { Medal } from './Medal';
 import { dayLabel, type highlights } from './memories';
 import { moves } from './director';
 import { montageOf } from './Reward';
@@ -29,11 +30,13 @@ export function Body({
   history,
   hero,
   records,
+  awards,
   initial,
 }: {
   initial?: Target;
   history: History;
   hero: Hero;
+  awards: () => void;
   records: () => void;
 }) {
   const [flex, pose] = useState(false);
@@ -82,6 +85,17 @@ export function Body({
           flex={flex}
           tap={inspect}
         />
+        <button className="studio-medals" onClick={awards}>
+          {hero.awards?.[0] ? <Medal award={hero.awards[0]} /> : (
+            <svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true">
+              <path fill="#ff8357" d="M1 1h8l8 12H9z" />
+              <path fill="#74e1cd" d="M25 1h-8L9 13h8z" />
+              <circle cx="13" cy="19" r="9" fill="#fdc360" stroke="#fff0c4" strokeWidth="2" />
+              <path fill="#97462c" d="m13 12 2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" />
+            </svg>
+          )}
+          Medals
+        </button>
         <button className="studio-records" onClick={records}>
           <Insignia name="Trophy" /> Records
         </button>

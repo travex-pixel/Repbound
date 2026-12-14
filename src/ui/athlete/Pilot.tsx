@@ -40,6 +40,8 @@ import './pilot.css';
 import './reel.css';
 import './touch.css';
 import './heartbeat.css';
+import './awards.css';
+import { Awards } from './Awards';
 import { Shop, ShopButton, type Fitting } from './Shop';
 import { dayLabel } from './memories';
 
@@ -189,6 +191,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     !storage.getItem(consentKey) ? 'intro' : save ? 'home' : 'look'
   );
   const [female, swap] = useState(false);
+  const [cabinet, showCabinet] = useState(false);
   const [fitting, openShop] = useState<Fitting>();
   const [memory, setMemory] = useState(0);
   const [initialRegion, inspect] = useState<Target>();
@@ -489,6 +492,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const detail = ['edit', 'backup', 'look'].includes(screen);
   return (
     <main className="rb" data-motion={motion ? 'on' : 'off'} data-screen={screen}>
+      {cabinet && current && screen==='mirror' && !failed && !error && (
+        <Awards list={current.awards??[]} today={rt.clock().slice(0,10)} busy={busy}
+          close={()=>showCabinet(false)}
+          save={readOnly?undefined:(action,success)=>void run(()=>store.award(action),success)}
+        />
+      )}
       {fitting && current && !readOnly && !failed && !error && (
         <Shop
           fitting={fitting}
@@ -1073,6 +1082,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {screen === 'mirror' && current && (
               <Mirror
+                awards={()=>showCabinet(true)}
                 story={() => go('history')}
                 statsFirst={statsFirst}
                 initial={initialRegion}

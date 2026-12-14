@@ -985,3 +985,45 @@ test('Yoga outfits, undo, visual growth demo and Yoga log persist separately', a
   await tap('Save changes','Train','Yoga','30','Save workout','Done')
   await expect(button(page,'Repeat Yoga · 30 min')).toBeVisible()
 })
+
+test('medals and personal trophies fit the phone, survive backup and never log a workout', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 560 });
+  await page.clock.setFixedTime(new Date('2026-12-14T09:00:00Z'));
+  await create(page);
+  const tap = async (...labels: string[]) => {
+    for (const label of labels) await button(page, label).click();
+  };
+  await tap('Me', 'Medals');
+  const grid = page.locator('.award-grid');
+  await expect(grid).toBeVisible();
+  expect(await grid.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+  expect(await grid.locator('button').evaluateAll(tiles =>
+    tiles.every(t => t.scrollHeight <= t.clientHeight + 1))).toBe(true);
+  await page.getByPlaceholder('Search by event or city').fill('bondi');
+  await expect(grid.locator('button')).toHaveCount(1);
+  await tap('City2Surf · 14 km', 'I finished this event');
+  const png = await page.locator('.award-plinth canvas').screenshot();
+  await tap('Back to collection', '+ Personal', 'Trophy');
+  await page.getByLabel('Event or award').fill('Club final');
+  await tap('Add to shelf', 'Use my own photo');
+  await page.getByLabel('Choose a photo').setInputFiles({ name:'crop.png', mimeType:'image/png', buffer:png });
+  await tap('Save pixel art', 'Back to collection', 'City2Surf · 14 km', 'Display in Me', 'Close');
+  await page.reload();
+  await tap('Settings', 'Backup & restore');
+  const dl = page.waitForEvent('download');
+  await tap('Download backup');
+  const path = await (await dl).path();
+  const { save: snap } = JSON.parse(await readFile(path, 'utf8'));
+  expect(snap.workouts).toEqual([]);
+  expect(snap.hero.awards[0]).toEqual({ id:'bondi26' });
+  expect(snap.hero.awards[1].pixels).toHaveLength(10924);
+  await page.reload();
+  await tap('Me', 'Medals', 'Club final · Trophy', 'Remove from shelf', 'Yes, remove');
+  await expect(grid.locator('button')).toHaveCount(1);
+  await tap('Close', 'Settings', 'Backup & restore');
+  await page.getByLabel('Backup file').setInputFiles(path);
+  await tap('Replace my history', 'Me', 'Medals');
+  await expect(grid.locator('button')).toHaveCount(2);
+  await tap('Club final · Trophy');
+  await expect(button(page,'Change photo')).toBeVisible();
+});

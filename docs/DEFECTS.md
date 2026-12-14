@@ -102,3 +102,6 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 - Keep the fitting preview anchored when switching to the outfit rail. Give the
   selected outfit an explicit accessible name so its checkmark cannot change
   the button name. Exercise selection, undo and reload on a compact viewport.
+- The 2026 medal catalogue squeezed nine rows into the dialog height on mobile.
+  Use content-sized tracks with internal scrolling. The Athlete browser test
+  checks tile clipping and shelf recovery from a backup.

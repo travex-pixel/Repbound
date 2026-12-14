@@ -353,7 +353,14 @@ export interface LakeVisits {
   coat?: number;
 }
 
+export interface Keepsake {
+  id: string;
+  personal?: { name: string; date: string; kind: 'medal' | 'cup' };
+  pixels?: string;
+}
+
 export interface Hero {
+  awards?: Keepsake[];
   locker?: StyleLocker;
   lake?: LakeVisits;
   name: string;

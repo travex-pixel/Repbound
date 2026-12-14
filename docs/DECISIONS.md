@@ -211,3 +211,7 @@ training credit or records.
   The fitting room's labelled example uses a synthetic history that never enters
   the save. Coordinated outfits use ordinary editable wardrobe selections.
   Yoga shares mobility credit and retains its title for replay and repeats.
+- Personal medals and trophies are self-reported keepsakes. Only workouts
+  contribute training credit. Artwork is unofficial. Backups include the
+  selected 64 × 64 crop, never the source file. Revisit if an organiser
+  provides licensed designs or verified results.

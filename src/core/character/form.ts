@@ -4,7 +4,9 @@ import { DETAIL, MUSCLE_GROUPS, type Morphology, type Target, type Workout } fro
 import { parent } from '../workouts/muscles';
 import { PHYSIQUE, type RegionCredit } from './physique';
 
-export const FORM = { grace: 7, dailyLoss: 2, floor: 30, dailyReturn: 15, fullCredit: 6 } as const;
+export const FORM = { grace: 7, dailyLoss: 2.5, floor: 30, dailyReturn: 15, fullCredit: 6 } as const;
+// Keep half-point changes visible without exposing raw fractional credits.
+export const displayForm = (rate: number) => Math.round(rate * 10) / 10;
 const targets = [...MUSCLE_GROUPS, ...DETAIL];
 const dayNumber = (iso: string) => Date.parse(iso.slice(0, 10) + 'T00:00:00Z') / 86400000;
 type Track = { bank: number; day: number; form: number };

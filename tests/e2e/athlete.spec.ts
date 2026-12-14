@@ -1042,9 +1042,13 @@ test('regional form follows the date, keeps one peak and recovers after repeat',
   await tap('Train', 'Strength', 'Chest & triceps', '45', 'Save workout', 'Done', 'Me');
   const detail = button(page, 'Compare form');
   await expect(detail).toContainText('100% form');
+  await advance(7);
+  await expect(detail).toContainText('100% form');
+  await advance(8);
+  await expect(detail).toContainText('97.5% form');
   await advance(21);
-  await expect(detail).toContainText('72% form');
-  await advance(48);
+  await expect(detail).toContainText('65% form');
+  await advance(35);
   await expect(detail).toContainText('30% form');
   await tap('Peak');
   await expect(detail).toContainText('1 Jan 2026');

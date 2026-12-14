@@ -216,9 +216,9 @@ training credit or records.
   selected 64 × 64 crop, never the source file. Revisit if an organiser
   provides licensed designs or verified results.
 - Athlete form uses the ledger’s capped muscle contributions and local training
-  dates. All athletes get seven clear rest days per region, then lose two points
-  of visible form daily down to 30%. Up to six credited units restore up to 15
-  points per day. Start is the untrained build. Peak is the first day with
+  dates. All athletes get seven clear rest days per region, then lose 2.5 points
+  of visible form daily down to 30% on day 35 from full form. Up to six
+  credited units restore up to 15 points per day. Start is the untrained build. Peak is the first day with
   maximum combined group development under current rules. Backdating, editing
   and deleting replay the curve. No form values, dates or snapshots are stored.
   Classic, measured records and earned totals are independent of the illustration.

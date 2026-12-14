@@ -7,7 +7,7 @@ import { portrait } from '../../render/athlete/portrait';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { Skylight } from './Skylight';
 import { Insignia } from './Insignia';
-import { dateOfForm } from '../../core/character/form';
+import { dateOfForm, displayForm } from '../../core/character/form';
 import { FormGuide } from './FormGuide';
 import { parent } from '../../core/workouts/muscles';
 import { getExercise } from '../../core/workouts/catalog';
@@ -57,7 +57,7 @@ export function Body({
   const [lit, light] = useState(!!initial);
   const baseline = useMemo(() => computeProgress([]).morphology, []);
   const size = point.size[key];
-  const rate = Math.round(point.rate[key]);
+  const rate = displayForm(point.rate[key]);
   const log = useMemo(
     () =>
       history.rows.filter((w) =>

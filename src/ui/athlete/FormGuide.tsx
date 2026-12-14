@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { dateOfForm, FORM } from '../../core/character/form';
+import { dateOfForm, displayForm, FORM } from '../../core/character/form';
 import { computeProgress } from '../../core/progression';
 import type { Hero, Target } from '../../core/types';
 import { type History, dayLabel } from './memories';
@@ -72,7 +72,7 @@ export function FormGuide({
         <div className="form-curve">
           <div>
             <strong>{labels[region]} · development</strong>
-            <b>{Math.round(present)}% form</b>
+            <b>{displayForm(present)}% form</b>
           </div>
           <svg
             viewBox="0 0 320 78"

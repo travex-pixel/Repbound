@@ -1,3 +1,4 @@
+import { displayForm } from '../../core/character/form';
 import { LakeArt } from './LakeArt';
 import type { LakeVisits } from '../../core/types';
 import { Insignia } from './Insignia';
@@ -242,7 +243,7 @@ export function Reward({
         </p>
         {applied.map(({ region, share }) => (
           <button key={region} onClick={() => progress(region)}>
-            {labels[region]} · {Math.round(rates[region])}% form <b>{share < 0.01 ? '<1' : Math.round(share * 100)}% ›</b>
+            {labels[region]} · {displayForm(rates[region])}% form <b>{share < 0.01 ? '<1' : Math.round(share * 100)}% ›</b>
           </button>
         ))}
         <button className="rb-main" onClick={() => details.current?.close()}>

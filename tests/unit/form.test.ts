@@ -23,9 +23,11 @@ it('counts calendar days, preserves rest, fades to a floor and never damages lif
   for (const [d, rate] of [
     [0, 100],
     [7, 100],
-    [8, 98],
-    [21, 72],
-    [41, 32],
+    [8, 97.5],
+    [14, 82.5],
+    [21, 65],
+    [34, 32.5],
+    [35, 30],
     [42, 30],
     [730, 30],
   ]) {
@@ -45,9 +47,9 @@ it('recovers per credited day and does not transfer between adjacent muscles', (
     [session(0, 'triceps', 'biceps'), session(41, 'biceps'), session(50, 'triceps')],
     iso(50)
   );
-  expect(h.form.current.rate.biceps).toBeCloseTo(43);
+  expect(h.form.current.rate.biceps).toBeCloseTo(40);
   expect(h.form.current.rate.triceps).toBeCloseTo(45);
-  expect(h.form.current.rate.arms).toBeCloseTo(44, 0);
+  expect(h.form.current.rate.arms).toBeCloseTo(42.5);
   const rows = [session(0), session(48), { ...session(48), id: 'same-day' }];
   const f = formHistory(
     rows,
@@ -67,7 +69,7 @@ it('replays a single attainable peak, corrections and uncredited breaks without 
   const after = [...rows, session(120, 'quads'), { ...session(125, 'biceps'), durationMin: 1 }];
   const h = timeline(after, iso(128));
   expect(h.form.current.rate.biceps).toBeCloseTo(30);
-  expect(h.form.current.rate.quads).toBeCloseTo(98);
+  expect(h.form.current.rate.quads).toBeCloseTo(97.5);
   expect(dateOfForm(h.form.peak)).toBe(iso(57).slice(0, 10));
   expect(h.peak.muscles!.detail!.quads).toBe(0);
   expect(h.peak).toEqual(timeline(rows, iso(57)).current);

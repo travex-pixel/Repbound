@@ -280,3 +280,12 @@ training credit or records.
 - Sakura and Varsity use the existing locker. Paw café and Koi garden use
   the existing lounge and display anchors. Neither style nor room actions
   affect workouts.
+
+### Hevy Workout Text
+
+- Start with Share → Copy Text → Workout Text. Only a user action may read
+  the clipboard. A normal paste also opens a local review. A link in the
+  footer is ignored. Checking a standalone public link still needs a tap.
+- A text share can omit duration. Leave it blank and ask for a preset or
+  custom minutes. Never estimate training credit from the set count.
+  A new unchecked Gym draft does not require a previous duration.

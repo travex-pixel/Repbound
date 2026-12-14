@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Workout } from '../../core/types';
 import {
   customMatches,
@@ -38,6 +38,7 @@ export function Hevy({
   close: () => void;
   now: () => string;
 }) {
+  const input = useRef<HTMLTextAreaElement>(null);
   const [text, write] = useState(''),
     [notice, warn] = useState(''),
     [loading, load] = useState(false);
@@ -47,21 +48,55 @@ export function Hevy({
     [privateNotes, include] = useState(false);
   const [confirm, ack] = useState(false);
   const [query, search] = useState('');
+  const [editMeta, edit] = useState(false);
   const [id, stamp] = useState('');
   function choose(item?: Entry) {
     pick(item);
     stamp(item?.start || '');
+    edit(!!item && (!item.start || !item.title.trim() || item.title.length > 80));
     remap(new Map());
     include(false);
     ack(false);
     warn('');
   }
-  async function read(file?: File) {
+  // Only explicit paste actions read clipboard data. A bare URL waits for
+  // separate confirmation before any network request.
+  function receive(value: string) {
+    const raw = value.trim();
+    if (!raw) {
+      warn('Copy Workout Text in Hevy first.');
+      input.current?.focus();
+      return;
+    }
+    if (publicId(raw)) {
+      write(raw);
+      warn('');
+      return;
+    }
+    if (!/^(?:set\s*\d+|[wdf])\s*:/im.test(raw) && !raw.split('\n', 1)[0].includes('start_time')) {
+      warn('Copy Workout Text in Hevy, then try again.');
+      input.current?.focus();
+      return;
+    }
+    write(raw);
+    void read(undefined, raw);
+  }
+  async function clipboard() {
+    try {
+      if (!navigator.clipboard?.readText) throw Error();
+      const value = await navigator.clipboard.readText();
+      if (input.current) receive(value);
+    } catch {
+      warn('Press and hold in the text box, then choose Paste.');
+      input.current?.focus();
+    }
+  }
+  async function read(file?: File, source = text) {
     warn('');
     load(true);
     try {
       if (file && file.size > maxFile) throw Error('Choose an export under 5 MB.');
-      let raw = file ? await file.text() : text.trim();
+      let raw = file ? await file.text() : source.trim();
       const key = publicId(raw);
       if (key && !file) {
         try {
@@ -102,6 +137,12 @@ export function Hevy({
           w.sets.some((s) => s.name.toLowerCase().includes(term))
       )
     : list;
+  const lifts = [...new Set(entry?.sets.map((s) => s.name))];
+  const mismatch = lifts.some((name) => !(map.get(name) ?? match(name)));
+  const blocked = busy || !entry?.sets.length || mismatch || !!(entry.excluded && !confirm);
+  const reps = entry?.sets.reduce((sum, s) => sum + s.reps, 0) ?? 0;
+  const durationOk =
+    !!entry && Number.isInteger(+entry.minutes) && +entry.minutes >= 1 && +entry.minutes <= 600;
   function submit(template: boolean) {
     if (!entry) return;
     try {
@@ -137,16 +178,65 @@ export function Hevy({
   }
   return (
     <Sheet name="Import from Hevy" close={close} busy={busy}>
-      <div className="hv">
+      <div className="hv" key={entry ? 'review' : list.length ? 'file' : 'input'}>
         {!entry && !list.length && (
           <>
             <div className="hv-intro">
               <Badge sport="Strength" />
               <div>
-                <strong>Bring your sets across</strong>
-                <p>One strength session at a time.</p>
+                <strong>Open your workout in Hevy</strong>
+                <p>Share → Copy Text → Workout Text</p>
               </div>
             </div>
+            <label>
+              <textarea
+                ref={input}
+                aria-label="Workout text or public link"
+                value={text}
+                rows={3}
+                disabled={loading}
+                spellCheck={false}
+                autoCorrect="off"
+                placeholder="Paste your workout here, including the date and sets"
+                onPaste={(e) => {
+                  const pasted = e.clipboardData.getData('text/plain');
+                  const el = e.currentTarget;
+                  if (
+                    pasted &&
+                    el.selectionStart === 0 &&
+                    el.selectionEnd === text.length &&
+                    /^\s*Set\s*\d+\s*:/im.test(pasted)
+                  ) {
+                    e.preventDefault();
+                    receive(pasted);
+                  }
+                }}
+                onChange={(e) => {
+                  write(e.target.value);
+                  warn('');
+                }}
+              />
+            </label>
+            {publicId(text) && (
+              <small>
+                Checking this link sends the public workout ID to Repbound and Hevy. Workout Text works
+                offline.
+              </small>
+            )}
+            <button
+              className="rb-main"
+              disabled={loading}
+              onClick={() => (text.trim() ? read() : clipboard())}
+            >
+              {loading
+                ? 'Reading…'
+                : !text.trim()
+                  ? 'Paste workout'
+                  : publicId(text)
+                    ? 'Check public link'
+                    : 'Review workout'}
+            </button>
+            <small>Review before saving. Pasted sets and CSV files stay on your device.</small>
             <label className="hv-file">
               Choose Hevy CSV
               <input
@@ -160,34 +250,6 @@ export function Hevy({
                 }}
               />
             </label>
-            <small>Hevy → Settings → Export data. Files and pasted sets stay on this device.</small>
-            <label>
-              Or paste a public link or workout text
-              <textarea
-                value={text}
-                disabled={loading}
-                rows={4}
-                placeholder={'Bench Press (Barbell)\nSet 1: 60 kg x 8\nSet 2: 60 kg x 6'}
-                onChange={(e) => {
-                  write(e.target.value);
-                  warn('');
-                }}
-              />
-            </label>
-            {publicId(text) && (
-              <small>
-                Checking a link sends just the public workout ID to Repbound and Hevy. Some pages require a
-                CSV.
-              </small>
-            )}
-            <button
-              className={text ? 'rb-main' : ''}
-              disabled={!text.trim() || loading}
-              onClick={() => read()}
-            >
-              {loading ? 'Reading…' : publicId(text) ? 'Check public link' : 'Review workout'}
-            </button>
-            <small>No login or automatic sync.</small>
           </>
         )}
         {!entry && list.length > 0 && (
@@ -226,71 +288,90 @@ export function Hevy({
         )}
         {entry && (
           <>
-            <div className="hv-intro">
-              <Badge sport="Strength" />
-              <div>
-                <strong>Review your workout</strong>
-                <p>
-                  {entry.sets.length} {entry.sets.length === 1 ? 'set' : 'sets'} · kg · local time
-                </p>
-              </div>
-            </div>
-            {!entry.sets.length && (
-              <p role="alert">No compatible rep sets here. Log timed or distance activities in Train.</p>
-            )}
-            <label>
-              Workout name
-              <input
-                value={entry.title}
-                maxLength={80}
-                onChange={(e) => pick({ ...entry, title: e.target.value })}
-              />
-            </label>
-            <div className="hv-pair">
+            <details className="hv-meta" open={editMeta} onToggle={(e) => edit(e.currentTarget.open)}>
+              <summary>
+                <span>
+                  <strong>{entry.title || 'Name your workout'}</strong>
+                  <small>
+                    {startTime
+                      ? startTime.toLocaleString('en-AU', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          hour12: false,
+                        })
+                      : 'Add the local start time'}
+                  </small>
+                </span>
+                <b>{editMeta ? 'Done' : 'Edit'}</b>
+              </summary>
               <label>
-                Start
+                Workout name
+                <input
+                  value={entry.title}
+                  maxLength={80}
+                  onChange={(e) => pick({ ...entry, title: e.target.value })}
+                />
+              </label>
+              <label>
+                Local start
                 <input
                   type="datetime-local"
                   value={entry.start}
                   onChange={(e) => pick({ ...entry, start: e.target.value })}
                 />
               </label>
-              <label>
-                Minutes
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  value={entry.minutes}
-                  onChange={(e) => pick({ ...entry, minutes: e.target.value })}
-                />
-              </label>
-            </div>
+            </details>
+            {!entry.sets.length && (
+              <p role="alert">No compatible rep sets here. Log timed or distance activities in Train.</p>
+            )}
             {duplicate && (
               <p role="alert">
                 Already recorded or close to “{duplicate.title || 'Strength'}”. Check Me → History before
                 importing.
               </p>
             )}
-            <div className="hv-list">
-              {[...new Set(entry.sets.map((x) => x.name))].map((name) => {
+            <div className="hv-tally">
+              {lifts.length} {lifts.length === 1 ? 'exercise' : 'exercises'} · {entry.sets.length}{' '}
+              {entry.sets.length === 1 ? 'set' : 'sets'} · {reps} reps
+            </div>
+            <div className="hv-moves">
+              {lifts.map((name) => {
                 const sets = entry.sets.filter((s) => s.name === name);
                 const selected = map.get(name) ?? match(name);
+                const matched =
+                  options.find((o) => o.id === selected)?.name ??
+                  customMatches(name).find((o) => o.id === selected)?.name;
+                const byWeight: { label: string; reps: number[] }[] = [];
+                for (const set of sets) {
+                  const label = [
+                    set.kind && set.kind !== 'normal' ? set.kind : '',
+                    set.kg ? set.kg + ' kg ×' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ');
+                  const prev = byWeight.at(-1);
+                  if (prev && prev.label === label) prev.reps.push(set.reps);
+                  else byWeight.push({ label, reps: [set.reps] });
+                }
                 return (
-                  <div className="hv-lift" key={name}>
-                    <b>{name}</b>
-                    <p>
-                      {sets
-                        .map((x) =>
-                          [
-                            x.kind && x.kind !== 'normal' ? x.kind : '',
-                            x.kg ? x.kg + ' kg ×' : '',
-                            x.reps + ' reps',
-                          ]
-                            .filter(Boolean)
-                            .join(' ')
-                        )
-                        .join('  ·  ')}
-                    </p>
+                  <details className="hv-lift" key={name} open={!selected || undefined}>
+                    <summary>
+                      <span>
+                        <b>{matched?.startsWith('Custom ·') ? name : matched || name}</b>
+                        <small>
+                          {byWeight
+                            .map((g) =>
+                              g.label ? g.label + ' ' + g.reps.join(', ') : g.reps.join(', ') + ' reps'
+                            )
+                            .join(' · ')}
+                        </small>
+                      </span>
+                      <i aria-hidden="true">›</i>
+                    </summary>
+                    <p>Hevy · {name}</p>
                     {!selected && (
                       <small>
                         {name.length > 56
@@ -324,10 +405,44 @@ export function Hevy({
                         ))}
                       </optgroup>
                     </select>
-                  </div>
+                  </details>
                 );
               })}
             </div>
+            {!duplicate && (
+              <div className="hv-duration">
+                <b>{entry.minutes ? 'Duration in minutes' : 'How many minutes did you train?'}</b>
+                <div>
+                  {[30, 45, 60, 90].map((n) => (
+                    <button
+                      key={n}
+                      aria-pressed={+entry.minutes === n}
+                      onClick={() => {
+                        pick({ ...entry, minutes: String(n) });
+                        warn('');
+                      }}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    min={1}
+                    max={600}
+                    aria-label="Minutes"
+                    inputMode="numeric"
+                    placeholder="Other"
+                    onFocus={(e) => e.currentTarget.select()}
+                    value={entry.minutes}
+                    onChange={(e) => {
+                      pick({ ...entry, minutes: e.target.value });
+                      warn('');
+                    }}
+                  />
+                </div>
+                {entry.minutes && !durationOk && <small>Enter 1–600 whole minutes.</small>}
+              </div>
+            )}
             {(entry.notes || entry.sets.some((s) => s.note)) && (
               <label className="rb-check">
                 <input type="checkbox" checked={privateNotes} onChange={(e) => include(e.target.checked)} />
@@ -340,36 +455,34 @@ export function Hevy({
                 Leave out {entry.excluded} unsupported or invalid sets
               </label>
             )}
-            <small>Warm-ups count as sets. Set types, supersets and RPE stay in Hevy.</small>
+            {entry.sets.some((s) => s.kind && s.kind !== 'normal') && (
+              <small>Warm-ups count as sets. Set types stay in Hevy.</small>
+            )}
             {notice || error ? <p role="alert">{notice || error}</p> : null}
             <div className="hv-actions">
               <button
                 className="rb-main"
-                disabled={busy || !!duplicate || !entry.sets.length || (!!entry.excluded && !confirm)}
+                disabled={blocked || !!duplicate || !durationOk || !startTime}
                 onClick={() => submit(false)}
               >
                 Save my completed workout
               </button>
-              <button
-                disabled={busy || resume || !entry.sets.length || (!!entry.excluded && !confirm)}
-                onClick={() => submit(true)}
-              >
-                Start as new gym workout
-              </button>
+              <div className="hv-bottom">
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    choose();
+                    if (list.length === 1) show([]);
+                  }}
+                >
+                  Back
+                </button>
+                <button disabled={blocked || resume} onClick={() => submit(true)}>
+                  Start as new gym workout
+                </button>
+              </div>
             </div>
-            <small>
-              {resume
-                ? 'Finish your existing Gym draft to start a new one.'
-                : 'Start opens unchecked sets. Only save training you completed.'}
-            </small>
-            <button
-              onClick={() => {
-                choose();
-                if (list.length === 1) show([]);
-              }}
-            >
-              Back
-            </button>
+            {resume && <small>Finish your existing Gym draft to start another.</small>}
           </>
         )}
         {!entry && notice && <p role="alert">{notice}</p>}

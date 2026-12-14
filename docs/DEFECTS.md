@@ -136,3 +136,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 - A stripped equipment suffix can turn a machine press into a barbell PR.
   Use equipment-aware Hevy matches and require an explicit choice for
   unknown lifts. Recheck the imported key after restoring a backup.
+
+- Copy Text previously left both dumbbell presses unmatched and displayed
+  every movement picker. Resolve the equipment-specific names separately
+  from barbell records and expand only unrecognised lifts by default.

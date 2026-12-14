@@ -35,13 +35,24 @@ for (const [n, id] of Object.entries({
   shoulderpress: 'overhead-press',
 }))
   aliases.set(n, id);
+// Hevy puts the implement in brackets, sometimes with a different word order.
+const liftNames: Record<string, string> = {
+  inclinebenchpressdumbbell: 'Incline dumbbell press',
+  inclinepressdumbbell: 'Incline dumbbell press',
+  dumbbellinclinebenchpress: 'Incline dumbbell press',
+  overheadpressdumbbell: 'Dumbbell shoulder press',
+};
 export function match(name: string) {
   const s = name.replace(/\s+/g, ' ').trim();
   const prefix = s.replace(
     /^(.+) \((Barbell|Dumbbell|Machine|Cable|Bodyweight|Kettlebell|Band)\)$/i,
     '$2 $1'
   );
-  const direct = aliases.get(key(s)) ?? aliases.get(key(prefix));
+  const exact = key(s);
+  const direct =
+    aliases.get(exact) ??
+    aliases.get(key(prefix)) ??
+    (Object.hasOwn(liftNames, exact) ? aliases.get(key(liftNames[exact])) : undefined);
   if (direct) return direct;
   // Never conflate equipment-specific records just because the base title matches.
   const base = s.replace(/ \([^)]+\)$/, '');
@@ -264,14 +275,20 @@ export function pasted(text: string): Entry {
     .split(/\r?\n/)
     .map((s) => s.trim())
     .filter(Boolean)) {
-    if (/^https?:|^@|^Hevy$/i.test(line)) continue;
+    if (/^https?:|^@|^Hevy$|^workout text:$/i.test(line)) continue;
     const time = /^(?:duration\s*:?\s*)?(?:(\d+)\s*h\s*)?(\d+)\s*(?:min|m|minutes)$/i.exec(line);
     if (time) {
       w.minutes = String(+(time[1] || 0) * 60 + +time[2]);
       continue;
     }
-    const date = dateOf(line.replace(/^(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,? /i, '').replace(' at ', ', '));
+    const date = dateOf(
+      line
+        .replace(/\s+/g, ' ')
+        .replace(/^(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,? /i, '')
+        .replace(' at ', ', ')
+    );
     if (date) {
+      if (w.start || w.sets.length) fail('Paste one workout at a time.');
       w.start = local(date);
       continue;
     }

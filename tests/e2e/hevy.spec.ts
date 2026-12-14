@@ -114,3 +114,64 @@ test('public link failure is recoverable, sets can be pasted offline with a manu
   await tap('Me', 'History', 'Full history');
   await expect(page.getByText(/HEVY · SELF-REPORTED/)).toBeVisible();
 });
+
+test('paste Workout Text, pick missing duration, explicitly save and reject another paste', async ({
+  page,
+  context,
+}) => {
+  const text = [
+    'Lunch session ☀️',
+    'Friday, Feb 6, 2026 at 12:25',
+    '',
+    'Shoulder Press (Dumbbell)',
+    'Set 1: 12 kg x 10',
+    'Set 2: 10 kg x 11',
+    '',
+    'Goblet Squat',
+    'Set 1: 20 kg x 5',
+    '',
+    'Incline Bench Press (Dumbbell)',
+    'Set 1: 17.5 kg x 6',
+    '',
+    'Leg Extension (Machine)',
+    'Set 1: 30 kg x 5',
+    '',
+    '@hevyapp',
+    'https://hevy.com/workout/Example123',
+  ].join('\n');
+  await page.setViewportSize({ width: 360, height: 560 });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/athlete');
+  await page.getByRole('checkbox').check();
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const tap = async (...names: string[]) => {
+    for (const name of names) await button(name).click();
+  };
+  await tap('Build my athlete');
+  await page.getByLabel('Athlete name').fill('Rae');
+  await tap('Create athlete', 'Train', 'Import Hevy');
+  let requests = 0;
+  page.on('request', (r) => {
+    if (r.url().includes('hevy')) requests++;
+  });
+  await page.evaluate((value) => navigator.clipboard.writeText(value), text);
+  await tap('Paste workout');
+  await expect(page.getByText('4 exercises · 5 sets · 37 reps')).toBeVisible();
+  const save = 'Save my completed workout';
+  await expect(button(save)).toBeDisabled();
+  expect(await page.getByRole('dialog').evaluate((d) => d.scrollHeight - d.clientHeight)).toBeLessThanOrEqual(
+    1
+  );
+  await expect(
+    page.locator('.hv-lift summary b').filter({ hasText: 'Dumbbell shoulder press' })
+  ).toBeVisible();
+  await expect(page.getByRole('dialog').locator('.hv-lift[open]')).toHaveCount(0);
+  await tap('60', save, 'Done');
+  await page.reload();
+  await tap('Train', 'Import Hevy');
+  await page.locator('.hv textarea').focus();
+  await page.keyboard.press('Control+v');
+  await expect(page.getByText(/Already recorded/)).toBeVisible();
+  await expect(button(save)).toBeDisabled();
+  expect(requests).toBe(0);
+});

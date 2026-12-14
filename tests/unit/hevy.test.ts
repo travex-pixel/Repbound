@@ -115,3 +115,30 @@ it('accepts exact public URLs, extracts only supported public fields, refuses pr
   expect(() => publicCsv(page(), 'Other123')).toThrow();
   expect(() => publicCsv('<html/>', 'Example123')).toThrow();
 });
+
+it('recognises the Copy Text header, equipment-specific presses and footer without assuming a duration', () => {
+  const text = [
+    'Workout Text:',
+    'Lunch session ☀️',
+    'Friday, Feb 6, 2026 at 12:25',
+    '',
+    'Shoulder Press (Dumbbell)',
+    'Set 1: 12 kg x 10',
+    'Set 2: 10 kg x 11',
+    '',
+    'Incline Bench Press (Dumbbell)',
+    'Set 1: 17.5 kg x 6',
+    '@hevyapp',
+    'https://hevy.com/workout/Example123',
+  ].join('\r\n');
+  const w = pasted(text);
+  expect(w).toMatchObject({ title: 'Lunch session ☀️', start: '2026-02-06T12:25', minutes: '', excluded: 0 });
+  expect(JSON.stringify(w)).not.toMatch(/hevyapp|Example123/);
+  const result = materialize(w, new Map(), false);
+  expect(result.map((s) => s.loadKg)).toEqual([12, 10, 17.5]);
+  expect(result[0].exerciseId).toContain('Dumbbell shoulder press');
+  expect(result[2].exerciseId).toContain('Incline dumbbell press');
+  expect(match('Shoulder Press (Machine)')).toBe('');
+  expect(match('Incline Bench Press (Barbell)')).toBe('incline-press');
+  expect(() => pasted(text + '\n' + text)).toThrow(/one workout/);
+});

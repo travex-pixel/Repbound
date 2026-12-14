@@ -47,6 +47,7 @@ const extra: Spec[] = [
   ['Pec deck', 'Machine', 'Weight', 'chest'],
   ['Chest press', 'Machine', 'Weight', 'chest', 'triceps'],
   ['Incline dumbbell press', 'Dumbbell', 'Weight', 'chest', 'shoulders'],
+  ['Dumbbell shoulder press', 'Dumbbell', 'Weight', 'shoulders', 'triceps'],
   ['Arnold press', 'Dumbbell', 'Weight', 'shoulders', 'triceps'],
   ['Rear delt fly', 'Dumbbell', 'Weight', 'shoulders', 'upperBack'],
   ['Cable lateral raise', 'Cable', 'Weight', 'shoulders'],

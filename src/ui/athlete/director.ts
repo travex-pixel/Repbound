@@ -17,6 +17,7 @@ export const moves = {
   'Racket sport': 'serve',
 } as const satisfies Record<Sport, string>;
 export type Move =
+  | 'read' | 'sip' | 'playKeys' | 'tend'
   | 'dink'
   | 'pickup'
   | 'bench'
@@ -110,7 +111,7 @@ export function routeFrame(route: Route, t: number, motion = true) {
       (32 * local) / delay
     );
   const act = local - delay;
-  const length = move === 'shoot' ? 1740 : move === 'sleep' ? 1800 : move === 'run' ? 1600 : 2240;
+  const length = ['read','sip','playKeys','tend'].includes(move) ? 4600 : move === 'shoot' ? 1740 : move === 'sleep' ? 3200 : move === 'run' ? 1600 : 2240;
   if (act < length) {
     const n = act / length;
     if (move === 'sleep') return sample('act', move, 14, to, false, n > 0.12 && n < 0.87);

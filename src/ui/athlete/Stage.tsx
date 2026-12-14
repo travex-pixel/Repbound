@@ -1,3 +1,9 @@
+import { sfx } from '../../audio/sfx';
+import { lakeside, routines, loungeActions, type Retreat } from '../../core/character/retreat';
+import { atmosphere, shelter, decking, corner, showcase } from '../../render/athlete/retreat';
+import type { Keepsake } from '../../core/types';
+import { Shuttle } from './Shuttle';
+import { Games } from './Room';
 import { parent } from '../../core/workouts/muscles';
 import { spotlight } from '../../render/athlete/spotlight';
 import type { Target } from '../../core/types';
@@ -29,6 +35,8 @@ import { play } from '../hooks';
 
 type Actor = { look: HeroAppearance; morph: Morphology; motion: boolean };
 interface StageProps extends Actor {
+  room?: Retreat;
+  awards?: Keepsake[];
   route?: Route;
   track?: (x: number) => void;
   montage?: Move[];
@@ -49,7 +57,14 @@ interface StageProps extends Actor {
 const ink = '#11182c',
   gold = '#ffad55',
   mint = '#8bf4dd';
-function background(flags: number, night: boolean, camp: boolean, souvenirs: number, lakeshore = false) {
+function background(
+  flags: number,
+  night: boolean,
+  camp: boolean,
+  souvenirs: number,
+  lakeshore = false,
+  room = lakeside
+) {
   const layer = document.createElement('canvas');
   layer.width = 240;
   layer.height = 170;
@@ -94,16 +109,20 @@ function background(flags: number, night: boolean, camp: boolean, souvenirs: num
     r('#fff5d7', 204, 101, 8, 2);
     r('#fff5d7', 209, 103, 2, 6);
   }
-  r(ink, 193, 75, 3, 61);
-  r('#b5836b', 194, 77, 1, 56);
-  r(gold, 192, 74, 5, 4);
-  p(ink, 193, 77, 228, 77, 218, 87, 227, 96, 193, 96);
-  p(flags ? '#dd5836' : '#526181', 196, 79, 224, 79, 215, 87, 223, 94, 196, 94);
-  p('#ffe5a3', 205, 81, 210, 86, 205, 92, 200, 86);
-  r(ink, 52, 132, 17, 11);
-  r('#ad5052', 53, 134, 15, 8);
-  r(gold, 53, 135, 15);
-  r(ink, 56, 130, 8, 3);
+  if (room.Display === 'pennant') {
+    r(ink, 193, 75, 3, 61);
+    r('#b5836b', 194, 77, 1, 56);
+    r(gold, 192, 74, 5, 4);
+    p(ink, 193, 77, 228, 77, 218, 87, 227, 96, 193, 96);
+    p(flags ? '#dd5836' : '#526181', 196, 79, 224, 79, 215, 87, 223, 94, 196, 94);
+    p('#ffe5a3', 205, 81, 210, 86, 205, 92, 200, 86);
+  }
+  if (room.Stay === 'canvas') {
+    r(ink, 52, 132, 17, 11);
+    r('#ad5052', 53, 134, 15, 8);
+    r(gold, 53, 135, 15);
+    r(ink, 56, 130, 8, 3);
+  }
   if (flags > 0) {
     for (let i = 0; i < flags; i++) {
       r(ink, 179 - i * 8, 104, 2, 30);
@@ -137,6 +156,8 @@ export function Stage({
   morph,
   motion,
   kind,
+  room = lakeside,
+  awards,
   move,
   route,
   track,
@@ -157,8 +178,8 @@ export function Stage({
   const bg = useRef<HTMLCanvasElement | null>(null);
   const [phase, setPhase] = useState('');
   useEffect(() => {
-    bg.current = background(flags, night, kind === 'camp', souvenirs);
-  }, [flags, night, kind, souvenirs]);
+    bg.current = background(flags, night, kind === 'camp', souvenirs, false, room);
+  }, [flags, night, kind, souvenirs, room]);
   useEffect(() => {
     const el = ref.current!,
       g = el.getContext('2d')!;
@@ -185,6 +206,20 @@ export function Stage({
         ? routeFrame(route, elapsed, motion)
         : direct({ kind, move, offset, montage }, elapsed, motion);
       // Crossings, not equality, keep the sound in sync on slower phones.
+      if (
+        motion &&
+        kind === 'camp' &&
+        shot.move === 'playKeys' &&
+        shot.beat === 'act' &&
+        [6, 11, 15, 19, 24].includes(shot.frame) &&
+        ballFrame !== shot.frame
+      ) {
+        ballFrame = shot.frame;
+        if (el.closest('dialog') || !document.querySelector('dialog[open]')) {
+          const pitch = [0.667, 0.8, 1, 1.333, 1][[6, 11, 15, 19, 24].indexOf(shot.frame)];
+          sfx.play('ui_tap', { volume: 0.54, pitch });
+        }
+      }
       if (motion && kind !== 'preview' && shot.move === 'shoot' && shot.beat === 'act') {
         if ([3, 9].some((at) => ballFrame < at && shot.frame >= at)) play('bounce');
         if (ballFrame < 26 && shot.frame >= 26) {
@@ -205,6 +240,11 @@ export function Stage({
       }
       const tick = motion ? Math.floor(elapsed / 165) : 0;
       g.drawImage(bg.current!, 0, 0);
+      if (kind === 'camp' && !court) {
+        atmosphere(g, room.Sky, tick, 170);
+        decking(g, room.Deck);
+        if (room.Stay !== 'canvas') shelter(g, room.Stay, tick, move === 'sleep' && shot.beat === 'act');
+      }
       // Animated track lanes and a sunrise frame on a saved finish.
       if (kind === 'reward' && shot.beat === 'cheer') {
         r('#19172f6b', 0, 0, 240, 170);
@@ -250,7 +290,7 @@ export function Stage({
         // Court and a pair of shoes hanging by the laces.
         if (shot.move !== 'shoot') {
           g.save();
-          g.translate(134, 45);
+          g.translate(134, !court && room.Display !== 'pennant' ? 26 : 45);
           hoop(g);
           g.restore();
         }
@@ -274,7 +314,13 @@ export function Stage({
           racket(g, [68, 60], [60, 75], true);
           pickle(g, 73, 80);
         }
-        if (flags && !court) {
+        if (!court && room.Display !== 'pennant') {
+          g.save();
+          g.translate(0, -16);
+          showcase(g, room.Display, awards ?? [], tick);
+          g.restore();
+        }
+        if (flags && !court && room.Display === 'pennant') {
           r(ink, 200, 86, 16, 13);
           p(gold, 200, 86, 216, 86, 211, 94, 205, 94);
           r(gold, 207, 93, 2, 4);
@@ -299,17 +345,21 @@ export function Stage({
           r('#f79345', 216, 115, 2, 28);
           r(ink, 210, 143, 20, 3);
         } else {
-          for (let ring = 3; ring > 0; ring--)
-            disk(g, night ? '#ff95251c' : '#ffad540b', 215, 141, ring * 9 + (tick % 3));
-          // Low fire on a stone ring
-          for (let i = 0; i < 8; i++) r('#353042', 201 + i * 4, 146 + (i % 2) * 2, 5, 5);
-          for (let i = 0; i < 5; i++) {
-            const x = 206 + i * 5,
-              y = 131 + ((tick + i * 3) % 7) - 7 * Math.sin(i * 0.8);
-            p('#ef562e', x - 5, 146, x, y, x + 6, 145);
-            p(gold, x - 3, 145, x + 1, y + 4, x + 4, 146);
-            r('#ffebad', x, 143, 3, 3);
-            r('#ffbd6e', x + ((tick + i) % 3), y - 6, 1, 2);
+          if (room.Lounge !== 'embers')
+            corner(g, room.Lounge, tick, shot.beat === 'act' && move === loungeActions[room.Lounge]);
+          else {
+            for (let ring = 3; ring > 0; ring--)
+              disk(g, night ? '#ff95251c' : '#ffad540b', 215, 141, ring * 9 + (tick % 3));
+            // Low fire on a stone ring
+            for (let i = 0; i < 8; i++) r('#353042', 201 + i * 4, 146 + (i % 2) * 2, 5, 5);
+            for (let i = 0; i < 5; i++) {
+              const x = 206 + i * 5,
+                y = 131 + ((tick + i * 3) % 7) - 7 * Math.sin(i * 0.8);
+              p('#ef562e', x - 5, 146, x, y, x + 6, 145);
+              p(gold, x - 3, 145, x + 1, y + 4, x + 4, 146);
+              r('#ffebad', x, 143, 3, 3);
+              r('#ffbd6e', x + ((tick + i) % 3), y - 6, 1, 2);
+            }
           }
         }
         const attached =
@@ -317,7 +367,10 @@ export function Stage({
           (shot.move === 'pickup' && (shot.beat === 'ready' ? shot.frame >= 16 : shot.frame < 16));
         if (move !== 'curl' || !attached) weight(g, 27, 149);
         if (move !== 'drink' || !attached) bottle(g, 66, 149);
-        if (shot.move !== 'sit' && (!attached || (move !== 'shoot' && move !== equipment))) {
+        if (
+          !['sit', 'sip', 'read', 'playKeys'].includes(shot.move) &&
+          (!attached || (move !== 'shoot' && move !== equipment))
+        ) {
           if (equipment && ['smash', 'serve', 'paddle'].includes(equipment))
             racket(g, [162, 158], [182, 145], equipment === 'paddle');
           else if (court && shot.beat === 'cheer') {
@@ -337,7 +390,7 @@ export function Stage({
       const x = 120 + shot.x + shift;
       const shadow = x + travel(shot.move, shot.frame);
       const hidden = 'hidden' in shot && shot.hidden;
-      if (shot.move !== 'swim' && !hidden) {
+      if (shot.move !== 'swim' && shot.move !== 'sleep' && !hidden) {
         const width = ['bench', 'incline', 'pushup', 'brace'].includes(shot.move) ? 54 : 25;
         for (let j = -4; j <= 4; j++) {
           const w = width * Math.sqrt(1 - (j / 5) ** 2);
@@ -391,8 +444,12 @@ export function Stage({
       }
       paint.restore();
       const burst = shot.beat === 'cheer' && motion && !shot.done && !route?.miss;
-      const magnify =
-        kind === 'camp'
+      // Settle into the doorway and return on the same axis.
+      const enter =
+        shot.move === 'sleep' && motion ? Math.max(0, Math.min(1, shot.frame / 4, (32 - shot.frame) / 4)) : 0;
+      const magnify = enter
+        ? 1.12 - 0.85 * enter
+        : kind === 'camp'
           ? court || move === 'shoot'
             ? 1
             : 1.12
@@ -412,7 +469,15 @@ export function Stage({
         }
       }
 
-      g.drawImage(sprite, x - 120 * magnify, 150 - 150 * magnify, 240 * magnify, 170 * magnify);
+      if (hidden && move === 'sleep') {
+        for (let i = 0; i < 3; i++) {
+          const y = 95 - ((i * 8 + tick) % 21);
+          r('#fff1b2', 42 + i * 5, y, 5);
+          r('#fff1b2', 42 + i * 5, y + 4, 5);
+          r('#fff1b2', 44 + i * 5, y + 1, 1, 3);
+        }
+      }
+      g.drawImage(sprite, x - 120 * magnify, 150 - enter * 15 - 150 * magnify, 240 * magnify, 170 * magnify);
       if (burst && !impact && shot.frame < 8) {
         paint.save();
         paint.globalCompositeOperation = 'source-in';
@@ -421,6 +486,14 @@ export function Stage({
         paint.restore();
         g.save();
         g.globalAlpha = 0.48 - shot.frame * 0.06;
+        if (hidden && move === 'sleep') {
+          for (let i = 0; i < 3; i++) {
+            const y = 95 - ((i * 8 + tick) % 21);
+            r('#fff1b2', 42 + i * 5, y, 5);
+            r('#fff1b2', 42 + i * 5, y + 4, 5);
+            r('#fff1b2', 44 + i * 5, y + 1, 1, 3);
+          }
+        }
         g.drawImage(sprite, x - 120 * magnify, 150 - 150 * magnify, 240 * magnify, 170 * magnify);
         g.restore();
       }
@@ -474,6 +547,8 @@ export function Stage({
     route,
     track,
     montage,
+    room,
+    awards,
     focus,
     pump,
     onAction,
@@ -587,6 +662,10 @@ function Meter({ round, motion, fire }: { round: Round; motion: boolean; fire: (
   );
 }
 export function Camp({
+  room = lakeside,
+  awards,
+  shuttle,
+  openAwards,
   friend,
   coat,
   lights,
@@ -608,6 +687,10 @@ export function Camp({
   onStart,
   wearPrize,
 }: Actor & {
+  room?: Retreat;
+  awards?: Keepsake[];
+  openAwards?: () => void;
+  shuttle?: { best: number; saveBest: (v: number) => void };
   flags: number;
   souvenirs: number;
   last?: Sport;
@@ -646,31 +729,59 @@ export function Camp({
   const [hint, guide] = useState(!last);
   const [spot, choose] = useState(-1);
   const [route, send] = useState<Route>({ from: 0, to: 0, move: 'idle', hold: true });
-  const [arcade, openGame] = useState<'dink' | 'run'>();
+  const [arcade, openGame] = useState<'dink' | 'run' | 'shuttle'>();
   const [round, game] = useState<Round>();
+  const [menu, list] = useState(false);
   const [isAmbient, auto] = useState(false);
   const [night] = useState(() => {
     const hour = new Date().getHours();
     return hour < 6 || hour >= 20;
   });
   const sport = last && ['Badminton', 'Pickleball', 'Racket sport'].includes(last) ? last : 'Basketball';
+  const lounge = room.Lounge,
+    wall = room.Display;
   const spots: [string, number, number, Move, number, string][] = [
     ['Greet your athlete', 120, 87, 'wave', 0, 'Good to see you!'],
-    ['Shelter', 44, 112, 'sleep', -68, 'A moment beneath the canvas'],
+    [
+      'Shelter',
+      44,
+      112,
+      'sleep',
+      -72,
+      room.Stay === 'canvas' ? 'A moment beneath the canvas' : 'Five more minutes…',
+    ],
     ['Dumbbell', 27, 149, 'curl', -67, 'Slow on the way down'],
     ['Water bottle', 66, 147, 'drink', -75, 'Water break'],
     [sport + ' practice', 173, 148, moves[sport], sport === 'Basketball' ? 14 : 0, sport + ' practice'],
-    ['Rest', 215, 141, 'sit', 47, 'Firelight and a little peace'],
     [
-      'Achievement flag',
+      'Rest',
+      lounge === 'embers' ? 215 : 205,
+      lounge === 'embers' ? 141 : 126,
+      loungeActions[lounge],
+      lounge === 'embers' ? 47 : 74,
+      {
+        embers: 'Firelight and a little peace',
+        book: 'Just one more chapter…',
+        tea: 'Freshly brewed',
+        keys: 'Finding a tune',
+      }[lounge],
+    ],
+    [
+      wall === 'case' ? 'Trophy cabinet' : wall === 'bonsai' ? 'Water bonsai' : 'Achievement flag',
       207,
-      94,
-      'proud',
-      46,
-      flags ? ['', 'First light', 'Trail finder', 'Lakeside regular'][flags] : 'A place for your first flag',
+      wall === 'pennant' ? 94 : 79,
+      wall === 'bonsai' ? 'tend' : 'proud',
+      44,
+      wall === 'case'
+        ? 'Our favourite moments'
+        : wall === 'bonsai'
+          ? 'A splash for the little tree'
+          : flags
+            ? ['', 'First light', 'Trail finder', 'Lakeside regular'][flags]
+            : 'A place for your first flag',
     ],
     ['Running shoes', 23, 70, 'run', 0, 'To the finish line!'],
-    ['Play hoops', 204, 58, 'walk', 14, 'Three shots · Aim for gold'],
+    ['Play hoops', 204, wall === 'pennant' ? 58 : 39, 'walk', 14, 'Three shots · Aim for gold'],
   ];
   const position = useCallback((x: number) => {
     xNow.current = x;
@@ -689,31 +800,34 @@ export function Camp({
     auto(false);
     game((old) => (old ? { ...old, aiming: old.tries < 3 } : undefined));
   }, [game]);
+  const lastMoment = useRef(-1);
   useEffect(() => {
-    if (!motion || spot !== -1 || round || arcade) return;
+    if (!motion || spot !== -1 || round || arcade || menu) return;
     const timer = setTimeout(
       () => {
-        if (document.hidden) {
+        if (document.hidden || document.querySelector('dialog[open]')) {
           send((old) => ({ ...old }));
           return;
         }
-        const [index, to, move] = (
-          [
-            [9, -33, 'stretch'],
-            [5, 47, 'sit'],
-            [2, -67, 'curl'],
-            [0, 0, 'smile'],
-            [3, -75, 'drink'],
-          ] as const
-        )[ambient.current++ % 5];
+        const choices = routines(room);
+        const pool = choices.filter(
+          (a) =>
+            a.spot !== lastMoment.current &&
+            (a.spot !== 6 || room.Display === 'bonsai' || flags || awards?.length)
+        );
+        const next =
+          ambient.current++ === 0 && room.Lounge !== 'embers'
+            ? choices[0]
+            : pool[Math.floor(Math.random() * pool.length)];
+        lastMoment.current = next.spot;
         auto(true);
-        choose(index);
-        send({ from: xNow.current, to, move });
+        choose(next.spot);
+        send({ from: xNow.current, to: next.to, move: next.move });
       },
-      ambient.current ? 10500 : 4600
+      ambient.current ? 6700 + Math.random() * 6500 : 4100
     );
     return () => clearTimeout(timer);
-  }, [motion, spot, round, route, arcade]);
+  }, [motion, spot, round, route, arcade, room, menu, awards, flags]);
   function interact(i: number, withFriend = false) {
     if (round || (!isAmbient && spot === i && (i !== 0 || withFriend === playing))) return;
     guide(false);
@@ -722,6 +836,14 @@ export function Camp({
     const x = xNow.current;
     const move = i === 0 ? greeting(count.current++, last) : spots[i][3];
     if (i === 5 || i === 1 || i === 0) onRest();
+    if (i === 6 && wall === 'case' && openAwards) {
+      openAwards();
+      return;
+    }
+    if (i === 4 && sport === 'Badminton' && shuttle) {
+      openGame('shuttle');
+      return;
+    }
     if (i === 4 && sport === 'Pickleball' && pickleball) {
       openGame('dink');
       return;
@@ -772,33 +894,60 @@ export function Camp({
     },
     [isAmbient, route]
   );
-  if (arcade==='run' && hurdles) return (
-    <Hurdles
-      look={look}
-      morph={morph}
-      night={night}
-      motion={motion}
-      {...hurdles}
-      background={()=>background(0,night,false,0,true)}
-      exit={()=>{openGame(undefined);finish()}}
-    />
-  );
-  if (arcade==='dink' && pickleball) return (
-    <DinkWall
-      look={look}
-      morph={morph}
-      night={night}
-      motion={motion}
-      {...pickleball}
-      background={() => background(0, night, false, 0)}
-      exit={() => { openGame(undefined); finish(); }}
-    />
-  );
+  if (arcade === 'shuttle' && shuttle)
+    return (
+      <Shuttle
+        {...shuttle}
+        look={look}
+        morph={morph}
+        night={night}
+        motion={motion}
+        exit={() => {
+          openGame(undefined);
+          finish();
+        }}
+      />
+    );
+  if (arcade === 'run' && hurdles)
+    return (
+      <Hurdles
+        look={look}
+        morph={morph}
+        night={night}
+        motion={motion}
+        {...hurdles}
+        background={() => background(0, night, false, 0, true)}
+        exit={() => {
+          openGame(undefined);
+          finish();
+        }}
+      />
+    );
+  if (arcade === 'dink' && pickleball)
+    return (
+      <DinkWall
+        look={look}
+        morph={morph}
+        night={night}
+        motion={motion}
+        {...pickleball}
+        background={() => background(0, night, false, 0)}
+        exit={() => {
+          openGame(undefined);
+          finish();
+        }}
+      />
+    );
   const buddy = companions[friend ?? 0];
   const gameWithFriend = spot === 0 && playing && !isAmbient;
   const specialty = ['flip', 'hop', 'sip', 'soar', 'nap', 'hang', 'roar'][friend ?? 0];
   const tricks = ['stars', specialty, specialty === 'hop' ? 'flip' : 'hop'];
-  const reactions: Record<number, string> = { 2: 'hop', 3: 'sip', 5: 'nap', 7: 'race' };
+  const reactions: Record<number, string> = {
+    2: 'hop',
+    3: 'sip',
+    5: lounge === 'keys' ? 'hop' : lounge === 'tea' ? 'sip' : 'nap',
+    7: 'race',
+  };
   const secret = gameWithFriend ? tricks[trick % tricks.length] : (reactions[spot] ?? '');
   const complete = round && round.tries === 3 && spot === -1;
   const pending = round && !complete && !round.aiming && round.tries > 0 && !contact;
@@ -830,11 +979,34 @@ export function Camp({
           </div>
         </div>
       )}
-      <Canopy night={night} />
+      {!round && shuttle && (
+        <>
+          <button className="play-sign" onClick={() => list(true)}>
+            <svg width="12" height="14" aria-hidden viewBox="0 0 12 14">
+              <path fill="#ffb273" d="M1 1L11 7L1 13Z" />
+            </svg>{' '}
+            Play
+          </button>
+          {menu && (
+            <Games
+              close={() => list(false)}
+              select={(mode) => {
+                list(false);
+                guide(false);
+                if (mode === 'basket') interact(8);
+                else openGame(mode);
+              }}
+            />
+          )}
+        </>
+      )}
+      <Canopy night={night} sky={!round ? room.Sky : undefined} motion={motion} />
       <div className="rb-camp" data-night={night} data-acting={spot >= 0 && !isAmbient}>
         <Stage
           kind="camp"
           route={route}
+          room={room}
+          awards={awards}
           track={position}
           move={route.move}
           flags={flags}
@@ -894,14 +1066,19 @@ export function Camp({
               />
             ))}
             {hurdles && spot === -1 && !hint && !hurdles.best && (
-              <button className="race-sign" onClick={() => interact(7)}>Hurdles</button>
+              <button className="race-sign" onClick={() => interact(7)}>
+                Hurdles
+              </button>
             )}
             {pickleball && (
               <button
                 className="rb-hit"
                 aria-label="Play pickleball"
                 style={{ left: '26%', top: '43%' }}
-                onClick={() => { guide(false); openGame('dink'); }}
+                onClick={() => {
+                  guide(false);
+                  openGame('dink');
+                }}
               />
             )}
             {friend != null && spot !== 1 && (
@@ -920,7 +1097,7 @@ export function Camp({
                 )}
               </button>
             )}
-            {spot === 6 && (
+            {spot === 6 && wall === 'pennant' && !isAmbient && (
               <button className="rb-trophies" onClick={onFlag}>
                 View keepsakes ›
               </button>
@@ -948,7 +1125,7 @@ export function Camp({
                     (hint
                       ? friend != null
                         ? 'Tap ' + buddy + ' to play'
-                        : 'Tap shoes, paddle or hoop to play'
+                        : 'Tap your athlete or the scenery'
                       : ''))}
           </span>
         )}

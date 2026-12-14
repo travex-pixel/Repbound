@@ -122,6 +122,59 @@ export function choreography(move: Move, frame: number, span: number, miss: bool
     [s * (hand + 3 + 7 * Math.sin(n * Math.PI)), 62 - 29 * n],
   ];
   const sitting = move === 'sit' || move === 'sleep';
+  if(move==='read' || move==='sip'||move==='playKeys'||move==='tend'){
+    const smooth=(x:number)=> x*x*(3-2*x);
+    const n=smooth(ramp(0,.19))-smooth(ramp(.80,1));
+    if(move==='read'){
+      pose.dy=23*n;
+      const leg=(s:number):Leg=>[[s*(9+7*n),79-15*n],[s*12,99-pose.dy]];
+      pose.legs=[leg(-1),leg(1)];
+      const reach=(s:number):Arm=>[[s*(hand+1),49],[s*(hand+(11-hand)*n),62-17*n]];
+      pose.left=reach(-1);pose.right=reach(1);
+      pose.prop=g=>{
+        if(n<.22)return;
+        const {rect:r,poly:p}=paintTools(g);
+        const y=pose.left![1][1]-5;
+        const w=pose.right![1][0];
+        for(const s of [-1,1]){
+          p(ink,0,y,0,y+13,s*w,y+9,s*w,y-4);
+          p(s===1?'#28818a':'#43ac9c',0,y+2,0,y+12,s*(w-1),y+8,s*(w-1),y-2);
+          stroke(g,white,[0,y+1],[s*(w-1),y-3]);
+        }
+        r(gold,0,y+3,1,10);r(white,-7,y+2,4,2);
+        if(t>.36&&t<.65){const u=(t-.36)/.29;p(white,0,y,0,y+10,10-20*u,y+7,10-20*u,y-3-6*Math.sin(u*Math.PI))}
+      }
+    }else if(move==='playKeys'){
+      pose.dy=n*(1.4+1.4*Math.sin(8*Math.PI*t));
+      const arm=(s:number):Arm=>[[s*hand,49],[s*(hand+n*(10-hand)+n*5*Math.cos(16*t)),62+n*(7+2*Math.sin(47*t+s))]];
+      pose.left=arm(-1);pose.right=arm(1);
+      pose.prop=g=>{
+        const {rect:r}=paintTools(g);const y=72-pose.dy;
+        r(ink,-29,y-1,58,12);r('#455681',-28,y,56,9);
+        for(let x=-26;x<27;x+=3){r(white,x,y,2,5);if(x%4)r(ink,x+2,y,2,3)}
+        for(const [x] of [pose.right![1],pose.left![1]]){r(mint,x-2,y,4,5);}
+      }
+    }else if(move==='sip'){
+      const sip=smooth(ramp(.18,.37))-smooth(ramp(.54,.73));
+      pose.right=[[hand+3,48-10*sip],[hand-(hand-8)*n,62-12*n-24*sip]];
+      pose.left=[[-hand,49],[-hand+12*n,62-11*n]];
+      pose.prop=g=>{
+        if(n<.25)return;
+        const [x,y]=pose.right![1]; const {rect:r}=paintTools(g);
+        disk(g,white,x+2,y-2,4);disk(g,ink,x+2,y-2,2);
+        r(ink,x-10,y-7,11,11);r('#ffe8b1',x-9,y-6,9,9);r('#96593a',x-8,y-6,7,2);
+        for(let i=0;i<3;i++){const d=(frame+4*i)%12;r('#ffefd998',x-4+Math.sin(d*.5)*2,y-8-d,2,2)}
+      }
+    }else{
+      pose.right=[[hand,46],[hand+12*n,61-36*n]];
+      pose.prop=g=>{
+        if(n<.24)return;
+        const [x,y]=pose.right![1]; const {rect:r,poly:p}=paintTools(g);
+        p('#328684',x,y,x+12,y,x+17,y-4,x+10,y+6,x,y+7);r(mint,x,y-1,11,3);
+        if(n>.9)for(let j=0;j<4;j++)r('#8aefff',x+16+j,y-3+(frame*3+j*4)%12,1,2)
+      }
+    }
+  } else
   if (move === 'tree') {
     // Weight shifts over the planted foot, then the hands rise into a held tree pose.
     const ease = (v:number) => v*v*(3-2*v);

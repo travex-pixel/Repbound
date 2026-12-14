@@ -43,6 +43,8 @@ import './touch.css';
 import './heartbeat.css';
 import './awards.css';
 import './form.css';
+import './retreat.css';
+import { Decorate,Inventory } from './Room';
 import { Awards } from './Awards';
 import { Shop, ShopButton, type Fitting } from './Shop';
 import { dayLabel } from './memories';
@@ -206,6 +208,9 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     !storage.getItem(consentKey) ? 'intro' : save ? 'home' : 'look'
   );
   const [female, swap] = useState(false);
+  const [panelMode,showPanel]=useState<'home'|'items'>();
+  const shuttleKey='repbound:athlete:flight';
+  const [flight,saveFlight]=useState(()=>Number(storage.getItem(shuttleKey))||0);
   const [cabinet, showCabinet] = useState(false);
   const [fitting, openShop] = useState<Fitting>();
   const [memory, setMemory] = useState(0);
@@ -318,6 +323,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     if (screen === 'reward') record(rt, 'reaction');
   }, [screen, rt]);
   function go(next: Screen, stats = false, region?: Target) {
+    showPanel(undefined);
     inspect(region);
     if (next !== 'reel') setMemory(0);
     openStats(stats);
@@ -513,7 +519,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const detail = ['edit', 'backup', 'look'].includes(screen);
   return (
     <main className="rb" data-motion={motion ? 'on' : 'off'} data-screen={screen}>
-      {cabinet && current && screen==='mirror' && !failed && !error && (
+      {current&&!readOnly&&!failed&&!error&&panelMode==='home'&&<Decorate hero={current} morph={appearanceMorph} motion={motion} busy={busy}
+          close={()=>showPanel(undefined)} save={room=>run(()=>store.style({kind:'decorate',room}),()=>{play('equip');go('home')})}/>}
+      {current&&!readOnly&&!failed&&!error&&panelMode==='items'&&<Inventory hero={current} morph={appearanceMorph} motion={motion} busy={busy}
+          edit={()=>go('look')} furnish={()=>showPanel('home')} medals={()=>{showPanel(undefined);showCabinet(true)}} close={()=>showPanel(undefined)}
+          wear={wear=>run(()=>store.style({kind:'wear',wear}),()=>{play('equip');showPanel(undefined)})}/>}
+      {cabinet && current && (screen==='mirror'||screen==='home') && !failed && !error && (
         <Awards list={current.awards??[]} today={rt.clock().slice(0,10)} busy={busy}
           close={()=>showCabinet(false)}
           save={readOnly?undefined:(action,success)=>void run(()=>store.award(action),success)}
@@ -522,6 +533,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       {fitting && current && !readOnly && !failed && !error && (
         <Shop
           fitting={fitting}
+          furnish={fitting.draft?undefined:()=>{openShop(undefined);showPanel('home')}}
           hero={current}
           busy={busy}
           morph={appearanceMorph}
@@ -563,7 +575,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
           )}
           {screen === 'mirror' ? (
             <div className="head-tools">
-              {!readOnly && <ShopButton open={() => openShop({})} />}
+
               {!readOnly && (
                 <button className="change-look" onClick={() => go('look')}>
                   <Insignia name="Shirt" />
@@ -572,6 +584,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
               )}
               {gear}
             </div>
+          ) : screen==='home' ? (
+            <div className="head-tools">
+             {!readOnly&&<button className="den-open" onClick={()=>showPanel('home')}>
+              <svg width="21" height="21" viewBox="0 0 20 20" aria-hidden shapeRendering="crispEdges"><path fill="#ffad69" d="M1 10 10 1 19 10H16V18H4V10Z"/><path fill="#783b39" d="M7 18V11H13V18Z"/><path fill="#fff4c6" d="M14 2H16V7H14Z M9 6H11V9H9Z"/></svg>
+              Decorate</button>}
+             {gear}</div>
           ) : detail ? (
             <button
               disabled={busy || failed}
@@ -603,7 +621,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             <small>
               {screen === 'intro'
                 ? 'SEASON ZERO'
-                : screen === 'home' || screen === 'log' || screen === 'history'
+                : screen === 'log' || screen === 'history'
                   ? gear
                   : 'REPBOUND'}
             </small>
@@ -731,6 +749,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 )}
                 <div className="lake-frame">
                   <Camp
+                    key={JSON.stringify(current.locker?.retreat)}
+                    room={current.locker?.retreat} awards={current.awards}
+                    openAwards={()=>showCabinet(true)}
+                    shuttle={{best:flight,saveBest:v=>{if(!readOnly){
+                      saveFlight(v);try{storage.setItem(shuttleKey,String(v))}catch{setMessage('Shuttle best saved for this visit only.')}
+                    }}}}
                     hurdles={{
                       best: runBest,
                       trace,
@@ -845,9 +869,10 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                               : sportOf(latest)}{' '}
                             · {latest.durationMin} min
                           </span>
-                          <b>Repeat ↻</b>
+                          <b>{latest.exercises?.length?'Start again':'Repeat'} ↻</b>
                         </button>
                       )}
+                      <div className="den-train">
                       <button
                         className="rb-main"
                         onClick={() => {
@@ -858,6 +883,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         {raw ? 'Resume workout' : 'Log workout'}
                         <span aria-hidden="true">{raw ? '▶' : '＋'}</span>
                       </button>
+                      {!raw&&<button className="den-gym" aria-label="Start a gym workout" onClick={()=>go('gym')}><Insignia name="Strength"/>Gym</button>}
+                      </div>
                     </div>
                   </>
                 )}
@@ -1139,6 +1166,9 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {screen === 'mirror' && current && (
               <Mirror
+                tools={!readOnly&&<div className="den-actions">
+                  <ShopButton open={()=>openShop({})}/>
+                  <button onClick={()=>showPanel('items')}><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden shapeRendering="crispEdges"><path fill="#8fe4cf" d="M6 5V2H14V5H17V8H19V18H1V8H3V5Z"/><path fill="#26636b" d="M8 4H12V6H8Z M4 11H16V17H4Z"/><path fill="#ffde95" d="M5 12H15V13H5Z"/></svg> Inventory</button></div>}
                 awards={()=>showCabinet(true)}
                 story={() => go('history')}
                 statsFirst={statsFirst}

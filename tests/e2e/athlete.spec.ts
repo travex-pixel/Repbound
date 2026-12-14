@@ -1156,3 +1156,53 @@ test.describe('Lakeside hurdles and the new wardrobe', () => {
       await expect(button(page, key)).toHaveAttribute('aria-pressed', 'true');
   });
 });
+
+test('living Hearth keeps decor across backup, opens the cabinet and separates flight from training', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 560 });
+  await create(page);
+  const tap = async (...names: string[]) => {
+    for (const n of names) await button(page, n).click();
+  };
+  await tap(
+    'Me',
+    'Inventory',
+    'My Hearth',
+    'Cedar lodge',
+    'Lounge',
+    'Book club',
+    'Display',
+    'Trophy case',
+    'Sky',
+    'Blossom',
+    'Deck',
+    'Woven mat'
+  );
+  expect(await page.locator('dialog[open]').evaluate((d) => d.scrollHeight - d.clientHeight)).toBe(0);
+  await tap('Save Hearth', 'Rest');
+  await expect(page.locator('canvas[data-action="read"]')).toBeVisible();
+  await tap('Trophy cabinet');
+  await expect(page.locator('.award-grid')).toBeVisible();
+  await tap('Close', 'Play', 'Play Shuttle flight', 'Serve');
+  await tap('Retry flight', 'Exit badminton', 'Settings', 'Backup & restore');
+  const dl = page.waitForEvent('download');
+  await tap('Download backup');
+  const path = await (await dl).path();
+  const { save } = JSON.parse(await readFile(path, 'utf8'));
+  expect(save.workouts).toEqual([]);
+  expect(save.hero.locker.retreat).toEqual({
+    Stay: 'cedar',
+    Lounge: 'book',
+    Display: 'case',
+    Sky: 'bloom',
+    Deck: 'tatami',
+  });
+  await page.reload();
+  await tap('Decorate', 'Base camp', 'Save Hearth', 'Settings', 'Backup & restore');
+  await page.getByLabel('Backup file').setInputFiles(path);
+  await tap('Replace my history', 'Decorate');
+  await expect(button(page, 'Cedar lodge')).toHaveAttribute('aria-pressed', 'true');
+  await tap('Close', 'Start a gym workout');
+  await expect(page.getByRole('button', { name: /Start empty workout/ })).toBeVisible();
+});

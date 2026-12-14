@@ -116,3 +116,10 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
   trace against both the saved score and each timing window, and omit the
   ghost on malformed data. Check that a retry keeps the previous race as its
   opponent even as the player sets a new record.
+
+### Athlete · Lakeside living
+- The old camp repeated a fixed sequence and could leave an action tied to
+  a removed prop. Restart the scene when its layout changes, skip the last
+  ambient destination and use the chosen furniture for the next interaction.
+- Repeated inputs must not reset elapsed time between flight frames.
+  Apply lift independently of the simulation clock and cap long background gaps.

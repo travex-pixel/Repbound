@@ -292,7 +292,13 @@ export function Stage({
         // Court and a pair of shoes hanging by the laces.
         if (shot.move !== 'shoot') {
           g.save();
-          g.translate(!court && room.Display === 'fir' ? 108 : 134, !court && room.Display !== 'pennant' ? 26 : 45);
+          if (!court && room.Display === 'fir') {
+            // Hang the practice hoop above the tree, clear of the athlete's face.
+            r(ink, 200, 42, 4, 86);
+            r('#805163', 201, 42, 2, 86);
+            g.translate(137, 22);
+            g.scale(0.75, 0.75);
+          } else g.translate(134, !court && room.Display !== 'pennant' ? 26 : 45);
           hoop(g);
           g.restore();
         }
@@ -788,7 +794,7 @@ export function Camp({sprint,talk=true,cool=false,away=false,
             : 'A place for your first flag',
     ],
     ['Running shoes', 23, 70, 'run', 0, 'To the finish line!'],
-    ['Play hoops', wall === 'fir' ? 178 : 204, wall === 'pennant' ? 58 : 39, 'walk', 14, 'Three shots · Aim for gold'],
+    ['Play hoops', wall === 'fir' ? 193 : 204, wall === 'pennant' ? 58 : wall === 'fir' ? 34 : 39, 'walk', 14, 'Three shots · Aim for gold'],
   ];
   const position = useCallback((x: number) => {
     xNow.current = x;

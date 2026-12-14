@@ -48,7 +48,9 @@ test('summer fit comparison, separate pet pieces and furnished Hearth persist on
     'Light the tree'
   );
   await page.reload();
-  await hit('Rest', /Lake friends/, 'Dress Ember');
+  await hit('Play hoops', 'Untimed aim');
+  await expect(page.getByLabel('Aim at 50')).toBeEnabled();
+  await hit('Exit hoops', 'Rest', /Lake friends/, 'Dress Ember');
   for (const name of ['Cosy scarf', 'Santa hat'])
     await expect(dialog.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
   await hit('Close', 'Settings', 'Backup & restore');

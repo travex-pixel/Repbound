@@ -73,7 +73,7 @@ export function portrait(
   morphology: Morphology,
   action: Action = 'idle',
   frame = 0,
-  miss = false,
+  miss: boolean | 'long' = false,
   rear = false,
   sourceDensity?: number
 ) {

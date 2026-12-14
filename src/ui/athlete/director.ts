@@ -47,7 +47,7 @@ export function direct(
   const pose = (beat: Beat, move: Move, frame: number, x = 0, done = false) => ({
     beat,
     move,
-    frame: Math.floor(frame),
+    frame: move === 'shoot' ? frame : Math.floor(frame),
     x: Math.round(x),
     done,
   });
@@ -82,14 +82,14 @@ export function greeting(n: number, last?: Sport): Move {
 
 // Horizontal deck coordinates are in scene pixels relative to the centre.
 // Replacing a route samples its live position, so ambient actions can be interrupted.
-export type Route = { from: number; to: number; move: Move; hold?: boolean; miss?: boolean };
+export type Route = { from: number; to: number; move: Move; hold?: boolean; miss?: boolean; long?: boolean };
 export function routeFrame(route: Route, t: number, motion = true) {
   const { from, to, move } = route;
   const duration = motion ? Math.abs(to - from) * 13 : 0;
   const sample = (beat: string, action: Move, frame: number, x = to, done = false, hidden = false) => ({
     beat,
     move: action,
-    frame: Math.floor(frame),
+    frame: action === 'shoot' ? frame : Math.floor(frame),
     x: Math.round(x),
     done,
     hidden,
@@ -121,9 +121,10 @@ export function routeFrame(route: Route, t: number, motion = true) {
   if (move === 'run' && end < 650) return sample('return', 'walk', end / 40, to + 42 * (1 - end / 650));
   return sample('idle', 'idle', 0, to, true);
 }
-export function aim(elapsed: number, round: number) {
+export function aim(elapsed: number, round: number, start = 0, direction = 1) {
   const period = 1840 - round * 180;
-  return Math.round((1 - Math.abs(((elapsed % period) / period) * 2 - 1)) * 100);
+  const phase = (direction < 0 ? 200 - start : start) + (elapsed * 200) / period;
+  return Math.round(100 - Math.abs((phase % 200) - 100));
 }
 export function points(value: number) {
   const distance = Math.abs(value - 50);

@@ -191,3 +191,7 @@ training credit or records.
   Keep the breakdown outside persisted progress. A correction recomputes all affected sessions.
 - A tap on a training contribution opens its inspection view. The impact sheet shows shares
   of the applied regional budget. These shares describe the game, not physiological changes.
+- Basketball uses a continuous timing sweep across attempts. Both the meter and Shoot
+  accept timed shots. Untimed play keeps the adjustable range and explicit Shoot button.
+  Score presentation follows rim contact. The personal best and outfit still save on
+  the third committed shot, independent of animation and training history.

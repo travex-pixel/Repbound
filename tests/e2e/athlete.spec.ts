@@ -850,3 +850,49 @@ test('a matched demo leads into a clean athlete and the saved workout opens the 
   await expect(page.getByText('Under 8 credited minutes')).toBeVisible();
   await expect(page.locator('.growth-links')).toHaveCount(0);
 });
+
+test.describe('shootout touch input', () => {
+  test.use({ hasTouch: true });
+  test('centre survives the flight, the next attempt and a cancelled timed press', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 560 });
+    await create(page);
+    await button(page, 'Play hoops').tap();
+    await button(page, 'Untimed aim').tap();
+    const slider = page.getByLabel('Aim at 50');
+    await slider.tap();
+    await expect(slider).toHaveValue('50');
+    await button(page, 'Shoot').tap();
+    await expect(slider).toBeDisabled();
+    await expect(slider).toHaveValue('50');
+    await expect(button(page, 'Shoot')).toBeEnabled();
+    await expect(slider).toHaveValue('50');
+    await expect(page.getByText('Swish! +3')).toBeVisible();
+    await expect(page.locator('.rb-camp canvas')).toBeInViewport();
+    await expect(button(page, 'Shoot')).toBeInViewport();
+    await button(page, 'Timed aim').tap();
+    const hit = button(page, 'Shoot on meter');
+    await hit.dispatchEvent('pointerdown', { isPrimary: true, button: 0 });
+    const stopped = await slider.inputValue();
+    await page.waitForTimeout(160);
+    await expect(slider).toHaveValue(stopped);
+    await hit.dispatchEvent('pointercancel');
+    await expect(slider).not.toHaveValue(stopped);
+    await expect(page.getByText('2 / 3', { exact: true })).toBeVisible();
+    // Hold at the scoring boundary. Some mobile browsers dispatch pointerleave
+    // before the synthetic click, with another animation frame in between.
+    await hit.evaluate((button) => {
+      const input = document.querySelector<HTMLInputElement>('input[aria-label="Aim at 50"]')!;
+      input.value = '45';
+      const { left, top } = button.getBoundingClientRect();
+      const init = { pointerId: 4, isPrimary: true, clientX: left + 10, clientY: top + 10, bubbles: true };
+      button.dispatchEvent(new PointerEvent('pointerdown', init));
+      button.dispatchEvent(new PointerEvent('pointerup', init));
+      button.dispatchEvent(new PointerEvent('pointerout', init));
+    });
+    await expect(hit).toBeDisabled();
+    const shot = await slider.inputValue();
+    expect(shot).toBe('45');
+    await page.waitForTimeout(160);
+    await expect(slider).toHaveValue(shot);
+  });
+});

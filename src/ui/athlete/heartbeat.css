@@ -223,30 +223,211 @@
   justify-content: center;
   text-align: center;
 }
-.kit-game .lake-frame {
+/* Shootout occupies the existing lake. Reserve the deck and meter even at short heights. */
+.rb[data-screen='home'] .lake-frame:has(.court-panel) ~ :is(.home-action, .rb-scoreline, .reel-entry) {
+  display: none;
+}
+.rb .kit-game .lake-frame {
+  height: min(58dvh, 460px);
   flex: 0 0 auto;
-  height: min(51dvh, 390px);
+}
+.rb .lake-frame:has(.court-panel) {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  position: relative;
+  min-height: 294px;
+  --controls: 124px;
+}
+.rb .lake-frame:has(.court-panel) .rb-camp {
+  width: min(100%, calc((100cqh - var(--controls) - 54px) * 1.4117));
+  overflow: clip;
+}
+.rb .lake-frame:has(.court-panel) .lake-canopy {
+  height: 100%;
+}
+.rb .lake-frame:has(.court-panel) .rb-camp .rb-scene {
+  width: clamp(100%, calc((100cqh - var(--controls) - 54px) * 1.4117), 125%);
+  float: right;
+}
+.court-board {
+  position: absolute;
+  z-index: 1;
+  top: clamp(5px, 3.5cqh, 25px);
+  display: flex;
+  width: min(90%, 352px);
+  color: var(--cream, #fff0d5);
+  background: linear-gradient(135deg, #192b46ee, #0a1224ee);
+  border: 1px solid #476386;
+  border-radius: 12px;
+  padding: 8px 0;
+  box-shadow: 0 3px #040c1c88;
+  pointer-events: none;
+}
+.court-board div {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  text-align: center;
+  line-height: 1;
+}
+.court-board div + div {
+  border-left: 1px solid #43536b;
+}
+.court-board small {
+  color: #b3c6dd;
+  font-size: 14px;
+}
+.court-board b {
+  font: 20px/1 var(--font-pixel, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.court-board div:nth-child(2) b {
+  color: #88f3d7;
+}
+.court-board div:last-child b {
+  color: #ffd085;
+}
+.rb[data-motion='on'] .court-board[data-scored='true'] div:nth-child(2) b {
+  animation: court-score 410ms ease-out;
+}
+@keyframes court-score {
+  35% {
+    transform: scale(1.24);
+    color: #fff4ae;
+    text-shadow: 0 0 14px #61eaca;
+  }
+}
+
+.court-panel {
+  flex: none;
+  width: 100%;
+  padding: 6px 14px 10px;
+  background: linear-gradient(#192943, #0a1526);
+  border-top: 2px solid #465776;
+  min-height: var(--controls);
+}
+.rb .court-line,
+.rb .rb-shooter {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.court-line strong {
+  margin-right: auto;
+  font-size: clamp(15px, 4.5cqw, 19px);
+  color: #ffe6b6;
+}
+.rb .court-line button {
+  background: #102039;
+  font-size: 14px;
+  padding: 4px 8px;
+  color: #cae2f3;
+}
+.rb .court-line .rb-exit {
+  font-size: 24px;
+  line-height: 1;
+}
+.rb .rb-shooter {
+  margin-top: 6px;
+  gap: 16px;
+}
+.court-lane {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+}
+.court-lane::before {
+  content: '';
+  position: absolute;
+  inset: 13px 3px;
+  border-radius: 5px;
+  background:
+    linear-gradient(180deg, #ffffff40 0 14%, transparent 14% 81%, #050f2436 81%),
+    linear-gradient(90deg, #425676 34%, #60dacc 34% 45%, #ffce48 45% 55%, #60dacc 55% 66%, #425676 66%);
+  box-shadow:
+    0 0 0 3px #060e21,
+    0 1px 0 3px #496080;
+}
+.court-lane::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: #ffce48;
+}
+.rb .rb-shooter .court-lane input[type='range'],
+.rb .court-lane .court-hit:enabled,
+.rb .court-lane .court-hit:disabled {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 44px;
+  margin: 0;
+  appearance: none;
+  opacity: 1;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+.rb-shooter input::-webkit-slider-thumb {
+  appearance: none;
+  width: 6px;
+  height: 35px;
+  border-radius: 2px;
+  background: white;
+  box-shadow:
+    0 0 0 2px #132137,
+    0 0 9px #fff9;
+}
+.rb-shooter input::-moz-range-thumb {
+  width: 6px;
+  height: 35px;
+  border: none;
+  background: white;
+  box-shadow: 0 0 0 2px #132137;
+}
+.rb .court-fire,
+.rb .kit-score .rb-again {
+  background: linear-gradient(#ffb964, #ff8842);
+  box-shadow:
+    0 3px #b64e29,
+    inset 0 1px #ffdaa8;
+  color: #211728;
+  font-size: 18px;
+  min-width: 25%;
 }
 .rb .kit-score {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #08152dda;
+  display: grid;
+  gap: 4px;
   text-align: center;
   color: #ffda76;
-  padding: 5px 10px;
 }
-.rb .kit-score .rb-again {
-  position: static;
-  width: 100%;
+.rb .kit-score button {
+  flex: 1;
 }
-.rb .kit-aim {
-  position: absolute;
-  left: 4px;
-  bottom: 58px;
-  font-size: 14px;
-  padding: 6px;
+@container (height < 410px) {
+  .court-board {
+    top: 5px;
+    padding: 5px 0;
+  }
+  .court-board div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+  .court-board b {
+    font-size: 16px;
+  }
 }
 @media (max-height: 650px) {
   .rb .kit-shop {

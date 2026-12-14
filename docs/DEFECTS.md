@@ -85,3 +85,6 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
   cancel on pointer exit, and retain the marker through the shot. Preserve untimed keyboard play.
 - The example previously required an extra tap before the athletes matched, and its frame choice
   was lost on creation. Start with a matched comparison and carry over only the initial appearance.
+- The range remounted at zero when the next basketball attempt opened. Keep one thumb
+  through flight, resume in the same direction, and preserve manual aim until the player
+  adjusts it. Touch regression covers a centre tap, mode change and cancelled contact.

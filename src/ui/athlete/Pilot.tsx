@@ -225,6 +225,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       ),
     [rows]
   );
+  const [runBest, setRunBest] = useState(() => Number(storage.getItem('repbound:athlete:hurdles')) || 0);
   const [dinkBest, setDinkBest] = useState(() => Number(storage.getItem('repbound:athlete:dinks')) || 0);
   const [best, setBest] = useState(() => Number(storage.getItem('repbound:athlete:hoops')) || 0);
   const [pr, setPr] = useState(false);
@@ -722,6 +723,15 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 )}
                 <div className="lake-frame">
                   <Camp
+                    hurdles={{
+                      best: runBest,
+                      saveBest: (value) => {
+                        if (!readOnly) {
+                          setRunBest(value);
+                          storage.setItem('repbound:athlete:hurdles', String(value));
+                        }
+                      },
+                    }}
                     pickleball={{
                       best: dinkBest,
                       saveBest: (value) => {

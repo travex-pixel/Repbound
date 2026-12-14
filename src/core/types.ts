@@ -285,11 +285,15 @@ export interface StyleLocker {
 }
 export const GROWTH_STYLES = ['Toned', 'Athletic', 'Muscular', 'Powerful', 'Natural'] as const;
 export type GrowthStyle = (typeof GROWTH_STYLES)[number];
-export const CUTS = ['zip','hood','loose','asymmetric','compression','wrap','rib','shrug','pace','club','drop','tank'] as const;
-export const HEMS = ['flare','high','pleats','liner','track'] as const;
+export const CUTS = ['zip','hood','loose','asymmetric','compression','wrap','rib','shrug','pace','club','drop','tank','halo','surf','varsity','flight'] as const;
+export const HEMS = ['flare','high','pleats','liner','track','wrap','mesh','split'] as const;
 export interface TrainingWear {
   cut?: (typeof CUTS)[number];
   hem?: (typeof HEMS)[number];
+  shield?: boolean;
+  sling?: boolean;
+  pendant?: boolean;
+  gauntlet?: boolean;
   hoops?: boolean;
   tie?: boolean;
   warmers?: boolean;
@@ -303,7 +307,7 @@ export interface TrainingWear {
   trainers?:KitId;
   lakeKit?: number; // Seasonal overlays keep the underlying kit intact.
   lakeBand?: number;
-  headwear?: 'cap' | 'band' | 'visor';
+  headwear?: 'cap' | 'band' | 'visor' | 'reverse' | 'scarf';
   shades?: boolean;
   headset?: boolean;
   watch?: boolean;

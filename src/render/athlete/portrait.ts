@@ -1,3 +1,4 @@
+import { coast, sleeve as armSleeve } from './coast';
 import { finishKit, hemDetail, shape } from './fit';
 import { cloth, print, tailored, trimLeg } from './collections';
 import { edition } from './seasons';
@@ -5,7 +6,7 @@ import { floorPose } from './floor';
 import { features } from './features';
 import { bottoms, sneaker, tailoring, segment } from './track';
 import { wrist as wristwear } from './kit';
-import { stroke, disk, choreography } from './actions';
+import { stroke, disk, choreography, type Pose } from './actions';
 import type { Move } from '../../ui/athlete/director';
 // A front elevation of the same saved athlete. Coordinates are in a local 80 x 112
 // cell, relative to the centre line. Shapes share anchors with the clothing.
@@ -86,7 +87,8 @@ export function portrait(
   frame = 0,
   miss: boolean | 'long' = false,
   rear = false,
-  sourceDensity?: number
+  sourceDensity?: number,
+  customPose?: Pose
 ) {
   const a = appearanceOf(appearance);
   const fit = shape[a.growthStyle];
@@ -126,7 +128,7 @@ export function portrait(
   const cheer = action === 'proud' || action === 'wave';
   const dip = action === 'rest' ? 2 : Math.round(phase * (action === 'idle' ? 1.5 : 2)) / 3;
   const bob = Math.max(-1, dip + Math.round((0.5 - a.height) * 2));
-  const longSleeve = ['zip', 'compression', 'hood', 'shrug'].includes(a.wear.cut ?? '');
+  const longSleeve = ['zip', 'compression', 'hood', 'shrug', 'surf'].includes(a.wear.cut ?? '');
   const baggy = a.wear.cut === 'drop' || a.wear.cut === 'loose' || a.wear.cut === 'hood';
   const [panel, pantsBase, fold] = bottoms[a.wear.trouserColor ?? 0] ?? bottoms[0];
   const joggers = a.wear.bottom === 'trousers';
@@ -175,12 +177,14 @@ export function portrait(
     return;
   }
   ctx.save();
-  const pose = choreography(
-    action === 'stride' ? 'walk' : action === 'rest' ? 'sit' : action,
-    frame,
-    action === 'stride' || action === 'walk' ? Math.min(21, shoulder) : shoulder,
-    miss
-  );
+  const pose =
+    customPose ??
+    choreography(
+      action === 'stride' ? 'walk' : action === 'rest' ? 'sit' : action,
+      frame,
+      action === 'stride' || action === 'walk' ? Math.min(21, shoulder) : shoulder,
+      miss
+    );
   ctx.translate(40 + Math.round(pose.dx), Math.round(pose.dy));
 
   pose.back?.(ctx);
@@ -234,7 +238,7 @@ export function portrait(
           [cream, cream, '#cabec5'],
           false
         );
-      sneaker(ctx, a.wear, density, x, y, ...knee, trainer, sign);
+      sneaker(ctx, a.wear, density, x, y, ...knee, trainer, customPose ? 1 : sign);
     }
     r(pantsBase, -hip, 54, hip * 2, 9);
   } else
@@ -599,6 +603,7 @@ export function portrait(
       r(light, wrist - 3, wy - 2, 2, 1);
       r(dark, wrist - 1, wy - 4, 0.5, 1.5);
       r(dark, wrist + 1, wy - 4, 0.5, 1.5);
+      if (right && a.wear.gauntlet) armSleeve(ctx, density, [e, y], [wrist, wy + 2], forearm);
       wristwear(ctx, a.wear, wrist, wy + 2, right, accent);
       return;
     }
@@ -778,6 +783,7 @@ export function portrait(
         p(seam, inner, 44, far - 1, 46, elbow, 47);
         r(seam, wrist - 2, 58, 4, 2);
       }
+      if (right && a.wear.gauntlet) armSleeve(ctx, density, [elbow, 46], [wrist, 59], forearm);
       wristwear(ctx, a.wear, wrist, 59, right, accent);
       p(shade, wrist - half, 61, wrist - 1, 63, wrist + half - 0.5, 64.5, wrist, 66, wrist - half, 64);
       r(light, wrist, 61.5, 1.5, 2);
@@ -1032,6 +1038,21 @@ export function portrait(
       phase,
       pose.legs ? Math.abs(pose.legs[1][0][0] - pose.legs[0][0][0]) * 0.25 : 0
     );
+  const spread = pose.legs ? Math.abs(pose.legs[1][0][0] - pose.legs[0][0][0]) * 0.25 : 0;
+  coast(
+    ctx,
+    a.wear,
+    density,
+    chestEdge,
+    waist,
+    hip,
+    Math.max(hip, thigh + 1) + (rear ? ham : quad) * 0.82,
+    [shine, accent, seam],
+    [panel, pantsBase, fold],
+    rear,
+    phase,
+    spread
+  );
   if (a.wear.jersey) print(ctx, a.wear.jersey, waist, shoulder, rear, density);
   if (a.wear.cut || a.wear.chain || a.wear.bag || a.wear.towel)
     tailoring(
@@ -1082,6 +1103,7 @@ export function portrait(
       disk(ctx, border ? ink : base, ...w, 3 + d);
     }
     p(tee ? shine : light, joint[0] - 2, 34, joint[0], 32, joint[0] + 2, 33, joint[0] + 1, 34);
+    if (side === 1 && a.wear.gauntlet) armSleeve(ctx, density, e, w, forearm);
     wristwear(ctx, a.wear, e[0] * 0.27 + w[0] * 0.73, e[1] * 0.27 + w[1] * 0.73, side === 1, accent);
     disk(ctx, base, ...w, 3);
     r(light, w[0] - 1, w[1] - 2, 3, 1);

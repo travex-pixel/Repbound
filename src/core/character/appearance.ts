@@ -110,7 +110,7 @@ export function sanitizeAppearance(raw: unknown, fix: (msg: string) => void = ()
     else if (w.hem !== undefined) fix('Unknown hem');
     if (CUTS.includes(w.cut as typeof CUTS[number])) out.wear.cut = w.cut as TrainingWear['cut'];
     else if (w.cut !== undefined) fix('Unknown garment cut');
-    for (const key of ['shades', 'headset', 'watch', 'sleeves', 'belt', 'socks', 'stud', 'jacket', 'bag', 'towel', 'chain', 'halfTights','hoops','tie','warmers'] as const) {
+    for (const key of ['shades', 'headset', 'watch', 'sleeves', 'belt', 'socks', 'stud', 'jacket', 'bag', 'towel', 'chain', 'halfTights','hoops','tie','warmers','shield','sling','pendant','gauntlet'] as const) {
       if (typeof w[key] === 'boolean') out.wear[key] = w[key];
       else if (w[key] !== undefined) fix(`${path}.wear.${key} invalid: reset`);
     }
@@ -119,7 +119,7 @@ export function sanitizeAppearance(raw: unknown, fix: (msg: string) => void = ()
       if (isNum(v) && Number.isInteger(v) && v >= 1 && v <= 12) out.wear[k] = v;
       else if (v !== undefined) fix('Invalid lake clothing');
     }
-    if (w.headwear === 'cap' || w.headwear === 'band' || w.headwear === 'visor') out.wear.headwear = w.headwear;
+    if (w.headwear === 'cap' || w.headwear === 'band' || w.headwear === 'visor' || w.headwear === 'reverse' || w.headwear === 'scarf') out.wear.headwear = w.headwear;
     else if (w.headwear !== undefined) fix(`${path}.wear.headwear invalid: reset`);
     if (w.shoeStyle === 0 || w.shoeStyle === 1 || w.shoeStyle === 2) out.wear.shoeStyle = w.shoeStyle;
     else if (w.shoeStyle !== undefined) fix(`${path}.wear.shoeStyle invalid: reset`);

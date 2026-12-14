@@ -1069,3 +1069,78 @@ test('regional form follows the date, keeps one peak and recovers after repeat',
   await tap('Save workout', 'Done', 'Me');
   await expect(detail).toContainText('45% form');
 });
+
+test.describe('Lakeside hurdles and the new wardrobe', () => {
+  test.use({ hasTouch: true });
+  test('jump on touch, score once, retry and practise without training credit', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 560 });
+    await create(page);
+    const tap = (name: string) => button(page, name).tap();
+    const board = page.locator('.race-board b');
+    const before = await page.locator('.rb-scoreline').textContent();
+    await tap('Running shoes');
+    await expect(button(page, 'Start run')).toBeInViewport({ ratio: 1 });
+    await tap('Start run');
+    await expect(button(page, 'Jump now!')).toBeVisible();
+    await tap('Tap track to play');
+    await expect(board.nth(1)).toHaveText('1');
+    await expect(button(page, 'Run again')).toBeVisible();
+    await expect(board.last()).toHaveText('1');
+    await tap('Run again');
+    await tap('Jump');
+    await expect(page.getByText('Early · wait for green')).toBeVisible();
+    await tap('Practice');
+    await tap('Start run');
+    for (let n = 1; n <= 2; n++) {
+      await expect(button(page, 'Jump now!')).toBeVisible();
+      await page.waitForTimeout(680);
+      await tap('Jump now!');
+      await expect(board.nth(1)).toHaveText(String(n));
+    }
+    await tap('Exit hurdles');
+    await expect(page.locator('.rb-scoreline')).toHaveText(before!);
+    await page.reload();
+    await tap('Running shoes');
+    await expect(board.last()).toHaveText('1');
+    await tap('Exit hurdles');
+    await tap('Me');
+    await tap('History');
+    await tap('Full history');
+    await expect(page.getByText('Your training journal is empty.')).toBeVisible();
+  });
+
+  test('mix Coast and Club, turn around and restore the exact gear on reload', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await create(page);
+    const tap = async (...names: string[]) => {
+      for (const name of names) await button(page, name).tap();
+    };
+    await tap('Me', 'Change look', 'Outfits', 'Club', 'Overtime', 'Back view', 'Front');
+    for (const [width, height] of [
+      [360, 560],
+      [360, 640],
+      [390, 844],
+      [430, 932],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await tap('Coast', 'Lagoon', 'Papaya', 'Soleil');
+      await expect(button(page, 'Save changes')).toBeInViewport({ ratio: 1 });
+      await expect
+        .poll(() => page.locator('.rb-page').evaluate((e) => e.scrollHeight - e.clientHeight))
+        .toBe(0);
+      for (const key of ['Coast', 'Street', 'Back view']) {
+        const box = await button(page, key).boundingBox();
+        expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44);
+      }
+    }
+    await tap('Accessories', 'New gear');
+    await expect(button(page, 'Sun shield')).toHaveAttribute('aria-pressed', 'true');
+    await tap('Sun shield', 'Arm sleeve', 'Snapback', 'Save changes');
+    await expect(button(page, 'Change look')).toBeVisible();
+    await page.reload();
+    await tap('Me', 'Change look', 'Accessories', 'New gear');
+    await expect(button(page, 'Sun shield')).toHaveAttribute('aria-pressed', 'false');
+    for (const key of ['Snapback', 'Star charm', 'Arm sleeve'])
+      await expect(button(page, key)).toHaveAttribute('aria-pressed', 'true');
+  });
+});

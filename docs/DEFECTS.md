@@ -108,3 +108,7 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 - A comparison based only on the last session missed days off before the
   30-day checkpoint. Evaluate the actual date. Reserve space for Compare
   above mobile navigation and test at four viewport sizes.
+- A timing cue can change between pressing and releasing a touch control.
+  Hurdles uses the displayed frame on pointer down for both jump controls.
+  Verify both edges of the pad, repeated taps in flight, misses and practice
+  without adding anything to the training journal.

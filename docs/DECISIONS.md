@@ -222,3 +222,7 @@ training credit or records.
   maximum combined group development under current rules. Backdating, editing
   and deleting replay the curve. No form values, dates or snapshots are stored.
   Classic, measured records and earned totals are independent of the illustration.
+- Coast and Club are free wardrobe presets. Cuts, hems and accessory choices
+  stay in the existing appearance save and have no effect on training.
+  The shoes at the lake open Hurdles. Like Dink, its best is local to this
+  browser. Practice can wait at the centre and never writes a score.

@@ -1,6 +1,7 @@
 import { parent } from '../../core/workouts/muscles';
 import { spotlight } from '../../render/athlete/spotlight';
 import type { Target } from '../../core/types';
+import { Hurdles } from './Hurdles';
 import { DinkWall } from './DinkWall';
 import { pickle } from '../../render/athlete/dink';
 import { Garland } from './Garland';
@@ -48,13 +49,13 @@ interface StageProps extends Actor {
 const ink = '#11182c',
   gold = '#ffad55',
   mint = '#8bf4dd';
-function background(flags: number, night: boolean, camp: boolean, souvenirs: number) {
+function background(flags: number, night: boolean, camp: boolean, souvenirs: number, lakeshore = false) {
   const layer = document.createElement('canvas');
   layer.width = 240;
   layer.height = 170;
   const ctx = layer.getContext('2d')!,
     { rect: r, poly: p } = paintTools(ctx);
-  landscape(ctx, flags, true);
+  landscape(ctx, flags, true, lakeshore);
   if (night) {
     r('#12144988', 0, 0, 240, 136);
     disk(ctx, '#fff0cf', 164, 48, 14);
@@ -599,6 +600,7 @@ export function Camp({
   onRest,
   best,
   saveBest,
+  hurdles,
   pickleball,
   challenge,
   owned,
@@ -615,6 +617,7 @@ export function Camp({
   lights?: number;
   onRest: () => void;
   best: number;
+  hurdles?: { best: number; saveBest: (value: number) => void };
   pickleball?: { best: number; saveBest: (value: number) => void };
   challenge?: boolean;
   owned: boolean;
@@ -643,7 +646,7 @@ export function Camp({
   const [hint, guide] = useState(!last);
   const [spot, choose] = useState(-1);
   const [route, send] = useState<Route>({ from: 0, to: 0, move: 'idle', hold: true });
-  const [dinking, showWall] = useState(false);
+  const [arcade, openGame] = useState<'dink' | 'run'>();
   const [round, game] = useState<Round>();
   const [isAmbient, auto] = useState(false);
   const [night] = useState(() => {
@@ -687,7 +690,7 @@ export function Camp({
     game((old) => (old ? { ...old, aiming: old.tries < 3 } : undefined));
   }, [game]);
   useEffect(() => {
-    if (!motion || spot !== -1 || round || dinking) return;
+    if (!motion || spot !== -1 || round || arcade) return;
     const timer = setTimeout(
       () => {
         if (document.hidden) {
@@ -710,7 +713,7 @@ export function Camp({
       ambient.current ? 10500 : 4600
     );
     return () => clearTimeout(timer);
-  }, [motion, spot, round, route, dinking]);
+  }, [motion, spot, round, route, arcade]);
   function interact(i: number, withFriend = false) {
     if (round || (!isAmbient && spot === i && (i !== 0 || withFriend === playing))) return;
     guide(false);
@@ -720,7 +723,11 @@ export function Camp({
     const move = i === 0 ? greeting(count.current++, last) : spots[i][3];
     if (i === 5 || i === 1 || i === 0) onRest();
     if (i === 4 && sport === 'Pickleball' && pickleball) {
-      showWall(true);
+      openGame('dink');
+      return;
+    }
+    if (i === 7 && hurdles) {
+      openGame('run');
       return;
     }
     if (i === 8) {
@@ -765,7 +772,18 @@ export function Camp({
     },
     [isAmbient, route]
   );
-  if (dinking && pickleball) return (
+  if (arcade==='run' && hurdles) return (
+    <Hurdles
+      look={look}
+      morph={morph}
+      night={night}
+      motion={motion}
+      {...hurdles}
+      background={()=>background(0,night,false,0,true)}
+      exit={()=>{openGame(undefined);finish()}}
+    />
+  );
+  if (arcade==='dink' && pickleball) return (
     <DinkWall
       look={look}
       morph={morph}
@@ -773,7 +791,7 @@ export function Camp({
       motion={motion}
       {...pickleball}
       background={() => background(0, night, false, 0)}
-      exit={() => { showWall(false); finish(); }}
+      exit={() => { openGame(undefined); finish(); }}
     />
   );
   const buddy = companions[friend ?? 0];
@@ -855,6 +873,7 @@ export function Camp({
                 ref={i === 0 ? hit : undefined}
                 className="rb-hit"
                 aria-label={name}
+                title={i === 7 ? 'Play hurdles' : undefined}
                 data-active={spot === i}
                 data-sfx="none"
                 style={{ left: x / 2.4 + '%', top: y / 1.7 + '%' }}
@@ -874,12 +893,15 @@ export function Camp({
                 }}
               />
             ))}
+            {hurdles && spot === -1 && !hint && !hurdles.best && (
+              <button className="race-sign" onClick={() => interact(7)}>Hurdles</button>
+            )}
             {pickleball && (
               <button
                 className="rb-hit"
                 aria-label="Play pickleball"
                 style={{ left: '26%', top: '43%' }}
-                onClick={() => { guide(false); showWall(true); }}
+                onClick={() => { guide(false); openGame('dink'); }}
               />
             )}
             {friend != null && spot !== 1 && (
@@ -926,7 +948,7 @@ export function Camp({
                     (hint
                       ? friend != null
                         ? 'Tap ' + buddy + ' to play'
-                        : 'Tap the paddle or hoop to play'
+                        : 'Tap shoes, paddle or hoop to play'
                       : ''))}
           </span>
         )}

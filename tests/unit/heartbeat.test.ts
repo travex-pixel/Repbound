@@ -87,7 +87,7 @@ import { proportions } from '../../src/render/athlete/portrait';
 
 it('keeps studio looks and growth choices through save repair without adding training', () => {
   const looks = Object.values(lines).flatMap((line) => Object.values(line));
-  expect(looks).toHaveLength(15);
+  expect(looks).toHaveLength(23);
   for (const frame of ['male', 'female'] as const) {
     for (const wear of looks) {
       for (const growthStyle of GROWTH_STYLES) {
@@ -123,4 +123,18 @@ it('renders the same history with different size responses and preserves the old
     }
   }
   expect(JSON.stringify(earned)).toBe(snapshot);
+});
+
+it('keeps earned Relay shoes in the locker, outfit and backup independently of workouts', () => {
+  const wear = { ...initial, shoeStyle: 5 as const };
+  expect(restyle(base, { kind: 'wear', wear })).toBe(base);
+  let hero = restyle(base, { kind: 'relay' });
+  expect(restyle(hero, { kind: 'relay' })).toBe(hero);
+  hero = restyle(hero, { kind: 'wear', wear });
+  hero = restyle(hero, { kind: 'pin', wear, index: 1 });
+  const saved = newSave('player', hero, createdAt);
+  const restored = sanitizeSave(JSON.parse(JSON.stringify(saved)), createdAt);
+  expect(restored.repairs).toEqual([]);
+  expect(restored.save?.hero).toEqual(hero);
+  expect(restored.save?.workouts).toEqual([]);
 });

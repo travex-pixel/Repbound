@@ -49,6 +49,7 @@ export const MIN_INTERVAL_MS: Record<SfxCategory, number> = {
 
 /** Which budget each sound draws on. */
 export const SFX_CATEGORY: Record<SfxName, SfxCategory> = {
+  takeoff: "ui",
   dink: "ui",
   bounce: "ui",
   net: "ui",

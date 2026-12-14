@@ -222,3 +222,13 @@ training credit or records.
   maximum combined group development under current rules. Backdating, editing
   and deleting replay the curve. No form values, dates or snapshots are stored.
   Classic, measured records and earned totals are independent of the illustration.
+- Coast and Club are free wardrobe presets. Cuts, hems and accessory choices
+  stay in the existing appearance save and have no effect on training.
+  The shoes at the lake open Hurdles. Like Dink, its best is local to this
+  browser. Practice can wait at the centre and never writes a score.
+- A comeback compares the same local day before and after a new workout.
+  The zoomed comparison uses one pose and the current outfit on both sides.
+  Hurdles stores up to 512 successful takeoff times for the device best.
+  A previous score without timings gets a ghost when matched or beaten.
+  Three clears in a single run (including practice) permanently unlock
+  Relay shoes in the backed-up locker. No workout or form credit is issued.

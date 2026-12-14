@@ -3,6 +3,7 @@ import type { proportions } from './portrait';
 import { paintTools, type Brush } from './landscape';
 import { stroke, disk } from './actions';
 import { bottoms, sneaker, segment } from './track';
+import { sleeve } from './coast';
 import { wrist } from './kit';
 
 type Point = [number, number];
@@ -110,7 +111,7 @@ export function floorPose(
       if (shorts && !w.halfTights) segment(g, 2, hip, hem, thigh, thigh, pants, border);
     }
     stroke(g, near ? color : rim, [hip[0], hip[1] - 3], [knee[0] - 9, knee[1] - 3], 1);
-    if (w.hem === 'pleats' || w.hem === 'liner') {
+    if (w.hem === 'pleats' || w.hem === 'wrap' || w.hem === 'mesh' || w.hem === 'liner') {
       segment(g, 2, hip, hem, thigh + 1, thigh + 4, pants, false);
       stroke(g, shine, hip, hem, 1);
       if (w.hem === 'pleats') stroke(g, pants[2], [hip[0], hip[1] + 3], [hem[0], hem[1] + 5], 2);
@@ -136,7 +137,7 @@ export function floorPose(
       ? [hand[0] + (near ? 1 : -1) + down * (near ? 4 : 2), hand[1] + 14 + down * 1.5]
       : [hand[0] + 15 * dip, 85 + dip * 2];
     const c = near ? base : shade;
-    const long = w.cut === 'shrug' || w.cut === 'zip' || w.cut === 'hood' || w.cut === 'compression';
+    const long = w.cut === 'surf' || w.cut === 'shrug' || w.cut === 'zip' || w.cut === 'hood' || w.cut === 'compression';
     const fabric = long ? kit : near ? skin : [base, shade, shade];
     for (const border of [true, false]) {
       segment(g, 2, joint, elbow, arm, forearm, fabric, border);
@@ -155,6 +156,7 @@ export function floorPose(
           border
         );
     }
+    if (near && w.gauntlet) sleeve(g, 2, elbow, hand, forearm);
     wrist(g, w, hand[0], hand[1] + (press ? 5 : -5), near, color);
     disk(g, ink, ...hand, 4);
     disk(g, c, ...hand, 3);

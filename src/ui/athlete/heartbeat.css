@@ -754,3 +754,67 @@
     gap: 2px;
   }
 }
+.rb .hurdles[data-phase='go'] .court-fire {
+  background:linear-gradient(#afffde,#52e8be);
+  box-shadow:0 3px #1a8b7a, inset 0 1px #ebfff5;
+}
+.rb .hurdles[data-phase='go'] strong {
+  color: #87ffe2;
+}
+.rb .hurdles[data-phase='clear'] .court-fire {
+  background: #ffdb80;
+}
+.rb .hurdles [data-sfx='none'],
+.rb .dink-glass {
+  touch-action: manipulation;
+}
+.rb .race-sign {
+  position: absolute;
+  min-height: 44px;
+  border: 0;
+  box-shadow: none;
+  border-radius: 5px;
+  left: 2%;
+  top: calc(32% - 44px);
+  padding: 0 6px;
+  font: 15px var(--font-pixel, monospace);
+  color: #ffdfac;
+  background: linear-gradient(transparent 25%, #101b31ef 25% 76%, transparent 76%);
+  text-shadow: 1px 1px #030710;
+}
+.rb .race-sign::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  left: 36%;
+  border: 5px solid transparent;
+  border-top-color: #e98f58;
+  border-bottom: 0;
+}
+.rb .race-options {
+  position: absolute;
+  top: 5%;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.rb .race-options button {
+  pointer-events: auto;
+  min-height: 44px;
+  background: #12213bf2;
+  border: 1px solid #7890ae;
+  padding: 4px 8px;
+  color: #fff2da;
+  font-size: 15px;
+}
+.rb .race-options button[aria-pressed='true'] {
+  border-color: #70edda;
+  color: #85f8e2;
+}
+.rb .race-options button:last-child:not([aria-pressed]) {
+  color: #ffda8c;
+  border-color: #ffda8c;
+  margin-left: auto;
+}

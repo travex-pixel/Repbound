@@ -13,6 +13,7 @@ it.skipIf(!hasChromium)(
         resolveDir: process.cwd(),
         contents: `
     import {moves} from './src/ui/athlete/director';
+    import {lines} from './src/ui/athlete/outfits';
     import {kitIds,fullKit} from './src/core/character/style';
     import {portrait} from './src/render/athlete/portrait';
     import {computeProgress} from './src/core/progression';
@@ -67,6 +68,13 @@ it.skipIf(!hasChromium)(
         draw(lower,'proud',0,true);draw(push,'wave',6);
       }
       if(kits.size!==4)throw Error('missing collection art '+frame);
+      const summer=new Set();
+      for(const wear of [...Object.values(lines.Coast),...Object.values(lines.Club)]){
+        a.wear=wear;
+        draw(upper);summer.add(canvas.toDataURL());
+        draw(lower,'proud',0,true);draw(push,'wave',6);draw(novice,'stride',4);
+      }
+      if(summer.size!==8)throw Error('missing summer outfit art '+frame);
       delete a.wear;
       if (frame==='female') {
         const neck=()=>{

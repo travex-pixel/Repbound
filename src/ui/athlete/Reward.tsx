@@ -31,6 +31,7 @@ export function Reward({
   session,
   regions,
   rates,
+  prior,
   credit,
   flag,
   days,
@@ -48,7 +49,8 @@ export function Reward({
   routine: (done: () => void) => void;
   session: Workout;
   regions?: RegionCredit;
-  rates: Record<Target,number>;
+  rates: Record<Target, number>;
+  prior?: Record<Target, number>;
   credit?: WorkoutReward;
   flag: boolean;
   days: number;
@@ -90,6 +92,15 @@ export function Reward({
   const [done, finish] = useState(!motion);
   const [run, replay] = useState(0);
   const [reveal, show] = useState(!motion);
+  // Only count changes on an existing region credited by this save.
+  const applied = impact(regions);
+  const restored = applied.flatMap(({ region }) => {
+    const before = displayForm(prior?.[region] ?? 0);
+    const after = displayForm(rates[region]);
+    return before > 0 && after > before ? [{ region, before, after }] : [];
+  });
+  const comeback = restored[0];
+  const returning = !!comeback;
   const announced = useRef(false);
   const end = useCallback(() => finish(true), []);
   const personalBest = !!credit?.personalBests.length;
@@ -98,13 +109,13 @@ export function Reward({
       if (phase === 'act') play('log_stamp');
       if (phase === 'cheer') {
         show(true);
-        if (motion && !announced.current) play(personalBest ? 'best' : flag ? 'victory' : 'item_unlock');
+        if (motion && !announced.current)
+          play(personalBest ? 'best' : flag || returning ? 'victory' : 'item_unlock');
         announced.current = true;
       }
     },
-    [flag, motion, personalBest]
+    [flag, motion, personalBest, returning]
   );
-  const applied = impact(regions);
   const parts = applied.slice(0, 4).map((x) => x.region);
   const details = useRef<HTMLDialogElement>(null);
   const sport = sportOf(session),
@@ -132,7 +143,20 @@ export function Reward({
             <LakeArt id={lake.active} coat={lake.coat} />
           </div>
         )}
-        <div className="frame-mark" aria-hidden="true">
+        {comeback && reveal && (
+          <div className="return-banner" key={'return' + run} data-motion={motion}>
+            <strong>Welcome back!</strong>
+            <span>{labels[comeback.region]} form</span>
+            <b>
+              {comeback.before}% → {comeback.after}%
+            </b>
+            <div>
+              <i style={{ width: comeback.before + '%' }} />
+              <i style={{ width: comeback.after - comeback.before + '%' }} />
+            </div>
+          </div>
+        )}
+        <div className="frame-mark" aria-hidden="true" hidden={!!comeback && reveal}>
           {reveal ? '✦' : '▸'} {String(count).padStart(2, '0')}
         </div>
       </div>
@@ -195,7 +219,12 @@ export function Reward({
                 ? 'Regional training recorded'
                 : reason(credit)}
           </h3>
-          {!memory && previous !== undefined && (
+          {comeback && !memory && (
+            <div className="previous">
+              Form restored in {restored.length} {restored.length === 1 ? 'region' : 'regions'} · See Impact
+            </div>
+          )}
+          {!comeback && !memory && previous !== undefined && (
             <div className="previous">
               {previous
                 ? previous + ' previous ' + sport.toLowerCase() + (previous === 1 ? ' session' : ' sessions')
@@ -216,7 +245,7 @@ export function Reward({
                 </button>
               ))}
               <button className="all-regions" onClick={() => details.current?.showModal()}>
-                {applied.length > 2 ? '+' + (applied.length - 2) + ' more' : 'Impact'}
+                {!comeback && applied.length > 2 ? '+' + (applied.length - 2) + ' more' : 'Impact'}
               </button>
             </div>
           ) : credit?.effort ? (
@@ -239,11 +268,14 @@ export function Reward({
       <dialog ref={details} aria-label="Training impact" className="growth-sheet">
         <h2>Training impact</h2>
         <p>
-          Workout shares reflect credited training. Form shows how much development is visible today. Tap a region to compare.
+          Workout shares reflect credited training. Form shows how much development is visible today. Tap a
+          region to compare.
         </p>
         {applied.map(({ region, share }) => (
           <button key={region} onClick={() => progress(region)}>
-            {labels[region]} · {displayForm(rates[region])}% form <b>{share < 0.01 ? '<1' : Math.round(share * 100)}% ›</b>
+            {labels[region]} ·{' '}
+            {restored.find((r) => r.region === region)?.before ? displayForm(prior![region]) + '% → ' : ''}
+            {displayForm(rates[region])}% form <b>{share < 0.01 ? '<1' : Math.round(share * 100)}% ›</b>
           </button>
         ))}
         <button className="rb-main" onClick={() => details.current?.close()}>
@@ -261,7 +293,7 @@ export function Reward({
             {saved ? 'In routines' : 'Save routine'}
           </button>
         )}
-        <button onClick={() => progress(parts[0])}>Progress</button>
+        <button onClick={() => progress(comeback?.region ?? parts[0])}>Progress</button>
         <button className="rb-main" onClick={home}>
           Done
         </button>

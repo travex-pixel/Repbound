@@ -619,7 +619,8 @@
 }
 .rb .tile-space {
   display: grid;
-  flex: 1 0 170px;
+  /* Keep three rows at 48px plus two gaps as browser chrome moves. */
+  flex: 1 0 152px;
   container: tiles / size;
 }
 .rb .rb-picker .rb-tiles {
@@ -1417,4 +1418,45 @@
 }
 .rb .closet .try-actions button {
   border-radius: 0;
+}
+.rb .closet .lines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  gap: 3px;
+}
+.rb .closet .lines button {
+  font-size: 14px;
+  padding-inline: 0;
+}
+.rb .closet .lines button:nth-child(-n + 2):not([aria-pressed='true']),
+.rb .closet .fitting .palette {
+  color: #96efdf;
+}
+.rb .closet .full-looks:is([data-line='Club'], [data-line='Coast']) button {
+  --sky: #63547b;
+  background: linear-gradient(165deg, var(--sky), #15203b 75%);
+  border-color: #59637e;
+}
+.rb .closet .full-looks[data-line='Coast'] button {
+  --sky: #b26964;
+}
+.rb .closet .full-looks:is([data-line='Club'], [data-line='Coast']) button:nth-child(2) {
+  --sky: #287d82;
+}
+.rb .closet .full-looks:is([data-line='Club'], [data-line='Coast']) button:nth-child(3) {
+  --sky: #69536a;
+}
+.rb .closet .full-looks button[aria-pressed='true'] {
+  outline: 2px solid #81e7ce;
+  outline-offset: -2px;
+}
+
+.rb .closet .full-looks[data-count='4'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rb .closet .full-looks[data-count='4'] button:last-child {
+  --sky: #43609c;
+}
+.rb .closet .full-looks[data-line='Coast'] button:last-child {
+  --sky: #9d4c8a;
 }

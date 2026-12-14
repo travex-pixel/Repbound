@@ -50,6 +50,30 @@ export function sneaker(
   r(c, -2, 4.66, 2.33, 0.66);
   r(fog, 3, 5, 3, 0.33);
   footwear(ctx, w, 0, 0, (kx - x) * sign, ky - y, c);
+  if (!w.trainers && (w.shoeStyle ?? 0) >= 3) {
+    const relay = w.shoeStyle === 5,
+      high = w.shoeStyle === 4;
+    const rim = relay ? '#ffc14a' : high ? '#fa84cb' : '#77ffe3';
+    const body = relay ? '#9a411d' : high ? '#8147a7' : navy;
+    if (high) {
+      r(ink, -4, -5, 8, 8);
+      r(body, -3, -4, 6, 6);
+      r(rim, -3, -3, 6, 1);
+      r(milk, 0, -2, 3, 1);
+    }
+    p(ink, -5, 0, -1, 1, 2, -2, 6, 2, 10, 3, 10, 6, 7, 7, -4, 7);
+    p(body, -4, 1, 0, 2, 2, -1, 5, 2, 9, 4, 6, 6, -4, 5);
+    p(rim, -4, 2, 0, 4, 3, 2, 6, 3, 2, 3, 0, 5, -4, 4);
+    p(milk, -4, 5, 2, 5, 9, 4, 8, 6, -4, 6);
+    r(c, -4, 5, 4, 1);
+    r(rim, 4, 5, 4, 1);
+    if (relay) {
+      p(ink, -7, -4, -1, 0, 1, 3, -4, 3);
+      p(rim, -6, -3, 0, 1, -1, 3, -4, 2);
+      r(milk, -5, 0, 3, 1);
+    }
+    for (let j = 0; j < 3; j++) r(milk, j + 1, j * 0.72, 2, 0.5);
+  }
   ctx.restore();
 }
 

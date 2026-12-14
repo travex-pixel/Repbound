@@ -33,7 +33,7 @@ export function paintTools(ctx: Brush, density = 1) {
   return { rect, poly };
 }
 
-export function landscape(ctx: Brush, memories = 0, camp = false) {
+export function landscape(ctx: Brush, memories = 0, camp = false, lakeshore = false) {
   const { rect: r, poly: p } = paintTools(ctx);
   const random = new Rng(613);
   const n = (limit: number) => Math.floor(random.next() * limit);
@@ -116,6 +116,7 @@ export function landscape(ctx: Brush, memories = 0, camp = false) {
     for (let i = 0; i < 5; i++) pine(i * 8, 136, 84 + n(52) - 12 * i, shadow, '#284658');
     ctx.restore();
   }
+  if (lakeshore) return;
   // A canvas shelter, with an illuminated ridge and a dark open flap.
   p(shadow, 21, 137, 44, 96, 73, 99, 94, 138);
   p('#9f4c41', 24, 135, 45, 98, 72, 101, 91, 135);

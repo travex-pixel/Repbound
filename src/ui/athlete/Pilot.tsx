@@ -14,7 +14,7 @@ import { themes } from '../../audio/themes';
 import { sfx } from '../../audio/sfx';
 import { installTapSounds, play } from '../hooks';
 import { BootScreen } from '../BootScreen';
-import { Customise, sample, partner } from './Customise';
+import { Customise, sample, partner, Tile } from './Customise';
 import { Journey } from './Progress';
 import { Mirror } from './Mirror';
 import { readPlans, bookKey, type Plan } from './Splits';
@@ -147,6 +147,7 @@ function Introduction({
           </button>
         ))}
         <button className="switch-athlete" onClick={() => swap(!female)}>
+          <Tile look={appearanceOf(female ? sample : partner)} morph={start} crop={[40, 17, 37]} />
           Switch athlete
         </button>
       </div>

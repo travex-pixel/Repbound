@@ -195,3 +195,6 @@ training credit or records.
   accept timed shots. Untimed play keeps the adjustable range and explicit Shoot button.
   Score presentation follows rim contact. The personal best and outfit still save on
   the third committed shot, independent of animation and training history.
+- Athlete portraits share the same face, clothing and joint anchors from the opening
+  comparison through the studio and game. The scoop neckline belongs to the plain
+  sports top. Changing the cut or the visual taper never edits saved training.

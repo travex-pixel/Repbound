@@ -88,3 +88,6 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 - The range remounted at zero when the next basketball attempt opened. Keep one thumb
   through flight, resume in the same direction, and preserve manual aim until the player
   adjusts it. Touch regression covers a centre tap, mode change and cancelled contact.
+- Relaxed wrists could show gaps and upper-body development produced abrupt shoulder
+  contours. Overlap the cuff and knuckles, soften the taper and check both frames at
+  the starting, upper, lower and mixed training examples.

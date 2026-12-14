@@ -524,6 +524,18 @@
 .rb .demo-controls button.switch-athlete {
   margin-left: auto;
   color: var(--calm);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.1;
+}
+.rb .switch-athlete canvas {
+  width: 42px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+@container (max-width: 320px) {
+  .rb .switch-athlete canvas { display: none; }
 }
 .rb .demo-scene {
   flex: 1 0 138px;
@@ -540,6 +552,7 @@
   width: auto;
   left: 74%;
   bottom: 1%;
+  background: radial-gradient(ellipse 32% 1.6% at 50% 93.5%, #120e29ce 0% 69%, transparent 75%);
 }
 .rb .rb-example .rb-picture [data-art='partner'] + canvas {
   left: 26%;

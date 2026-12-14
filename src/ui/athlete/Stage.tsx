@@ -1,6 +1,8 @@
 import { parent } from '../../core/workouts/muscles';
 import { spotlight } from '../../render/athlete/spotlight';
 import type { Target } from '../../core/types';
+import { DinkWall } from './DinkWall';
+import { pickle } from '../../render/athlete/dink';
 import { Garland } from './Garland';
 import { companions } from '../../core/character/visits';
 import { Canopy } from './Canopy';
@@ -262,6 +264,14 @@ export function Stage({
           r(gold, x + 4, y + 1, 9, 4);
           r('#fff6dd', x - 2, y + 4, 16, 2);
           r('#fff6dd', x + 3, y, 4, 1);
+        }
+        if (!court) {
+          // A paddle hangs from the same rail as the shoes.
+          r(ink, 37, 57, 34, 3);
+          r('#f5c48c', 38, 58, 31);
+          r(ink, 63, 59, 2, 12);
+          racket(g, [68, 60], [60, 75], true);
+          pickle(g, 73, 80);
         }
         if (flags && !court) {
           r(ink, 200, 86, 16, 13);
@@ -589,6 +599,7 @@ export function Camp({
   onRest,
   best,
   saveBest,
+  pickleball,
   challenge,
   owned,
   onRound,
@@ -604,6 +615,7 @@ export function Camp({
   lights?: number;
   onRest: () => void;
   best: number;
+  pickleball?: { best: number; saveBest: (value: number) => void };
   challenge?: boolean;
   owned: boolean;
   onRound: () => void;
@@ -631,6 +643,7 @@ export function Camp({
   const [hint, guide] = useState(!last);
   const [spot, choose] = useState(-1);
   const [route, send] = useState<Route>({ from: 0, to: 0, move: 'idle', hold: true });
+  const [dinking, showWall] = useState(false);
   const [round, game] = useState<Round>();
   const [isAmbient, auto] = useState(false);
   const [night] = useState(() => {
@@ -674,7 +687,7 @@ export function Camp({
     game((old) => (old ? { ...old, aiming: old.tries < 3 } : undefined));
   }, [game]);
   useEffect(() => {
-    if (!motion || spot !== -1 || round) return;
+    if (!motion || spot !== -1 || round || dinking) return;
     const timer = setTimeout(
       () => {
         if (document.hidden) {
@@ -697,7 +710,7 @@ export function Camp({
       ambient.current ? 10500 : 4600
     );
     return () => clearTimeout(timer);
-  }, [motion, spot, round, route]);
+  }, [motion, spot, round, route, dinking]);
   function interact(i: number, withFriend = false) {
     if (round || (!isAmbient && spot === i && (i !== 0 || withFriend === playing))) return;
     guide(false);
@@ -706,6 +719,10 @@ export function Camp({
     const x = xNow.current;
     const move = i === 0 ? greeting(count.current++, last) : spots[i][3];
     if (i === 5 || i === 1 || i === 0) onRest();
+    if (i === 4 && sport === 'Pickleball' && pickleball) {
+      showWall(true);
+      return;
+    }
     if (i === 8) {
       onStart();
       reveal(false);
@@ -747,6 +764,17 @@ export function Camp({
       if (beat === 'cheer' && !route.miss) play('item_unlock');
     },
     [isAmbient, route]
+  );
+  if (dinking && pickleball) return (
+    <DinkWall
+      look={look}
+      morph={morph}
+      night={night}
+      motion={motion}
+      {...pickleball}
+      background={() => background(0, night, false, 0)}
+      exit={() => { showWall(false); finish(); }}
+    />
   );
   const buddy = companions[friend ?? 0];
   const gameWithFriend = spot === 0 && playing && !isAmbient;
@@ -846,6 +874,14 @@ export function Camp({
                 }}
               />
             ))}
+            {pickleball && (
+              <button
+                className="rb-hit"
+                aria-label="Play pickleball"
+                style={{ left: '26%', top: '43%' }}
+                onClick={() => { guide(false); showWall(true); }}
+              />
+            )}
             {friend != null && spot !== 1 && (
               <button
                 className="rb-hit buddy"
@@ -890,7 +926,7 @@ export function Camp({
                     (hint
                       ? friend != null
                         ? 'Tap ' + buddy + ' to play'
-                        : 'Tap to walk · Hoop to play'
+                        : 'Tap the paddle or hoop to play'
                       : ''))}
           </span>
         )}

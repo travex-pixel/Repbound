@@ -210,6 +210,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       ),
     [rows]
   );
+  const [dinkBest, setDinkBest] = useState(() => Number(storage.getItem('repbound:athlete:dinks')) || 0);
   const [best, setBest] = useState(() => Number(storage.getItem('repbound:athlete:hoops')) || 0);
   const [pr, setPr] = useState(false);
   const [choice, pick] = useState<Sport>('Strength');
@@ -700,6 +701,15 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 )}
                 <div className="lake-frame">
                   <Camp
+                    pickleball={{
+                      best: dinkBest,
+                      saveBest: (value) => {
+                        if (!readOnly) {
+                          setDinkBest(value);
+                          storage.setItem('repbound:athlete:dinks', String(value));
+                        }
+                      },
+                    }}
                     friend={current.lake?.active}
                     coat={current.lake?.coat}
                     lights={current.lake?.lights}

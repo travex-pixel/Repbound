@@ -16,6 +16,7 @@ export const moves = {
   'Racket sport': 'serve',
 } as const satisfies Record<Sport, string>;
 export type Move =
+  | 'dink'
   | 'pickup'
   | 'bench'
   | 'incline'

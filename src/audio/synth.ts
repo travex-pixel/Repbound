@@ -13,6 +13,7 @@
 export const SFX_SAMPLE_RATE = 22050;
 
 export const SFX_NAMES = [
+  "dink",
   "bounce",
   "rim",
   "net",
@@ -182,6 +183,15 @@ const D6 = 1174.66;
 const A6 = 1760;
 
 const RECIPES: Record<Exclude<SfxName, "hearth_loop">, Recipe> = {
+  // The short hollow pop of a plastic ball striking a paddle.
+  dink: {
+    peak: 0.46,
+    voices: [
+      S(950, { duration: 0.085, attack: 0.001, freqEnd: 715, glide: 0.012, tau: 0.018, gain: 0.65 }),
+      S(1570, { duration: 0.05, attack: 0.001, tau: 0.009, gain: 0.24 }),
+      N({ duration: 0.04, attack: 0.001, tau: 0.006, gain: 0.45, filter: { type: "bp", hz: 3100, q: 1 } }),
+    ],
+  },
   // Air cavity resonance and a short, high rubber slap on the boards.
   bounce: {
     peak: 0.48,

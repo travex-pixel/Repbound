@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { renderSfx, SFX_NAMES, SFX_SAMPLE_RATE } from '../../src/audio/synth';
 
 describe('synthesised sounds', () => {
-  it('has the 32 REPBOUND sounds at 22,050 Hz', () => {
-    expect(SFX_NAMES.length).toBe(32);
+  it('has the 33 REPBOUND sounds at 22,050 Hz', () => {
+    expect(SFX_NAMES.length).toBe(33);
     expect(SFX_SAMPLE_RATE).toBe(22050);
   });
 

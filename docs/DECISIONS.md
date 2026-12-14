@@ -198,3 +198,7 @@ training credit or records.
 - Athlete portraits share the same face, clothing and joint anchors from the opening
   comparison through the studio and game. The scoop neckline belongs to the plain
   sports top. Changing the cut or the visual taper never edits saved training.
+- Home's paddle opens a one-bounce pickleball rally. Five returns light up a gold
+  trail for this rally. Practice waits for input and never changes the timed best.
+  Only the timed best persists as a device preference alongside hoops. Neither
+  mode writes to workouts, records, appearance, or training progression.

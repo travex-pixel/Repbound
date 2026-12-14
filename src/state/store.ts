@@ -394,7 +394,7 @@ export class GameStore {
   }
   resetPlayer() {
     this.saves.deleteSlot(PLAYER_SLOT);
-    for (const key of ['repbound:before-athlete-restore','repbound:athlete-diary','repbound:athlete-adult-v1','repbound:athlete:gym','repbound:athlete:favourites','repbound:athlete:hoops','repbound:athlete:split','repbound:athlete:splits','repbound:athlete:music','repbound:athlete:cadence','repbound:athlete:fixed','repbound:athlete:goal']) this.storage.removeItem(key);
+    for (const key of ['repbound:before-athlete-restore','repbound:athlete-diary','repbound:athlete-adult-v1','repbound:athlete:gym','repbound:athlete:favourites','repbound:athlete:hoops','repbound:athlete:dinks','repbound:athlete:split','repbound:athlete:splits','repbound:athlete:music','repbound:athlete:cadence','repbound:athlete:fixed','repbound:athlete:goal']) this.storage.removeItem(key);
     this.set({ phase: 'new', slot: PLAYER_SLOT, isDemo: false, save: null, derived: null, rewards: [] });
   }
 

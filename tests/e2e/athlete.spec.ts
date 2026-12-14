@@ -896,3 +896,44 @@ test.describe('shootout touch input', () => {
     await expect(slider).toHaveValue(shot);
   });
 });
+
+test.describe('pickleball on the lake', () => {
+  test.use({ hasTouch: true });
+  test('the bounce counts once, a miss allows retry and a device best is separate from training', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 560 });
+    await create(page);
+    const tap = (name: string) => button(page, name).tap();
+    const score = page.locator('.dink-board b');
+    const stats = await page.locator('.rb-scoreline').textContent();
+    await tap('Play pickleball');
+    await expect(button(page, 'Serve')).toBeInViewport({ ratio: 1 });
+    await tap('Serve');
+    await page.waitForFunction(
+      () => document.querySelector('.dink-panel')?.getAttribute('data-phase') === 'bounce'
+    );
+    await tap('Dink now!');
+    await expect(score.nth(1)).toHaveText('1');
+    await expect(button(page, 'Play again')).toBeVisible();
+    await expect(score.last()).toHaveText('1');
+    await tap('Play again');
+    await expect(score.nth(1)).toHaveText('0');
+    await tap('Exit pickleball');
+    await expect(page.locator('.rb-scoreline')).toHaveText(stats!);
+    await page.reload();
+    await tap('Play pickleball');
+    await expect(score.last()).toHaveText('1');
+    await tap('Practice');
+    await tap('Serve');
+    await expect(button(page, 'Dink now!')).toBeVisible();
+    await page.waitForTimeout(950);
+    await tap('Tap court to play');
+    await expect(score.nth(1)).toHaveText('1');
+    await tap('Exit pickleball');
+    await tap('Me');
+    await tap('History');
+    await tap('Full history');
+    await expect(page.getByText('Your training journal is empty.')).toBeVisible();
+  });
+});

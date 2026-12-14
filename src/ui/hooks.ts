@@ -24,7 +24,7 @@ export function useReducedMotion(): boolean {
   return reducedMotion === 'on' ? true : reducedMotion === 'off' ? false : sys;
 }
 
-export type UiSound = 'rim' | 'bounce' | 'net' | 'best' | 'ui_tap' | 'ui_confirm' | 'ui_back' | 'log_stamp' | 'equip' | 'victory' | 'defeat' | 'level_up' | 'item_unlock';
+export type UiSound = 'dink' | 'rim' | 'bounce' | 'net' | 'best' | 'ui_tap' | 'ui_confirm' | 'ui_back' | 'log_stamp' | 'equip' | 'victory' | 'defeat' | 'level_up' | 'item_unlock';
 export function play(name: UiSound) {
   try { sfx.play(name); } catch { /* sound is never essential */ }
 }

@@ -265,6 +265,10 @@ export function Customise({
       ['Racer', { top: 'sports-top', cut: 'racer', jacket: false }, wear.cut === 'racer', 40, 38, 40],
       ['Sash', { top: 'singlet', cut: 'sash', jacket: false }, wear.cut === 'sash', 40, 42, 44],
       ['Tank', { top: 'singlet', cut: 'tank', jacket: false }, wear.cut === 'tank', 40, 42, 45],
+      ['Studio crop', { top: 'sports-top', cut: 'studio', jacket: false }, wear.cut === 'studio', 40, 39, 42],
+      ['Contour zip', { top: 'tee', cut: 'contour', jacket: false }, wear.cut === 'contour', 40, 41, 47],
+      ['Speed vest', { top: 'singlet', cut: 'speed', jacket: false }, wear.cut === 'speed', 40, 41, 45],
+      ['Court 02', { top: 'singlet', cut: 'courtline', jacket: false }, wear.cut === 'courtline', 40, 42, 45],
     ],
     Bottoms: [
       ['Shorts', { bottom: 'shorts' }, wear.bottom === 'shorts', 40, 70, 51],

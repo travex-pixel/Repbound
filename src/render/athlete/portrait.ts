@@ -130,7 +130,7 @@ export function portrait(
   const cheer = action === 'proud' || action === 'wave' || action === 'one';
   const dip = action === 'rest' ? 2 : Math.round(phase * (action === 'idle' ? 1.5 : 2)) / 3;
   const bob = Math.max(-1, dip + Math.round((0.5 - a.height) * 2));
-  const longSleeve = ['zip', 'compression', 'hood', 'shrug', 'surf'].includes(a.wear.cut ?? '');
+  const longSleeve = ['zip', 'compression', 'hood', 'shrug', 'surf', 'contour'].includes(a.wear.cut ?? '');
   const baggy = a.wear.cut === 'drop' || a.wear.cut === 'loose' || a.wear.cut === 'hood';
   const [panel, pantsBase, fold] =
     a.wear.shorts==='lagoon' ? ['#317bda','#173f99','#151e50'] :
@@ -1163,5 +1163,16 @@ export function portrait(
   }
   head();
   pose.prop?.(ctx);
+  // Wrap the fingers over the foreground equipment at the same wrist anchors.
+  if (action === 'hinge' || action === 'row' || action === 'dink' || action === 'paddle') {
+    for (const arm of action === 'dink' || action === 'paddle' ? [pose.right] : [pose.left, pose.right]) {
+      if (!arm) continue;
+      const [x, y] = arm[1];
+      r(dark, x - 2.5, y - 2, 5.5, 4.5);
+      r(base, x - 2.5, y - 2.5, 5, 4);
+      r(light, x - 2, y - 2.5, 3, 1);
+      for (const offset of [-1, 0.5]) r(shade, x + offset, y, .5, 1.5);
+    }
+  }
   ctx.restore();
 }

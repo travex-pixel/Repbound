@@ -1460,3 +1460,20 @@
 .rb .closet .full-looks[data-line='Coast'] button:last-child {
   --sky: #9d4c8a;
 }
+
+/* Short screens get two equal rows, including the last destination. */
+.rb .closet .lines {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (min-width: 422px) {
+  .rb .closet .lines {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+.rb .closet .full-looks[data-line='Pro'] button {
+  --sky: #963c62;
+  background: linear-gradient(158deg, var(--sky), #101e33 86%);
+}
+.rb .closet .full-looks[data-line='Pro'] button:nth-child(2) { --sky: #846766; }
+.rb .closet .full-looks[data-line='Pro'] button:nth-child(3) { --sky: #3f705e; }
+.rb .closet .full-looks[data-line='Pro'] button:nth-child(4) { --sky: #3858a9; }

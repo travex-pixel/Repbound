@@ -311,6 +311,10 @@ export const CUTS = [
   'flight',
   'racer',
   'sash',
+  'studio',
+  'contour',
+  'speed',
+  'courtline',
 ] as const;
 export const HEMS = ['flare', 'high', 'pleats', 'liner', 'track', 'wrap', 'mesh', 'split'] as const;
 export interface TrainingWear {

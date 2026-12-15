@@ -70,6 +70,16 @@ it.skipIf(!hasChromium)(
         draw(lower,'proud',0,true);draw(push,'wave',6);
       }
       if(kits.size!==kitIds.length||kits.size!==9)throw Error('missing collection art '+frame);
+      const pro=new Set();
+      for(const wear of Object.values(lines.Pro)){
+        a.wear=wear;
+        const base=draw(novice);
+        if(draw(upper).shoulders<=base.shoulders || draw(lower).legs<=base.legs)
+          throw Error('training hidden by '+wear.cut+' '+frame+' '+build);
+        draw(upper);pro.add(canvas.toDataURL());
+        draw(lower,'proud',0,true);draw(push,'wave',6);draw(novice,'stride',4);
+      }
+      if(pro.size!==4)throw Error('missing Pro kit art '+frame);
       const summer=new Set();
       for(const wear of [...Object.values(lines.Coast),...Object.values(lines.Club)]){
         a.wear=wear;

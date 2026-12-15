@@ -1,5 +1,8 @@
+import { paddle as paintPaddle, barbell, basketball as ball, weight } from './equipment';
 import { paintTools, type Brush } from './landscape';
 import type { Move } from '../../ui/athlete/director';
+
+export { ball, weight };
 
 type Point = [number, number];
 type Arm = [Point, Point];
@@ -31,43 +34,6 @@ export function stroke(ctx: Brush, c: string, [x, y]: Point, [u, v]: Point, w = 
   for (let i = 0; i <= steps; i++)
     r(c, x + ((u - x) * i) / steps - Math.floor(w / 2), y + ((v - y) * i) / steps - Math.floor(w / 2), w, w);
 }
-export function ball(ctx: Brush, x: number, y: number, spin = 0) {
-  const { rect: r } = paintTools(ctx);
-  disk(ctx, ink, x, y, 9);
-  disk(ctx, '#aa392c', x, y, 8);
-  disk(ctx, '#ee5d23', x, y - 1, 7);
-  disk(ctx, '#ff963b', x - 2, y - 2, 5);
-  const u = Math.cos(spin), v = Math.sin(spin);
-  function seam(a: number, b: number): Point {
-    return [x + a * u - b * v, y + a * v + b * u];
-  }
-  stroke(ctx, '#662931', seam(-8,0), seam(8,0));
-  stroke(ctx, '#662931', seam(0,-8), seam(0,8));
-  for (const sign of [-1,1]) {
-    let prev = seam(sign, -8);
-    for (let i = -7; i <= 8; i++) {
-      const point = seam(sign * (6 - i*i/13), i);
-      stroke(ctx, '#752933', prev, point);
-      prev = point;
-    }
-  }
-  r('#ffdb85', x - 5, y - 5, 3, 2);
-  r('#fff6cc', x - 4, y - 5, 2);
-  r('#ff8a38', x + 3, y + 6, 2);
-}
-export function weight(ctx: Brush, x: number, y: number) {
-  const { rect: r } = paintTools(ctx);
-  r(ink, x - 16, y - 2, 33, 5);
-  r('#d2dce5', x - 15, y - 1, 31, 2);
-  for (const s of [-1, 1]) {
-    const cx = x + 9 * s;
-    r(ink, cx - 4, y - 8, 9, 17);
-    r(blue, cx - 3, y - 7, 7, 14);
-    r('#242e49', cx - 2, y - 5, 5, 12);
-    r('#aec5df', cx - 3, y - 6, 6);
-    r(gold, cx - 1, y - 2, 3, 4);
-  }
-}
 export function bottle(ctx: Brush, x: number, y: number) {
   const { rect: r } = paintTools(ctx);
   r(ink, x - 5, y - 8, 10, 17);
@@ -80,15 +46,12 @@ export function bottle(ctx: Brush, x: number, y: number) {
   r(gold, x - 1, y - 2, 2, 2);
 }
 export function racket(ctx: Brush, start: Point, end: Point, paddle: boolean) {
+  if (paddle) return paintPaddle(ctx, start, end);
   stroke(ctx, ink, start, end, 4);
   stroke(ctx, white, start, end, 2);
   const [x, y] = end;
   disk(ctx, ink, x, y, 10);
-  disk(ctx, paddle ? '#fe755b' : mint, x, y, 9);
-  if (paddle) {
-    stroke(ctx, white, [x - 4, y + 6], [x + 6, y - 4], 2);
-    return;
-  }
+  disk(ctx, mint, x, y, 9);
   disk(ctx, '#335677', x, y, 7);
   for (let i = -4; i <= 4; i += 4) {
     stroke(ctx, '#92bac5', [x - 5, y + i], [x + 5, y + i]);
@@ -210,7 +173,7 @@ export function choreography(move: Move, frame: number, span: number, miss: bool
     pose.left = [[-hand - 6,44],[-hand - 1,32 + 6 * reach]];
     const grip: Point = [29 + 8 * reach - 2*set,58 - 7 * reach + 4*set - 9 * lift];
     pose.right = [[hand + 2,47 + 3 * reach], grip];
-    pose.prop = (g) => racket(g, grip, [grip[0] + 13,grip[1] - 1 + 3*set - 9 * lift],true);
+    pose.prop = (g) => racket(g, grip, [grip[0] + 12 + 4*reach, grip[1] - 11 + 8*reach + 4*set - 5*lift],true);
   } else if (move === 'lunge' || move === 'hinge' || move === 'row') {
     const n = move === 'row' ? 0.7 : up;
     pose.dy = n * 19;
@@ -236,22 +199,17 @@ export function choreography(move: Move, frame: number, span: number, miss: bool
               [12, 99 - pose.dy],
             ],
           ];
-    const y = move === 'row' ? 65 - 24 * up : 63 + 7 * n;
+    const y = move === 'row' ? 65 - 21 * up : 63 + 9 * n;
     pose.left = [
-      [-hand - 4, 49],
+      [-hand - 4, move === 'row' ? 49 + 5 * up : 49],
       [-hand, y],
     ];
     pose.right = [
-      [hand + 4, 49],
+      [hand + 4, move === 'row' ? 49 + 5 * up : 49],
       [hand, y],
     ];
     if (move !== 'lunge')
-      pose.prop = (g) => {
-        stroke(g, ink, [-hand, y], [hand, y], 5);
-        stroke(g, white, [-hand, y], [hand, y], 2);
-        weight(g, -hand - 6, y);
-        weight(g, hand + 6, y);
-      };
+      pose.prop = (g) => barbell(g, hand, y);
   } else if (move === 'pull' || move === 'press' || move === 'extend') {
     const n = move === 'pull' ? 1 - up : up;
     const extend = move === 'extend';

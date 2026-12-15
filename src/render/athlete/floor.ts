@@ -1,3 +1,4 @@
+import { bumper } from './equipment';
 import type { TrainingWear } from '../../core/types';
 import type { proportions } from './portrait';
 import { paintTools, type Brush } from './landscape';
@@ -8,7 +9,6 @@ import { wrist } from './kit';
 
 type Point = [number, number];
 const ink = '#14162a',
-  navy = '#282f4a',
   rim = '#7486a1',
   ivory = '#fff1d6';
 
@@ -60,16 +60,6 @@ export function floorPose(
       }
     }
   }
-  function plate([x, y]: Point, front: boolean) {
-    const n = front ? 10 : 9;
-    disk(g, ink, x - 2, y, n);
-    disk(g, navy, x, y, n);
-    disk(g, front ? color : trim, x, y, n - 1);
-    disk(g, ink, x, y, n - 3);
-    disk(g, rim, x, y, 3);
-    disk(g, ivory, x, y, 1);
-    r(shine, x - 3, y - n + 1, 6);
-  }
   if (press) {
     // Rear upright sits behind the head. The J-hook catches the far collar.
     const hook = 35 - (incline ? 13 : 0);
@@ -90,7 +80,7 @@ export function floorPose(
     stroke(g, rim, [-51, 80 - rise], [4, 80], 2);
     r(rim, 5, 79, 16, 2);
     stroke(g, trim, [-51, 83 - rise], [4, 83], 1);
-    plate(grip(-21), false);
+    bumper(g, grip(-21), false);
   } else {
     r(ink, -56, 105, 124, 3);
     r('#51c5b2', -56, 104, 124, 2);
@@ -145,7 +135,7 @@ export function floorPose(
       ? [hand[0] + (near ? 1 : -1) + down * (near ? 2 : 1), hand[1] + 14 + down * 2]
       : [hand[0] + 15 * dip, 85 + dip * 2];
     const c = near ? base : shade;
-    const long = w.cut === 'surf' || w.cut === 'shrug' || w.cut === 'zip' || w.cut === 'hood' || w.cut === 'compression';
+    const long = w.cut === 'contour' || w.cut === 'surf' || w.cut === 'shrug' || w.cut === 'zip' || w.cut === 'hood' || w.cut === 'compression';
     const fabric = long ? kit : near ? skin : [base, shade, shade];
     for (const border of [true, false]) {
       segment(g, 2, joint, elbow, arm, forearm, fabric, border);
@@ -225,6 +215,13 @@ export function floorPose(
     stroke(g, trim, [-25, sy - 5], [-17, sy - 1], 3);
     stroke(g, shine, [-23, sy - 5], [-14, sy - 7], 1);
   }
+  if (w.cut === 'speed' || w.cut === 'courtline') {
+    const stripe = w.cut === 'speed' ? '#d3fd4f' : ivory;
+    p(stripe, -23, sy + 1, -12, sy - 1, 5, hy - 6, -7, hy + 1);
+    stroke(g, '#17223c', [-21, sy + 4], [6, hy + 2], 2);
+  }
+  if (w.cut === 'studio') stroke(g, '#fff2d9', [-8, sy - 4], [-8, hy + 4], 2);
+  if (w.cut === 'contour') stroke(g, '#986863', [-22, sy + 3], [4, hy + 4], 1);
   if (w.belt) {
     r(ink, 1, hy - h, 6, h + 7);
     r('#cb9653', 2, hy, 4, 4);
@@ -239,7 +236,8 @@ export function floorPose(
   limb(true);
   if (press) {
     stroke(g, ink, grip(-22), grip(23), 4);
-    stroke(g, '#cfdef0', grip(-22), grip(23), 2);
+    stroke(g, '#869bb6', grip(-22), grip(23), 2);
+    stroke(g, '#f3faff', grip(-22), grip(23));
     for (const o of [-7, 7]) {
       const [x, y] = grip(o);
       r(ink, x - 3, y - 3, 6, 6);
@@ -247,6 +245,6 @@ export function floorPose(
       r(light, x - 2, y - 2, 1, 3);
       r(shade, x + 1, y - 1, 1, 3);
     }
-    plate(grip(21), true);
+    bumper(g, grip(21), true);
   }
 }

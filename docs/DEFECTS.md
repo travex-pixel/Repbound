@@ -159,3 +159,11 @@ its control hidden. Separate the mode from drawing, use elapsed active
 milliseconds at pointer down and consume crossed events before a hit.
 The timed deadline includes 7% follow-through, during which the ball still
 travels. Only the explicit Practice option waits. See dink-clock.spec.ts.
+
+### Court and bar silhouettes
+
+The pickleball paddle used the same circular head as a strung racket and
+rows used two dumbbells as plates. Give the paddle its own local silhouette,
+turn basketball panels under fixed lighting, and use a continuous shaft with
+collars for the front bar. Check grip and plate clearance in the guided view,
+the smaller activity icons and the actual courts.

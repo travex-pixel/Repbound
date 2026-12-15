@@ -58,6 +58,7 @@ export function coast(
     r(fold, -waist, 52, 2 * waist, 0.66);
   }
   if (hem === 'mesh' || hem === 'split') {
+    const stripe = cut === 'courtline' ? '#3964bb' : apricot;
     const long = hem === 'mesh',
       y = long ? 74 : 68,
       e = edge + (long ? 2 : 0);
@@ -66,10 +67,10 @@ export function coast(
       p(base, 0, 54, hip - 1, 54, e, y - 2, 2, y + 1, 0, 65);
       p(fold, 0, 60, 5, 65, 10, 64, 4, 67, 2, y, 0, 65);
       p(panel, hip - 4, 56, hip - 2, 55, e - 3, y - 4, hip - 4, 63, 5, 60);
-      p(long ? apricot : milk, hip - 1, 55, e, y - 2, e - 3, y - 4, hip - 3, 56);
+      p(long ? stripe : cut === 'speed' ? sea : milk, hip - 1, 55, e, y - 2, e - 3, y - 4, hip - 3, 56);
       p(milk, e - 1, y - 3, 2, y, 2, y + 1, e, y - 2);
       if (long) {
-        p(apricot, e - 1, y - 5, 3, y - 2, 3, y - 1, e - 1, y - 4);
+        p(stripe, e - 1, y - 5, 3, y - 2, 3, y - 1, e - 1, y - 4);
         p(ink, hip - 2, 57, e - 2, 67, e - 4, 65);
       }
       r(fold, 0, 54, hip - 1, 2);
@@ -110,6 +111,80 @@ export function coast(
       r(gold, -1.25, 36.25, 2.5, 2.1);
       r(milk, -1, 36.33, 1, 0.66);
     }
+  }
+  // Four coordinated cuts share the existing skeleton, textile palette
+  // and lower-body anchors. All are independently mixable in Tops.
+  if (cut === 'studio') {
+    const contrast = w.color === 11 ? '#832e50' : seam;
+    mirror(() => {
+      p(contrast, 0, 41, x - 2, 38, x - 1, 40, waist, 45, 0, 46);
+      p(body, 0, 42, x - 3, 39, waist, 43, 0, 45);
+      p(milk, 0, 44, waist, 42, waist, 43, 0, 45);
+      p(milk, 0, 35, 5, 31, 6, 28, 7.5, 29, 6, 32, 0, 36.5);
+      p(shine, 2, 38, x - 3, 35, x - 2, 36, 6, 38);
+      if (rear) {
+        p(contrast, 6, 29, 8, 29, -4, 42, -6, 42);
+        p(milk, 6, 29, 7, 29, -5, 42, -6, 42);
+      }
+    });
+    r(milk,-1,42,2,1);
+  }
+  if (cut === 'contour') {
+    mirror(() => {
+      p(seam, 0, 33, 4, 26, 7, 28, 6, 32, 0, 36);
+      p(body, 0, 33, 4, 27, 6, 28, 5, 31, 0, 35);
+      p(shine, 1, 32, 4, 27, 6, 28, 4, 28);
+      p(seam, x-2, 32, x-4, 38, waist-3, 46, waist, 53, waist-1.5, 53, waist-4, 46, x-5, 38);
+      p(shine, x-4, 39, waist-4, 46, waist-1, 53, waist-2, 53, waist-5, 46);
+      p(seam, 0, 53, waist, 51, waist, 52, 0, 54);
+      if (rear) p(milk, 0, 37, x-2, 33, x-2, 34, 0, 38);
+    });
+    if (!rear) {
+      r(seam,-.75,33,1.5,20);
+      r(milk,0,33,.5,20);
+      r(ink,-1,33,2,3);
+      r(milk,-.5,33,1,1.5);
+    } else {
+      p(ink, -1.5, 32, 0, 30.5, 1.5, 32, 0, 33.5);
+    }
+  }
+  if (cut === 'speed') {
+    const lime='#d7ff46';
+    mirror(() => {
+      p(seam, x-2, 31, x, 40, waist, 50, waist-3, 49, x-3, 39);
+      p(lime, x-3, 31, x-1, 32, x, 40, x-2, 37);
+      p(shine, 0, 35, 6, 29, 7, 29, 0, 36);
+    });
+    if (!rear) {
+      p(lime,-x+1,39,-2,40,x-2,34,x-1,38,1,43,-waist,45);
+      p(sea,-waist,46,3,43,x-2,40,1,46,-waist,48);
+      r(milk,-7,36,3,1);
+      r(milk,-5,35,1,3);
+    } else {
+      for(let i=0;i<3;i++) p(i===2?sea:lime,-4,34+3*i,4,34+3*i,0,36+3*i);
+    }
+  }
+  if (cut === 'courtline') {
+    mirror(() => {
+      p(ink, 0,35, 5,29, 8,29, 0,38);
+      p(milk, 0,36, 6,29, 7,29, 0,37);
+      p(ink,x-3,30,x-1,31,x,40,waist,47,hip-1,55,waist-2,54,x-3,40);
+      p(milk,x-2,31,x-1,32,x-1,40,waist-1,46,waist-1,42);
+      r(ink,0,53,waist,2);
+      r(milk,0,53,waist,.75);
+    });
+    // Original outlined block numerals with a larger print on the back.
+    const unit=rear?1.75:1.25;
+    for(const [row,pattern] of ['1110111','1010001','1010111','1010100','1110111'].entries()){
+      for (const [col,bit] of [...pattern].entries()){
+        if(bit==='0') continue;
+        const left=(col-3.5)*unit,top=39+row*unit;
+        r(ink,left+.5,top+.5,unit,unit);
+        r(milk,left,top,unit,unit);
+      }
+    }
+    r(ink,-3,49,6,1);
+    r(milk,-2,49,4,.5);
   }
   if (cut === 'varsity') {
     const e = Math.max(hip + 1, x - 1);

@@ -315,3 +315,12 @@ results view for the latest qualifying session. It never invokes logging.
 Edit short spoken lines in src/ui/athlete/dialogue.ts. Keep slot zero for
 arrivals and the next two for alternating finishes. Leave factual results
 outside the dialogue switch.
+
+### Athlete sport equipment and Pro outfits
+
+Home, training icons, movement poses and the courts share original equipment
+art in render/athlete/equipment.ts. Competition colours distinguish the edge
+and face of a bumper. Plates are decorative and never represent a loaded
+weight calculation. The workout log remains the source of truth.
+The four new cuts are ordinary wardrobe options on either frame, validated
+through CUTS. The Pro row is free and has no effect on ownership or stats.

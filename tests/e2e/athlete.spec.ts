@@ -1207,3 +1207,24 @@ test('living Hearth keeps decor across backup, opens the cabinet and separates f
   await tap('Close', 'Start a gym workout');
   await expect(page.getByRole('button', { name: /Start empty workout/ })).toBeVisible();
 });
+
+test('Pro outfits can be tried on, undone, turned and saved without training', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 560 });
+  await create(page);
+  const tap = async (...names: string[]) => {
+    for (const name of names) await button(page, name).click();
+  };
+  await tap('Me', 'Change look', 'Outfits', 'Pro');
+  for (const name of ['Cloud', 'Volt', 'Rim', 'Muse']) {
+    await tap(name);
+    await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true');
+    await expect(button(page, 'Save changes')).toBeInViewport({ ratio: 1 });
+  }
+  await tap('↶ Undo', 'Back view', 'Front', 'Save changes');
+  await expect(button(page, 'Change look')).toBeVisible();
+  await page.reload();
+  await tap('Me', 'Change look', 'Outfits');
+  await expect(button(page, 'Rim')).toHaveAttribute('aria-pressed', 'true');
+  await tap('Save changes', 'History', 'Full history');
+  await expect(page.getByText('Your training journal is empty.')).toBeVisible();
+});

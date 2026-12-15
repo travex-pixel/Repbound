@@ -300,3 +300,18 @@ training credit or records.
   Existing visits, monthly stamps, coats and training credit are unchanged.
 - The villa, reading sofa and fir reuse the Stay, Lounge and Display anchors.
   They inherit existing rest, read and wave actions.
+
+### Two views of the same workout
+Train with me and All sets edit one device draft. A persisted rest deadline
+uses wall time. Arcade time excludes interruptions. Neither timer checks a
+set. Suggestions change only draft reps for matching manual routines at
+the same load. New draft fields are optional. No workout schema changes.
+
+Compare single changes against the previous entry for that exercise in
+the sorted current ledger. Only comparable working sets qualify. Omit a
+comparison when the source, load, units or sequence are ambiguous. Rebuild
+on correction and deletion. Touching the athlete reuses the read-only
+results view for the latest qualifying session. It never invokes logging.
+Edit short spoken lines in src/ui/athlete/dialogue.ts. Keep slot zero for
+arrivals and the next two for alternating finishes. Leave factual results
+outside the dialogue switch.

@@ -1,3 +1,4 @@
+import { Guided } from './Guided';
 import { fromHevy } from '../../core/workouts/hevy';
 import { EXERCISES } from '../../core/workouts/catalog';
 import { useEffect, useState } from 'react';
@@ -100,11 +101,16 @@ function Active({
   const [clock, tick] = useState(Date.now);
   const [error, warn] = useState('');
   const [mode, view] = useState<'work' | 'library' | 'review'>('work');
+  const [replace, substitute] = useState<number>();
   const [query, search] = useState('');
-  const [beat, cue] = useState({ id: '', at: 0 });
   useEffect(() => {
-    const id = setInterval(() => tick(Date.now()), 500);
-    return () => clearInterval(id);
+    const refresh = () => tick(Date.now());
+    const id = setInterval(refresh, 500);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, []);
   const elapsed = Math.max(0, Math.floor((clock - d.start) / 1000)),
     left = Math.max(0, Math.ceil((d.until - clock) / 1000));
@@ -129,13 +135,20 @@ function Active({
       ?.exercises?.filter((s) => s.exerciseId === id) ?? [];
   function add(id: string) {
     const past = blocks(previous(id))[0]?.rows ?? [{ kg: '', reps: '', done: false }];
-    change({ blocks: [...d.blocks, { id, rows: past }] });
+    const replacement = { id, rows: past };
+    if (replace !== undefined) {
+      change({ blocks: d.blocks.map((b, n) => (n === replace ? replacement : b)), skipped: [] });
+      substitute(undefined);
+      view('work');
+      return;
+    }
+    change({ blocks: [...d.blocks, replacement] });
     view('work');
     requestAnimationFrame(() =>
       document.querySelector('.rb-lift:last-child')?.scrollIntoView({ block: 'start' })
     );
   }
-  function setRow(i: number, j: number, row: Row) {
+  function setRow(i: number, j: number, row: Row, at = clock) {
     if (row.done && !valid(row, d.blocks[i].id))
       return warn(
         ['Seconds', 'Metres'].includes(modeOf(d.blocks[i].id))
@@ -146,9 +159,7 @@ function Active({
       k === i ? { ...b, rows: b.rows.map((r, n) => (n === j ? row : r)) } : b
     );
     if (!row.done) return change({ blocks: next });
-    const at = clock;
     change({ blocks: next, until: d.rest && !d.edit ? at + d.rest * 1000 : 0 });
-    cue({ id: d.blocks[i].id, at });
     tick(at);
     play('log_stamp');
   }
@@ -184,17 +195,29 @@ function Active({
       d
     );
   }
+  if (mode === 'work' && d.guided && d.blocks.length && !d.edit)
+    return (
+      <Guided
+        {...{ d, look, morph, motion, clock, left, previous, change }}
+        review={() => view('review')}
+        swap={(i) => {
+          substitute(i);
+          search('');
+          view('library');
+        }}
+      />
+    );
   const preview =
     mode === 'library'
       ? EXERCISES.find((e) => e.name.toLowerCase() === query.trim().toLowerCase())?.id
-      : clock - beat.at < 2400
-        ? beat.id
+      : mode === 'work' && !d.edit && !left
+        ? d.blocks.find((b) => b.rows.some((r) => !r.done))?.id
         : undefined;
   const move = preview ? family(preview) : left ? (left > d.rest - 5 ? 'drink' : 'sit') : 'idle';
   return (
     <div className="rb-stack rb-gym">
       <div className="rb-gym-head">
-        <Stage key={beat.at} kind="preview" move={move} look={look} morph={morph} motion={motion} />
+        <Stage kind="preview" move={move} look={look} morph={morph} motion={motion} />
         <div>
           <small>
             {mode === 'library'
@@ -207,11 +230,22 @@ function Active({
           </small>
           <div>{mode === 'library' ? (preview ? nameOf(preview) : 'Find a movement') : summary(done)}</div>
         </div>
-        {!!left && <button onClick={() => change({ until: 0 })}>Rest {timer(left)} ×</button>}
+        {!!d.blocks.length && !d.edit && mode === 'work' && (
+          <button onClick={() => change({ guided: true })}>Train with me</button>
+        )}
+        {!!left && mode === 'work' && (
+          <button onClick={() => change({ until: 0 })}>Rest {timer(left)} ×</button>
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
       {mode === 'library' ? (
-        <Library {...{ local, star, rows, query, search, add }} close={() => view('work')} />
+        <Library
+          {...{ local, star, rows, query, search, add }}
+          close={() => {
+            substitute(undefined);
+            view('work');
+          }}
+        />
       ) : mode === 'review' ? (
         <>
           <div className="rb-stack rb-gym-scroll">
@@ -390,7 +424,7 @@ function Active({
                           aria-label={'Complete ' + nameOf(block.id) + ' set ' + (j + 1)}
                           data-sfx="none"
                           aria-pressed={r.done}
-                          onClick={() => setRow(i, j, { ...r, done: !r.done })}
+                          onClick={() => setRow(i, j, { ...r, done: !r.done }, Date.now())}
                         >
                           ✓
                         </button>

@@ -30,7 +30,7 @@ test('notes survive reload and the Home routine never pre-completes a set', asyn
   expect(save.workouts[0].notes).toBe('x'.repeat(999) + '!');
   expect(save.workouts[0].exercises[0].note).toBe('One notch lower');
   await page.reload();
-  await tap('Start a gym workout', 'Pin City Arms', 'Start City Arms');
+  await tap('Start a gym workout', 'Pin City Arms', 'Start City Arms','All sets');
   await expect(page.getByRole('button', { name: 'Complete Bench curl set 1' })).toHaveAttribute(
     'aria-pressed',
     'false'

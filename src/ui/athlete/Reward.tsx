@@ -22,7 +22,7 @@ export function montageOf(session: Workout) {
     ),
   ].slice(0, 3);
 }
-export function Reward({signature,talk,
+export function Reward({extra,line,signature,talk,
   lake,
   memory,
   count,
@@ -42,6 +42,8 @@ export function Reward({signature,talk,
   home,
   progress,
 }: {
+  extra?:ReturnType<typeof import('./effort').extraRep>;
+  line?:string;
   talk?:boolean;signature?:'proud'|'wave'|'smile';
   lake?: LakeVisits;
   previous?: number;
@@ -126,10 +128,10 @@ export function Reward({signature,talk,
       <div className="film-shot">
         <Stage
           key={run}
-          kind="reward" signature={signature}
+          kind="reward" signature={extra?'one':signature}
           montage={montage}
           onAction={action}
-          focus={parts.join(' + ')}
+          focus={extra&&done?undefined:parts.join(' + ')}
           pump={!!parts.length && !fixed}
           move={moves[sport]}
           look={look}
@@ -144,7 +146,8 @@ export function Reward({signature,talk,
             <LakeArt look={lake.styles?.[lake.active]} id={lake.active} coat={lake.coat} />
           </div>
         )}
-        {comeback && reveal && (
+        {reveal&&<button className="inspect-effort" aria-label="See session contribution" onClick={()=>details.current?.showModal()}><span>View impact ›</span></button>}
+        {!extra&&comeback && reveal && (
           <div className="return-banner" key={'return' + run} data-motion={motion}>
             <strong>Welcome back!</strong>
             <span>{labels[comeback.region]} form</span>
@@ -205,34 +208,35 @@ export function Reward({signature,talk,
         <div className="rb-impact" role="status" aria-hidden={!reveal}>
           <small>
             {session.distanceKm != null ? session.distanceKm + ' KM · ' : ''}
-            {talk?(personalBest?'We set a record!':sport==='Run'?'That was a good run.':sport==='Basketball'?'Nice one, teammate!':count===1?'Our first one!':'We did it together.'):(memory ? 'Memory saved' : 'Workout saved')}
+            {extra?extra.name+' · Set '+extra.set:talk?(personalBest?'We set a record!':sport==='Run'?'That was a good run.':sport==='Basketball'?'Nice one, teammate!':count===1?'Our first one!':line):(memory ? 'Memory saved' : 'Workout saved')}
           </small>
-          {memory && (
+          {!extra&&memory && (
             <div className="engraving">
               <Insignia name="Reel" />
               {memory}
             </div>
           )}
           <h3>
-            {credit?.effort
+            {extra?'One more rep than last time.':credit?.effort
               ? contribution[sport] + ' +' + Math.round(credit.effort) + ' pts'
               : parts.length
                 ? 'Regional training recorded'
                 : reason(credit)}
           </h3>
-          {comeback && !memory && (
+          {extra&&<div className="more-rep">{extra.kg?extra.kg+' kg · ':''}{extra.before} → <b>{extra.after} reps</b></div>}
+          {!extra&&comeback && !memory && (
             <div className="previous">
               Form restored in {restored.length} {restored.length === 1 ? 'region' : 'regions'} · See Impact
             </div>
           )}
-          {!comeback && !memory && previous !== undefined && (
+          {!extra&&!comeback && !memory && previous !== undefined && (
             <div className="previous">
               {previous
                 ? previous + ' previous ' + sport.toLowerCase() + (previous === 1 ? ' session' : ' sessions')
                 : 'First entry for this activity'}
             </div>
           )}
-          {!!session.exercises?.length && <strong>{summary(session.exercises)}</strong>}
+          {!extra&&!!session.exercises?.length && <strong>{summary(session.exercises)}</strong>}
           {applied.length ? (
             <div className="growth-links" role="group" aria-label="Top trained regions">
               {applied.slice(0, 2).map(({ region, share }) => (
@@ -272,6 +276,7 @@ export function Reward({signature,talk,
           Workout shares reflect credited training. Form shows how much development is visible today. Tap a
           region to compare.
         </p>
+        {extra&&<p>{credit?.effort?contribution[sport]+' +'+Math.round(credit.effort)+' pts':reason(credit)} · {session.exercises?.length?summary(session.exercises):session.durationMin+' min'}</p>}
         {applied.map(({ region, share }) => (
           <button key={region} onClick={() => progress(region)}>
             {labels[region]} ·{' '}

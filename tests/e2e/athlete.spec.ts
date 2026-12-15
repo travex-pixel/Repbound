@@ -405,6 +405,7 @@ test('Gym keeps interrupted sets, corrections and routines separate from actual 
   await tap('Train');
   await tap('Start a gym workout');
   await tap('Push Day ›');
+  await tap('All sets');
   await expect(page.getByLabel('Bench press kg 2')).toHaveValue('95');
   await expect(button(page, 'Complete Bench press set 2')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByText('0 sets')).toBeVisible();

@@ -17,9 +17,10 @@ const ink = '#14162a',
 export function pressPath(frame: number, incline: boolean) {
   const t = frame % 32;
   const ease = (n: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, n)));
-  const down = ease((t - 2) / 13) - ease((t - 17) / 11);
-  const x = -22 + down * 8,
-    y = 38 + down * 14 - (incline ? 13 : 0);
+  const rack = 1 - ease(t/4) + ease((t-27)/4);
+  const down = ease((t - 4) / 11) - ease((t - 17) / 10);
+  const x = -22 - 7*rack + down * 6,
+    y = 38 + rack*1.5 + down * 17 - (incline ? 13 : 0);
   const grip = (offset: number): Point => [x + offset, y + offset * 0.32];
   return { down, grip };
 }
@@ -70,6 +71,13 @@ export function floorPose(
     r(shine, x - 3, y - n + 1, 6);
   }
   if (press) {
+    // Rear upright sits behind the head. The J-hook catches the far collar.
+    const hook = 35 - (incline ? 13 : 0);
+    r(ink,-50,hook-9,6,109-hook);
+    r(rim,-49,hook-7,2,103-hook);
+    r(ink,-50,hook+2,11,4);
+    r(ivory,-49,hook+2,9,1);
+    r(ink,-41,hook-1,2,4);
     for (const x of [-39, 12]) {
       const support = incline && x < 0 ? 16 : 0;
       r(ink, x - 2, 82 - support, 6, 22 + support);
@@ -134,7 +142,7 @@ export function floorPose(
     const joint: Point = [near ? -17 : -23, sy + (near ? 1 : -4)];
     const hand: Point = press ? grip(near ? 7 : -7) : [near ? -16 : -26, 101];
     const elbow: Point = press
-      ? [hand[0] + (near ? 1 : -1) + down * (near ? 4 : 2), hand[1] + 14 + down * 1.5]
+      ? [hand[0] + (near ? 1 : -1) + down * (near ? 2 : 1), hand[1] + 14 + down * 2]
       : [hand[0] + 15 * dip, 85 + dip * 2];
     const c = near ? base : shade;
     const long = w.cut === 'surf' || w.cut === 'shrug' || w.cut === 'zip' || w.cut === 'hood' || w.cut === 'compression';

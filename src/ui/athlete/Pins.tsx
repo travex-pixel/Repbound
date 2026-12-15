@@ -21,6 +21,7 @@ export function readPrefs(s: string | null): Prefs {
   return { created: [], stars: [], links: [] };
 }
 type Props = {
+  primary?: WorkoutTemplate;
   plans: Plan[];
   templates: WorkoutTemplate[];
   rows: Workout[];
@@ -29,7 +30,7 @@ type Props = {
   start: (w: WorkoutTemplate) => void;
   quick: (s: Sport, p?: Plan, w?: Workout) => void;
 };
-export function Pins({ plans, templates, rows, pins, save, start, quick }: Props) {
+export function Pins({ primary, plans, templates, rows, pins, save, start, quick }: Props) {
   const [open, edit] = useState(false),
     [next, update] = useState(pins);
   const chip = (id: string, label: string, sport: Sport, action: () => void) => ({
@@ -65,15 +66,26 @@ export function Pins({ plans, templates, rows, pins, save, start, quick }: Props
   const usable = pins.filter((p) => find(p.id));
   return (
     <>
-      {usable.map((p) => (
-        <button className="ar-chip" key={p.id} onClick={find(p.id)!.action}>
-          <Badge sport={find(p.id)!.sport} />
-          <span>
-            <small>{name(p.id)}</small>
-            {p.label}
-          </span>
-        </button>
-      ))}
+      {primary?.exercises?.length && usable.length === 1 ? (
+        <span className="plan-caption">
+          {nameOf(primary.exercises[0].exerciseId)}
+          {primary.exercises.some((x) => x.exerciseId !== primary.exercises![0].exerciseId)
+            ? ' & more'
+            : ''}{' '}
+          · {primary.exercises.reduce((n, x) => n + x.sets, 0)} sets
+        </span>
+      ) : null}
+      {usable
+        .filter((p) => !primary || p.id !== 'gym:' + primary.id)
+        .map((p) => (
+          <button className="ar-chip" key={p.id} onClick={find(p.id)!.action}>
+            <Badge sport={find(p.id)!.sport} />
+            <span>
+              <small>{name(p.id)}</small>
+              {p.label}
+            </span>
+          </button>
+        ))}
       <button
         className="ar-pin"
         aria-label="Edit shortcuts"

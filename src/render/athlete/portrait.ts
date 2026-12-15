@@ -127,7 +127,7 @@ export function portrait(
   const lat = Math.round((f ? 3 : 4) * fit.width * Math.sqrt(size.back));
   const phase = Math.sin((frame * Math.PI) / 8);
   const stride = action === 'stride' ? Math.round(phase * 3) : 0;
-  const cheer = action === 'proud' || action === 'wave';
+  const cheer = action === 'proud' || action === 'wave' || action === 'one';
   const dip = action === 'rest' ? 2 : Math.round(phase * (action === 'idle' ? 1.5 : 2)) / 3;
   const bob = Math.max(-1, dip + Math.round((0.5 - a.height) * 2));
   const longSleeve = ['zip', 'compression', 'hood', 'shrug', 'surf'].includes(a.wear.cut ?? '');
@@ -491,7 +491,7 @@ export function portrait(
         34 - arm - (tee ? 1 : 0)
       ),
       elbow = Math.max(x + arm * 0.56 + 1.2 + (right ? 0.66 : 0), thigh + 2.5);
-    const raised = action === 'wave' && right;
+    const raised = (action === 'wave'||action === 'one') && right;
     const flex = action === 'proud';
     const inner = elbow - forearm * 0.48;
     const far = elbow + forearm * 0.45;
@@ -506,7 +506,7 @@ export function portrait(
       const sweep = Math.min(3.9, tri * 1.25 + fit.width * size.arms);
       const apex = y - radius - peak;
       const low = y + radius + sweep;
-      const wrist = raised ? Math.min(35, e + Math.round(phase * 2)) : e - 6;
+      const wrist = action==='one'?e-2:raised ? Math.min(35, e + Math.round(phase * 2)) : e - 6;
       const wy = y - 13;
       p(
         ink,
@@ -632,7 +632,15 @@ export function portrait(
       r(base, wrist - 3, wy - 4, 6, 5);
       r(shade, wrist - 3, wy - 1, 5, 2);
       r(light, wrist - 2, wy - 4, 4, 1);
-      if (raised) {
+      if (raised && action==='one') {
+        // A raised index, folded fingers and a catch of light over the fingertip.
+        r(ink,wrist-3,wy-13,4,10);
+        r(base,wrist-2,wy-12,2,10);
+        r(light,wrist-2,wy-12,1,8);
+        r('#ffe29a',wrist-2,wy-19,1,4);
+        r('#ffe29a',wrist-6,wy-16,2,2);
+        r('#ffe29a',wrist+2,wy-16,2,2);
+      } else if (raised) {
         r(ink, wrist - 4, wy - 8, 7, 5);
         r(light, wrist - 3, wy - 7, 5, 4);
       }

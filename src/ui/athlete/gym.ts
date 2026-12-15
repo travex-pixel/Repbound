@@ -9,6 +9,8 @@ export const favKey = 'repbound:athlete:favourites';
 export type Row = { kg: string; reps: string; done: boolean };
 export type Block = { id: string; note?: string; rows: Row[] };
 export type Draft = {
+  guided?: boolean;
+  skipped?: string[];
   owner: string;
   id: string;
   start: number;
@@ -109,6 +111,8 @@ export function readDraft(raw: string | null, owner: string): Draft | undefined 
     const d: Draft = JSON.parse(raw);
     if (
       (!d.edit || (typeof d.edit.id === 'string' && typeof d.edit.loggedAt === 'string')) &&
+      (d.guided === undefined || typeof d.guided === "boolean") &&
+      (d.skipped === undefined || (Array.isArray(d.skipped) && d.skipped.every(x=>typeof x==="string"))) &&
       d.owner === owner &&
       typeof d.id === 'string' &&
       [d.start, d.until, d.rest].every(Number.isFinite) &&
@@ -146,7 +150,7 @@ export const kit = (id: string) =>
 const families: Record<string, Move> = {
   'bench-press': 'bench',
   'incline-press': 'incline',
-  'dumbbell-bench-press': 'bench',
+  'dumbbell-bench-press': 'proud',
   'overhead-press': 'press',
   'clean-and-press': 'press',
   row: 'row',

@@ -115,7 +115,7 @@ function drawCard(
     g.save();
     g.translate(x - 40 * scale, 750 - 105 * scale);
     g.scale(scale, scale);
-    portrait(g, hero.appearance, m, solo ? poses[pose] : 'idle', 0, false, solo && rear, 3);
+    portrait(g, hero.appearance, m, solo ? poses[pose] : 'idle', 0, false, rear, 3);
     g.restore();
     stamp(solo ? 'MY ATHLETE' : i ? 'TODAY' : title, 862, 52, i || solo ? '#80dfce' : '#ffd095', x);
   });
@@ -186,7 +186,7 @@ function Timeline({ rt, history, hero }: Props) {
   const prior = history.rows.filter((r) => r.performedAt.slice(0,10) <= pastDate).length;
   const months = history.rows.map((w) => w.performedAt.slice(0, 7));
   const nextMonth = months.findIndex((m, i) => i >= step && i < months.length - 1 && months[i + 1] !== m);
-  const title = monthAgo ? '30 DAYS AGO' : step ? 'SESSION ' + step : 'START';
+  const title = monthAgo ? '30 DAYS AGO' : step ? 'SESSION ' + step : 'DAY 1';
   const today = history.current;
   useEffect(() => {
     if (!show || !ref.current) return;
@@ -229,6 +229,7 @@ function Timeline({ rt, history, hero }: Props) {
         <>
           {history.rows.length > 0 && (
             <div className="rb-choice compare-mode">
+              <button aria-pressed={rear} onClick={()=>turn(!rear)}>{rear?'Front':'Rear'}</button>
               <button aria-pressed={!wipe} onClick={() => toggle(false)}>
                 Side by side
               </button>
@@ -239,9 +240,9 @@ function Timeline({ rt, history, hero }: Props) {
           )}
           {wipe ? (
             <div className="reveal-board">
-              <Picture studio label="Today" look={hero.appearance} morph={today} motion={false} />
+              <Picture rear={rear} studio label="Today" look={hero.appearance} morph={today} motion={false} />
               <div style={{ clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' }}>
-                <Picture studio label={title} look={hero.appearance} morph={before} motion={false} />
+                <Picture rear={rear} studio label={title} look={hero.appearance} morph={before} motion={false} />
               </div>
               <span className="wipe-line" style={{ left: split + '%' }} />
               <small>{title}</small>
@@ -260,7 +261,7 @@ function Timeline({ rt, history, hero }: Props) {
               {[before, today].map((m, i) => (
                 <div key={i}>
                   <Picture
-                    studio
+                    studio rear={rear}
                     label={i ? 'Today' : title}
                     look={hero.appearance}
                     morph={m}

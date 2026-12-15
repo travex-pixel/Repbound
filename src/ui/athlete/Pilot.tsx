@@ -1,4 +1,6 @@
 'use client';
+import {suggest,extraRep,memoryLine} from './effort'
+import {voiceOf,lines} from './dialogue'
 import { appearanceOf } from '../../core/character/appearance';
 import { fullKit } from '../../core/character/style';
 import { Visitors } from './Visitors';
@@ -229,6 +231,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [priorForm, setPriorForm] = useState<Record<Target, number>>();
   const [arena,racing]=useState(false)
   const [cool,relax]=useState(false)
+  const [voice,tone]=useState(()=>voiceOf(storage.getItem('repbound:athlete:voice')))
   const [talk,chat]=useState(()=>storage.getItem('repbound:athlete:talk')!=='off')
   const [pose,celebrate]=useState<'proud'|'wave'|'smile'>(()=>{const p=storage.getItem('repbound:athlete:pose');return p==='wave'||p==='smile'?p:'proud'})
   const [reaction, setReaction] = useState<Workout>();
@@ -374,6 +377,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const owner = save?.createdAt ?? '';
   const prefKey='repbound:athlete:shortcuts:'+owner;
   const [prefs,updatePrefs]=useState(()=>readPrefs(storage.getItem(prefKey)))
+  const recall=useMemo(()=>latest&&memoryLine(rows,latest),[latest,rows])
   const [editingRoutine,manage]=useState<{source:WorkoutTemplate;copy:boolean}>()
   function prefer(v:Partial<Prefs>){
     const next={...prefs,...v};updatePrefs(next);storage.setItem(prefKey,JSON.stringify(next))
@@ -381,6 +385,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   }
   const [hevy,importing]=useState(false)
   const [raw, setRaw] = useState(() => storage.getItem(draftKey));
+  const lead=!raw&&save?.templates?.find(t=>t.exercises?.length&&'gym:'+t.id===prefs.links[0]?.id)
   const draft = useMemo(() => readDraft(raw, owner), [raw, owner]);
   const [plans, setPlans] = useState(() => readPlans(storage));
   const [preset, loadPlan] = useState<Plan>();
@@ -403,6 +408,10 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     }
     try {
       const session = begin(owner, rt.clock(), source, edit);
+      if(source&&!edit&&source.id!=='preview'&&session.blocks.length){
+        session.guided=true
+        if('name' in source)suggest(session,rows,rt.clock())
+      }
       if(notes)session.notes=notes;
       update(session);
       go('gym');
@@ -435,7 +444,6 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
         if (!result.ok) throw Error(result.errors.join(' '));
         if (gym && !store.getState().storageError) {
           storage.removeItem(draftKey);
-          setRaw(null);
         }
         const { reward } = result;
         store.consumeReward(reward.id);
@@ -453,6 +461,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
         if (!edit) record(rt, 'logged');
       },
       () => {
+        if (gym) setRaw(null);
         if (edit) {
           go('journal');
           setMessage('Correction saved.');
@@ -778,6 +787,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                   <Camp
                     key={JSON.stringify(current.locker?.retreat)}
                     sprint={()=>racing(true)}
+                    greetingLine={recall||lines[voice][0]}
+                    recall={latest&&recall?()=>{setReaction(latest);setFlag(false);setPr(false);setPriorForm(undefined);go('reward')}:undefined}
                     talk={talk} cool={cool} away={!!away}
                     room={current.locker?.retreat} awards={current.awards}
                     openAwards={()=>showCabinet(true)}
@@ -885,7 +896,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     )}
                     <div className="home-action">
                       {!raw&&<div className="ar-pins">
-                      <Pins key={owner} plans={plans??[]} rows={rows} templates={save?.templates??[]} pins={prefs.links} save={links=>prefer({links})} start={start} quick={(sport,plan,row)=>{select(row);loadPlan(plan);pick(sport);go('quick')}}/>
+                      <Pins primary={lead||undefined} key={owner} plans={plans??[]} rows={rows} templates={save?.templates??[]} pins={prefs.links} save={links=>prefer({links})} start={start} quick={(sport,plan,row)=>{select(row);loadPlan(plan);pick(sport);go('quick')}}/>
                       {latest?.source.kind === 'manual' && prefs.links.length===0 && (
                         <button
                           className="repeat-line"
@@ -905,18 +916,19 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         </button>
                       )}
                       </div>}
-                      <div className="den-train">
+                      <div className="den-train" data-routine={!!lead}>
                       <button
                         className="rb-main"
                         onClick={() => {
+                          if(lead)return start(lead)
                           select(undefined);
                           go(raw ? 'gym' : 'log');
                         }}
                       >
-                        {raw ? 'Resume workout' : 'Log workout'}
-                        <span aria-hidden="true">{raw ? '▶' : '＋'}</span>
+                        {raw ? 'Resume workout' : lead ? 'Start '+prefs.links[0].label : 'Log workout'}
+                        <span aria-hidden="true">{raw||lead ? '▶︎' : '＋'}</span>
                       </button>
-                      {!raw&&<button className="den-gym" aria-label="Start a gym workout" onClick={()=>go('gym')}><Insignia name="Strength"/>Gym</button>}
+                      {lead?<button className="den-gym" onClick={()=>{select(undefined);go('log')}}>Already trained?</button>:!raw&&<button className="den-gym"  aria-label="Start a gym workout" onClick={()=>go('gym')}><Insignia name="Strength"/>Gym</button>}
                       </div>
                     </div>
                   </>
@@ -1079,6 +1091,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 credit={now.rewards.find((r) => r.workoutId === reaction.id)}
                 flag={flag}
                 days={achievement}
+                extra={extraRep(rows,reaction)}
+                line={lines[voice][1+rows.length%2]}
                 talk={talk} signature={pose}
                 home={()=>{home();relax(true)}}
                 progress={(region) => go('mirror', false, region)}
@@ -1373,6 +1387,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     <div className="rb-stack">
                       <h3>Training buddy</h3>
                       <button aria-pressed={talk} onClick={()=>run(()=>storage.setItem('repbound:athlete:talk',talk?'off':'on'),()=>chat(!talk))}>Dialogue · {talk?'On':'Off'}</button>
+                      {talk&&<div className="rb-choice">{Object.keys(lines).map(k=><button key={k} aria-pressed={voice===k} onClick={()=>run(()=>storage.setItem('repbound:athlete:voice',k),()=>tone(voiceOf(k)))}>{k}</button>)}</div>}
                       <h3>After a workout</h3>
                       <div className="rb-choice">{(['proud','wave','smile'] as const).map((key,i)=><button key={key} aria-pressed={pose===key} onClick={()=>run(()=>storage.setItem('repbound:athlete:pose',key),()=>celebrate(key))}>{['Flex','Wave','Smile'][i]}</button>)}</div>
                     </div>

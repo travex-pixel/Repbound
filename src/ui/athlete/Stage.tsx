@@ -35,7 +35,7 @@ import { play } from '../hooks';
 
 type Actor = { look: HeroAppearance; morph: Morphology; motion: boolean };
 interface StageProps extends Actor {
-  signature?:'proud'|'wave'|'smile';
+  rack?:boolean;signature?:'proud'|'wave'|'smile'|'one';
   room?: Retreat;
   awards?: Keepsake[];
   route?: Route;
@@ -157,7 +157,7 @@ export function Stage({
   morph,
   motion,
   kind,
-  signature,room = lakeside,
+  rack,signature,room = lakeside,
   awards,
   move,
   route,
@@ -177,6 +177,7 @@ export function Stage({
 }: StageProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const bg = useRef<HTMLCanvasElement | null>(null);
+  const lastPose=useRef(0)
   const [phase, setPhase] = useState('');
   useEffect(() => {
     bg.current = background(flags, night, kind === 'camp', souvenirs, false, room);
@@ -206,6 +207,14 @@ export function Stage({
       const shot = route
         ? routeFrame(route, elapsed, motion)
         : direct({ kind, move, offset, montage }, elapsed, motion);
+      if(rack){
+        // Reverse a partial descent at the same height. Settle into the catches.
+        const f=lastPose.current
+        const press=move==='bench'||move==='incline'
+        const start=press&&f<16?(f<4?31:Math.max(17,31-f)):f
+        shot.frame=Math.min(31,start+Math.floor(elapsed/55))
+      }else lastPose.current=shot.frame
+      if(kind==='preview'&&shot.move==='sit')shot.frame=15+Math.round(5*Math.sin(elapsed/800))
       if(signature&&shot.beat==='cheer'&&kind==='reward')shot.move=signature;
       // Crossings, not equality, keep the sound in sync on slower phones.
       if (
@@ -395,6 +404,12 @@ export function Stage({
           } else ball(g, 173, 148);
         }
       }
+      if(kind==='preview'&&shot.move==='sit'){
+        for(const x of [94,142]){
+          r(ink,x,132,5,20);r('#94a8bd',x+1,136,2,14);r(ink,x-4,150,13,3)
+        }
+        r(ink,83,131,74,8);r('#303956',84,132,72,4);r(gold,85,132,70)
+      }
       const x = 120 + shot.x + shift;
       const shadow = x + travel(shot.move, shot.frame);
       const hidden = 'hidden' in shot && shot.hidden;
@@ -415,7 +430,7 @@ export function Stage({
       }
       const impact = !!focus && kind === 'reward' && shot.beat === 'cheer';
       const parts = impact ? (focus.split(' + ') as Target[]) : [];
-      const rear =
+      const rear = shot.move!=='one' &&
         parts.some((k) =>
           ['back', 'traps', 'lats', 'triceps', 'hamstrings', 'glutes', 'upperBack'].includes(k)
         ) && !parts.some((k) => ['chest', 'biceps', 'quads'].includes(k));
@@ -555,7 +570,7 @@ export function Stage({
     route,
     track,
     montage,
-    signature,room,
+    rack,signature,room,
     awards,
     focus,
     pump,
@@ -669,7 +684,8 @@ function Meter({ round, motion, fire }: { round: Round; motion: boolean; fire: (
     </div>
   );
 }
-export function Camp({sprint,talk=true,cool=false,away=false,
+let lastGreeting=0
+export function Camp({recall,greetingLine,sprint,talk=true,cool=false,away=false,
   room = lakeside,
   awards,
   shuttle,
@@ -696,7 +712,7 @@ export function Camp({sprint,talk=true,cool=false,away=false,
   onStart,
   wearPrize,
 }: Actor & {
-  room?: Retreat;sprint?:()=>void;talk?:boolean;cool?:boolean;away?:boolean;
+  recall?:()=>void;greetingLine?:string;room?: Retreat;sprint?:()=>void;talk?:boolean;cool?:boolean;away?:boolean;
   awards?: Keepsake[];
   openAwards?: () => void;
   shuttle?: { best: number; saveBest: (v: number) => void };
@@ -737,8 +753,17 @@ export function Camp({sprint,talk=true,cool=false,away=false,
     xNow = useRef(0),
     hit = useRef<HTMLButtonElement>(null);
   const [hint, guide] = useState(!last);
-  const [hello,greet]=useState(talk)
-  useEffect(()=>{const timer=setTimeout(()=>greet(false),3200);return ()=>clearTimeout(timer)},[])
+  const [hello,greet]=useState(false)
+  useEffect(()=>{
+    if(!talk)return
+    const timer=setTimeout(()=>{
+      if(Date.now()-lastGreeting<30000)return
+      lastGreeting=Date.now()
+      greet(true)
+    },100)
+    const end=setTimeout(()=>greet(false),3400)
+    return ()=>{clearTimeout(timer);clearTimeout(end)}
+  },[talk])
   const [spot, choose] = useState(-1);
   const [route, send] = useState<Route>({ from: 0, to: 0, move: 'idle', hold: true });
   const [arcade, openGame] = useState<'dink' | 'run' | 'shuttle'>();
@@ -843,6 +868,7 @@ export function Camp({sprint,talk=true,cool=false,away=false,
   }, [motion, spot, round, route, arcade, room, menu, awards, flags,cool]);
   function interact(i: number, withFriend = false) {
     if (round || (!isAmbient && spot === i && (i !== 0 || withFriend === playing))) return;
+    if(i===0&&!withFriend&&recall)return recall()
     guide(false);
     playWithFriend(withFriend);
     if (withFriend) perform((n) => n + 1);
@@ -1119,7 +1145,7 @@ export function Camp({sprint,talk=true,cool=false,away=false,
         )}
         {!round && (
           <span role="status">
-            {hello&&spot===-1?(cool?'We earned a breather.':away?'Hey, welcome back!':last?'Good to see you!':'Hey! Tap the scenery.'):gameWithFriend
+            {talk&&hello&&spot===-1?(cool?'We earned a breather.':away?'Hey, welcome back!':last?greetingLine:'Hey! Tap the scenery.'):gameWithFriend
               ? buddy +
                 (secret === 'stars'
                   ? ' found a shooting star!'

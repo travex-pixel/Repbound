@@ -199,17 +199,18 @@ export function choreography(move: Move, frame: number, span: number, miss: bool
     };
   } else if (move === 'dink') {
     // The forward face of the paddle reaches (55,54) at contact.
-    const reach = Math.sin(Math.PI * t);
+    const reach = Math.sin(Math.PI * t) ** 2;
     const lift = Math.max(0, Math.sin((t - 0.5) * 2 * Math.PI));
-    pose.dy = 4 - 3 * lift;
+    const set = Math.max(0,Math.sin(2*Math.PI*t));
+    pose.dy = 4 + 2*set - 3 * lift;
     pose.legs = [
       [[-18, 76],[-23,99 - pose.dy]],
       [[21, 76],[23,99 - pose.dy]],
     ];
     pose.left = [[-hand - 6,44],[-hand - 1,32 + 6 * reach]];
-    const grip: Point = [29 + 8 * reach,58 - 7 * reach - 9 * lift];
+    const grip: Point = [29 + 8 * reach - 2*set,58 - 7 * reach + 4*set - 9 * lift];
     pose.right = [[hand + 2,47 + 3 * reach], grip];
-    pose.prop = (g) => racket(g, grip, [grip[0] + 13,grip[1] - 1 - 9 * lift],true);
+    pose.prop = (g) => racket(g, grip, [grip[0] + 13,grip[1] - 1 + 3*set - 9 * lift],true);
   } else if (move === 'lunge' || move === 'hinge' || move === 'row') {
     const n = move === 'row' ? 0.7 : up;
     pose.dy = n * 19;

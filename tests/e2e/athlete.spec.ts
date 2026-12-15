@@ -1098,7 +1098,7 @@ test.describe('Lakeside hurdles and the new wardrobe', () => {
     await tap('Run again');
     await tap('Jump');
     await expect(page.getByText('Early · wait for green')).toBeVisible();
-    await tap('Practice · waits for you');
+    await tap('Practice');
     await tap('Start run');
     for (let n = 1; n <= 3; n++) {
       await expect(button(page, 'Jump now!')).toBeVisible();

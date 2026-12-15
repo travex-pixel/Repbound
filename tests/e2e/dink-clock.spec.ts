@@ -52,3 +52,31 @@ test('assistance is deliberate, keyboard and touch do not double count', async (
   await expect(score).toHaveText('0');
   await button(page, 'Exit pickleball').tap();
 });
+
+test('a held, cancelled or secondary pointer cannot fire on release or steal the next return', async ({
+  page,
+}) => {
+  await openWall(page, 'normal');
+  const court = button(page, 'Tap court to play'),
+    panel = page.locator('.dink-panel');
+  await court.dispatchEvent('pointerdown', { isPrimary: true, button: 0, pointerId: 3 });
+  await court.dispatchEvent('pointercancel', { isPrimary: true, pointerId: 3 });
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await page.waitForTimeout(1900);
+  await page.setViewportSize({ width: 360, height: 640 });
+  await expect(panel).toHaveAttribute('data-phase', 'out');
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(panel).toHaveAttribute('data-phase', 'bounce');
+  await court.evaluate((el) => {
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: false, pointerId: 4 }));
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true }));
+    el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, isPrimary: true, pointerId: 3 }));
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+  });
+  await expect(panel).toHaveAttribute('data-phase', 'late');
+  await expect(page.locator('.dink-board b').nth(1)).toHaveText('0');
+  await button(page, 'Play again').evaluate((el) => (el as HTMLButtonElement).click());
+  await expect(panel).toHaveAttribute('data-phase', 'out');
+  await button(page, 'Exit pickleball').tap();
+  await expect(page.locator('.dink-panel')).toHaveCount(0);
+});

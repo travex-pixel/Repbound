@@ -3,7 +3,7 @@ import type { HeroAppearance, Morphology } from '../../core/types';
 import { court, renderDink } from '../../render/athlete/dink';
 import { play } from '../hooks';
 import { Canopy } from './Canopy';
-import { advance, bounce, period, ready, tap, wall } from './dink';
+import { DinkClock, bounce, ready, wall } from './dink';
 
 type Props = {
   look: HeroAppearance;
@@ -17,20 +17,22 @@ type Props = {
 };
 
 const cues = {
-  ready: 'Tap after each bounce',
-  out: 'Watch the ball',
+  ready: 'Tap after the bounce',
+  out: 'Wait · to the wall',
   back: 'Wait for the bounce…',
   bounce: 'Bounce! Tap now',
   queued: 'Got it!',
   early: 'Early! Let it bounce',
-  late: 'Just missed it!',
+  late: 'Missed · tap sooner',
 };
 
 export function DinkWall({ look, morph, night, motion, best, saveBest, exit, background }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [practice, setPractice] = useState(!motion);
-  const [rally, setRally] = useState(ready);
-  const elapsed = useRef(0);
+  const [clock] = useState(() => new DinkClock());
+  const [state, show] = useState({ rally: ready, practice: false, perfect: false });
+  const { rally, practice, perfect } = state;
+  const send = useRef<(cmd: 'hit' | 'serve' | boolean) => void>(() => {});
+  const meter = useRef<HTMLProgressElement>(null);
   const { phase, score } = rally;
   const ended = phase === 'early' || phase === 'late';
   const idle = ended || phase === 'ready';
@@ -44,62 +46,82 @@ export function DinkWall({ look, morph, night, motion, best, saveBest, exit, bac
     const g = canvas.current!.getContext('2d')!;
     g.setTransform(2, 0, 0, 2, 0, 0);
     g.imageSmoothingEnabled = false;
-    let id = 0,
-      last = performance.now();
-    function draw(now: number) {
-      if (document.hidden) return;
-      // A stutter or a screen lock cannot consume a return window.
-      if (!idle) elapsed.current += Math.max(0, Math.min(40, now - last)) / period(score);
-      last = now;
-      if (practice && phase === 'bounce') elapsed.current = Math.min(0.97, elapsed.current);
-      const n = elapsed.current;
-      const next = advance(rally, n, practice);
-      if (next !== rally) {
-        if (next.phase === 'out') {
-          elapsed.current = 0;
-          play('dink');
-          if (next.score === 5) play('net');
-          if (!practice && next.score > best) saveBest(next.score);
-        } else if (next.phase === 'back') play('ui_tap');
-        else if (next.phase === 'bounce') play('bounce');
-        else if (next.phase === 'late') play('rim');
-        setRally(next);
-        return;
-      }
-      g.drawImage(backdrop, 0, 0);
-      const still = phase === 'bounce' ? bounce : phase === 'back' ? wall : 0;
-      renderDink(g, look, morph, rally, motion ? n : still, motion);
-      if (!idle && !(practice && phase === 'bounce' && n >= 0.97)) id = requestAnimationFrame(draw);
-    }
-    function visibility() {
+    let id = 0;
+    function frame(command: 'hit' | 'serve' | 'tick' | 'pause' | 'resume' | boolean = 'tick') {
       cancelAnimationFrame(id);
-      last = performance.now();
-      if (!document.hidden) draw(last);
+      if (typeof command === 'boolean') clock.mode(command);
+      const events = clock.update(performance.now(), typeof command === 'boolean' ? 'tick' : command);
+      for (const e of events) {
+        if (e.phase === 'out') {
+          play('dink');
+          if (clock.perfect || e.score === 5) play('net');
+          if (!clock.practice && e.score > best) saveBest(e.score);
+        } else if (e.phase === 'back') play('ui_tap');
+        else if (e.phase === 'bounce') play('bounce');
+        else if (e.phase === 'early' || e.phase === 'late') play('rim');
+      }
+      if (events.length || typeof command === 'boolean')
+        show({ rally: clock.rally, practice: clock.practice, perfect: clock.perfect });
+      const n = clock.progress;
+      const pose = {
+        ready: 0,
+        out: 0.12,
+        back: wall,
+        bounce: bounce + 0.085,
+        queued: 0.98,
+        early: 0,
+        late: 0,
+      };
+      g.drawImage(backdrop, 0, 0);
+      renderDink(g, look, morph, clock.rally, motion ? n : pose[clock.rally.phase], motion);
+      if (meter.current)
+        meter.current.value = clock.rally.phase === 'bounce' ? Math.ceil((8 * (1.07 - n)) / 0.37) : 0;
+      if (!clock.paused && !clock.idle && !(clock.practice && clock.rally.phase === 'bounce' && n >= 0.97))
+        id = requestAnimationFrame(() => frame());
     }
-    draw(last);
+    send.current = frame;
+    const pause = () => frame('pause');
+    const resume = () => {
+      if (!document.hidden) frame('resume');
+    };
+    const visibility = () => (document.hidden ? pause() : resume());
+    frame();
     document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('blur', pause);
+    window.addEventListener('focus', resume);
+    window.addEventListener('pagehide', pause);
+    window.addEventListener('pageshow', resume);
     return () => {
       cancelAnimationFrame(id);
       document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('blur', pause);
+      window.removeEventListener('focus', resume);
+      window.removeEventListener('pagehide', pause);
+      window.removeEventListener('pageshow', resume);
     };
-  }, [backdrop, best, idle, look, morph, motion, phase, practice, rally, saveBest, score]);
-
-  function hit() {
-    const next = tap(rally, practice);
-    if (next === rally) return;
-    if (idle) {
-      elapsed.current = 0;
-      play('dink');
-    }
-    if (next.phase === 'early') play('rim');
-    setRally(next);
+  }, [clock, backdrop, best, look, morph, motion, saveBest]);
+  function fire() {
+    send.current(idle ? 'serve' : 'hit');
   }
-
+  const input: React.ButtonHTMLAttributes<HTMLButtonElement> = {
+    onPointerDown: (e) => {
+      if (e.isPrimary && e.button === 0) fire();
+    },
+    onKeyDown: (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (!e.repeat) fire();
+      }
+    },
+    onClick: (e) => {
+      if (e.detail === 0) fire();
+    },
+  };
   return (
     <>
       <div className="court-board dink-board" data-scored={phase === 'out' && !!score}>
         <div>
-          <small>Pickleball</small>
+          <small>{practice ? 'Practice' : 'Timed'}</small>
           <b>Dink wall</b>
         </div>
         <div>
@@ -107,19 +129,38 @@ export function DinkWall({ look, morph, night, motion, best, saveBest, exit, bac
           <b>{score}</b>
         </div>
         <div>
-          <small>{practice ? 'Mode' : 'Best'}</small>
-          <b>{practice ? 'Practice' : best}</b>
+          <small>{practice ? 'Assisted' : 'Best'}</small>
+          <b>{practice ? '∞' : best}</b>
         </div>
       </div>
       <Canopy night={night} />
-      <div className="dink-gold" data-lit={score >= 5}>
-        <div aria-hidden="true">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <i key={i} data-on={i <= score} />
-          ))}
+      {idle ? (
+        <div className="wall-choice" role="group" aria-label="Play mode">
+          <button aria-pressed={!practice} onClick={() => send.current(false)}>
+            Timed
+          </button>
+          <button aria-pressed={practice} onClick={() => send.current(true)}>
+            Practice · waits for you
+          </button>
         </div>
-        {score >= 5 ? 'Golden rally!' : '5 returns for a gold trail'}
-      </div>
+      ) : (
+        <div className="dink-gold" data-lit={score >= 5}>
+          <div aria-hidden="true">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <i key={i} data-on={i <= score} />
+            ))}
+          </div>
+          {perfect
+            ? 'Perfect!'
+            : score && phase === 'out'
+              ? practice
+                ? 'Assisted return'
+                : 'Clean return'
+              : score >= 5
+                ? 'Golden rally!'
+                : '5 returns for a gold trail'}
+        </div>
+      )}
       <div className="rb-camp dink-court">
         <canvas
           className="rb-scene"
@@ -129,48 +170,21 @@ export function DinkWall({ look, morph, night, motion, best, saveBest, exit, bac
           aria-label="Pickleball dinking wall"
         />
         {!ended && (
-          <button
-            className="dink-glass"
-            aria-label="Tap court to play"
-            data-sfx="none"
-            onClick={hit}
-            onKeyDown={(e) => {
-              if (e.repeat) e.preventDefault();
-            }}
-          />
+          <button className="dink-glass" aria-label="Tap court to play" data-sfx="none" {...input} />
         )}
       </div>
       <div className="court-panel dink-panel" data-phase={phase}>
         <div className="court-line">
           <strong role="status">
-            {ended ? 'Rally ' + score + ' · ' : ''}
-            {cues[phase]}
+            {perfect ? 'Perfect! · ' : ''}
+            {practice && phase === 'bounce' ? 'Tap when ready' : cues[phase]}
           </strong>
-          {motion && idle && (
-            <button
-              aria-pressed={practice}
-              onClick={() => {
-                elapsed.current = 0;
-                setPractice(!practice);
-                setRally(ready);
-              }}
-            >
-              {practice ? 'Timed play' : 'Practice'}
-            </button>
-          )}
+          {!idle && !practice && <progress aria-label="Time left to return" ref={meter} max={8} />}
           <button className="rb-exit" aria-label="Exit pickleball" onClick={exit}>
             ×
           </button>
         </div>
-        <button
-          key={ended ? 'retry' : 'play'}
-          className="court-fire"
-          data-sfx="none"
-          onClick={hit}
-          onKeyDown={(e) => {
-            if (e.repeat) e.preventDefault();
-          }}
-        >
+        <button key={ended ? 'retry' : 'play'} className="court-fire" data-sfx="none" {...input}>
           {ended
             ? 'Play again'
             : phase === 'ready'

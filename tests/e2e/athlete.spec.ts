@@ -924,7 +924,7 @@ test.describe('pickleball on the lake', () => {
     await page.reload();
     await tap('Play pickleball');
     await expect(score.last()).toHaveText('1');
-    await tap('Practice');
+    await tap('Practice · waits for you');
     await tap('Serve');
     await expect(button(page, 'Dink now!')).toBeVisible();
     await page.waitForTimeout(950);
@@ -1098,7 +1098,7 @@ test.describe('Lakeside hurdles and the new wardrobe', () => {
     await tap('Run again');
     await tap('Jump');
     await expect(page.getByText('Early · wait for green')).toBeVisible();
-    await tap('Practice');
+    await tap('Practice · waits for you');
     await tap('Start run');
     for (let n = 1; n <= 3; n++) {
       await expect(button(page, 'Jump now!')).toBeVisible();

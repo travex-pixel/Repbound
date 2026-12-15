@@ -161,7 +161,7 @@ export function renderDink(
       disk(g, '#f8ff893f', a.x, a.y, 4 - i);
     }
   }
-  const ball = flight(Math.min(n, 1), score);
+  const ball = flight(n, score);
   r('#12274e99', ball.x - 4, 149, 9, 2);
   pickle(g, ball.x, ball.y);
 }

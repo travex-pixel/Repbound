@@ -151,3 +151,11 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
 - In a close-up the rim still lined up with the athlete's head during the
   tree interaction. Mount a compact hoop above the fir, move its hit target
   with it, and check that it opens the full court at the shortest viewport.
+
+### Dink Wall waited indefinitely on reduced motion
+A visible first bounce accepted a return five seconds later with either
+device or app motion reduction. Practice had been selected implicitly and
+its control hidden. Separate the mode from drawing, use elapsed active
+milliseconds at pointer down and consume crossed events before a hit.
+The timed deadline includes 7% follow-through, during which the ball still
+travels. Only the explicit Practice option waits. See dink-clock.spec.ts.

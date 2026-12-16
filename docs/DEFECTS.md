@@ -183,3 +183,10 @@ large screen's tile sizes for a frame. The grid needed 307 px inside 235 px
 and pushed the scroll height 15 px above the viewport. Let rows take their
 share of the available height with a 44 px floor and allow the icons to
 shrink inside them. Exercise both empty and returning Train states.
+
+### P3 · Weekly goal selector wrapped at 390 px
+
+On Chromium the native dialog width limit left 318 px of content at a
+390 px viewport. The seven day buttons needed 320 px including gaps. The
+dialog now uses its own viewport-relative width and limit. Check all seven
+touch targets at 360, 390 and 430 px with tests/e2e/goals.spec.ts.

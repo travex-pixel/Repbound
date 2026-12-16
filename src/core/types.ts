@@ -578,6 +578,7 @@ export interface Settings {
 }
 
 export interface SaveData {
+  trainingGoals?: import('./workouts/goals').TrainingGoals;
   schema: number;
   slot: string; // 'player' or 'demo:<profileId>'
   createdAt: string;

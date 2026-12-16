@@ -1,3 +1,4 @@
+import { readGoals, type TrainingGoals } from '../core/workouts/goals';
 // The game store: the one place where the save, the workout ledger, derived progress, inventory,
 // battles and settings meet. Framework-agnostic (React binds through ./react.ts). Every rule lives in
 // src/core; this file only sequences them and persists the result.
@@ -197,6 +198,13 @@ export class GameStore {
   }
 
   // ───────── workouts ─────────
+  setTrainingGoals(goals: TrainingGoals) {
+    const save = this.requireSave();
+    if (this.state.isDemo || this.state.readOnly) throw Error('Goals are read-only.');
+    const trainingGoals = readGoals(goals, (message) => { throw Error(message); });
+    this.commit({ ...save, trainingGoals });
+  }
+
   removeRoutine(template: SaveData['templates'][number]) {
     const save = this.requireSave();
     if (this.state.isDemo || this.state.readOnly || template.builtIn) return;

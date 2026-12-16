@@ -34,6 +34,8 @@ import { Activities } from './Activities';
 import { earned, milestones, training } from './training';
 import type { Sport } from './model';
 import { Dock } from './Dock';
+import { GoalBook, Pennant, type GoalPage } from './GoalBook';
+import { getPlan, goalProgress, goalReaction } from './goalProgress';
 import { Goals, aspiration } from './Ambition';
 import { Gym } from './Gym';
 import { begin, draftKey, readDraft, favKey, nameOf, type Draft } from './gym';
@@ -239,7 +241,12 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   const [fixedBuild, freeze] = useState(() => storage.getItem('repbound:athlete:fixed') === 'yes');
   const startingBuild = useMemo(() => timeline([]).now.morphology, []);
   const appearanceMorph = fixedBuild ? startingBuild : history.current;
-  const [cadence, setCadence] = useState(() => Number(storage.getItem('repbound:athlete:cadence')) || 0);
+  const [goalPage, openGoals] = useState<GoalPage>();
+  const plan = useMemo(() => getPlan(save?.trainingGoals, Number(storage.getItem('repbound:athlete:cadence'))), [save?.trainingGoals, storage]);
+  const marks = useMemo(() => goalProgress(plan,rows,calendarDay), [plan,rows,calendarDay]);
+  const [newSession,justLogged]=useState(false);
+  const goalUpdate = useMemo(() => newSession && reaction && screen === 'reward' ? goalReaction(plan,rows,calendarDay,reaction.id) : undefined, [plan,rows,calendarDay,reaction,screen,newSession]);
+  const doneGoal = !!marks.first || !!plan.weekly && marks.weeklyValue >= plan.weekly.target;
   const souvenirs = useMemo(
     () =>
       ['Strength', 'Run', 'Basketball'].reduce(
@@ -339,7 +346,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     if (screen === 'reward') record(rt, 'reaction');
   }, [screen, rt]);
   function go(next: Screen, stats = false, region?: Target) {
-    importing(false);relax(false);manage(undefined);showPanel(undefined);
+    if(next!=='reward') justLogged(false);
+    openGoals(undefined);importing(false);relax(false);manage(undefined);showPanel(undefined);
     inspect(region);
     if (next !== 'reel') setMemory(0);
     openStats(stats);
@@ -466,6 +474,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
           go('journal');
           setMessage('Correction saved.');
         } else {
+          justLogged(true);
           go('reward');
           if (haptics && motion && typeof navigator.vibrate === 'function') {
             try {
@@ -480,10 +489,6 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
   }
   const look = current?.appearance ?? sample;
   const achievement = now.totals.activeDays;
-  const firstDay = new Date(Date.parse(rt.clock().slice(0, 10) + 'T12:00Z') - 6 * 86400000)
-    .toISOString()
-    .slice(0, 10);
-  const recentDays = new Set(rows.map((w) => w.performedAt.slice(0, 10)).filter((d) => d >= firstDay)).size;
   const flags = [1, 5, 20].filter((days) => achievement >= days).length;
   const scores = useMemo(() => training(rows, now), [rows, now]);
   function toggleFavourite(id: Sport) {
@@ -517,6 +522,10 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
     : screen === 'home'
       ? 'home'
       : 'mirror';
+  const goalButton = !readOnly && <button className="aim-link" aria-label="Goals" disabled={busy||failed} onClick={()=>openGoals('overview')} data-done={doneGoal}>
+    <Pennant done={doneGoal}/>Goals
+    {(plan.weekly || plan.personal) && <i style={{width: Math.min(100,100*(plan.weekly ? marks.weeklyValue/plan.weekly.target : marks.value/plan.personal!.target))+'%'}}/>}
+  </button>;
   const gear = (
     <button
       aria-label="Settings"
@@ -558,6 +567,11 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
       {current&&!readOnly&&!failed&&!error&&panelMode==='items'&&<Inventory hero={current} morph={appearanceMorph} motion={motion} busy={busy}
           edit={()=>go('look')} furnish={()=>showPanel('home')} medals={()=>{showPanel(undefined);showCabinet(true)}} close={()=>showPanel(undefined)}
           wear={wear=>run(()=>store.style({kind:'wear',wear}),()=>{play('equip');showPanel(undefined)})}/>}
+      {goalPage && current && !readOnly && !failed && !error && (
+        <GoalBook plan={plan} initial={goalPage} rows={rows} today={calendarDay} busy={busy}
+          close={()=>openGoals(undefined)} look={look} morph={appearanceMorph} motion={motion}
+          save={(next,done)=>void run(()=>store.setTrainingGoals(next),()=>{play('equip');done()})}/>
+      )}
       {cabinet && current && (screen==='mirror'||screen==='home') && !failed && !error && (
         <Awards list={current.awards??[]} today={rt.clock().slice(0,10)} busy={busy}
           close={()=>showCabinet(false)}
@@ -610,6 +624,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
           )}
           {screen === 'mirror' ? (
             <div className="head-tools">
+              {goalButton}
 
               {!readOnly && (
                 <button className="change-look" onClick={() => go('look')}>
@@ -621,6 +636,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             </div>
           ) : screen==='home' ? (
             <div className="head-tools">
+              {goalButton}
              {!readOnly&&<button className="den-open" onClick={()=>showPanel('home')}>
               <svg width="21" height="21" viewBox="0 0 20 20" aria-hidden shapeRendering="crispEdges"><path fill="#ffad69" d="M1 10 10 1 19 10H16V18H4V10Z"/><path fill="#783b39" d="M7 18V11H13V18Z"/><path fill="#fff4c6" d="M14 2H16V7H14Z M9 6H11V9H9Z"/></svg>
               Decorate</button>}
@@ -756,8 +772,8 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                         away
                           ? 'Welcome back'
                           : target ||
-                            (cadence
-                              ? recentDays + ' / ' + cadence + ' DAYS · LAST 7'
+                            (plan.weekly
+                              ? marks.weeklyValue + ' / ' + plan.weekly.target + (plan.weekly.unit==='days'?' DAYS':' MIN') + ' · LAST 7'
                               : achievement + ' ACTIVE ' + (achievement === 1 ? 'DAY' : 'DAYS'))
                       }
                       hero={current}
@@ -993,6 +1009,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {!readOnly && (screen === 'quick' || screen === 'edit') && (
               <Log
+                milestone={plan.personal}
                 sessions={rows}
                 previous={rows.findLast((w) => w.category === 'strength' && !w.exercises?.length)}
                 custom={plans}
@@ -1091,6 +1108,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                 credit={now.rewards.find((r) => r.workoutId === reaction.id)}
                 flag={flag}
                 days={achievement}
+                goalUpdate={goalUpdate}
                 extra={extraRep(rows,reaction)}
                 line={lines[voice][1+rows.length%2]}
                 talk={talk} signature={pose}
@@ -1115,16 +1133,9 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
                     go('reel');
                   }}
                   look={look}
-                  cadence={cadence}
-                  setCadence={
-                    readOnly
-                      ? undefined
-                      : (n) =>
-                          run(
-                            () => storage.setItem('repbound:athlete:cadence', String(n)),
-                            () => setCadence(n)
-                          )
-                  }
+                  weekly={plan.weekly}
+                  weeklyValue={marks.weeklyValue}
+                  setWeekly={readOnly ? undefined : () => openGoals('weekly')}
                   history={history}
                   today={rt.clock()}
                   open={() => go('journal')}
@@ -1225,6 +1236,7 @@ function Dashboard({ rt }: { rt: GameRuntime }) {
             )}
             {screen === 'mirror' && current && (
               <Mirror
+                setGoal={readOnly ? undefined : openGoals}
                 tools={!readOnly&&<div className="den-actions">
                   <ShopButton open={()=>openShop({})}/>
                   <button onClick={()=>showPanel('items')}><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden shapeRendering="crispEdges"><path fill="#8fe4cf" d="M6 5V2H14V5H17V8H19V18H1V8H3V5Z"/><path fill="#26636b" d="M8 4H12V6H8Z M4 11H16V17H4Z"/><path fill="#ffde95" d="M5 12H15V13H5Z"/></svg> Inventory</button></div>}

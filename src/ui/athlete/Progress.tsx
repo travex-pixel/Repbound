@@ -255,14 +255,14 @@ export function Journey({
   today,
   open,
   look,
-  cadence,
-  setCadence,
+  weekly, weeklyValue, setWeekly,
 }: {
   reel: ReturnType<typeof highlights>;
   replay: (index: number) => void;
   look: Hero['appearance'];
-  cadence: number;
-  setCadence?: (n: number) => void;
+  weekly?: import('../../core/workouts/goals').WeeklyGoal;
+  weeklyValue: number;
+  setWeekly?: () => void;
   history: History;
   today: string;
   open: () => void;
@@ -335,9 +335,9 @@ export function Journey({
           </p>
         </div>
         <div className="rb-choice">
-          <button disabled={!setCadence} onClick={() => setCadence?.((cadence + 1) % 8)}>
-            {cadence
-              ? week.filter((d) => d.n).length + ' / ' + cadence + ' days · Change'
+          <button disabled={!setWeekly} onClick={setWeekly}>
+            {weekly
+              ? weeklyValue + ' / ' + weekly.target + ' ' + (weekly.target===1&&weekly.unit==='days'?'day':weekly.unit) + ' · Change'
               : 'Set weekly goal'}
           </button>
           <button onClick={() => toggle(false)}>Overview</button>

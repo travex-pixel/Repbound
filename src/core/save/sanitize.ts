@@ -1,3 +1,4 @@
+import { readGoals } from '../workouts/goals';
 // Field-by-field save repair. Never throws; every fix is reported in `repairs` so the UI can say so.
 // Unrecoverable input (not an object) yields save: null.
 import { validTargets } from '../workouts/muscles';
@@ -165,6 +166,7 @@ export function sanitizeSave(raw: unknown, nowIso: string): SanitizeResult {
   } else fix('settings invalid: defaults used');
 
   const save: SaveData = {
+    ...(raw.trainingGoals !== undefined ? { trainingGoals: readGoals(raw.trainingGoals, fix) } : {}),
     schema: SAVE_SCHEMA,
     slot,
     createdAt,

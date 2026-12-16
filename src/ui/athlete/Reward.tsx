@@ -22,7 +22,7 @@ export function montageOf(session: Workout) {
     ),
   ].slice(0, 3);
 }
-export function Reward({extra,line,signature,talk,
+export function Reward({goalUpdate,extra,line,signature,talk,
   lake,
   memory,
   count,
@@ -42,6 +42,7 @@ export function Reward({extra,line,signature,talk,
   home,
   progress,
 }: {
+  goalUpdate?:ReturnType<typeof import('./goalProgress').goalReaction>;
   extra?:ReturnType<typeof import('./effort').extraRep>;
   line?:string;
   talk?:boolean;signature?:'proud'|'wave'|'smile';
@@ -160,7 +161,15 @@ export function Reward({extra,line,signature,talk,
             </div>
           </div>
         )}
-        <div className="frame-mark" aria-hidden="true" hidden={!!comeback && reveal}>
+        {goalUpdate && reveal && (
+          <div role="status" className="aim-finish" data-met={goalUpdate.done}>
+            <strong>{goalUpdate.done ? 'Goal reached!' : 'Goal progress'}</strong>
+            <span>{goalUpdate.label}</span>
+            <b>{goalUpdate.amount} / {goalUpdate.target} {goalUpdate.unit}</b>
+            <progress value={Math.min(goalUpdate.amount,goalUpdate.target)} max={goalUpdate.target} aria-label="Goal progress"/>
+          </div>
+        )}
+        <div className="frame-mark"  aria-hidden="true" hidden={(!!comeback||!!goalUpdate) && reveal}>
           {reveal ? '✦' : '▸'} {String(count).padStart(2, '0')}
         </div>
       </div>

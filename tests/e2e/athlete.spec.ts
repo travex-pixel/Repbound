@@ -494,7 +494,10 @@ test('split, contrasting session and Me survive a real reload', async ({ page })
   await tap('Weekly recap');
   await expect(page.getByText('Strength ×2')).toBeVisible();
   await tap('Set weekly goal');
-  await expect(button(page, '1 / 1 days · Change')).toBeVisible();
+  await tap('1');
+  await tap('Save goal');
+  await tap('Done');
+  await expect(button(page, '1 / 1 day · Change')).toBeVisible();
 });
 
 test('two named splits, independent music mute and a three-tap repeat survive reload', async ({ page }) => {

@@ -6,6 +6,7 @@ type Unit = 'kg' | 'km' | 'reps' | 'm' | 's';
 type SetLine = { count: number; amount: number; load: number };
 type Sample = { day: string; value: number; lines: SetLine[] };
 export type RecordSeries = {
+  id: string;
   assistanceKg?: number;
   label: string;
   unit: Unit;
@@ -26,7 +27,7 @@ export function records(rows: Workout[], exercise?: string) {
       if (!sample) {
         sample = { day, value: 0, lines: [] };
         session.set(key, sample);
-        if (!entries.has(key)) entries.set(key, { assistanceKg, label, unit, samples: [] });
+        if (!entries.has(key)) entries.set(key, { id, assistanceKg, label, unit, samples: [] });
         entries.get(key)!.samples.push(sample);
       }
       return sample;

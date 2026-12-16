@@ -1,3 +1,6 @@
+import { Pennant } from './GoalBook';
+import { measureFor, sameMeasure } from './goalProgress';
+import type { Measure } from '../../core/workouts/goals';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { HeroAppearance, Morphology, Workout } from '../../core/types';
 import { dayLabel } from './memories';
@@ -224,7 +227,11 @@ function Trend({
   today,
   athlete,
   load,
+  goal,
+  setGoal,
 }: {
+  goal?: import('../../core/workouts/goals').Milestone;
+  setGoal?: (measure: Measure) => void;
   series: RecordSeries;
   today: string;
   athlete?: Athlete;
@@ -247,6 +254,8 @@ function Trend({
     [series, today]
   );
   const showMonth = month && recent.length > 0;
+  const focus = measureFor(series, atWeight ? weight : undefined);
+  const tracked = goal && sameMeasure(goal, focus);
   return (
     <>
       {athlete && (
@@ -315,15 +324,25 @@ function Trend({
         samples={samples}
         unit={unit}
       />
-      {athlete && samples.length > 1 && (
-        <button
-          className="trace-save"
-          onClick={() =>
-            poster(athlete, series.label, measure + (showMonth ? ' · 30 days' : ''), unit, samples)
-          }
-        >
-          ↓ Save progress card
-        </button>
+      {athlete && (
+        <div className="aim-actions">
+          {setGoal && (
+            <button aria-label={tracked ? 'Edit personal goal' : 'Set goal'} onClick={() => setGoal(focus)}>
+              <Pennant done={tracked && all.some((s) => s.value >= goal.target)} />
+              {tracked ? goal.target + ' ' + goal.unit : 'Set goal'}
+            </button>
+          )}
+          {samples.length > 1 && (
+            <button
+              className="trace-save"
+              onClick={() =>
+                poster(athlete, series.label, measure + (showMonth ? ' · 30 days' : ''), unit, samples)
+              }
+            >
+              ↓ Save progress card
+            </button>
+          )}
+        </div>
       )}
     </>
   );
@@ -335,7 +354,11 @@ export function Records({
   athlete,
   exercise,
   load,
+  goal,
+  setGoal,
 }: {
+  goal?: import('../../core/workouts/goals').Milestone;
+  setGoal?: (measure: Measure) => void;
   rows: Workout[];
   today: string;
   athlete?: Athlete;
@@ -389,6 +412,8 @@ export function Records({
       )}
       <Trend
         key={index + series.label + series.unit}
+        goal={goal}
+        setGoal={setGoal}
         series={series}
         today={today}
         athlete={athlete}

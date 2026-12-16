@@ -133,7 +133,7 @@ interface Props {
   history: ReturnType<typeof timeline>;
   hero: Hero;
 }
-export function Mirror({ tools, statsFirst, story, awards, ...props }: Props & { tools?:React.ReactNode;awards: () => void; statsFirst: boolean; story: () => void }) {
+export function Mirror({ setGoal, tools, statsFirst, story, awards, ...props }: Props & { setGoal?:(measure:import('../../core/workouts/goals').Measure)=>void; tools?:React.ReactNode;awards: () => void; statsFirst: boolean; story: () => void }) {
   const [page, select] = useState(statsFirst ? 'Stats' : 'Athlete');
   const progress = page !== 'Athlete';
   return (
@@ -159,7 +159,7 @@ export function Mirror({ tools, statsFirst, story, awards, ...props }: Props & {
       {page === 'Athlete' ? (
         <><Body {...props} awards={awards} records={() => select('Records')} />{tools}</>
       ) : page === 'Records' ? (
-        <Records rows={props.history.rows} today={props.rt.clock()} athlete={{ look: props.hero.appearance, morph: props.history.current }} />
+        <Records goal={props.rt.store.getState().save?.trainingGoals?.personal} setGoal={setGoal} rows={props.history.rows} today={props.rt.clock()} athlete={{ look: props.hero.appearance, morph: props.history.current }} />
       ) : page === 'Stats' ? (
         <Scores history={props.history} />
       ) : (

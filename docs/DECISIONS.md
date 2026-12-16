@@ -337,3 +337,27 @@ is a record of work, not an estimate of strength or an extra PB award.
 Generate a progress card on request from the current outfit, exercise label,
 selected measure and summary values. No names of athletes, session titles,
 notes, dates or IDs are needed. No new save fields or network calls.
+
+### Athlete · personal and weekly goals
+
+A player can choose one flexible weekly habit and one single-session best.
+Weekly progress uses the seven recorded calendar dates ending today. Multiple
+workouts on the same date count as one active day, or add their recorded
+minutes if minutes are selected. The weekly window rolls forward with no
+streak or penalty. The personal target uses all eligible saved history,
+including existing bests. A target at a fixed load counts only the matching
+reps within one session. A run distance target uses one run.
+
+The private save and its backup contain the targets. Progress, including the
+first qualifying date, comes from the saved workouts each time. A correction
+or deletion can therefore change the result. Replays grant nothing. For saves
+without goals, read the previous device weekly preference until the player
+explicitly saves a plan. An empty plan preserves a deliberate removal.
+
+Revisit the two-target limit if testers routinely replace active goals just
+to switch between sports.
+
+Keep each session on its recorded calendar date across time zones. Goals
+count through the current device's local today. Restoring a backup on a
+device one calendar day behind can temporarily exclude the newest session
+until that date arrives. The session remains saved.

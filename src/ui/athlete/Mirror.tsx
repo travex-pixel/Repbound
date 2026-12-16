@@ -3,7 +3,8 @@ import type { Hero, Morphology, Target } from '../../core/types';
 import type { GameRuntime } from '../../state/boot';
 import { landscape } from '../../render/athlete/landscape';
 import { portrait } from '../../render/athlete/portrait';
-import { Body, Scores, Records } from './Progress';
+import { Records } from './Trends';
+import { Body, Scores } from './Progress';
 import { download, Picture } from './Picture';
 import { record, timeline } from './model';
 
@@ -158,7 +159,7 @@ export function Mirror({ tools, statsFirst, story, awards, ...props }: Props & {
       {page === 'Athlete' ? (
         <><Body {...props} awards={awards} records={() => select('Records')} />{tools}</>
       ) : page === 'Records' ? (
-        <Records {...props} />
+        <Records rows={props.history.rows} today={props.rt.clock()} athlete={{ look: props.hero.appearance, morph: props.history.current }} />
       ) : page === 'Stats' ? (
         <Scores history={props.history} />
       ) : (

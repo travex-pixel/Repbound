@@ -167,3 +167,19 @@ rows used two dumbbells as plates. Give the paddle its own local silhouette,
 turn basketball panels under fixed lighting, and use a continuous shaft with
 collars for the front bar. Check grip and plate clearance in the guided view,
 the smaller activity icons and the actual courts.
+
+### P2 · Identical top weights hide progress between sessions
+
+Reproduced with three sets at 70 kg. Moving from 8/8/7 to 8/8/8 showed one
+extra rep at completion, but Records still only showed kg. Compare total
+reps at 70 kg in Records and from the next guided set. Expect 23 then 24
+after a confirmed save, including on retry. Covered by guided.spec.ts and
+recordSeries.test.ts.
+
+### P3 · Train can briefly overflow after resizing
+
+On the 1280 × 800 to 360 × 560 transition, Chromium occasionally kept the
+large screen's tile sizes for a frame. The grid needed 307 px inside 235 px
+and pushed the scroll height 15 px above the viewport. Let rows take their
+share of the available height with a 44 px floor and allow the icons to
+shrink inside them. Exercise both empty and returning Train states.

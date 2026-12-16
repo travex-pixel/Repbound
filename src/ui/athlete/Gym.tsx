@@ -198,7 +198,7 @@ function Active({
   if (mode === 'work' && d.guided && d.blocks.length && !d.edit)
     return (
       <Guided
-        {...{ d, look, morph, motion, clock, left, previous, change }}
+        {...{ d, look, morph, motion, clock, left, previous, change, rows }}
         review={() => view('review')}
         swap={(i) => {
           substitute(i);

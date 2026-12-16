@@ -324,3 +324,16 @@ and face of a bumper. Plates are decorative and never represent a loaded
 weight calculation. The workout log remains the source of truth.
 The four new cuts are ordinary wardrobe options on either frame, validated
 through CUTS. The Pro row is free and has no effect on ownership or stats.
+
+### Exercise progress in Athlete
+
+Me → Records and Last time in a guided set read the same saved, non-demo
+workouts. Each dot represents one session, spaced by session order. The
+30-day filter uses recorded calendar days. Tap a top weight to choose
+which load to compare. Count all recorded reps at exactly that load and
+display set counts alongside them. Volume can rise by adding sets. This
+is a record of work, not an estimate of strength or an extra PB award.
+
+Generate a progress card on request from the current outfit, exercise label,
+selected measure and summary values. No names of athletes, session titles,
+notes, dates or IDs are needed. No new save fields or network calls.

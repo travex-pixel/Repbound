@@ -624,7 +624,10 @@
   container: tiles / size;
 }
 .rb .rb-picker .rb-tiles {
-  grid-template-rows: repeat(3, minmax(min-content, 1fr));
+  /* Give the three rows their space before sizing the icon. During a rapid
+     resize Chrome can briefly report the previous container height. */
+  min-height: 0;
+  grid-template-rows: repeat(3, minmax(44px, 1fr));
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(4px, 1.5cqh, 10px);
 }
@@ -635,6 +638,7 @@
   line-height: 1.1;
 }
 .rb .rb-picker .rb-tiles canvas {
+  min-height: 0;
   height: clamp(24px, 17cqh, 73px);
   max-width: 63%;
   object-fit: contain;

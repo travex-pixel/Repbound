@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
-import type { HeroAppearance, Morphology, ExerciseSet } from '../../core/types';
+import type { HeroAppearance, Morphology, Workout, ExerciseSet } from '../../core/types';
+import { Records } from './Trends';
 import { Stage } from './Stage';
 import { family, modeOf, nameOf, valid, blocks, summary, completed, type Draft, type Row } from './gym';
 import { play } from '../hooks';
 
 type Props = {
   d: Draft;
+  rows: Workout[];
   look: HeroAppearance;
   morph: Morphology;
   motion: boolean;
@@ -17,7 +19,9 @@ type Props = {
   swap: (i: number) => void;
 };
 const time = (n: number) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
-export function Guided({ d, look, morph, motion, clock, left, previous, change, review, swap }: Props) {
+export function Guided({ d, rows, look, morph, motion, clock, left, previous, change, review, swap }: Props) {
+  const chart = useRef<HTMLDialogElement>(null);
+  const [browsing, browse] = useState(false);
   const tools = useRef<HTMLDialogElement>(null);
   const [paused, pause] = useState(false);
   const [replay, again] = useState(0);
@@ -94,7 +98,7 @@ export function Guided({ d, look, morph, motion, clock, left, previous, change, 
           move={supported ? move : 'idle'}
           look={look}
           morph={morph}
-          motion={motion && !paused}
+          motion={motion && !paused && !browsing}
           rack={finishing}
         />
         {next && !left && !finishing && (
@@ -125,9 +129,13 @@ export function Guided({ d, look, morph, motion, clock, left, previous, change, 
         </div>
       ) : (
         <div className="guide-line">
-          <span>
-            {!next ? summary(done) : old ? 'Last time · ' + value(old) : d.title || 'First set together'}
-          </span>
+          {next && prior.length ? (
+            <button className="trace-last" onClick={() => { browse(true); chart.current?.showModal(); }}>
+              {old ? 'Last time · ' + value(old) : 'Exercise history'} ›
+            </button>
+          ) : (
+            <span>{!next ? summary(done) : d.title || 'First set together'}</span>
+          )}
           {next &&
             (type === 'Seconds' ? (
               <button
@@ -230,6 +238,17 @@ export function Guided({ d, look, morph, motion, clock, left, previous, change, 
           Finish workout
         </button>
       )}
+      <dialog className="growth-sheet trace-popup" ref={chart} aria-label="Exercise history" onClose={() => browse(false)}>
+        {browsing && (
+          <Records
+            rows={rows.filter((w) => w.id !== d.edit?.id && w.performedAt.slice(0, 10) <= d.date)}
+            exercise={b.id}
+            today={d.date}
+            load={Number(old?.kg)}
+          />
+        )}
+        <button className="rb-main" onClick={() => chart.current?.close()}>Back to set</button>
+      </dialog>
       <dialog className="growth-sheet" ref={tools} aria-label="Set options">
         <h2>{nameOf(b.id)}</h2>
         {next && same && available.length > 1 && valid(r, b.id) && (

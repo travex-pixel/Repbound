@@ -1,0 +1,329 @@
+.rb .trace {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 1dvh, 12px);
+  min-height: min-content;
+  font-variant-numeric: tabular-nums;
+}
+.rb .trace h3 {
+  font-size: 22px;
+  line-height: 1.1;
+  text-align: center;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.trace-switch {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 6px;
+}
+.rb .trace-switch select {
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+.rb .trace-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 10px;
+  flex: 2 0 96px;
+  max-height: 320px;
+  display: grid;
+  grid-template-columns: 46% 54%;
+  align-items: center;
+  background: #1b2641;
+}
+.trace-hero > canvas,
+.trace-hero:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  object-fit: cover;
+  object-position: 30% 62%;
+  z-index: -2;
+}
+.trace-hero:before {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(100deg, #171a30a6, transparent 22%, #0b142aeb 54%, #111b34);
+}
+.rb .trace-hero .rb-studio {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  background: none;
+  border: none;
+}
+.rb .trace-hero .rb-studio canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.rb .trace-hero small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: bold;
+  color: #ffd181;
+  font-size: 17px;
+}
+.rb .trace-hero strong {
+  display: block;
+  font: 600 clamp(26px, 4.7dvh, 46px) var(--font-pixel);
+  color: #fff5df;
+}
+.trace-hero span,
+.trace-small {
+  color: #becee3;
+}
+.rb .trace-tabs,
+.trace-stats,
+.trace-readout,
+.trace-small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.rb .trace .trace-tabs button,
+.rb .trace .trace-switch button {
+  margin: 0;
+  flex: 1;
+  justify-content: center;
+  width: auto;
+  padding: 4px;
+  font-size: 16px;
+  line-height: 1;
+}
+.rb .trace .trace-tabs button:nth-child(2) {
+  flex: 1.5;
+}
+.rb .trace .trace-tabs button[aria-label] {
+  flex: 0 0 68px;
+}
+.rb .trace .trace-tabs button[aria-pressed='true'] {
+  background: #1c4348;
+  color: #94f7df;
+  border-color: #5bcebb;
+}
+.rb .trace-graph {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  gap: 4px;
+  background: #131f34;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.trace-readout {
+  font-size: 17px;
+  font-weight: 700;
+}
+.trace-readout b {
+  color: #ffcf89;
+}
+.trace-readout em {
+  font-style: normal;
+  color: #9cebdc;
+  margin-left: 4px;
+  font-size: 15px;
+}
+.trace-plot {
+  flex: 1;
+  position: relative;
+  margin-inline: 4px;
+}
+.trace-plot svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+}
+.trace-plot i {
+  display: block;
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ff983f;
+  border: 2px solid #fff3c5;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 5px #ffa43d40;
+}
+.rb .trace .trace-plot input[type='range'] {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.trace-plot:focus-within {
+  outline: 2px solid #ffcf89;
+  border-radius: 6px;
+}
+.trace-small {
+  font-size: 15px;
+  line-height: 1.1;
+}
+.trace-stats {
+  margin-top: 4px;
+  border-top: 1px solid #304159;
+  padding-top: 6px;
+}
+.trace-stats div {
+  flex: 1;
+  text-align: center;
+  color: #bacfe2;
+  font-size: 15px;
+}
+.trace-stats strong {
+  display: block;
+  font-size: 18px;
+  color: #fff4da;
+}
+.trace-stats div:last-child strong {
+  color: #ffbf70;
+}
+.trace-alt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rb .trace-save,
+.rb .guide-line .trace-last {
+  color: #8af1db;
+  background: #142939;
+  border-color: #32515c;
+}
+.rb .guide-line .trace-last {
+  flex: 0 1 auto;
+}
+.rb .trace-popup {
+  padding: 12px;
+}
+.rb .trace-popup .rb-main {
+  margin-top: 12px;
+}
+.trace-empty {
+  text-align: center;
+  margin: auto;
+}
+.rb .trace-empty .rb-studio canvas {
+  height: min(30dvh, 260px);
+  width: auto;
+}
+@media (max-height: 700px) {
+  .rb .trace {
+    gap: 4px;
+  }
+  .rb .trace-graph {
+    padding: 5px 9px;
+    gap: 2px;
+  }
+  .trace-stats {
+    margin: 0;
+    padding-top: 2px;
+  }
+  .trace-stats strong {
+    font-size: 16px;
+  }
+  .rb .trace-hero {
+    flex-basis: 78px;
+  }
+  .rb .trace h3 {
+    font-size: 19px;
+  }
+}
+.trace-row {
+  display: flex;
+  flex: 1 0 54px;
+  gap: 3px;
+}
+.trace-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #b4c7de;
+}
+.trace-scale:not(:has(span)) {
+  justify-content: center;
+}
+.trace-first {
+  display: grid;
+  gap: 6px;
+  align-content: center;
+  text-align: center;
+  flex: 1 0 auto;
+  padding: 12px;
+  border-radius: 10px;
+  background: #16253d;
+}
+.trace-first span {
+  color: #bed2e3;
+}
+.trace-first strong {
+  font-size: 19px;
+  color: #80ead2;
+}
+.rb .trace-popup .trace-row {
+  flex-basis: 96px;
+}
+.rb .trace-readout em {
+  font:
+    600 14px 'Alegreya Sans',
+    sans-serif;
+}
+@media (max-height: 620px) {
+  .rb .trace {
+    gap: 3px;
+  }
+  .rb .trace-hero {
+    flex-basis: 72px;
+  }
+  .rb .trace-hero strong {
+    font-size: 23px;
+  }
+  .rb .trace-graph {
+    padding-block: 3px;
+  }
+  .trace-row {
+    flex-basis: 47px;
+  }
+  .rb .trace-switch select {
+    padding-block: 4px;
+  }
+  .rb .trace-stats div {
+    font-size: 14px;
+  }
+}
+@media (max-height: 600px) {
+  .rb .trace-stats div {
+    display: flex;
+    gap: 4px;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: wrap;
+    line-height: 1;
+  }
+  .rb .trace-stats strong {
+    font-size: 15px;
+  }
+  .rb .trace .trace-switch select {
+    margin: 0;
+    min-height: 44px;
+  }
+}

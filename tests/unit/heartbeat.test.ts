@@ -87,7 +87,8 @@ import { proportions } from '../../src/render/athlete/portrait';
 
 it('keeps studio looks and growth choices through save repair without adding training', () => {
   const looks = Object.values(lines).flatMap((line) => Object.values(line));
-  expect(looks).toHaveLength(23);
+  expect(Object.keys(lines.Pro)).toEqual(['Muse', 'Cloud', 'Volt', 'Rim']);
+  expect(looks).toHaveLength(27);
   for (const frame of ['male', 'female'] as const) {
     for (const wear of looks) {
       for (const growthStyle of GROWTH_STYLES) {

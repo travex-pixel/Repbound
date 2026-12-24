@@ -818,3 +818,14 @@
   border-color: #ffda8c;
   margin-left: auto;
 }
+.wall-choice {
+  position:absolute;
+  top:clamp(78px,21cqh,134px);
+  display:flex;
+  z-index:3;
+  gap:6px;
+}
+.rb .wall-choice button { background:#11233e; padding:0 12px; }
+.rb .wall-choice [aria-pressed=true] { color:#92ffe8; background:#164147; border-color:#79ead4; box-shadow:inset 0 -3px #79ead4; }
+.rb .dink-panel progress { width:22%; height:14px; accent-color:#7cfde2; }
+.rb .dink-panel .court-fire, .rb .dink-court button.dink-glass { touch-action:pinch-zoom; }

@@ -1,14 +1,33 @@
+import { Guided } from './Guided';
+import { fromHevy } from '../../core/workouts/hevy';
+import { EXERCISES } from '../../core/workouts/catalog';
 import { useEffect, useState } from 'react';
 import type { HeroAppearance, Morphology, Workout, WorkoutTemplate } from '../../core/types';
-import { exerciseShares } from '../../core/workouts/muscles';
-import { EXERCISES } from '../../core/workouts/catalog';
+import { Library, type LibraryPrefs } from './Library';
+import { modeOf } from './gym';
 import { isoWithOffset } from '../../state/clock';
-import { blocks, completed, family, kit, nameOf, summary, valid, type Draft, type Row, type Block } from './gym';
+import {
+  blocks,
+  completed,
+  family,
+  kit,
+  nameOf,
+  summary,
+  valid,
+  type Draft,
+  type Row,
+  type Block,
+} from './gym';
 import { Stage } from './Stage';
 import type { Session } from './Log';
 import { play } from '../hooks';
 
 type Props = {
+  local: LibraryPrefs;
+  star: (v: LibraryPrefs) => void;
+  pin: (t: WorkoutTemplate) => void;
+  manage: (t: WorkoutTemplate, copy: boolean) => void;
+
   remove: (t: WorkoutTemplate) => void;
   draft?: Draft;
   rows: Workout[];
@@ -22,21 +41,10 @@ type Props = {
   save: (session: Session, draft: Draft) => void;
 };
 const timer = (sec: number) => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
-function filters(items: string[], value: string, change: (item: string) => void) {
-  return (
-    <div className="rb-filters">
-      {items.map((item) => (
-        <button key={item} aria-pressed={value === item} onClick={() => change(item)}>
-          {item}
-        </button>
-      ))}
-    </div>
-  );
-}
 export function Gym(props: Props) {
   const { rows, routines, start, draft } = props;
   if (draft) return <Active {...props} draft={draft} />;
-  const latest = rows.findLast((w) => w.source.kind === 'manual' && w.exercises?.length);
+  const latest = rows.findLast((w) => (w.source.kind === 'manual' || fromHevy(w)) && w.exercises?.length);
   return (
     <div className="rb-stack">
       <button className="rb-main" onClick={() => start()}>
@@ -51,8 +59,19 @@ export function Gym(props: Props) {
       {routines
         .filter((t) => Array.isArray(t.exercises) && t.exercises.length)
         .map((t, i) => (
-          <div className="rb-choice" key={i}>
-            <button onClick={() => start(t)}>{t.name} ›</button>
+          <div className="ar-wrap ar-routine" key={i}>
+            <button onClick={() => start(t)}>
+              {t.name} ›{typeof t.description === 'string' && <small>{t.description}</small>}
+            </button>
+            <button aria-label={'Pin ' + t.name} onClick={() => props.pin(t)}>
+              Pin
+            </button>
+            <button aria-label={'Edit ' + t.name} onClick={() => props.manage(t, false)}>
+              Edit
+            </button>
+            <button aria-label={'Copy ' + t.name} onClick={() => props.manage(t, true)}>
+              Copy
+            </button>
             <button
               style={{ flex: '0 0 44px' }}
               aria-label={'Remove routine ' + t.name}
@@ -67,17 +86,31 @@ export function Gym(props: Props) {
     </div>
   );
 }
-function Active({ draft: d, rows, update, save, look, morph, motion, now }: Props & { draft: Draft }) {
+function Active({
+  local,
+  star,
+  draft: d,
+  rows,
+  update,
+  save,
+  look,
+  morph,
+  motion,
+  now,
+}: Props & { draft: Draft }) {
   const [clock, tick] = useState(Date.now);
   const [error, warn] = useState('');
   const [mode, view] = useState<'work' | 'library' | 'review'>('work');
-  const [query, search] = useState(''),
-    [region, filter] = useState('All'),
-    [gear, equip] = useState('Any kit');
-  const [beat, cue] = useState({ id: '', at: 0 });
+  const [replace, substitute] = useState<number>();
+  const [query, search] = useState('');
   useEffect(() => {
-    const id = setInterval(() => tick(Date.now()), 500);
-    return () => clearInterval(id);
+    const refresh = () => tick(Date.now());
+    const id = setInterval(refresh, 500);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, []);
   const elapsed = Math.max(0, Math.floor((clock - d.start) / 1000)),
     left = Math.max(0, Math.ceil((d.until - clock) / 1000));
@@ -89,7 +122,8 @@ function Active({ draft: d, rows, update, save, look, morph, motion, now }: Prop
     warn('');
     update({ ...d, ...patch });
   };
-  const patch = (i: number, block: Block) => change({ blocks: d.blocks.map((b, j) => (i === j ? block : b)) });
+  const patch = (i: number, block: Block) =>
+    change({ blocks: d.blocks.map((b, j) => (i === j ? block : b)) });
   const previous = (id: string) =>
     rows
       .findLast(
@@ -101,17 +135,31 @@ function Active({ draft: d, rows, update, save, look, morph, motion, now }: Prop
       ?.exercises?.filter((s) => s.exerciseId === id) ?? [];
   function add(id: string) {
     const past = blocks(previous(id))[0]?.rows ?? [{ kg: '', reps: '', done: false }];
-    change({ blocks: [...d.blocks, { id, rows: past }] });
+    const replacement = { id, rows: past };
+    if (replace !== undefined) {
+      change({ blocks: d.blocks.map((b, n) => (n === replace ? replacement : b)), skipped: [] });
+      substitute(undefined);
+      view('work');
+      return;
+    }
+    change({ blocks: [...d.blocks, replacement] });
     view('work');
-    requestAnimationFrame(() => document.querySelector('.rb-lift:last-child')?.scrollIntoView({ block: 'start' }));
+    requestAnimationFrame(() =>
+      document.querySelector('.rb-lift:last-child')?.scrollIntoView({ block: 'start' })
+    );
   }
-  function setRow(i: number, j: number, row: Row) {
-    if (row.done && !valid(row)) return warn('Enter 1–100 reps and optionally 0–500 kg.');
-    const next = d.blocks.map((b, k) => (k === i ? { ...b, rows: b.rows.map((r, n) => (n === j ? row : r)) } : b));
+  function setRow(i: number, j: number, row: Row, at = clock) {
+    if (row.done && !valid(row, d.blocks[i].id))
+      return warn(
+        ['Seconds', 'Metres'].includes(modeOf(d.blocks[i].id))
+          ? 'Enter a whole number from 1 to 100,000.'
+          : 'Enter 1–100 reps and optionally 0–500 kg.'
+      );
+    const next = d.blocks.map((b, k) =>
+      k === i ? { ...b, rows: b.rows.map((r, n) => (n === j ? row : r)) } : b
+    );
     if (!row.done) return change({ blocks: next });
-    const at = clock;
     change({ blocks: next, until: d.rest && !d.edit ? at + d.rest * 1000 : 0 });
-    cue({ id: d.blocks[i].id, at });
     tick(at);
     play('log_stamp');
   }
@@ -147,22 +195,29 @@ function Active({ draft: d, rows, update, save, look, morph, motion, now }: Prop
       d
     );
   }
-  const matches = EXERCISES.filter(
-    (e) =>
-      e.name.toLowerCase().replaceAll('-', ' ').includes(query.trim().toLowerCase().replaceAll('-', ' ')) &&
-      (region === 'All' ||
-        e.region === region.toLowerCase() ||
-        Object.entries(exerciseShares(e.id)).some(
-          ([group, share]) => group === region.toLowerCase() && share >= 0.15
-        )) &&
-      (gear === 'Any kit' || gear === kit(e.id))
-  );
-  const preview = mode === 'library' ? matches[0]?.id : clock - beat.at < 2400 ? beat.id : undefined;
+  if (mode === 'work' && d.guided && d.blocks.length && !d.edit)
+    return (
+      <Guided
+        {...{ d, look, morph, motion, clock, left, previous, change, rows }}
+        review={() => view('review')}
+        swap={(i) => {
+          substitute(i);
+          search('');
+          view('library');
+        }}
+      />
+    );
+  const preview =
+    mode === 'library'
+      ? EXERCISES.find((e) => e.name.toLowerCase() === query.trim().toLowerCase())?.id
+      : mode === 'work' && !d.edit && !left
+        ? d.blocks.find((b) => b.rows.some((r) => !r.done))?.id
+        : undefined;
   const move = preview ? family(preview) : left ? (left > d.rest - 5 ? 'drink' : 'sit') : 'idle';
   return (
     <div className="rb-stack rb-gym">
       <div className="rb-gym-head">
-        <Stage key={beat.at} kind="preview" move={move} look={look} morph={morph} motion={motion} />
+        <Stage kind="preview" move={move} look={look} morph={morph} motion={motion} />
         <div>
           <small>
             {mode === 'library'
@@ -173,49 +228,24 @@ function Active({ draft: d, rows, update, save, look, morph, motion, now }: Prop
                 ? 'CORRECTING'
                 : 'SESSION · ' + timer(elapsed)}
           </small>
-          <div>{mode === 'library' ? (preview ? nameOf(preview) : 'No matches') : summary(done)}</div>
+          <div>{mode === 'library' ? (preview ? nameOf(preview) : 'Find a movement') : summary(done)}</div>
         </div>
-        {!!left && <button onClick={() => change({ until: 0 })}>Rest {timer(left)} ×</button>}
+        {!!d.blocks.length && !d.edit && mode === 'work' && (
+          <button onClick={() => change({ guided: true })}>Train with me</button>
+        )}
+        {!!left && mode === 'work' && (
+          <button onClick={() => change({ until: 0 })}>Rest {timer(left)} ×</button>
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
       {mode === 'library' ? (
-        <>
-          <input
-            aria-label="Search exercises"
-            type="search"
-            placeholder="Search exercises"
-            value={query}
-            onChange={(e) => search(e.target.value)}
-          />
-          {filters(
-            [
-              'All',
-              'Upper',
-              'Lower',
-              'Core',
-              'Arms',
-              'Chest',
-              'Back',
-              'Shoulders',
-              'Glutes',
-              'Thighs',
-              'Calves',
-              'Full',
-            ],
-            region,
-            filter
-          )}
-          {filters(['Any kit', 'Barbell', 'Dumbbell', 'Bodyweight', 'Machine', 'Kettlebell'], gear, equip)}
-          <div className="rb-gym-scroll rb-stack" key={query + gear + region}>
-            {matches.map((e) => (
-              <button key={e.id} aria-label={e.name} onClick={() => add(e.id)}>
-                {e.name}
-                <span>{kit(e.id)} ＋</span>
-              </button>
-            ))}
-          </div>
-          <button onClick={() => view('work')}>Back to workout</button>
-        </>
+        <Library
+          {...{ local, star, rows, query, search, add }}
+          close={() => {
+            substitute(undefined);
+            view('work');
+          }}
+        />
       ) : mode === 'review' ? (
         <>
           <div className="rb-stack rb-gym-scroll">
@@ -235,7 +265,7 @@ function Active({ draft: d, rows, update, save, look, morph, motion, now }: Prop
                   inputMode="decimal"
                   value={d.minutes}
                   placeholder={minutes}
-                  onChange={(e) => change({ minutes: e.target.value })}
+                  onChange={(e) => change({ minutes: e.target.value.trim().replace(',', '.') })}
                 />
               </label>
               <label>
@@ -292,10 +322,16 @@ function Active({ draft: d, rows, update, save, look, morph, motion, now }: Prop
               onChange={(e) => change({ title: e.target.value })}
             />
             {!d.blocks.length && (
-              <p>Add your first exercise. Tap ✓ when you finish each set. Previous numbers are suggestions.</p>
+              <p>
+                Add your first exercise. Tap ✓ when you finish each set. Previous numbers are suggestions.
+              </p>
             )}
             {d.blocks.map((block, i) => {
-              const past = blocks(previous(block.id))[0]?.rows;
+              const prior = blocks(previous(block.id))[0],
+                past = prior?.rows;
+              const track = modeOf(block.id),
+                weight = ['Weight', 'Assisted'].includes(track),
+                unit = ['Seconds', 'Metres'].includes(track) ? track : 'Reps';
               return (
                 <section className="rb-lift" key={i}>
                   <div className="rb-choice">
@@ -325,39 +361,70 @@ function Active({ draft: d, rows, update, save, look, morph, motion, now }: Prop
                       ×
                     </button>
                   </div>
+                  <details className="ar-note">
+                    <summary>
+                      {block.note
+                        ? 'Note · ' + block.note.slice(0, 28)
+                        : prior?.note
+                          ? 'Previous · ' + prior.note.slice(0, 28)
+                          : '＋ Exercise note'}
+                    </summary>
+                    {prior?.note && <p>Last time · {prior.note}</p>}
+                    <input
+                      aria-label={nameOf(block.id) + ' note'}
+                      maxLength={400}
+                      placeholder="Private note"
+                      value={block.note ?? ''}
+                      onChange={(e) => patch(i, { ...block, note: e.target.value })}
+                    />
+                  </details>
                   <div className="rb-set">
                     <span>Previous</span>
-                    <span>kg</span>
-                    <span>Reps</span>
+                    <span>{weight ? (track === 'Assisted' ? 'Help kg' : 'kg') : ''}</span>
+                    <span>{unit}</span>
                     <span>Done</span>
                   </div>
                   {block.rows.map((r, j) => {
                     const last = past?.[j];
                     return (
                       <div key={j} className="rb-set" data-checked={r.done}>
-                        <span>{last ? (last.kg || 'BW') + ' × ' + last.reps : '—'}</span>
-                        {(['kg', 'reps'] as const).map((key) => (
-                          <input
-                            key={key}
-                            aria-label={nameOf(block.id) + ' ' + key + ' ' + (j + 1)}
-                            inputMode={key === 'kg' ? 'decimal' : 'numeric'}
-                            value={r[key]}
-                            placeholder={key === 'kg' ? '—' : '0'}
-                            onFocus={(e) => {
-                              e.target.select();
-                              const field = e.target;
-                              requestAnimationFrame(() => field.scrollIntoView({ block: 'nearest' }));
-                            }}
-                            onChange={(e) =>
-                              setRow(i, j, { ...r, done: false, [key]: e.target.value.replace(',', '.') })
-                            }
-                          />
-                        ))}
+                        <span>{last ? (weight ? (last.kg || 'BW') + ' × ' : '') + last.reps : '—'}</span>
+                        {(['kg', 'reps'] as const).map((key) =>
+                          key === 'kg' && !weight ? (
+                            <span key={key} />
+                          ) : (
+                            <input
+                              key={key}
+                              aria-label={
+                                nameOf(block.id) +
+                                ' ' +
+                                (key === 'reps' ? unit.toLowerCase() : key) +
+                                ' ' +
+                                (j + 1)
+                              }
+                              inputMode={key === 'kg' ? 'decimal' : 'numeric'}
+                              value={r[key]}
+                              placeholder={key === 'kg' ? '—' : '0'}
+                              onFocus={(e) => {
+                                e.target.select();
+                                const field = e.target;
+                                requestAnimationFrame(() => field.scrollIntoView({ block: 'nearest' }));
+                              }}
+                              onChange={(e) =>
+                                setRow(i, j, {
+                                  ...r,
+                                  done: false,
+                                  [key]: e.target.value.trim().replace(',', '.').replace(/^\./, '0.'),
+                                })
+                              }
+                            />
+                          )
+                        )}
                         <button
                           aria-label={'Complete ' + nameOf(block.id) + ' set ' + (j + 1)}
                           data-sfx="none"
                           aria-pressed={r.done}
-                          onClick={() => setRow(i, j, { ...r, done: !r.done })}
+                          onClick={() => setRow(i, j, { ...r, done: !r.done }, Date.now())}
                         >
                           ✓
                         </button>
@@ -389,8 +456,7 @@ function Active({ draft: d, rows, update, save, look, morph, motion, now }: Prop
             <button
               onClick={() => {
                 search('');
-                filter('All');
-                equip('Any kit');
+
                 view('library');
               }}
             >
@@ -398,7 +464,15 @@ function Active({ draft: d, rows, update, save, look, morph, motion, now }: Prop
             </button>
             <button
               className="rb-main"
-              onClick={() => (done.length ? view('review') : warn('Check at least one completed set.'))}
+              onClick={() => {
+                if (done.length) {
+                  warn('');
+                  view('review');
+                } else {
+                  warn('Tap ✓ beside each finished set first.');
+                  document.querySelector<HTMLInputElement>('.rb-set input:last-of-type')?.focus();
+                }
+              }}
             >
               Finish workout
             </button>

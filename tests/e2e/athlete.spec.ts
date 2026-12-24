@@ -405,6 +405,7 @@ test('Gym keeps interrupted sets, corrections and routines separate from actual 
   await tap('Train');
   await tap('Start a gym workout');
   await tap('Push Day ›');
+  await tap('All sets');
   await expect(page.getByLabel('Bench press kg 2')).toHaveValue('95');
   await expect(button(page, 'Complete Bench press set 2')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByText('0 sets')).toBeVisible();
@@ -493,7 +494,10 @@ test('split, contrasting session and Me survive a real reload', async ({ page })
   await tap('Weekly recap');
   await expect(page.getByText('Strength ×2')).toBeVisible();
   await tap('Set weekly goal');
-  await expect(button(page, '1 / 1 days · Change')).toBeVisible();
+  await tap('1');
+  await tap('Save goal');
+  await tap('Done');
+  await expect(button(page, '1 / 1 day · Change')).toBeVisible();
 });
 
 test('two named splits, independent music mute and a three-tap repeat survive reload', async ({ page }) => {
@@ -924,7 +928,7 @@ test.describe('pickleball on the lake', () => {
     await page.reload();
     await tap('Play pickleball');
     await expect(score.last()).toHaveText('1');
-    await tap('Practice');
+    await tap('Practice · waits for you');
     await tap('Serve');
     await expect(button(page, 'Dink now!')).toBeVisible();
     await page.waitForTimeout(950);
@@ -1205,4 +1209,25 @@ test('living Hearth keeps decor across backup, opens the cabinet and separates f
   await expect(button(page, 'Cedar lodge')).toHaveAttribute('aria-pressed', 'true');
   await tap('Close', 'Start a gym workout');
   await expect(page.getByRole('button', { name: /Start empty workout/ })).toBeVisible();
+});
+
+test('Pro outfits can be tried on, undone, turned and saved without training', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 560 });
+  await create(page);
+  const tap = async (...names: string[]) => {
+    for (const name of names) await button(page, name).click();
+  };
+  await tap('Me', 'Change look', 'Outfits', 'Pro');
+  for (const name of ['Cloud', 'Volt', 'Rim', 'Muse']) {
+    await tap(name);
+    await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true');
+    await expect(button(page, 'Save changes')).toBeInViewport({ ratio: 1 });
+  }
+  await tap('↶ Undo', 'Back view', 'Front', 'Save changes');
+  await expect(button(page, 'Change look')).toBeVisible();
+  await page.reload();
+  await tap('Me', 'Change look', 'Outfits');
+  await expect(button(page, 'Rim')).toHaveAttribute('aria-pressed', 'true');
+  await tap('Save changes', 'History', 'Full history');
+  await expect(page.getByText('Your training journal is empty.')).toBeVisible();
 });

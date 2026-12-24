@@ -93,6 +93,12 @@ export function categoryShares(category: Workout['category'], region?: BodyRegio
 
 /** Shares for one exercise id; unknown ids fall back to their category and region default. */
 export function exerciseShares(exerciseId: string, fallbackCategory: Workout['category'] = 'strength', fallbackRegion?: BodyRegion): MuscleRecord {
+  const a=movement(exerciseId)
+  if(a){
+   const w:Weights={[parent(a[3])]:a[4]?0.7:1}
+   if(a[4])w[parent(a[4])]=(w[parent(a[4])]??0)+0.3
+   return normalise(w)
+  }
   const w = EXERCISE_WEIGHTS[exerciseId];
   if (w) return normalise(w);
   const def = getExercise(exerciseId);
@@ -141,6 +147,7 @@ export function muscleShares(w: Workout): MuscleRecord {
   return normalise(Object.fromEntries(MUSCLE_GROUPS.map((g) => [g, acc[g] / total])));
 }
 
+import {movement} from './library';
 export const parents: Record<Detail,MuscleGroup>={biceps:'arms',triceps:'arms',lats:'back',upperBack:'back',traps:'back',quads:'thighs',hamstrings:'thighs'}
 export const parent=(g:Target):MuscleGroup=>DETAIL.includes(g as Detail)?parents[g as Detail]:g as MuscleGroup
 
@@ -157,6 +164,12 @@ export function regionalShares(w:Workout){
   const v=volume(x.sets,x.reps,x.loadKg)
   if(!(v>0))continue
   total+=v
+  const info=movement(x.exerciseId)
+  if(info){
+    result[info[3]]+=v*(info[4]?0.7:1)
+    if(info[4])result[info[4]]+=v*.3
+    continue
+  }
   const id=x.exerciseId, shares=exerciseShares(id,w.category,w.region)
   const part=(g:Detail,fraction=1)=>{
     const p=parents[g], amount=shares[p]*fraction

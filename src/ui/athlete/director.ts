@@ -31,6 +31,7 @@ export type Move =
   | 'brace'
   | 'pushup'
   | (typeof moves)[Sport]
+  | 'one'
   | 'wave'
   | 'proud'
   | 'smile'

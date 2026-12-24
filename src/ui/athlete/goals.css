@@ -1,0 +1,445 @@
+.rb header .aim-link {
+  position: relative;
+  gap: 4px;
+  overflow: hidden;
+  color: #8ff1de;
+  background: #14313b;
+  border-color: #34595e;
+  padding: 4px 9px;
+  font-size: 16px;
+}
+.rb header .aim-link[data-done='true'] {
+  color: #ffd697;
+}
+.aim-link i {
+  background: #69e5c0;
+  height: 3px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+.aim-actions,
+.aim-modes,
+.aim-adjust,
+.aim-dates {
+  display: flex;
+  gap: 6px;
+}
+.aim-actions button,
+.aim-modes button {
+  flex: 1;
+  padding-inline: 4px;
+}
+.rb .aim-actions button:first-child {
+  color: #ffd194;
+  border-color: #735030;
+  background: #312636;
+  gap: 5px;
+}
+.rb .aim-actions button.trace-save {
+  flex: 1.65;
+  white-space: nowrap;
+  padding-inline: 4px;
+  font-size: 16px;
+}
+.rb .aim-book {
+  box-sizing: border-box;
+  width: min(94vw, 414px);
+  max-width: none;
+  max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  border-radius: 16px;
+  background: #101c31;
+  color: #fff5df;
+  padding: 14px;
+  border: 1px solid #485674;
+  box-shadow: 0 24px 60px #000a;
+}
+.aim-book::backdrop {
+  background: #040913df;
+}
+.aim-book .aim-head,
+.aim-row > span,
+.aim-scene small,
+.aim-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.rb .aim-book .aim-head {
+  margin-bottom: 12px;
+}
+.rb .aim-book h2 {
+  font-size: 26px;
+  margin: 0;
+  outline: none;
+}
+.rb .aim-book fieldset {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: none;
+  padding: 0;
+  margin: 0;
+  gap: 12px;
+}
+.rb .aim-head button,
+.rb .aim-row strong {
+  color: #83ecda;
+}
+.rb .aim-row strong {
+  white-space: nowrap;
+}
+.rb .aim-book button.aim-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  text-align: left;
+  background: linear-gradient(110deg, #223652, #17283f);
+  color: #cbd9ed;
+  font-weight: 500;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.rb .aim-row > span > b {
+  color: #fff3db;
+  font-size: 20px;
+}
+.rb .aim-row > span > strong {
+  font-size: 16px;
+}
+.rb .aim-book p {
+  margin: 0;
+  color: #c1d0e4;
+  font-size: 17px;
+  line-height: 1.24;
+}
+.rb .aim-book .aim-caption {
+  text-align: center;
+  font-size: 15px;
+}
+.rb .aim-week i {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  background: #101d31;
+  font: 700 15px var(--font-body);
+  height: 29px;
+  color: #aec4d9;
+  border-radius: 6px;
+}
+.rb .aim-week i[data-active='true'] {
+  background: #7ce3cd;
+  color: #0d2431;
+}
+.rb .aim-week i:last-child {
+  outline: 1px solid #ffcd88;
+}
+.aim-track {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.aim-track span {
+  font-size: 17px;
+  white-space: nowrap;
+  color: #f3f3ef;
+  font-weight: bold;
+}
+.rb .aim-track progress,
+.rb .aim-finish progress {
+  display: block;
+  height: 9px;
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  background: #08152a;
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.aim-book progress::-webkit-progress-bar,
+.aim-finish progress::-webkit-progress-bar {
+  background: #08152a;
+}
+.aim-track,
+.aim-finish {
+  --bar: #72e5cc;
+}
+.aim-track[data-met='true'],
+.aim-finish[data-met='true'] {
+  --bar: #ffc370;
+}
+.aim-track progress::-webkit-progress-value,
+.aim-finish progress::-webkit-progress-value {
+  background: var(--bar);
+}
+.aim-track progress::-moz-progress-bar,
+.aim-finish progress::-moz-progress-bar {
+  background: var(--bar);
+}
+.aim-scene {
+  display: grid;
+  grid-template-columns: 43% 1fr;
+  min-height: clamp(122px, 22dvh, 192px);
+  border-radius: 10px;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  background: #0e1a2d;
+}
+.aim-scene > canvas,
+.aim-scene:before {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  image-rendering: pixelated;
+  z-index: -2;
+}
+.aim-scene:before {
+  content: '';
+  background: linear-gradient(95deg, transparent 20%, #0d1936f5 52%, #151832);
+  z-index: -1;
+}
+.rb .aim-scene .rb-studio {
+  background: none;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+.rb .aim-scene .rb-studio canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.aim-scene section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px 9px 0;
+}
+.rb .aim-scene small {
+  justify-content: flex-start;
+  color: #85f8d7;
+  font: 600 15px var(--font-pixel);
+}
+.rb .aim-scene h3 {
+  font-size: 24px;
+  color: #ffd28c;
+  line-height: 1.05;
+  margin: 0;
+}
+.rb .aim-scene section p {
+  font-size: 16px;
+}
+.rb .aim-preview {
+  background: #1b2b45;
+  border-radius: 10px;
+  padding: 16px 4px;
+}
+.aim-preview > div {
+  flex: 1;
+  text-align: center;
+  display: grid;
+  gap: 3px;
+}
+.rb .aim-preview small {
+  font: 700 16px var(--font-body);
+  color: #bcd0e4;
+}
+.aim-preview b {
+  font: 600 clamp(20px, 6.2vw, 26px) var(--font-pixel);
+  overflow-wrap: anywhere;
+}
+.aim-preview > div:last-child b {
+  color: #ffc47c;
+}
+.aim-dates {
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.rb .aim-book .aim-dates button {
+  flex: 1;
+  padding: 4px;
+}
+.rb .aim-book .aim-adjust button {
+  flex: 0 0 52px;
+  font-size: 24px;
+}
+.rb .aim-book input:not([type='checkbox']) {
+  min-width: 0;
+  flex: 1;
+  text-align: center;
+  font-size: 24px;
+}
+.rb .aim-book select {
+  display: block;
+  width: 100%;
+  text-overflow: ellipsis;
+  margin-top: 6px;
+}
+.rb .aim-book .aim-remove {
+  border: 0;
+  background: none;
+  color: #f7bdab;
+}
+.rb .aim-book p.aim-met {
+  color: #86f0d7;
+}
+.rb .aim-book p[role='alert'] {
+  color: #ffbf9c;
+}
+.aim-finish {
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  display: grid;
+  gap: 3px;
+  background: #09142aee;
+  padding: 8px;
+  border: 1px solid var(--bar);
+  border-radius: 7px;
+  width: 35%;
+  font-size: 15px;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.aim-finish strong {
+  color: var(--bar);
+  font-size: 17px;
+}
+.aim-finish span {
+  color: #b8cfe8;
+}
+.rb .aim-finish progress {
+  margin-top: 2px;
+  height: 5px;
+}
+.rb .return-banner ~ .aim-finish {
+  right: 6px;
+  left: auto;
+}
+.rb[data-motion='on'] .aim-finish {
+  animation: aim-rise 0.32s ease-out;
+}
+@keyframes aim-rise {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+@media (max-width: 420px) {
+  .rb[data-screen='home'] header strong {
+    font-size: 21px;
+  }
+  .rb .head-tools {
+    gap: 4px;
+  }
+  .rb .head-tools .den-open,
+  .rb header .aim-link {
+    padding-inline: 6px;
+    gap: 3px;
+  }
+}
+@media (max-width: 374px) {
+  .rb[data-screen='home'] header strong {
+    font-size: 19px;
+  }
+  .rb .head-tools .den-open svg {
+    display: none;
+  }
+  .rb .aim-book {
+    padding: 10px;
+  }
+  .rb .aim-book .aim-dates button {
+    min-width: 44px;
+  }
+}
+@media (max-height: 645px) {
+  .rb .aim-book .aim-head {
+    margin-bottom: 8px;
+  }
+  .rb .aim-book fieldset {
+    gap: 8px;
+  }
+  .rb .aim-book button.aim-row {
+    padding: 10px;
+    gap: 6px;
+  }
+  .rb .aim-book .aim-preview {
+    padding-block: 8px;
+  }
+  .rb .aim-finish {
+    padding: 4px;
+    font-size: 14px;
+  }
+}
+.rb .aim-finish span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-wrap: balance;
+}
+.rb .aim-actions button:first-child {
+  font-size: 16px;
+}
+.rb .aim-book .aim-dates button {
+  flex: 1 0 44px;
+}
+@media (min-width: 350px) and (max-width: 380px) {
+  .rb .aim-book {
+    width: calc(100vw - 16px);
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 349px) {
+  .rb .aim-book .aim-dates button {
+    flex: 0 1 calc(25% - 2px);
+  }
+}
+.rb .aim-distance,
+.rb .aim-distance label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.rb .aim-distance label {
+  font-size: 16px;
+  color: var(--calm);
+  flex: 1;
+  min-width: 0;
+}
+.rb .aim-distance input:not([type='checkbox']) {
+  flex: 1;
+  min-width: 74px;
+  width: 100%;
+  margin: 0;
+  padding-inline: 4px;
+  text-align: center;
+}
+.aim-distance span {
+  flex: none;
+}
+.rb .aim-distance button {
+  flex: 0 0 auto;
+  padding-inline: 8px;
+}
+.rb .aim-distance input::placeholder {
+  font-size: 15px;
+}

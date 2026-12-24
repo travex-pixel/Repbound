@@ -1,3 +1,4 @@
+import { readGoals } from '../workouts/goals';
 // Field-by-field save repair. Never throws; every fix is reported in `repairs` so the UI can say so.
 // Unrecoverable input (not an object) yields save: null.
 import { validTargets } from '../workouts/muscles';
@@ -165,6 +166,7 @@ export function sanitizeSave(raw: unknown, nowIso: string): SanitizeResult {
   } else fix('settings invalid: defaults used');
 
   const save: SaveData = {
+    ...(raw.trainingGoals !== undefined ? { trainingGoals: readGoals(raw.trainingGoals, fix) } : {}),
     schema: SAVE_SCHEMA,
     slot,
     createdAt,
@@ -207,7 +209,7 @@ export function sanitizeWorkout(w: unknown, index = 0, fallbackSource: 'manual' 
   if (!isIso(w.loggedAt)) notes.push(`workout ${id}: loggedAt reset`);
 
   if (isStr(w.title)) out.title = w.title.slice(0, 80);
-  if (isStr(w.notes)) out.notes = w.notes.slice(0, 500);
+  if (isStr(w.notes)) out.notes = w.notes.slice(0, 2000);
   if (isStr(w.templateId)) out.templateId = w.templateId;
   if (w.rpe !== undefined) {
     if (isNum(w.rpe)) out.rpe = clamp(w.rpe, 1, 10); else notes.push(`workout ${id}: rpe invalid, removed`);
@@ -230,6 +232,9 @@ export function sanitizeWorkout(w: unknown, index = 0, fallbackSource: 'manual' 
         if (isRec(e) && isStr(e.exerciseId) && isNum(e.sets) && isNum(e.reps)) {
           const set: ExerciseSet = { exerciseId: e.exerciseId, sets: clamp(Math.round(e.sets), 1, 20), reps: clamp(Math.round(e.reps), 1, 100) };
           if (isNum(e.loadKg) && e.loadKg >= 0 && e.loadKg <= 1000) set.loadKg = e.loadKg;
+          if(isStr(e.note)) set.note=e.note.slice(0,400);
+          for(const key of ['seconds','metres','assistanceKg'] as const)
+            if(isNum(e[key])&&e[key]>=0&&e[key]<=100000) set[key]=e[key];
           ex.push(set);
         } else notes.push(`workout ${id}: an exercise was invalid and dropped`);
       }

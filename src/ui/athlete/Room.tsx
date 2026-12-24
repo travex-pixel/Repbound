@@ -18,7 +18,7 @@ import { Stage } from './Stage';
 import type { Route } from './director';
 import { play } from '../hooks';
 
-function Sheet({
+export function Sheet({
   name,
   close,
   children,
@@ -62,14 +62,25 @@ const games = [
   ['shuttle', 'Badminton', 'Shuttle flight', 'Tap to lift'],
 ] as const;
 export function Games({
+  sprint,
   close,
   select,
 }: {
   close: () => void;
+  sprint?: () => void;
   select: (game: (typeof games)[number][0]) => void;
 }) {
   return (
     <Sheet name="Lakeside games" close={close}>
+      {sprint && (
+        <button className="ar-launch" onClick={sprint}>
+          <Badge sport="Run" />
+          <span>
+            Sunset Sprint<small>Race a mate · Hurdles</small>
+          </span>
+          ›
+        </button>
+      )}
       <div className="games-list">
         {games.map(([id, sport, name, cue]) => (
           <button key={id} aria-label={'Play ' + name} onClick={() => select(id)}>
@@ -87,6 +98,11 @@ const labels = {
   canvas: 'Take a nap under canvas',
   cedar: 'Warm up in a timber lodge',
   maple: 'Unwind beneath tiled eaves',
+  villa:'Rest beneath the bougainvillea',
+  fir:'Wave to light up the star',
+  chaise:'Curl up with a book by lamplight',
+  berry: 'Sip a brew with Mochi',
+  reef: 'Wave to the koi',
   book: 'Settle in and turn a page',
   tea: 'Sip a fresh brew',
   keys: 'Play a little melody',
@@ -163,9 +179,11 @@ export function Decorate({
           : zone === 'Deck'
             ? 'tree'
             : zone === 'Display'
-              ? room.Display === 'bonsai'
-                ? 'tend'
-                : 'proud'
+              ? room.Display === 'reef'||room.Display==='fir'
+                ? 'wave'
+                : room.Display === 'bonsai'
+                  ? 'tend'
+                  : 'proud'
               : 'smile';
     const to =
       zone === 'Lounge'

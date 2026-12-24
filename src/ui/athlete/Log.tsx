@@ -11,6 +11,7 @@ import { regions, sports, sportOf, type Sport } from './model';
 
 export type Session = Omit<Workout, 'id' | 'source' | 'loggedAt'>;
 export function Log({
+  milestone,
   sessions,
   preset,
   previous,
@@ -29,6 +30,7 @@ export function Log({
   now,
   submit,
 }: {
+  milestone?: import('../../core/workouts/goals').Milestone;
   sessions: Workout[];
   preset?: Plan;
   previous?: Workout;
@@ -48,6 +50,7 @@ export function Log({
   submit(session: Session): void;
 }) {
   const sport = initial ? sportOf(initial) : choice;
+  const [note,writeNote]=useState(editing?initial?.notes??'':'')
   const [effort, setEffort] = useState(initial?.rpe);
   const [detail, expand] = useState(false);
   const [intervals, interval] = useState(initial?.notes?.match(/^Sprint intervals: (\d+)$/)?.[1] ?? '');
@@ -75,6 +78,7 @@ export function Log({
   const [error, setError] = useState('');
   const category = sports[sport];
   const lifting = category === 'strength' || category === 'bodyweight';
+  const goalKm = milestone?.id === sport && milestone.unit==='km' ? milestone.target : undefined;
   const measured = ['cycle', 'swim', 'walk', 'run'].includes(category);
   return (
     <form
@@ -89,6 +93,7 @@ export function Log({
         if (intervals && (!Number.isInteger(+intervals) || +intervals < 1 || +intervals > 999))
           return setError('Enter 1–999 intervals.');
         const clock = now();
+        if (!date || date > clock.slice(0, 10)) return setError('Choose today or an earlier day.');
         const performedAt =
           editing && date === initial!.performedAt.slice(0, 10)
             ? initial!.performedAt
@@ -122,9 +127,7 @@ export function Log({
           notes:
             sport === 'Sprints' && intervals
               ? 'Sprint intervals: ' + intervals
-              : editing && !(sport === 'Sprints' && /^Sprint intervals: \d+$/.test(initial?.notes ?? ''))
-                ? initial?.notes
-                : undefined,
+              : sport==='Sprints'&&/^Sprint intervals: \d+$/.test(note)?undefined:note.trim()||undefined,
           targets: strength && targets.length ? targets : undefined,
           region:
             strength && targets.length
@@ -269,6 +272,16 @@ export function Log({
             ))}
           </div>
         </div>
+        {goalKm && !detail ? (
+          <div className="aim-distance">
+            <label>
+              <span>Goal {goalKm} km</span>
+              <input aria-label="Distance (km)" placeholder="Distance (km)" type="number" min="0.001" max="300"
+                step="any" inputMode="decimal" value={distance} onChange={e=>setDistance(e.target.value)}/>
+            </label>
+            <button type="button" onClick={()=>expand(true)}>Details &amp; date</button>
+          </div>
+        ) : (
         <button type="button" aria-expanded={detail} onClick={() => expand(!detail)}>
           {detail
             ? 'Back to quick log'
@@ -278,7 +291,9 @@ export function Log({
                 ? 'Distance, details & date'
                 : 'Details & date'}
         </button>
+        )}
         <div hidden={!detail} className="rb-stack rb-box rb-details">
+  {(sport!=='Sprints'||(initial?.notes&&!/^Sprint intervals: \d+$/.test(initial.notes)))&&<label>Session notes<input value={note} maxLength={2000} onChange={e=>writeNote(e.target.value)} placeholder="Optional · private"/></label>}
           {sport === 'Sprints' && (!initial?.notes || /^Sprint intervals: \d+$/.test(initial.notes)) && (
             <label>
               Intervals
@@ -309,7 +324,7 @@ export function Log({
               ))}
             </div>
           )}
-          {measured && (
+          {measured && (detail || !goalKm) && (
             <label>
               Distance (km)
               <input

@@ -3,7 +3,8 @@ import type { Hero, Morphology, Target } from '../../core/types';
 import type { GameRuntime } from '../../state/boot';
 import { landscape } from '../../render/athlete/landscape';
 import { portrait } from '../../render/athlete/portrait';
-import { Body, Scores, Records } from './Progress';
+import { Records } from './Trends';
+import { Body, Scores } from './Progress';
 import { download, Picture } from './Picture';
 import { record, timeline } from './model';
 
@@ -19,10 +20,11 @@ function drawCard(
   count: number | null,
   solo: boolean,
   pose: number,
-  scene: number
+  scene: number, poster: boolean, rear: boolean
 ) {
   const g = canvas.getContext('2d')!;
-  canvas.height = solo ? 960 : 1080;
+  canvas.width = solo && poster ? 1080 : 960;
+  canvas.height = solo && poster ? 1920 : solo ? 960 : 1080;
   const h = canvas.height;
   const stamp = (text: string, y: number, size: number, color: string, x = 480) => {
     g.textAlign = 'center';
@@ -67,6 +69,29 @@ function drawCard(
     for (const y of [122, 127, 135, 146, 161]) sky.fillRect(0, y, 240, 1);
   }
   g.imageSmoothingEnabled = false;
+  if(solo && poster){
+    g.fillStyle = '#0c172b';
+    g.fillRect(0,0,1080,1920);
+    g.drawImage(art,60,0,120,170,0,174,1080,1530);
+    g.fillStyle='#0c172b';
+    g.fillRect(0,1570,1080,350);
+    g.fillStyle='#091120aa';
+    g.fillRect(240,1484,600,28);
+    g.save();
+    g.translate(60,240);
+    g.scale(12,12);
+    portrait(g,hero.appearance,today,poses[pose],0,false,rear,4);
+    g.restore();
+    for(const y of [161,1570]) {
+      g.fillStyle='#ff9957';g.fillRect(0,y,1080,12);
+      g.fillStyle='#78e4d6';g.fillRect(0,y,286,12);
+    }
+    stamp('REPBOUND',124,108,'#fff2db',540);
+    stamp('GROW THROUGH',1712,88,'#fff2db',540);
+    stamp('SWEAT.',1834,142,'#ff9957',540);
+    stamp(count===null?'MY ATHLETE':count+' TRAINING SESSION'+(count===1?'':'S'),1890,36,'#81e7db',540);
+    return;
+  }
   g.drawImage(art, 0, 116, 960, 680);
   g.fillStyle = '#0e1b30';
   g.fillRect(0, 792, 960, h - 792);
@@ -91,7 +116,7 @@ function drawCard(
     g.save();
     g.translate(x - 40 * scale, 750 - 105 * scale);
     g.scale(scale, scale);
-    portrait(g, hero.appearance, m, solo ? poses[pose] : 'idle', 0, false, false, 3);
+    portrait(g, hero.appearance, m, solo ? poses[pose] : 'idle', 0, false, rear, 3);
     g.restore();
     stamp(solo ? 'MY ATHLETE' : i ? 'TODAY' : title, 862, 52, i || solo ? '#80dfce' : '#ffd095', x);
   });
@@ -108,7 +133,7 @@ interface Props {
   history: ReturnType<typeof timeline>;
   hero: Hero;
 }
-export function Mirror({ tools, statsFirst, story, awards, ...props }: Props & { tools?:React.ReactNode;awards: () => void; statsFirst: boolean; story: () => void }) {
+export function Mirror({ setGoal, tools, statsFirst, story, awards, ...props }: Props & { setGoal?:(measure:import('../../core/workouts/goals').Measure)=>void; tools?:React.ReactNode;awards: () => void; statsFirst: boolean; story: () => void }) {
   const [page, select] = useState(statsFirst ? 'Stats' : 'Athlete');
   const progress = page !== 'Athlete';
   return (
@@ -134,7 +159,7 @@ export function Mirror({ tools, statsFirst, story, awards, ...props }: Props & {
       {page === 'Athlete' ? (
         <><Body {...props} awards={awards} records={() => select('Records')} />{tools}</>
       ) : page === 'Records' ? (
-        <Records {...props} />
+        <Records goal={props.rt.store.getState().save?.trainingGoals?.personal} setGoal={setGoal} rows={props.history.rows} today={props.rt.clock()} athlete={{ look: props.hero.appearance, morph: props.history.current }} />
       ) : page === 'Stats' ? (
         <Scores history={props.history} />
       ) : (
@@ -150,6 +175,7 @@ function Timeline({ rt, history, hero }: Props) {
   const [split, slide] = useState(50);
   const [step, setStep] = useState(0);
   const [show, setShow] = useState(false);
+  const [poster, setPoster] = useState(false), [rear, turn] = useState(false);
   const [solo, change] = useState(false);
   const [count, setCount] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -161,7 +187,7 @@ function Timeline({ rt, history, hero }: Props) {
   const prior = history.rows.filter((r) => r.performedAt.slice(0,10) <= pastDate).length;
   const months = history.rows.map((w) => w.performedAt.slice(0, 7));
   const nextMonth = months.findIndex((m, i) => i >= step && i < months.length - 1 && months[i + 1] !== m);
-  const title = monthAgo ? '30 DAYS AGO' : step ? 'SESSION ' + step : 'START';
+  const title = monthAgo ? '30 DAYS AGO' : step ? 'SESSION ' + step : 'DAY 1';
   const today = history.current;
   useEffect(() => {
     if (!show || !ref.current) return;
@@ -176,7 +202,7 @@ function Timeline({ rt, history, hero }: Props) {
       count ? history.now.totals.sessions : null,
       solo,
       pose,
-      scene
+      scene, poster, rear
     );
     canvas.toBlob((blob) => {
       if (!active) return;
@@ -186,7 +212,7 @@ function Timeline({ rt, history, hero }: Props) {
     return () => {
       active = false;
     };
-  }, [show, solo, pose, scene, count, hero, before, today, title, history]);
+  }, [show, solo, poster, rear, pose, scene, count, hero, before, today, title, history]);
   async function share() {
     if (!file) return;
     try {
@@ -204,6 +230,7 @@ function Timeline({ rt, history, hero }: Props) {
         <>
           {history.rows.length > 0 && (
             <div className="rb-choice compare-mode">
+              <button aria-pressed={rear} onClick={()=>turn(!rear)}>{rear?'Front':'Rear'}</button>
               <button aria-pressed={!wipe} onClick={() => toggle(false)}>
                 Side by side
               </button>
@@ -214,9 +241,9 @@ function Timeline({ rt, history, hero }: Props) {
           )}
           {wipe ? (
             <div className="reveal-board">
-              <Picture studio label="Today" look={hero.appearance} morph={today} motion={false} />
+              <Picture rear={rear} studio label="Today" look={hero.appearance} morph={today} motion={false} />
               <div style={{ clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' }}>
-                <Picture studio label={title} look={hero.appearance} morph={before} motion={false} />
+                <Picture rear={rear} studio label={title} look={hero.appearance} morph={before} motion={false} />
               </div>
               <span className="wipe-line" style={{ left: split + '%' }} />
               <small>{title}</small>
@@ -235,7 +262,7 @@ function Timeline({ rt, history, hero }: Props) {
               {[before, today].map((m, i) => (
                 <div key={i}>
                   <Picture
-                    studio
+                    studio rear={rear}
                     label={i ? 'Today' : title}
                     look={hero.appearance}
                     morph={m}
@@ -277,11 +304,12 @@ function Timeline({ rt, history, hero }: Props) {
             </div>
           )}
           <p>Same outfit and pose · Rebuilt with today’s rules</p>
+          <button onClick={()=>{setShow(true);change(true);setPoster(true);setFile(null);}}>Pose studio</button>
           {history.rows.length ? (
             <button
               className="rb-main"
               onClick={() => {
-                setShow(true);
+                setShow(true);change(false);setPoster(false);
                 record(rt, 'share_started');
               }}
             >
@@ -293,13 +321,13 @@ function Timeline({ rt, history, hero }: Props) {
         </>
       ) : (
         <>
-          <div className="rb-choice">
-            {['Transformation', 'Athlete square'].map((name, i) => (
+          <div className="rb-choice ar-format">
+            {['Compare', 'Square','Portrait'].map((name, i) => (
               <button
                 key={name}
-                aria-pressed={solo === !!i}
+                aria-pressed={i === (solo ? poster ? 2 : 1 : 0)}
                 onClick={() => {
-                  if (solo !== !!i) {
+                  if (solo !== !!i || poster !== (i===2)) {setPoster(i===2);
                     setFile(null);
                     change(!!i);
                   }
@@ -309,7 +337,7 @@ function Timeline({ rt, history, hero }: Props) {
               </button>
             ))}
           </div>
-          <canvas className="rb-card" ref={ref} width={960} height={1080} aria-label="Journey card preview" />
+          <canvas className="rb-card" style={poster?{height:"32dvh",objectFit:"contain",background:"none",border:"none"}:undefined} ref={ref} width={960} height={1080} aria-label="Journey card preview" />
           <div className="rb-choice">
             {solo && (
               <button
@@ -329,6 +357,8 @@ function Timeline({ rt, history, hero }: Props) {
             >
               Scene · {backgrounds[scene]}
             </button>
+          {solo && <button onClick={()=>{turn(!rear);setFile(null)}}>View · {rear?'Rear':'Front'}</button>}
+
           </div>
           <label className="rb-check">
             <input

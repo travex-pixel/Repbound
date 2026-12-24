@@ -22,7 +22,7 @@ export function montageOf(session: Workout) {
     ),
   ].slice(0, 3);
 }
-export function Reward({
+export function Reward({goalUpdate,extra,line,signature,talk,
   lake,
   memory,
   count,
@@ -42,6 +42,10 @@ export function Reward({
   home,
   progress,
 }: {
+  goalUpdate?:ReturnType<typeof import('./goalProgress').goalReaction>;
+  extra?:ReturnType<typeof import('./effort').extraRep>;
+  line?:string;
+  talk?:boolean;signature?:'proud'|'wave'|'smile';
   lake?: LakeVisits;
   previous?: number;
   memory?: string;
@@ -125,10 +129,10 @@ export function Reward({
       <div className="film-shot">
         <Stage
           key={run}
-          kind="reward"
+          kind="reward" signature={extra?'one':signature}
           montage={montage}
           onAction={action}
-          focus={parts.join(' + ')}
+          focus={extra&&done?undefined:parts.join(' + ')}
           pump={!!parts.length && !fixed}
           move={moves[sport]}
           look={look}
@@ -140,10 +144,11 @@ export function Reward({
         {reveal && lake?.active != null && (
           <div className="friend-cheer" aria-hidden="true">
             <i />
-            <LakeArt id={lake.active} coat={lake.coat} />
+            <LakeArt look={lake.styles?.[lake.active]} id={lake.active} coat={lake.coat} />
           </div>
         )}
-        {comeback && reveal && (
+        {reveal&&<button className="inspect-effort" aria-label="See session contribution" onClick={()=>details.current?.showModal()}><span>View impact ›</span></button>}
+        {!extra&&comeback && reveal && (
           <div className="return-banner" key={'return' + run} data-motion={motion}>
             <strong>Welcome back!</strong>
             <span>{labels[comeback.region]} form</span>
@@ -156,7 +161,15 @@ export function Reward({
             </div>
           </div>
         )}
-        <div className="frame-mark" aria-hidden="true" hidden={!!comeback && reveal}>
+        {goalUpdate && reveal && (
+          <div role="status" className="aim-finish" data-met={goalUpdate.done}>
+            <strong>{goalUpdate.done ? 'Goal reached!' : 'Goal progress'}</strong>
+            <span>{goalUpdate.label}</span>
+            <b>{goalUpdate.amount} / {goalUpdate.target} {goalUpdate.unit}</b>
+            <progress value={Math.min(goalUpdate.amount,goalUpdate.target)} max={goalUpdate.target} aria-label="Goal progress"/>
+          </div>
+        )}
+        <div className="frame-mark"  aria-hidden="true" hidden={(!!comeback||!!goalUpdate) && reveal}>
           {reveal ? '✦' : '▸'} {String(count).padStart(2, '0')}
         </div>
       </div>
@@ -204,34 +217,35 @@ export function Reward({
         <div className="rb-impact" role="status" aria-hidden={!reveal}>
           <small>
             {session.distanceKm != null ? session.distanceKm + ' KM · ' : ''}
-            {memory ? 'Memory saved' : 'Workout saved'}
+            {extra?extra.name+' · Set '+extra.set:talk?(personalBest?'We set a record!':sport==='Run'?'That was a good run.':sport==='Basketball'?'Nice one, teammate!':count===1?'Our first one!':line):(memory ? 'Memory saved' : 'Workout saved')}
           </small>
-          {memory && (
+          {!extra&&memory && (
             <div className="engraving">
               <Insignia name="Reel" />
               {memory}
             </div>
           )}
           <h3>
-            {credit?.effort
+            {extra?'One more rep than last time.':credit?.effort
               ? contribution[sport] + ' +' + Math.round(credit.effort) + ' pts'
               : parts.length
                 ? 'Regional training recorded'
                 : reason(credit)}
           </h3>
-          {comeback && !memory && (
+          {extra&&<div className="more-rep">{extra.kg?extra.kg+' kg · ':''}{extra.before} → <b>{extra.after} reps</b></div>}
+          {!extra&&comeback && !memory && (
             <div className="previous">
               Form restored in {restored.length} {restored.length === 1 ? 'region' : 'regions'} · See Impact
             </div>
           )}
-          {!comeback && !memory && previous !== undefined && (
+          {!extra&&!comeback && !memory && previous !== undefined && (
             <div className="previous">
               {previous
                 ? previous + ' previous ' + sport.toLowerCase() + (previous === 1 ? ' session' : ' sessions')
                 : 'First entry for this activity'}
             </div>
           )}
-          {!!session.exercises?.length && <strong>{summary(session.exercises)}</strong>}
+          {!extra&&!!session.exercises?.length && <strong>{summary(session.exercises)}</strong>}
           {applied.length ? (
             <div className="growth-links" role="group" aria-label="Top trained regions">
               {applied.slice(0, 2).map(({ region, share }) => (
@@ -271,6 +285,7 @@ export function Reward({
           Workout shares reflect credited training. Form shows how much development is visible today. Tap a
           region to compare.
         </p>
+        {extra&&<p>{credit?.effort?contribution[sport]+' +'+Math.round(credit.effort)+' pts':reason(credit)} · {session.exercises?.length?summary(session.exercises):session.durationMin+' min'}</p>}
         {applied.map(({ region, share }) => (
           <button key={region} onClick={() => progress(region)}>
             {labels[region]} ·{' '}

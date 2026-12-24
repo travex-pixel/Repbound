@@ -20,6 +20,10 @@ export type BodyRegion = 'upper' | 'lower' | 'full' | 'core';
 
 /** One resistance or bodyweight exercise inside a session. */
 export interface ExerciseSet {
+  note?: string;
+  assistanceKg?: number;
+  seconds?: number;
+  metres?: number;
   exerciseId: string; // from the exercise catalogue (src/core/workouts/catalog.ts)
   sets: number; // working sets, 1..20
   reps: number; // reps per set, 1..100
@@ -64,6 +68,7 @@ export interface WorkoutSourceAdapter {
 }
 
 export interface WorkoutTemplate {
+  description?: string;
   id: string;
   name: string;
   category: ActivityCategory;
@@ -277,7 +282,7 @@ export type TrainingTop = 'singlet' | 'tee' | 'sports-top' | 'none';
 export type TrainingBottom = 'shorts' | 'leggings' | 'trousers';
 
 /** Training clothes worn in the sanctuary and on inspection. Combat always shows equipped gear. */
-export const KIT_IDS=['founders','midnight','race','court'] as const;
+export const KIT_IDS=['founders','midnight','race','court','sakura','varsity','lagoon','solstice','noel'] as const;
 export type KitId = typeof KIT_IDS[number];
 export interface StyleLocker {
   retreat?: import('./character/retreat').Retreat;
@@ -306,6 +311,10 @@ export const CUTS = [
   'flight',
   'racer',
   'sash',
+  'studio',
+  'contour',
+  'speed',
+  'courtline',
 ] as const;
 export const HEMS = ['flare', 'high', 'pleats', 'liner', 'track', 'wrap', 'mesh', 'split'] as const;
 export interface TrainingWear {
@@ -371,7 +380,12 @@ export interface HeroAppearance {
   wear?: TrainingWear;
 }
 
+export interface PetLook {
+  head?: 'bow' | 'santa' | 'sun';
+  neck?: 'lei' | 'tie' | 'scarf';
+}
 export interface LakeVisits {
+  styles?: Record<number, PetLook>;
   count: number;
   lastDay: string;
   active: number | null;
@@ -564,6 +578,7 @@ export interface Settings {
 }
 
 export interface SaveData {
+  trainingGoals?: import('./workouts/goals').TrainingGoals;
   schema: number;
   slot: string; // 'player' or 'demo:<profileId>'
   createdAt: string;

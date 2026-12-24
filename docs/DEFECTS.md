@@ -123,3 +123,70 @@ P2 important, non-blocking · P3 minor. No P0/P1 is closed without a verifying t
   ambient destination and use the chosen furniture for the next interaction.
 - Repeated inputs must not reset elapsed time between flight frames.
   Apply lift independently of the simulation clock and cap long background gaps.
+
+### Athlete note round-trip
+- A 1,000 character Gym session note was accepted, then reopened with 500
+  characters. Keep the save, editor and restore limits aligned at 2,000.
+  Verify a backup after reloading and retry rejected writes with the same
+  identity. Text truncated by older builds cannot be reconstructed.
+- In shared heats, rendering every runner on every controller increased
+  feedback delay. Keep the field on the spectator view and show the local
+  lane in larger races. Derive the final result from the server clock.
+
+- A stripped equipment suffix can turn a machine press into a barbell PR.
+  Use equipment-aware Hevy matches and require an explicit choice for
+  unknown lifts. Recheck the imported key after restoring a backup.
+
+- Copy Text previously left both dumbbell presses unmatched and displayed
+  every movement picker. Resolve the equipment-specific names separately
+  from barbell records and expand only unrecognised lifts by default.
+
+- A full-width outfit title intercepted taps on the comparison switch during
+  testing. Stack the switch below Rear and exercise both states at 360 × 560.
+  Offset the Home hoop when the fir is equipped to keep its star clear of
+  the net. Basketball still uses its original court coordinates.
+- Selected pet items originally included a decorative tick in their accessible
+  name. Keep the label stable and expose selection via aria-pressed so the
+  same button can be used to remove an item.
+- In a close-up the rim still lined up with the athlete's head during the
+  tree interaction. Mount a compact hoop above the fir, move its hit target
+  with it, and check that it opens the full court at the shortest viewport.
+
+### Dink Wall waited indefinitely on reduced motion
+A visible first bounce accepted a return five seconds later with either
+device or app motion reduction. Practice had been selected implicitly and
+its control hidden. Separate the mode from drawing, use elapsed active
+milliseconds at pointer down and consume crossed events before a hit.
+The timed deadline includes 7% follow-through, during which the ball still
+travels. Only the explicit Practice option waits. See dink-clock.spec.ts.
+
+### Court and bar silhouettes
+
+The pickleball paddle used the same circular head as a strung racket and
+rows used two dumbbells as plates. Give the paddle its own local silhouette,
+turn basketball panels under fixed lighting, and use a continuous shaft with
+collars for the front bar. Check grip and plate clearance in the guided view,
+the smaller activity icons and the actual courts.
+
+### P2 · Identical top weights hide progress between sessions
+
+Reproduced with three sets at 70 kg. Moving from 8/8/7 to 8/8/8 showed one
+extra rep at completion, but Records still only showed kg. Compare total
+reps at 70 kg in Records and from the next guided set. Expect 23 then 24
+after a confirmed save, including on retry. Covered by guided.spec.ts and
+recordSeries.test.ts.
+
+### P3 · Train can briefly overflow after resizing
+
+On the 1280 × 800 to 360 × 560 transition, Chromium occasionally kept the
+large screen's tile sizes for a frame. The grid needed 307 px inside 235 px
+and pushed the scroll height 15 px above the viewport. Let rows take their
+share of the available height with a 44 px floor and allow the icons to
+shrink inside them. Exercise both empty and returning Train states.
+
+### P3 · Weekly goal selector wrapped at 390 px
+
+On Chromium the native dialog width limit left 318 px of content at a
+390 px viewport. The seven day buttons needed 320 px including gaps. The
+dialog now uses its own viewport-relative width and limit. Check all seven
+touch targets at 360, 390 and 430 px with tests/e2e/goals.spec.ts.

@@ -14,7 +14,63 @@ export function shelter(g: Brush, home: Retreat['Stay'], tick: number, open = fa
   const cedar = home === 'cedar';
   r(ink, 14, 133, 79, 5);
   r(oak, 17, 133, 72, 2);
-  if (cedar) {
+  if (home === 'villa') {
+    // Whitewashed portico with arched windows and trailing bougainvillea.
+    r(ink, 10, 95, 81, 39);
+    r('#d89e87', 12, 97, 77, 35);
+    r('#ffeed1', 12, 96, 67, 35);
+    r('#ffcb91', 12, 127, 67, 4);
+    for (const x of [25, 47, 68]) {
+      disk(g, '#cf806d', x, 111, 9);
+      r('#cf806d', x - 9, 111, 18, 20);
+      disk(g, ink, x, 112, 8);
+      r(ink, x - 8, 112, 16, 19);
+      disk(g, honey, x, 112, 6);
+      r(honey, x - 6, 112, 12, 18);
+      r(cream, x - 5, 109, 9, 14);
+      r('#875559', x - 1, 106, 2, 25);
+      r('#875559', x - 6, 114, 12, 2);
+      r('#295574', x - 9, 128, 18, 3);
+    }
+    for (const [x, y, w] of [
+      [9, 92, 83],
+      [30, 83, 35],
+    ]) {
+      r(ink, x, y, w, 7);
+      r('#dc7657', x + 1, y + 2, w - 2, 4);
+      r('#fff3d5', x + 2, y + 1, w - 4, 3);
+      r('#c55548', x + 4, y - 2, w - 8, 3);
+      for (let i = 4; i < w - 5; i += 4) r('#ffb486', x + i, y - 2, 2, 2);
+    }
+    r('#fff3d5', 33, 89, 28, 6);
+    for (let x = 36; x < 60; x += 5) r('#975654', x, 90, 3, 3);
+    for (const [x, y] of [
+      [14, 91],
+      [22, 88],
+      [29, 94],
+      [20, 96],
+      [13, 101],
+      [15, 108],
+      [80, 94],
+      [85, 100],
+      [82, 106],
+      [87, 114],
+    ]) {
+      disk(g, '#153a4a', x, y, 6);
+      disk(g, '#218264', x - 1, y - 2, 4);
+      for (let i = 0; i < 4; i++) {
+        const u = x + Math.round(Math.sin(5 * i + y) * 4),
+          v = y + i * 2 - 4;
+        r('#ad3562', u, v, 4, 4);
+        r('#ff6693', u, v, 3, 3);
+        r('#ffd1b2', u, v, 1, 1);
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const t = (tick / 2 + 7 * i) % 26;
+      r('#ff8d9c', 19 + Math.sin(t * 0.32 + i) * 5, 105 + t, 2, 1);
+    }
+  } else if (cedar) {
     r(ink, 67, 81, 9, 32);
     r('#a75946', 69, 83, 5, 23);
     r('#383045', 65, 81, 12, 4);
@@ -95,9 +151,115 @@ export function shelter(g: Brush, home: Retreat['Stay'], tick: number, open = fa
   }
   for (let i = 0; i < 3; i++) r(i === 1 ? timber : honey, x - 2 - i, 133 + i, 19 + i * 2);
 }
-export function showcase(g: Brush, wall: Retreat['Display'], awards: Keepsake[], tick: number) {
+export function showcase(
+  g: Brush,
+  wall: Retreat['Display'],
+  awards: Keepsake[],
+  tick: number,
+  active = false
+) {
   if (wall === 'pennant') return;
   const { rect: r, poly: p } = paintTools(g);
+  if (wall === 'fir') {
+    // Gold-tipped cedar, ceramic plinth, wrapped parcels and reactive fairy lights.
+    r(ink, 181, 111, 54, 5);
+    r('#e6aa6c', 182, 111, 52, 2);
+    r('#833d3b', 204, 97, 9, 14);
+    for (let i = 0; i < 3; i++) {
+      const y = 107 - i * 8,
+        w = 23 - i * 5;
+      for (const [colour, top, lip] of [
+        [ink, 0, 2],
+        ['#0c4946', 1, 0],
+        ['#188568', 2, -4],
+        ['#60bf7e', 3, -8],
+      ] as const)
+        p(colour, 208, y - 17 + top, 208 + w - top, y + lip, 208, y + lip - 2, 208 - w + top, y + lip);
+      for (let j = 0; j < 7; j++) {
+        const x = 208 + ((j - 3) * (w - 6)) / 3,
+          v = y - 6 + 2 * Math.sin(j / 2);
+        if (j < 6) stroke(g, honey, [x, v], [x + (w - 6) / 3, y - 6 + 2 * Math.sin((j + 1) / 2)], 1);
+        const lit = active || Math.floor(tick / 4 + i + j) % 4 === 0;
+        if (lit) disk(g, '#ffdb6a59', x, v, 4);
+        r(lit ? '#fffada' : (i + j) % 2 ? '#fd5b59' : '#ffc758', x - 1, v - 1, 2, 3);
+      }
+    }
+    for (const [x, y, c] of [
+      [186, 102, '#ce3547'],
+      [196, 105, '#298490'],
+      [219, 100, '#ba2044'],
+    ] as const) {
+      r(ink, x, y, 12, 11);
+      r(c, x + 1, y + 1, 10, 110 - y);
+      r(honey, x, y + 1, 12, 2);
+      r(cream, x + 5, y, 2, 111 - y);
+      r(cream, x + 3, y - 2, 2, 2);
+      r(cream, x + 7, y - 2, 2, 2);
+    }
+    disk(g, active ? '#ffb335aa' : '#ffd77155', 208, 77, active ? 12 : 7);
+    p('#ffc446', 208, 69, 210, 75, 216, 75, 211, 79, 213, 85, 208, 82, 203, 85, 205, 79, 200, 75, 206, 75);
+    r(cream, 207, 73, 2, 8);
+    r(cream, 204, 76, 8, 2);
+    if (active)
+      for (let i = 0; i < 9; i++) {
+        const a = i * 2.4 + tick * 0.025,
+          d = 10 + ((tick + i * 4) % 16);
+        const x = 208 + Math.cos(a) * d,
+          y = 84 + Math.sin(a) * d;
+        r(cream, x - 2, y, 5);
+        r(cream, x, y - 2, 1, 5);
+      }
+    return;
+  }
+  if (wall === 'reef') {
+    r(ink, 181, 79, 54, 36);
+    r('#284364', 183, 81, 50, 31);
+    r('#0a495f', 184, 84, 48, 25);
+    r('#10798b', 184, 84, 48, 14);
+    r('#2fb9bd', 184, 84, 48, 7);
+    r('#b4fff5', 184, 84, 48, 2);
+    for (let i = 0; i < 9; i++) {
+      r(i % 2 ? mint : '#65cac6', 185 + i * 5, 86 + Math.sin(i + tick / 4) * 1.4, 4);
+      r(i % 2 ? oak : honey, 184 + i * 5, 108 - (i % 3), 6, 2 + (i % 3));
+    }
+    for (const x of [186, 189, 192, 224, 228]) {
+      const y = 94 + (x % 7) * 1.4;
+      p('#29bb96', x - 1, 108, x - 2, y + 4, x + Math.cos(tick / 5) * 2, y, x + 1, 108);
+      r('#c8f28f', x - 1, y + 2, 1, 5);
+    }
+    for (let i = 0; i < 7; i++) {
+      const d = (tick + 5 * i) % 18;
+      r('#bafff1', 189 + (i % 3) * 17 + Math.cos((tick + i) / 3), 104 - d, 1 + (i % 2), 1 + (i % 2));
+    }
+    for (const i of [0, 1]) {
+      const u = tick / 11 + i * 3;
+      const x = Math.round(active ? 195 + i * 7 + Math.sin(u) * 2 : 208 + 12 * Math.sin(u)),
+        y = Math.round(92 + 8 * i + Math.cos(u * 2) * 2);
+      g.save();
+      g.translate(x, y);
+      g.scale(!active && Math.cos(u) > 0 ? -1 : 1, 1);
+      const c = i ? '#ffb433' : '#ff6634';
+      p(c, 3, 0, 8, -3, 7, tick % 3 ? 3 : 2);
+      r(c, -5, -1, 10, 3);
+      r(cream, -3, -2, 6, 5);
+      r(c, -4, -2, 3, 4);
+      r(c, 1, -1, 2, 2);
+      r(ink, -4, -1, 1, 2);
+      g.restore();
+    }
+    r('#aafff579', 185, 85, 2, 16);
+    r('#aafff579', 230, 85, 1, 21);
+    r(oak, 182, 111, 52, 2);
+    r(honey, 182, 111, 51);
+    if (active) {
+      const y = 77 - (tick % 4);
+      r('#ff92ab', 191, y, 3, 2);
+      r('#ff92ab', 195, y, 3, 2);
+      r('#ff92ab', 192, y + 2, 5, 2);
+      r('#ff92ab', 194, y + 4, 1);
+    }
+    return;
+  }
   if (wall === 'bonsai') {
     r(ink, 188, 110, 43, 4);
     r(oak, 189, 110, 41);
@@ -166,7 +328,101 @@ export function corner(g: Brush, item: Retreat['Lounge'], tick: number, active =
     r(ink, x, 127, 5, 20);
     r(oak, x + 1, 132, 2, 14);
   }
-  if (item === 'book') {
+  if (item === 'chaise') {
+    // Brass reading lamp, scalloped ivory upholstery and jade velvet cushions.
+    r(ink, 167, 104, 4, 37);
+    r('#df935d', 168, 104, 2, 37);
+    r(ink, 160, 141, 18, 4);
+    r(honey, 161, 141, 16, 2);
+    disk(g, active ? '#ffcd6a66' : '#ffca692a', 169, 113, active ? 19 : 11);
+    p(ink, 162, 100, 176, 100, 180, 114, 158, 114);
+    p('#ffc477', 163, 102, 175, 102, 178, 112, 160, 112);
+    p(cream, 166, 102, 172, 102, 174, 112, 164, 112);
+    r('#fff0b1', 160, 112, 18, 2);
+    if (active) p('#ffda7844', 161, 114, 177, 114, 200, 143, 150, 143);
+    for (const x of [185, 197, 209]) {
+      disk(g, ink, x, 124, 9);
+      r(ink, x - 9, 124, 18, 14);
+      disk(g, '#fff2cb', x, 124, 7);
+      r('#ecc8a4', x - 7, 124, 14, 10);
+      r('#ac7469', x, 125, 2, 2);
+      r('#fff6d6', x, 127, 2, 1);
+    }
+    r(ink, 169, 132, 57, 11);
+    r('#bc8270', 171, 133, 53, 7);
+    r('#ffe2c0', 175, 132, 43, 6);
+    r('#fff9dd', 176, 132, 42, 2);
+    r(honey, 170, 141, 54);
+    for (const x of [170, 216]) {
+      r(ink, x, 126, 10, 15);
+      r('#c78b70', x + 1, 128, 8, 12);
+      r('#fff2d8', x + 1, 127, 8, 6);
+      r('#edc59b', x + 2, 130, 6, 4);
+    }
+    for (const x of [180, 212]) {
+      p('#134051', x - 6, 124, x + 3, 122, x + 6, 131, x - 3, 133);
+      p('#1e887b', x - 5, 125, x + 2, 123, x + 4, 130, x - 3, 131);
+      r(cream, x - 2, 126, 4, 1);
+      r(honey, x, 125, 1, 4);
+    }
+    return;
+  }
+  if (item === 'berry') {
+    // Mochi peeks over the counter and blinks. The cup leaves the tray during a sip.
+    const rose = '#dc5676',
+      pink = '#ff9ba2',
+      white = '#fff2d9';
+    r(ink, 164, 120, 64, 26);
+    r('#95355a', 166, 124, 60, 20);
+    r(rose, 167, 125, 58, 17);
+    for (let i = 0; i < 9; i++) r(pink, 168 + 6 * i, 130, 3, 11);
+    r(ink, 162, 119, 68, 8);
+    r(white, 163, 120, 66, 4);
+    r(honey, 164, 124, 64, 2);
+    r(ink, 186, 128, 19, 14);
+    r(white, 187, 129, 17, 12);
+    r(rose, 190, 132, 5, 4);
+    r(rose, 196, 132, 5, 4);
+    r(rose, 192, 135, 7, 3);
+    r(rose, 194, 138, 3);
+    const h = active ? -2 : tick % 24 === 1 ? 1 : 0;
+    g.save();
+    g.translate(215, 112 + h);
+    for (const s of [-1, 1]) {
+      g.save();
+      g.scale(s, 1);
+      p(ink, 2, -5, 9, -12, 10, 3, 0, 3);
+      p(white, 3, -4, 8, -9, 8, 2, 0, 2);
+      p(pink, 5, -4, 7, -7, 7, -3);
+      g.restore();
+    }
+    r(ink, -11, -4, 22, 11);
+    r(white, -10, -4, 20, 9);
+    r(white, -8, -6, 16, 13);
+    r('#f09b4f', -8, -6, 6, 3);
+    r('#574056', 4, -6, 4, 3);
+    for (const x of [-6, 4]) {
+      r(ink, x, tick % 25 === 2 || active ? 0 : -2, 2, tick % 25 === 2 || active ? 1 : 3);
+      r(pink, x - 1, 2, 4);
+      r(white, x - 2, 6 - h, 6, 3);
+    }
+    r(timber, -1, 1, 2, 2);
+    g.restore();
+    r(ink, 168, 110, 12, 9);
+    r('#368889', 169, 111, 10, 7);
+    r(mint, 170, 112, 3, 6);
+    for (const x of [168, 173, 178]) disk(g, x === 173 ? cream : pink, x, 106 + Math.sin(tick / 4 + x), 3);
+    if (!active) {
+      r(ink, 188, 108, 12, 11);
+      r(white, 189, 109, 10, 9);
+      r(timber, 190, 109, 8, 2);
+      r(rose, 193, 113, 3, 3);
+      for (let i = 0; i < 3; i++) {
+        const t = (tick + i * 4) % 12;
+        r('#fffaf2b3', 192 + Math.sin(t / 2) * 2, 107 - t, 3, 2);
+      }
+    }
+  } else if (item === 'book') {
     r(ink, 168, 102, 52, 35);
     r(ink, 171, 98, 46, 37);
     r('#914048', 171, 104, 46, 29);

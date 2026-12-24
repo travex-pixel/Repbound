@@ -127,12 +127,16 @@ export function portrait(
   const lat = Math.round((f ? 3 : 4) * fit.width * Math.sqrt(size.back));
   const phase = Math.sin((frame * Math.PI) / 8);
   const stride = action === 'stride' ? Math.round(phase * 3) : 0;
-  const cheer = action === 'proud' || action === 'wave';
+  const cheer = action === 'proud' || action === 'wave' || action === 'one';
   const dip = action === 'rest' ? 2 : Math.round(phase * (action === 'idle' ? 1.5 : 2)) / 3;
   const bob = Math.max(-1, dip + Math.round((0.5 - a.height) * 2));
-  const longSleeve = ['zip', 'compression', 'hood', 'shrug', 'surf'].includes(a.wear.cut ?? '');
+  const longSleeve = ['zip', 'compression', 'hood', 'shrug', 'surf', 'contour'].includes(a.wear.cut ?? '');
   const baggy = a.wear.cut === 'drop' || a.wear.cut === 'loose' || a.wear.cut === 'hood';
-  const [panel, pantsBase, fold] = bottoms[a.wear.trouserColor ?? 0] ?? bottoms[0];
+  const [panel, pantsBase, fold] =
+    a.wear.shorts==='lagoon' ? ['#317bda','#173f99','#151e50'] :
+    a.wear.shorts==='solstice' ? ['#cf5347','#772445','#3d193d'] :
+    a.wear.shorts==='noel' ? ['#259074','#09504d','#102836'] :
+    a.wear.shorts==='sakura'? ['#955680','#603959','#39223f']:a.wear.shorts==='varsity'?['#ffffff','#fff4df','#beab97']:bottoms[a.wear.trouserColor ?? 0] ?? bottoms[0];
   const joggers = a.wear.bottom === 'trousers';
   const shortHem = f && !a.wear.shorts && !a.wear.lakeKit ? 66 : 69;
   const sides = (draw: (right: boolean) => void) => {
@@ -469,7 +473,7 @@ export function portrait(
         p(panel, hip - 3, 58, 5, 62, hip - 3, 60);
         p(fold, hip - 1, 59, hip - 4, 62, hip - 1, 60);
       }
-      if (a.wear.shorts) trimLeg(ctx, a.wear.shorts, outer, hip, knee, density);
+      if (a.wear.shorts) trimLeg(ctx, a.wear.shorts, outer, hip, knee, density, size.thighs);
     });
   ctx.translate(0, bob - 2);
   // Neck and shoulder girdle
@@ -487,7 +491,7 @@ export function portrait(
         34 - arm - (tee ? 1 : 0)
       ),
       elbow = Math.max(x + arm * 0.56 + 1.2 + (right ? 0.66 : 0), thigh + 2.5);
-    const raised = action === 'wave' && right;
+    const raised = (action === 'wave'||action === 'one') && right;
     const flex = action === 'proud';
     const inner = elbow - forearm * 0.48;
     const far = elbow + forearm * 0.45;
@@ -502,7 +506,7 @@ export function portrait(
       const sweep = Math.min(3.9, tri * 1.25 + fit.width * size.arms);
       const apex = y - radius - peak;
       const low = y + radius + sweep;
-      const wrist = raised ? Math.min(35, e + Math.round(phase * 2)) : e - 6;
+      const wrist = action==='one'?e-2:raised ? Math.min(35, e + Math.round(phase * 2)) : e - 6;
       const wy = y - 13;
       p(
         ink,
@@ -628,7 +632,15 @@ export function portrait(
       r(base, wrist - 3, wy - 4, 6, 5);
       r(shade, wrist - 3, wy - 1, 5, 2);
       r(light, wrist - 2, wy - 4, 4, 1);
-      if (raised) {
+      if (raised && action==='one') {
+        // A raised index, folded fingers and a catch of light over the fingertip.
+        r(ink,wrist-3,wy-13,4,10);
+        r(base,wrist-2,wy-12,2,10);
+        r(light,wrist-2,wy-12,1,8);
+        r('#ffe29a',wrist-2,wy-19,1,4);
+        r('#ffe29a',wrist-6,wy-16,2,2);
+        r('#ffe29a',wrist+2,wy-16,2,2);
+      } else if (raised) {
         r(ink, wrist - 4, wy - 8, 7, 5);
         r(light, wrist - 3, wy - 7, 5, 4);
       }
@@ -1093,7 +1105,7 @@ export function portrait(
     phase,
     spread
   );
-  if (a.wear.jersey) print(ctx, a.wear.jersey, waist, shoulder, rear, density);
+  if (a.wear.jersey) print(ctx, a.wear.jersey, waist, shoulder, rear, density, rear ? size.back : size.chest);
   if (a.wear.cut || a.wear.chain || a.wear.bag || a.wear.towel)
     tailoring(
       ctx,
@@ -1151,5 +1163,16 @@ export function portrait(
   }
   head();
   pose.prop?.(ctx);
+  // Wrap the fingers over the foreground equipment at the same wrist anchors.
+  if (action === 'hinge' || action === 'row' || action === 'dink' || action === 'paddle') {
+    for (const arm of action === 'dink' || action === 'paddle' ? [pose.right] : [pose.left, pose.right]) {
+      if (!arm) continue;
+      const [x, y] = arm[1];
+      r(dark, x - 2.5, y - 2, 5.5, 4.5);
+      r(base, x - 2.5, y - 2.5, 5, 4);
+      r(light, x - 2, y - 2.5, 3, 1);
+      for (const offset of [-1, 0.5]) r(shade, x + offset, y, .5, 1.5);
+    }
+  }
   ctx.restore();
 }

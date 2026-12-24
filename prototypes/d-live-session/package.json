@@ -1,0 +1,15 @@
+{
+  "name": "repbound-live-session-concept",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "stills": "node render.mjs stills 2,7.5,13,16.6,22.4,29.6",
+    "video": "node render.mjs frames && node audio.mjs && ffmpeg -y -framerate 30 -i out/f/%06d.png -i out/audio.wav -c:v libx264 -crf 21 -pix_fmt yuv420p -movflags +faststart -c:a aac -shortest out/live-session-concept.mp4"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "5.3.1",
+    "@fontsource/cinzel": "5.3.1",
+    "@fontsource/pixelify-sans": "5.3.1",
+    "three": "0.170.0"
+  }
+}
